@@ -9,7 +9,7 @@ develop-eggs/
 dist/
 downloads/
 eggs/
-.flakes/
+.flakes/legia-graphrag
 lib/
 lib64/
 parts/
