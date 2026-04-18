@@ -10,11 +10,14 @@ from neo4j_graphrag.generation import GraphRAG
 from neo4j_graphrag.indexes import create_vector_index
 
 # Configurações (ajuste suas URLs/chaves)
-NEO4J_URI = "neo4j://localhost:7687"
-NEO4J_USER = "neo4j"
-NEO4J_PASSWORD = "password"
+NEO4J_URI = os.getenv("NEO4J_URI", "neo4j://localhost:7687")
+NEO4J_USER = os.getenv("NEO4J_USER", "neo4j")
+NEO4J_PASSWORD = os.getenv("NEO4J_PASSWORD", "")
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
-VECTOR_INDEX_NAME = "legislacao_unesp_index"
+VECTOR_INDEX_NAME = os.getenv("VECTOR_INDEX_NAME", "legislacao_unesp_index")
+
+if not NEO4J_PASSWORD:
+    raise ValueError("NEO4J_PASSWORD environment variable is not set. Set it with: export NEO4J_PASSWORD=your_password")
 
 # Schema jurídico da UNESP (simplificado)
 SCHEMA = {
@@ -32,8 +35,14 @@ driver = GraphDatabase.driver(NEO4J_URI, auth=(NEO4J_USER, NEO4J_PASSWORD))
 
 async def setup_neo4j():
     """Cria índice vetorial no Neo4j"""
-    create_vector_index(driver, VECTOR_INDEX_NAME, label="Chunk", 
-                       embedding_property="embedding", dimensions=3072)
+    create_vector_index(
+        driver, 
+        VECTOR_INDEX_NAME, 
+        label="Chunk", 
+        embedding_property="embedding", 
+        dimensions=3072,
+        similarity_fn="cosine"
+    )
     print("✅ Índice vetorial criado")
 
 async def ingest_legislacao(texto_normas: List[str], metadados: List[Dict]):
@@ -107,13 +116,12 @@ async def query_graphrag(pergunta: str, top_k: int = 5):
     rag = GraphRAG(retriever=retriever, llm=llm)
     
     response = rag.search(pergunta, retriever_config={"top_k": top_k})
-    return response.answer, response.context
+    return response.answer
 
 async def load_legislacao_unesp() -> tuple[List[str], List[Dict]]:
     """Carrega normas da UNESP do seu sistema atual"""
     
     # OPÇÃO 1: Se você tem JSON/CSV exportado do vetor DB
-    import json
     import pandas as pd
     
     # Exemplo: arquivo exportado do seu vetor DB
@@ -156,7 +164,7 @@ async def main():
     
     await ingest_legislacao(normas, metadados)
     
-    resposta, contexto = await query_graphrag("Normas sobre estágio UNESP")
+    resposta = await query_graphrag("Normas sobre estágio UNESP")
     print("💬", resposta)
 
 

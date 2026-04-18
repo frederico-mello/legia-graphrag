@@ -35,3 +35,11 @@ ENV/
 
 # Project specific
 *.log
+
+
+#Ignore vscode AI rules
+.github/instructions/codacy.instructions.md
+
+#Context7
+node_modules
+package*
