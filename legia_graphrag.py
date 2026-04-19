@@ -40,7 +40,7 @@ async def setup_neo4j():
         VECTOR_INDEX_NAME, 
         label="Chunk", 
         embedding_property="embedding", 
-        dimensions=3072,
+        dimensions=1536,
         similarity_fn="cosine"
     )
     print("✅ Índice vetorial criado")

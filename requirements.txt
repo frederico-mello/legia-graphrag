@@ -7,3 +7,6 @@ openai>=2.0
 
 # Data processing
 pandas>=2.0
+
+# UI
+gradio>=4.0
