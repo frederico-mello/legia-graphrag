@@ -1,74 +1,152 @@
-import asyncio
-import os
-from typing import List, Dict
-from neo4j import GraphDatabase
-from neo4j_graphrag.embeddings import OpenAIEmbeddings
-from neo4j_graphrag.llm import OpenAILLM
-from neo4j_graphrag.experimental.pipeline.kg_builder import SimpleKGPipeline
-from neo4j_graphrag.retrievers import VectorRetriever
-from neo4j_graphrag.generation import GraphRAG
-from neo4j_graphrag.indexes import create_vector_index
+"""
+Legia GraphRAG - Interface Neo4J + OpenRouter
+Modo exclusivo:
+  - Usa banco Neo4J + OpenRouter API
+  - Requer: NEO4J_URI, NEO4J_PASSWORD, OPENROUTER_API_KEY
+"""
 
-# Configurações (ajuste suas URLs/chaves)
+import os
+import asyncio
+from typing import List, Tuple, Dict
+import gradio as gr
+
+# Configurações
 NEO4J_URI = os.getenv("NEO4J_URI", "neo4j://localhost:7687")
 NEO4J_USER = os.getenv("NEO4J_USER", "neo4j")
 NEO4J_PASSWORD = os.getenv("NEO4J_PASSWORD", "")
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
-VECTOR_INDEX_NAME = os.getenv("VECTOR_INDEX_NAME", "legislacao_unesp_index")
+VECTOR_INDEX_NAME = os.getenv("VECTOR_INDEX_NAME", "legia")
 
-if not NEO4J_PASSWORD:
-    raise ValueError("NEO4J_PASSWORD environment variable is not set. Set it with: export NEO4J_PASSWORD=your_password")
+# Modo exclusivo: Neo4J + OpenRouter
+if not OPENROUTER_API_KEY or not NEO4J_PASSWORD:
+    print("⚠️  Aviso: OPENROUTER_API_KEY ou NEO4J_PASSWORD não configurados.")
+    print("   O modo Neo4J estará disponível, mas pode falhar sem essas configurações.")
+print("🚀 Modo: Neo4J + OpenRouter (exclusivo)")
 
-# Schema jurídico da UNESP (simplificado)
-SCHEMA = {
-    "node_types": ["Norma", "Artigo", "Tema", "Orgao"],
-    "relationship_types": ["HAS_ARTIGO", "REGULAMENTA", "ALTERA", "REVOGA", "APLICA_A"],
-    "patterns": [
-        ("Tema", "REGULAMENTA", "Norma"),
-        ("Norma", "HAS_ARTIGO", "Artigo"),
-        ("Norma", "ALTERA", "Norma"),
-        ("Norma", "REVOGA", "Norma")
-    ]
-}
 
-driver = GraphDatabase.driver(NEO4J_URI, auth=(NEO4J_USER, NEO4J_PASSWORD))
+# ============================================================================
+# MODO NEO4J + OPENROUTER
+# ============================================================================
 
-async def setup_neo4j():
-    """Cria índice vetorial no Neo4j"""
-    create_vector_index(
-        driver, 
-        VECTOR_INDEX_NAME, 
-        label="Chunk", 
-        embedding_property="embedding", 
-        dimensions=1536,
-        similarity_fn="cosine"
-    )
-    print("✅ Índice vetorial criado")
+def setup_neo4j_connection():
+    """Conecta ao Neo4J"""
+    try:
+        from neo4j import GraphDatabase
+        driver = GraphDatabase.driver(NEO4J_URI, auth=(NEO4J_USER, NEO4J_PASSWORD))
+        print("✅ Conectado ao Neo4J")
+        return driver
+    except ImportError:
+        raise ImportError("neo4j não instalado. Instale com: pip install neo4j")
+    except Exception as e:
+        raise RuntimeError(f"Erro ao conectar Neo4J ({NEO4J_URI}): {e}")
 
-async def ingest_legislacao(texto_normas: List[str], metadados: List[Dict]):
-    """Ingestão: vetor DB + GraphRAG Neo4j"""
+
+def setup_openrouter_env():
+    """Configura variáveis de ambiente para OpenRouter"""
+    import os
+    # Configura a base URL do OpenRouter para o cliente OpenAI
+    # A biblioteca openai >= 1.0 usa OPENAI_BASE_URL ou base_url no construtor
+    os.environ["OPENAI_BASE_URL"] = "https://openrouter.ai/api/v1"
+    # Garante que a API Key é uma string (evita NoneType)
+    # IMPORTANTE: Deve ser definida ANTES de importar/criar o cliente OpenAI
+    os.environ["OPENAI_API_KEY"] = OPENROUTER_API_KEY or ""
+    print("✅ OpenRouter configurado - base URL:", os.environ.get("OPENAI_BASE_URL", "NÃO DEFINIDA"))
+
+
+async def setup_vector_index(driver, dimensions: int | None = None):
+    """Cria ou verifica índice vetorial no Neo4J.
     
-    # LLM e embedder com OpenRouter
+    Args:
+        driver: Driver do Neo4J
+        dimensions: Dimensões do índice. Se None, usa 1024 por padrão.
+    """
+    from neo4j_graphrag.indexes import create_vector_index
+    from neo4j import GraphDatabase
+    
+    # Se dimensões não fornecidas, verifica o índice existente
+    if dimensions is None:
+        # Verifica se o índice já existe e obtém suas dimensões
+        try:
+            with driver.session() as session:
+                # Tenta verificar o índice existente
+                result = session.run("SHOW INDEXES YIELD name, properties WHERE name = $index_name", index_name=VECTOR_INDEX_NAME)
+                index_info = result.single()
+                if index_info:
+                    print(f"ℹ️ Índice '{VECTOR_INDEX_NAME}' já existe - verificando dimensões...")
+                else:
+                    # Índice não existe, usa 1024 como padrão (dimensão dos dados existentes)
+                    dimensions = 1024
+        except Exception:
+            # Não conseguiu verificar, usa 1024
+            dimensions = 1024
+        
+        # Fallback para 1024 se ainda não definido
+        if dimensions is None:
+            dimensions = 1024
+    
+    try:
+        # Verifica se o índice já existe antes de tentar criar
+        with driver.session() as session:
+            result = session.run("SHOW INDEXES YIELD name WHERE name = $index_name", index_name=VECTOR_INDEX_NAME)
+            existing = result.single()
+        
+        if existing:
+            print(f"ℹ️ Índice '{VECTOR_INDEX_NAME}' já existe - pulando criação")
+        else:
+            # Cria o índice apenas se não existir
+            create_vector_index(
+                driver, 
+                VECTOR_INDEX_NAME, 
+                label="Chunk", 
+                embedding_property="embedding", 
+                dimensions=dimensions,
+                similarity_fn="cosine"
+            )
+            print(f"✅ Índice vetorial '{VECTOR_INDEX_NAME}' criado ({dimensions} dimensões)")
+    
+    except Exception as e:
+        print(f"ℹ️ Índice '{VECTOR_INDEX_NAME}' pode já existir: {e}")
+
+
+async def ingest_legislacao(neo4j_driver, texto_normas: List[str], metadados: List[Dict]):
+    """Ingestão de normas no Neo4J + OpenRouter"""
+    from neo4j_graphrag.llm import OpenAILLM
+    from neo4j_graphrag.embeddings import OpenAIEmbeddings
+    from neo4j_graphrag.experimental.pipeline.kg_builder import SimpleKGPipeline
+    
+    SCHEMA = {
+        "node_types": ["Norma", "Artigo", "Tema", "Orgao"],
+        "relationship_types": ["HAS_ARTIGO", "REGULAMENTA", "ALTERA", "REVOGA", "APLICA_A"],
+        "patterns": [
+            ("Tema", "REGULAMENTA", "Norma"),
+            ("Norma", "HAS_ARTIGO", "Artigo"),
+            ("Norma", "ALTERA", "Norma"),
+            ("Norma", "REVOGA", "Norma")
+        ]
+    }
+    
+    # Configura OpenRouter via variáveis de ambiente (OPENAI_API_BASE é usado pelo cliente OpenAI internamente)
+    setup_openrouter_env()
+    
     llm = OpenAILLM(
-        model_name="anthropic/claude-3.5-sonnet",
-        api_base="https://openrouter.ai/api/v1",
-        model_params={"temperature": 0.1}
+        model_name="stepfun/step-3.5-flash",
+        model_params={"temperature": 0.1},
+        api_key=OPENROUTER_API_KEY,
+        base_url="https://openrouter.ai/api/v1"
     )
     embedder = OpenAIEmbeddings(
-        model="openai/text-embedding-3-large",
-        api_base="https://openrouter.ai/api/v1"
+        model="openai/text-embedding-3-small",
+        api_key=OPENROUTER_API_KEY,
+        base_url="https://openrouter.ai/api/v1"
     )
     
     kg_builder = SimpleKGPipeline(
-        llm=llm, driver=driver, embedder=embedder, schema=SCHEMA
+        llm=llm, driver=neo4j_driver, embedder=embedder, schema=SCHEMA
     )
     
-    # 1) Extrai grafo (KG) das normas
     for i, texto in enumerate(texto_normas):
         norma_id = metadados[i]["id_norma"]
         print(f"📄 Processando norma {norma_id}")
-        
-        # Inclui metadados no texto para extração precisa
         texto_completo = f"""
         ID: {norma_id}
         Tipo: {metadados[i]['tipo']}
@@ -76,98 +154,179 @@ async def ingest_legislacao(texto_normas: List[str], metadados: List[Dict]):
         Órgão: {metadados[i]['orgao']}
         Texto: {texto}
         """
-        
         await kg_builder.run_async(text=texto_completo)
-    
-    # 2) Chunking + embeddings → armazena chunks no Neo4j com vector index
-    # (Aqui você adapta sua lógica atual de chunking)
-    for i, texto in enumerate(texto_normas):
-        chunks = chunk_text(texto, chunk_size=1000)  # Sua função atual
-        for chunk_idx, chunk_texto in enumerate(chunks):
-            chunk_id = f"{metadados[i]['id_norma']}_art_{chunk_idx}"
-            
-            # Embedding do chunk
-            embedding = embedder.embed_query(chunk_texto)
-            
-            # Armazena chunk no Neo4j (linkado ao grafo via id_norma)
-            with driver.session() as session:
-                session.run("""
-                    MERGE (c:Chunk {id: $chunk_id})
-                    SET c.texto = $texto, 
-                        c.embedding = $embedding,
-                        c.norma_id = $norma_id,
-                        c.tipo = $tipo
-                """, chunk_id=chunk_id, texto=chunk_texto, 
-                    embedding=embedding, norma_id=metadados[i]["id_norma"],
-                    tipo=metadados[i]["tipo"])
 
-def chunk_text(texto: str, chunk_size: int = 1000) -> List[str]:
-    """Chunking simples - adapte sua lógica atual"""
-    return [texto[i:i+chunk_size] for i in range(0, len(texto), chunk_size)]
 
-async def query_graphrag(pergunta: str, top_k: int = 5):
-    """Query híbrida: Grafo + Vetor"""
+async def query_neo4j_graphrag(pergunta: str, top_k: int = 5):
+    """Query no Neo4J + OpenRouter"""
+    from neo4j_graphrag.retrievers import VectorRetriever
+    from neo4j_graphrag.generation import GraphRAG
+    from neo4j_graphrag.generation.prompts import RagTemplate
+    from neo4j_graphrag.llm import OpenAILLM
+    from neo4j_graphrag.embeddings import OpenAIEmbeddings
     
-    llm = OpenAILLM(model_name="anthropic/claude-3.5-sonnet",
-                   api_base="https://openrouter.ai/api/v1")
-    embedder = OpenAIEmbeddings(api_base="https://openrouter.ai/api/v1")
+    # Configura OpenRouter via variáveis de ambiente (OPENAI_API_BASE é usado pelo cliente OpenAI internamente)
+    setup_openrouter_env()
     
+    llm = OpenAILLM(
+        model_name="google/gemma-4-31b-it",
+        api_key=OPENROUTER_API_KEY,
+        base_url="https://openrouter.ai/api/v1"
+    )
+    embedder = OpenAIEmbeddings(
+        model="openai/text-embedding-3-small",
+        api_key=OPENROUTER_API_KEY,
+        base_url="https://openrouter.ai/api/v1"
+    )
+    
+    
+    # Usa template padrão do GraphRAG (não customiza para evitar erro 'question')
+    driver = setup_neo4j_connection()
     retriever = VectorRetriever(driver, VECTOR_INDEX_NAME, embedder)
     rag = GraphRAG(retriever=retriever, llm=llm)
     
-    response = rag.search(pergunta, retriever_config={"top_k": top_k})
-    return response.answer
+    # Busca com return_context=True para obter contexto e examples
+    result = rag.search(query_text=pergunta, retriever_config={"top_k": top_k}, return_context=True)
+    
+    # Monta resposta completa com Context e Examples
+    resposta_completa = result.answer
+    
+    # Adiciona contexto se disponível (usa retriever_result quando return_context=True)
+    # Note: retriever_result é um iterable onde cada item é um tuple (node, distance, score)
+    if hasattr(result, 'retriever_result') and result.retriever_result:
+        resposta_completa += "\n\n📋 **Contexto recuperado:**\n"
+        try:
+            for i, r_item in enumerate(result.retriever_result, 1):
+                # Cada item é um tuple (node, distance, score) ou objeto similar
+                # Tenta extrair o node
+                node = None
+                
+                # Tenta como objeto com atributo .node
+                if hasattr(r_item, 'node'):
+                    node = r_item.node
+                # Tenta como tuple (node, distance, score)
+                elif isinstance(r_item, (tuple, list)) and len(r_item) > 0:
+                    node = r_item[0]
+                
+                # Extrai o texto do chunk do node
+                texto = None
+                if node:
+                    # Tenta acessar propriedades do node
+                    for attr in ['text', 'content', 'body', 'chunk', 'full_text', 'embedding']:
+                        try:
+                            val = getattr(node, attr, None)
+                            if val and str(val).strip():
+                                texto = str(val).strip()
+                                break
+                        except Exception:
+                            continue
+                    
+                    # Se ainda não conseguiu, tenta acessar como dict
+                    if not texto or not texto.strip():
+                        try:
+                            if hasattr(node, 'keys'):
+                                for key in node.keys():
+                                    val = str(node[key])
+                                    if val and val.strip() and len(val.strip()) > 10:
+                                        texto = val.strip()
+                                        break
+                        except Exception:
+                            pass
+                    
+                    # Último fallback: tenta converter o node para string
+                    if not texto or not texto.strip():
+                        texto = str(node)
+                
+                # Limita o tamanho do texto para não sobrecarregar a resposta
+                if texto and len(texto) > 2000:
+                    texto = texto[:2000] + "..."
+                
+                if texto:
+                    resposta_completa += f"\n{i}. {texto}"
+                else:
+                    resposta_completa += f"\n{i}. [Não foi possível extrair texto do chunk]"
+        except Exception as e:
+            resposta_completa += f"\n\n⚠️ [DEBUG] Erro ao processar retriever_result: {e}"
+    
+    # Adiciona debug info para troubleshooting
+    if not hasattr(result, 'retriever_result') or not result.retriever_result:
+        resposta_completa += "\n\n⚠️ [DEBUG] Contexto não disponível no resultado."
+    
+    return resposta_completa
 
-async def load_legislacao_unesp() -> tuple[List[str], List[Dict]]:
-    """Carrega normas da UNESP do seu sistema atual"""
-    
-    # OPÇÃO 1: Se você tem JSON/CSV exportado do vetor DB
-    import pandas as pd
-    
-    # Exemplo: arquivo exportado do seu vetor DB
-    df = pd.read_json("legislacao_unesp_export.json")  # ou CSV
-    normas = df["texto_completo"].tolist()
-    metadados = df[["id_norma", "tipo", "data", "orgao"]].to_dict("records")
-    
-    # OPÇÃO 2: Direto do seu vetor DB (exemplo Qdrant/PGVector)
-    # from qdrant_client import QdrantClient
-    # qdrant = QdrantClient(host="localhost", port=6333)
-    # points = qdrant.scroll(collection_name="legislacao_unesp", limit=1000)
-    # normas = [p.payload["texto"] for p in points[0]]
-    # metadados = [p.payload for p in points[0]]
-    
-    # OPÇÃO 3: De diretório com PDFs/DOCs da UNESP
-    # from pathlib import Path
-    # normas = []
-    # metadados = []
-    # for pdf in Path("normas_unesp/").glob("*.pdf"):
-    #     texto = extract_pdf(pdf)  # sua função atual
-    #     normas.append(texto)
-    #     metadados.append({"id_norma": pdf.stem, "tipo": "pdf"})
-    
-    # OPÇÃO 4: De Postgres (seu vetor DB)
-    # import psycopg2
-    # conn = psycopg2.connect(...)
-    # cur = conn.cursor()
-    # cur.execute("SELECT texto, id_norma, tipo FROM legislacao")
-    # rows = cur.fetchall()
-    # normas = [row[0] for row in rows]
-    # metadados = [{"id_norma": row[1], "tipo": row[2]} for row in rows]
-    
-    return normas, metadados
 
-async def main():
-    await setup_neo4j()
+# ============================================================================
+# INTERFACE GRADIO
+# ============================================================================
+
+def search(query: str, top_k: int = 5):
+    """
+    Função principal de busca Neo4J + OpenRouter.
+    Realiza busca vetorial no Neo4J e gera resposta com LLM.
+    """
+    if not query or not query.strip():
+        return "⚠️ Por favor, digite uma consulta."
     
-    normas, metadados = await load_legislacao_unesp()
-    print(f"📊 Carregando {len(normas)} normas da UNESP")
+    try:
+        result = asyncio.run(query_neo4j_graphrag(query, top_k))
+        return f"💬 Resposta Neo4J + OpenRouter:\n{result}"
+    except Exception as e:
+        return f"⚠️ Erro na busca Neo4J:\n{e}\n\nVerifique:\n- Neo4J rodando em {NEO4J_URI}\n- OPENROUTER_API_KEY configurada"
+
+
+def main():
+    """Executa a aplicação Gradio"""
+    print("\n" + "=" * 60)
+    print("🚀 LEGIA GRAPHRAG - Modo: Neo4J + OpenRouter")
+    print("=" * 60)
+    print("⚠️  Verifique as credenciais:\n")
     
-    await ingest_legislacao(normas, metadados)
+    with gr.Blocks(title="Legia GraphRAG - Busca Inteligente") as demo:
+        gr.Markdown("# 🔍 Legia GraphRAG - Busca Inteligente")
+        gr.Markdown("🔗 **Modo: Neo4J + OpenRouter (exclusivo)**\n\n⚠️ Configure as variáveis de ambiente:\n- `NEO4J_URI` (ex: `neo4j://localhost:7687`)\n- `NEO4J_PASSWORD`\n- `OPENROUTER_API_KEY`")
+        
+        with gr.Row():
+            with gr.Column(scale=2):
+                search_input = gr.Textbox(
+                    label="Consulta",
+                    placeholder="Digite sua busca aqui... (ex: pos-graduacao, pesquisa, extensao)",
+                    lines=3
+                )
+                search_button = gr.Button("🔍 Buscar", variant="primary")
+            
+            with gr.Column(scale=1):
+                top_k_input = gr.Slider(
+                    minimum=1,
+                    maximum=10,
+                    value=3,
+                    step=1,
+                    label="Número de resultados"
+                )
+        
+        output = gr.Textbox(label="Resultados", lines=25)
+        
+        search_input.submit(fn=search, inputs=[search_input, top_k_input], outputs=output)
+        search_button.click(fn=search, inputs=[search_input, top_k_input], outputs=output)
+        
+        # Exemplos
+        gr.Markdown("### 💡 Exemplos de buscas:")
+        examples = gr.Examples(inputs=[search_input, top_k_input], examples=[["pos-graduacao", 3], ["extensao", 3], ["pesquisa", 3], ["especializacao", 3], ["curso", 3]])
     
-    resposta = await query_graphrag("Normas sobre estágio UNESP")
+    demo.queue().launch(share=True)
+
+
+async def main_neo4j():
+    """Main para modo Neo4J (async)"""
+    driver = setup_neo4j_connection()
+    await setup_vector_index(driver)
+    
+    # Ingestão
+    # await ingest_legislacao(driver, normas, metadados)
+    
+    # Query
+    resposta = await query_neo4j_graphrag("Normas sobre estágio UNESP")
     print("💬", resposta)
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
-
+    main()

@@ -1,12 +1,6 @@
-# Neo4j dependencies
-neo4j>=6.0
-neo4j-graphrag>=1.0.0
-
-# OpenAI SDK (used by neo4j-graphrag's OpenAIEmbeddings/OpenAILLM)
-openai>=2.0
-
-# Data processing
-pandas>=2.0
-
-# UI
+neo4j>=5.0
+python-dotenv>=0.20
+numpy>=1.24
 gradio>=4.0
+openrouter-python>=0.1
+neo4j-graphrag>=0.2
