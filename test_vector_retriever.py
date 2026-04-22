@@ -2,6 +2,7 @@
 
 import os
 import asyncio
+from typing import Any
 from legia_graphrag import setup_neo4j_connection, setup_openrouter_env
 from neo4j_graphrag.retrievers import VectorRetriever
 from neo4j_graphrag.embeddings import OpenAIEmbeddings
@@ -30,11 +31,15 @@ print()
 
 for i, r in enumerate(result):
     print(f'Result {i}:')
-    print(f'  Node: {r.node}')
-    if hasattr(r, 'distance'):
-        print(f'  Distance: {r.distance}')
-    if hasattr(r, 'score'):
-        print(f'  Score: {r.score}')
+    # Use getattr to avoid Pylance type inference issues with tuple[str, Any]
+    node = getattr(r, 'node', None)
+    print(f'  Node: {node}')
+    distance = getattr(r, 'distance', None)
+    if distance is not None:
+        print(f'  Distance: {distance}')
+    score = getattr(r, 'score', None)
+    if score is not None:
+        print(f'  Score: {score}')
     print()
 
 # Fecha a conexão

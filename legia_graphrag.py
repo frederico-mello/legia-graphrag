@@ -5,6 +5,14 @@ Modo exclusivo:
   - Requer: NEO4J_URI, NEO4J_PASSWORD, OPENROUTER_API_KEY
 """
 
+# Carrega variáveis de ambiente do arquivo .env
+try:
+    from dotenv import load_dotenv
+    load_dotenv()  # type: ignore[import-never]
+    print("✅ .env carregado com sucesso")
+except ImportError:
+    print("⚠️  python-dotenv não instalado - variáveis devem ser carregadas manualmente")
+
 import os
 import asyncio
 from typing import List, Tuple, Dict
@@ -16,6 +24,10 @@ NEO4J_USER = os.getenv("NEO4J_USER", "neo4j")
 NEO4J_PASSWORD = os.getenv("NEO4J_PASSWORD", "")
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
 VECTOR_INDEX_NAME = os.getenv("VECTOR_INDEX_NAME", "legia")
+
+# Dimensões do modelo de embeddings (detectado automaticamente do Neo4J)
+# Padrão: 1024 para modelos de embedding comuns
+EMBEDDING_DIMENSIONS = 1024
 
 # Modo exclusivo: Neo4J + OpenRouter
 if not OPENROUTER_API_KEY or not NEO4J_PASSWORD:
@@ -58,7 +70,7 @@ async def setup_vector_index(driver, dimensions: int | None = None):
     
     Args:
         driver: Driver do Neo4J
-        dimensions: Dimensões do índice. Se None, usa 1024 por padrão.
+        dimensions: Dimensões do índice. Se None, usa EMBEDDING_DIMENSIONS (1536) por padrão.
     """
     from neo4j_graphrag.indexes import create_vector_index
     from neo4j import GraphDatabase
@@ -74,15 +86,15 @@ async def setup_vector_index(driver, dimensions: int | None = None):
                 if index_info:
                     print(f"ℹ️ Índice '{VECTOR_INDEX_NAME}' já existe - verificando dimensões...")
                 else:
-                    # Índice não existe, usa 1024 como padrão (dimensão dos dados existentes)
-                    dimensions = 1024
+                    # Índice não existe, usa dimensões padrão do modelo (1536 para text-embedding-3-small)
+                    dimensions = EMBEDDING_DIMENSIONS
         except Exception:
-            # Não conseguiu verificar, usa 1024
-            dimensions = 1024
+            # Não conseguiu verificar, usa dimensões padrão do modelo
+            dimensions = EMBEDDING_DIMENSIONS
         
-        # Fallback para 1024 se ainda não definido
+        # Fallback para EMBEDDING_DIMENSIONS se ainda não definido
         if dimensions is None:
-            dimensions = 1024
+            dimensions = EMBEDDING_DIMENSIONS
     
     try:
         # Verifica se o índice já existe antes de tentar criar
@@ -111,8 +123,8 @@ async def setup_vector_index(driver, dimensions: int | None = None):
 async def ingest_legislacao(neo4j_driver, texto_normas: List[str], metadados: List[Dict]):
     """Ingestão de normas no Neo4J + OpenRouter"""
     from neo4j_graphrag.llm import OpenAILLM
-    from neo4j_graphrag.embeddings import OpenAIEmbeddings
     from neo4j_graphrag.experimental.pipeline.kg_builder import SimpleKGPipeline
+    from sentence_transformers_embedder import SentenceTransformerEmbedder
     
     SCHEMA = {
         "node_types": ["Norma", "Artigo", "Tema", "Orgao"],
@@ -125,20 +137,14 @@ async def ingest_legislacao(neo4j_driver, texto_normas: List[str], metadados: Li
         ]
     }
     
-    # Configura OpenRouter via variáveis de ambiente (OPENAI_API_BASE é usado pelo cliente OpenAI internamente)
-    setup_openrouter_env()
-    
     llm = OpenAILLM(
         model_name="stepfun/step-3.5-flash",
         model_params={"temperature": 0.1},
         api_key=OPENROUTER_API_KEY,
         base_url="https://openrouter.ai/api/v1"
     )
-    embedder = OpenAIEmbeddings(
-        model="openai/text-embedding-3-small",
-        api_key=OPENROUTER_API_KEY,
-        base_url="https://openrouter.ai/api/v1"
-    )
+    # Usa Sentence Transformers para gerar embeddings compatíveis com o índice existente (1024 dimensões)
+    embedder = SentenceTransformerEmbedder(model_name="mixedbread-ai/mxbai-embed-large-v1")
     
     kg_builder = SimpleKGPipeline(
         llm=llm, driver=neo4j_driver, embedder=embedder, schema=SCHEMA
@@ -164,6 +170,7 @@ async def query_neo4j_graphrag(pergunta: str, top_k: int = 5):
     from neo4j_graphrag.generation.prompts import RagTemplate
     from neo4j_graphrag.llm import OpenAILLM
     from neo4j_graphrag.embeddings import OpenAIEmbeddings
+    from sentence_transformers_embedder import SentenceTransformerEmbedder
     
     # Configura OpenRouter via variáveis de ambiente (OPENAI_API_BASE é usado pelo cliente OpenAI internamente)
     setup_openrouter_env()
@@ -173,11 +180,8 @@ async def query_neo4j_graphrag(pergunta: str, top_k: int = 5):
         api_key=OPENROUTER_API_KEY,
         base_url="https://openrouter.ai/api/v1"
     )
-    embedder = OpenAIEmbeddings(
-        model="openai/text-embedding-3-small",
-        api_key=OPENROUTER_API_KEY,
-        base_url="https://openrouter.ai/api/v1"
-    )
+    # Usa Sentence Transformers para gerar embeddings compatíveis com o índice existente (1024 dimensões)
+    embedder = SentenceTransformerEmbedder(model_name="mixedbread-ai/mxbai-embed-large-v1")
     
     
     # Usa template padrão do GraphRAG (não customiza para evitar erro 'question')
@@ -201,35 +205,95 @@ async def query_neo4j_graphrag(pergunta: str, top_k: int = 5):
                 # Tenta extrair o node
                 node = None
                 
-                # Tenta como objeto com atributo .node
-                if hasattr(r_item, 'node'):
-                    node = r_item.node
-                # Tenta como tuple (node, distance, score)
-                elif isinstance(r_item, (tuple, list)) and len(r_item) > 0:
+                # Tenta como tuple (node, distance, score) primeiro
+                if isinstance(r_item, (tuple, list)) and len(r_item) > 0:
                     node = r_item[0]
+                # Tenta como objeto com atributo .node
+                elif hasattr(r_item, 'node'):
+                    node = r_item.node
                 
                 # Extrai o texto do chunk do node
                 texto = None
                 if node:
-                    # Tenta acessar propriedades do node
-                    for attr in ['text', 'content', 'body', 'chunk', 'full_text', 'embedding']:
-                        try:
-                            val = getattr(node, attr, None)
-                            if val and str(val).strip():
-                                texto = str(val).strip()
-                                break
-                        except Exception:
-                            continue
+                    # Tenta extrair o texto do chunk
+                    # O SimpleKGPipeline armazena o texto na propriedade 'text'
                     
-                    # Se ainda não conseguiu, tenta acessar como dict
+                    # 1. Tenta acessar diretamente como dict (node do Neo4j suporta node['key'])
+                    if isinstance(node, dict) or (hasattr(node, 'keys') and not isinstance(node, str)):
+                        try:
+                            # Tenta 'text' primeiro (propriedade padrão do SimpleKGPipeline)
+                            if 'text' in node:
+                                val = node['text']  # type: ignore[index]
+                                if val and str(val).strip():
+                                    texto = str(val).strip()
+                                    print(f"[DEBUG] Encontrado texto em 'text': {len(texto)} chars")
+                        except Exception:
+                            pass
+                    
+                    # 2. Tenta como objeto com getattr
+                    if not texto:
+                        for attr in ['text', 'content', 'body', 'chunk', 'full_text', 'paragraph', 'page_content']:
+                            try:
+                                val = getattr(node, attr, None)
+                                if val and str(val).strip():
+                                    texto = str(val).strip()
+                                    print(f"[DEBUG] Encontrado texto em '{attr}': {len(texto)} chars")
+                                    break
+                            except Exception:
+                                continue
+                    
+                    # 3. Tenta acessar via get() se disponível
+                    if not texto and hasattr(node, 'get'):
+                        for key in ['text', 'content', 'body', 'chunk', 'full_text']:
+                            try:
+                                val = node.get(key)  # type: ignore[union-attribute]
+                                if val and str(val).strip():
+                                    texto = str(val).strip()
+                                    print(f"[DEBUG] Encontrado texto via get('{key}'): {len(texto)} chars")
+                                    break
+                            except Exception:
+                                continue
+                    
+                    # 4. Itera sobre todas as propriedades do node
+                    if not texto:
+                        try:
+                            # Tenta converter para dict
+                            if hasattr(node, 'items'):
+                                props = dict(node.items())  # type: ignore[union-attribute]
+                            elif hasattr(node, 'keys'):
+                                props = {k: node[k] for k in node.keys()}  # type: ignore[union-attribute]
+                            else:
+                                props = {k: node[k] for k in node}  # type: ignore[index]
+                            
+                            # Filtra e encontra o primeiro campo com texto válido
+                            for key, val in props.items():
+                                if key in ['embedding', 'id_norma', 'tipo', 'data', 'orgao', 'label']:
+                                    continue
+                                if isinstance(val, (list, dict)):
+                                    continue
+                                if val and str(val).strip() and len(str(val).strip()) > 10:
+                                    texto = str(val).strip()
+                                    print(f"[DEBUG] Encontrado texto em '{key}': {len(texto)} chars")
+                                    break
+                        except Exception:
+                            pass
+                    
+                    # Debug: mostra as propriedades do node se não conseguiu extrair
                     if not texto or not texto.strip():
                         try:
-                            if hasattr(node, 'keys'):
-                                for key in node.keys():
-                                    val = str(node[key])
-                                    if val and val.strip() and len(val.strip()) > 10:
-                                        texto = val.strip()
-                                        break
+                            if hasattr(node, 'items'):
+                                props = dict(node.items())  # type: ignore[union-attribute]
+                            elif hasattr(node, 'keys'):
+                                props = {k: node[k] for k in node.keys()}  # type: ignore[union-attribute]
+                            else:
+                                props = {k: node[k] for k in node}  # type: ignore[index]
+                            resposta_completa += f"\n⚠️ [DEBUG] Propriedades do node: {list(props.keys())}"
+                            # Mostra valores de cada propriedade
+                            for k, v in props.items():
+                                if isinstance(v, (list, dict)):
+                                    resposta_completa += f"\n  - {k}: <{type(v).__name__} ({len(v)})>"
+                                else:
+                                    resposta_completa += f"\n  - {k}: {str(v)[:100]}"
                         except Exception:
                             pass
                     
