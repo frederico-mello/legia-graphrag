@@ -4,3 +4,4 @@ numpy>=1.24
 gradio>=4.0
 openrouter-python>=0.1
 neo4j-graphrag>=0.2
+opensearch-py>=2.0
