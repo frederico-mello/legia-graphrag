@@ -24,6 +24,10 @@ NEO4J_PASSWORD = os.getenv("NEO4J_PASSWORD", "")
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
 VECTOR_INDEX_NAME = os.getenv("VECTOR_INDEX_NAME", "legia")
 
+# Modelo de embeddings (usado tanto na ingestão quanto nas consultas)
+# Padrão: "BAAI/bge-m3" (1024 dimensões, suporta dense retrieval multi-lingual)
+EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "BAAI/bge-m3")
+
 # Dimensões do modelo de embeddings (detectado automaticamente do Neo4J)
 # Padrão: 1024 para modelos de embedding comuns
 EMBEDDING_DIMENSIONS = 1024
@@ -137,13 +141,13 @@ async def ingest_legislacao(neo4j_driver, texto_normas: List[str], metadados: Li
     }
     
     llm = OpenAILLM(
-        model_name="stepfun/step-3.5-flash",
+        model_name="qwen/qwen3.6-plus",
         model_params={"temperature": 0.1},
         api_key=OPENROUTER_API_KEY,
         base_url="https://openrouter.ai/api/v1"
     )
     # Usa Sentence Transformers para gerar embeddings compatíveis com o índice existente (1024 dimensões)
-    embedder = SentenceTransformerEmbedder(model_name="mixedbread-ai/mxbai-embed-large-v1")
+    embedder = SentenceTransformerEmbedder(model_name=EMBEDDING_MODEL)
     
     kg_builder = SimpleKGPipeline(
         llm=llm, driver=neo4j_driver, embedder=embedder, schema=SCHEMA
@@ -175,12 +179,12 @@ async def query_neo4j_graphrag(pergunta: str, top_k: int = 5):
     setup_openrouter_env()
     
     llm = OpenAILLM(
-        model_name="google/gemma-4-31b-it",
+        model_name="qwen/qwen3.6-plus",
         api_key=OPENROUTER_API_KEY,
         base_url="https://openrouter.ai/api/v1"
     )
     # Usa Sentence Transformers para gerar embeddings compatíveis com o índice existente (1024 dimensões)
-    embedder = SentenceTransformerEmbedder(model_name="mixedbread-ai/mxbai-embed-large-v1")
+    embedder = SentenceTransformerEmbedder(model_name=EMBEDDING_MODEL)
     
     
     # Usa template padrão do GraphRAG (não customiza para evitar erro 'question')
@@ -323,8 +327,7 @@ async def main_neo4j():
     driver = setup_neo4j_connection()
     await setup_vector_index(driver)
     
-    # Ingestão
-    # await ingest_legislacao(driver, normas, metadados)
+    # Ingestão: dados já migrados via migrate_opensearch_to_neo4j.py
     
     # Query
     resposta = await query_neo4j_graphrag("Normas sobre estágio UNESP")
