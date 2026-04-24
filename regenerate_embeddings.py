@@ -1,6 +1,6 @@
 """
 Script para regenerar TODOS os embeddings dos chunks existentes no Neo4J.
-Usa o novo modelo de embedding definido em EMBEDDING_MODEL.
+Usa o OpenRouter para gerar embeddings via API.
 Reprocessa todos os chunks, inclusive os que já têm embedding antigo.
 """
 
@@ -19,19 +19,23 @@ NEO4J_USER = os.getenv("NEO4J_USER", "neo4j")
 NEO4J_PASSWORD = os.getenv("NEO4J_PASSWORD", "")
 VECTOR_INDEX_NAME = os.getenv("VECTOR_INDEX_NAME", "legia")
 
-# Modelo de embeddings (mesmo definido em legia_graphrag.py)
-EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "BAAI/bge-m3")
+# Modelo de embeddings no OpenRouter (mesmo usado em legia_graphrag.py)
+OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "")
+OPENROUTER_EMBEDDING_MODEL = os.getenv(
+    "OPENROUTER_EMBEDDING_MODEL",
+    "BAAI/bge-m3"  # 1536 dimensões, modelo padrão do OpenRouter Embedder
+)
 
 print("=" * 60)
 print("🔄 REGENERANDO TODOS OS EMBEDDINGS NO NEO4J")
 print("=" * 60)
 print(f"  URI: {NEO4J_URI}")
 print(f"  Índice: {VECTOR_INDEX_NAME}")
-print(f"  Modelo: {EMBEDDING_MODEL}")
+print(f"  Modelo OpenRouter: {OPENROUTER_EMBEDDING_MODEL}")
 
-# Importa o embedder
-from sentence_transformers_embedder import SentenceTransformerEmbedder
-embedder = SentenceTransformerEmbedder(model_name=EMBEDDING_MODEL)
+# Importa o embedder do OpenRouter
+from openrouter_embedder import OpenRouterEmbedder
+embedder = OpenRouterEmbedder(model_name=OPENROUTER_EMBEDDING_MODEL)
 print(f"✅ Embedder carregado - {embedder.dimension} dimensões")
 
 # Conecta ao Neo4J
@@ -72,7 +76,7 @@ if len(chunks_data) == 0:
 
 # 3. Regenera embeddings em lotes
 print("\n🔄 Regenerando embeddings...")
-batch_size = 5  # Reduzido para evitar problemas de memória GPU
+batch_size = 20  # OpenRouter API — sem limite de memória GPU
 total_chunks = len(chunks_data)
 processed = 0
 errors = 0
@@ -108,7 +112,7 @@ for i in range(0, total_chunks, batch_size):
                 session.run(query, 
                     chunk_id=chunk['id'],
                     embedding=embeddings[j],
-                    model_name=EMBEDDING_MODEL
+                    model_name=OPENROUTER_EMBEDDING_MODEL
                 )
         
         processed += len(batch)
@@ -138,7 +142,7 @@ for i in range(0, total_chunks, batch_size):
                         session.run(query,
                             chunk_id=chunk['id'],
                             embedding=embedding,
-                            model_name=EMBEDDING_MODEL
+                            model_name=OPENROUTER_EMBEDDING_MODEL
                         )
                     processed += 1
                 except Exception as inner_e:
