@@ -61,7 +61,7 @@ def create_constraints(driver):
         for constraint in constraints:
             try:
                 session.run(constraint)
-                print(f"  ✅ Constraint criada/verificada")
+                print("  ✅ Constraint criada/verificada")
             except Exception as e:
                 print(f"  ⚠️ Constraint: {e}")
 

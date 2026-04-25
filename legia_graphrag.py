@@ -191,37 +191,62 @@ def extract_text_from_node(node):
     ignore_fields = {'embedding', 'id_norma', 'tipo', 'data', 'orgao', 'label'}
     
     # Tenta campos conhecidos em ordem de prioridade
-    for attr in text_fields:
-        try:
-            if isinstance(node, dict) or (hasattr(node, 'keys') and not isinstance(node, str)):
-                try:
-                    val = node[attr] if isinstance(node, dict) else node.get(attr)
-                    if val and str(val).strip():
-                        return str(val).strip()
-                except Exception:
-                    pass
-        except Exception:
-            continue
+    result = try_field_priority(node, text_fields)
+    if result:
+        return result
     
     # Tenta getattr para objetos
-    for attr in text_fields:
-        try:
-            val = getattr(node, attr, None)
-            if val and str(val).strip():
-                return str(val).strip()
-        except Exception:
-            continue
+    result = try_object_attr(node, text_fields)
+    if result:
+        return result
     
     # Itera sobre todas as propriedades do node
+    return try_any_property(node, ignore_fields)
+
+
+def try_field_priority(node, fields):
+    """Tenta extrair texto de campos conhecidos em ordem de prioridade."""
+    for attr in fields:
+        val = extract_single_field(node, attr)
+        if is_valid_text(val):
+            return str(val).strip()
+    return None
+
+
+def try_object_attr(node, fields):
+    """Tenta extrair texto usando getattr para objetos."""
+    for attr in fields:
+        val = getattr(node, attr, None)
+        if is_valid_text(val):
+            return str(val).strip()
+    return None
+
+
+def extract_single_field(node, attr):
+    """Extrai um único campo de um node (dict ou objeto)."""
+    try:
+        if isinstance(node, dict) or (hasattr(node, 'keys') and not isinstance(node, str)):
+            return node[attr] if isinstance(node, dict) else node.get(attr)
+    except Exception:
+        pass
+    return None
+
+
+def is_valid_text(val):
+    """Verifica se um valor é um texto válido não vazio."""
+    return val and str(val).strip() and len(str(val).strip()) > 10
+
+
+def try_any_property(node, ignore_fields):
+    """Itera sobre todas as propriedades como fallback."""
     props = get_node_properties_dict(node)
     for key, val in props.items():
         if key in ignore_fields:
             continue
         if isinstance(val, (list, dict)):
             continue
-        if val and str(val).strip() and len(str(val).strip()) > 10:
+        if is_valid_text(val):
             return str(val).strip()
-    
     return None
 
 
@@ -256,7 +281,7 @@ def _extract_node_from_item(r_item):
     """Extrai o node de um item do retriever_result."""
     if isinstance(r_item, (tuple, list)) and len(r_item) > 0:
         return r_item[0]
-    elif hasattr(r_item, 'node'):
+    elif not isinstance(r_item, (tuple, list)) and hasattr(r_item, 'node'):
         return r_item.node
     return None
 

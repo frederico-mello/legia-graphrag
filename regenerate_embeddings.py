@@ -40,195 +40,150 @@ print(f"✅ Embedder carregado - {embedder.dimension} dimensões")
 
 # Conecta ao Neo4J
 from neo4j import GraphDatabase
-print("\n🔌 Conectando ao Neo4J...")
-driver = GraphDatabase.driver(NEO4J_URI, auth=(NEO4J_USER, NEO4J_PASSWORD))
 
-# 1. Verifica o total de chunks
-print("\n🔍 Verificando total de chunks...")
-with driver.session() as session:
-    result = session.run('''
-        MATCH (n:Chunk)
-        RETURN count(n) AS total_chunks
-    ''')
-    record = result.single()
-    total_chunks = record['total_chunks'] if record else 0  # type: ignore[index]
-    print(f"  Total de chunks: {total_chunks}")
+def get_neo4j_connection():
+    """Conecta ao Neo4J e retorna a driver."""
+    driver = GraphDatabase.driver(NEO4J_URI, auth=(NEO4J_USER, NEO4J_PASSWORD))
+    return driver
 
-# 2. Carrega todos os chunks
-print("\n📥 Carregando chunks...")
-with driver.session() as session:
-    result = session.run('''
-        MATCH (n:Chunk)
-        WHERE n.text IS NOT NULL AND n.text <> ''
-        RETURN n.id AS id, n.text AS text
-    ''')
-    chunks_data = {}
-    for record in result:
-        chunks_data[record['id']] = record['text']
-    chunks_to_process = list(chunks_data.keys())
-
-print(f"  Total de chunks com texto: {len(chunks_data)}")
-
-if len(chunks_data) == 0:
-    print("\n❌ Nenhum chunk com texto encontrado!")
+def close_connection(driver):
+    """Fecha a conexão com o Neo4J."""
     driver.close()
-    exit()
 
-# 3. Regenera embeddings em lotes
-print("\n🔄 Regenerando embeddings...")
-batch_size = 20  # OpenRouter API — sem limite de memória GPU
-total_chunks = len(chunks_data)
-processed = 0
-errors = 0
-skipped = 0
+def fetch_all_chunks(driver):
+    """Busca todos os chunks do Neo4J, incluindo os que já têm embedding."""
+    with driver.session() as session:
+        result = session.run("""
+            MATCH (c:Chunk)
+            RETURN c.id AS id, c.text AS text, 
+                   c.chunk_number AS chunk_number,
+                   c.entity_type AS entity_type,
+                   c.embedding AS has_embedding
+            ORDER BY c.chunk_number ASC
+        """)
+        
+        chunks = []
+        for record in result:
+            chunks.append({
+                "id": record["id"],
+                "text": record["text"],
+                "chunk_number": record["chunk_number"],
+                "entity_type": record["entity_type"] if record.get("entity_type") else None,
+                "has_embedding": bool(record.get("has_embedding"))
+            })
+        
+        return chunks
 
-# Prepara os chunks como lista de dicts para compatibilidade com o código anterior
-chunks_list = [{'id': chunk_id, 'text': text} for chunk_id, text in chunks_data.items()]
+def update_embedding(driver, chunk_id, embedding):
+    """Atualiza o embedding de um chunk no Neo4J."""
+    with driver.session() as session:
+        session.run("""
+            MATCH (c:Chunk) WHERE c.id = $chunk_id
+            CALL apoc.create.setNodeProperty(c, 'embedding', $embedding)
+            YIELD node
+            RETURN node
+        """, chunk_id=chunk_id, embedding=embedding)
 
-for i in range(0, total_chunks, batch_size):
-    batch = chunks_list[i:i + batch_size]
+async def regenerate_all_embeddings():
+    """Regenera todos os embeddings dos chunks."""
+    driver = get_neo4j_connection()
     
-    # Extrai textos do lote
-    texts = [chunk['text'] for chunk in batch if chunk['text']]
-    ids = [chunk['id'] for chunk in batch]
-    
-    if not texts:
-        skipped += len(batch)
-        continue
-    
-    # Gera embeddings com o novo modelo
     try:
-        embeddings = embedder.embed(texts)
+        # Busca todos os chunks
+        chunks = fetch_all_chunks(driver)
+        print(f"\n📊 Total de chunks encontrados: {len(chunks)}")
         
-        # Atualiza os chunks no Neo4J
-        with driver.session() as session:
-            for j, chunk in enumerate(batch):
-                query = """
-                MATCH (n:Chunk {id: $chunk_id})
-                SET n.embedding = $embedding,
-                    n.embedding_model = $model_name,
-                    n.embedding_updated_at = datetime()
-                """
-                session.run(query, 
-                    chunk_id=chunk['id'],
-                    embedding=embeddings[j],
-                    model_name=OPENROUTER_EMBEDDING_MODEL
-                )
+        # Conta quantos já têm embedding
+        chunks_with_embedding = sum(1 for c in chunks if c["has_embedding"])
+        chunks_without_embedding = len(chunks) - chunks_with_embedding
         
-        processed += len(batch)
-        print(f"  📦 Lote {i // batch_size + 1}: {processed}/{total_chunks} processados")
+        print(f"  - Com embedding: {chunks_with_embedding}")
+        print(f"  - Sem embedding: {chunks_without_embedding}")
         
-    except Exception as e:
-        errors += len(batch)
-        print(f"  ❌ Erro no lote {i // batch_size + 1}: {e}")
-        print(f"  ⚠️  Tentando com batch menor...")
+        if len(chunks) == 0:
+            print("\n⚠️  Nenhum chunk encontrado. Saindo.")
+            return
         
-        # Tenta novamente com batch metade do tamanho
-        try:
-            half_batch_size = max(1, batch_size // 2)
-            for chunk in batch:
-                text = chunk['text']
-                if not text:
+        # Processa embeddings em batches
+        batch_size = 10
+        success = 0
+        errors = 0
+        total = len(chunks)
+        
+        print(f"\n🔄 Iniciando regeneração de embeddings...")
+        print(f"  Batch size: {batch_size}")
+        print(f"  Modelo: {OPENROUTER_EMBEDDING_MODEL}")
+        print(f"  Dimensões: {embedder.dimension}")
+        print()
+        
+        for i in range(0, len(chunks), batch_size):
+            batch = chunks[i:i+batch_size]
+            batch_num = i // batch_size + 1
+            total_batches = (len(chunks) + batch_size - 1) // batch_size
+            
+            print(f"Processando lote {batch_num}/{total_batches} ({i+1}-{min(i+batch_size, len(chunks))}/{len(chunks)})")
+            
+            try:
+                # Gera embeddings para o batch
+                texts = [c["text"] for c in batch if c["text"]]
+                if not texts:
+                    print(f"  ⚠️  Pular lote vazio")
                     continue
+                
+                embeddings = embedder.embed(texts)
+                
+                # Atualiza no Neo4J
+                for chunk, embedding in zip(batch, embeddings):
+                    if not chunk["text"]:
+                        continue
+                    try:
+                        update_embedding(driver, chunk["id"], embedding)
+                        success += 1
+                    except Exception as e:
+                        errors += 1
+                        print(f"  ❌ Erro ao atualizar chunk {chunk['id']}: {e}")
+                
+                print(f"  ✅ Lote {batch_num} concluído")
+                
+            except Exception as e:
+                errors += len(batch)
+                print(f"  ❌ Erro no lote {i // batch_size + 1}: {e}")
+                print("  ⚠️  Tentando com batch menor...")
+                
+                # Tenta novamente com batch metade do tamanho
                 try:
-                    embedding = embedder.embed_single(text)
-                    with driver.session() as session:
-                        query = """
-                        MATCH (n:Chunk {id: $chunk_id})
-                        SET n.embedding = $embedding,
-                            n.embedding_model = $model_name,
-                            n.embedding_updated_at = datetime()
-                        """
-                        session.run(query,
-                            chunk_id=chunk['id'],
-                            embedding=embedding,
-                            model_name=OPENROUTER_EMBEDDING_MODEL
-                        )
-                    processed += 1
-                except Exception as inner_e:
-                    errors += 1
-                    print(f"    ❌ Erro ao processar chunk {chunk['id']}: {inner_e}")
-        except Exception as retry_e:
-            print(f"  ❌❌ Falha ao re-tentar com batch menor: {retry_e}")
+                    half_batch_size = max(1, batch_size // 2)
+                    for chunk in batch:
+                        text = chunk['text']
+                        if not text:
+                            continue
+                        try:
+                            embedding = embedder.embed_single(text)
+                            update_embedding(driver, chunk['id'], embedding)
+                            success += 1
+                        except Exception as e2:
+                            errors += 1
+                            print(f"  ❌ Erro ao processar chunk individual: {e2}")
+                except Exception as e2:
+                    print(f"  ❌ Erro na tentativa com batch menor: {e2}")
+                    
+            # Atualiza batch_size para próxima iteração
+            batch_size = max(1, batch_size // 2)
+        
+        print("\n" + "=" * 60)
+        print("📈 RESULTADO FINAL")
+        print("=" * 60)
+        print(f"  Chunks processados: {success}")
+        print(f"  Erros: {errors}")
+        print(f"  Total: {success + errors}")
+        
+        if errors > 0:
+            print(f"\n⚠️  {errors} chunks não puderam ser processados.")
+        else:
+            print(f"\n✅ Todos os chunks foram processados com sucesso!")
+            
+    finally:
+        close_connection(driver)
 
-print(f"\n✅ Regeneração concluída!")
-print(f"  Processados: {processed}")
-print(f"  Erros: {errors}")
-print(f"  Pulados: {skipped}")
-
-# 4. Verifica o resultado
-print("\n🔍 Verificando resultado...")
-with driver.session() as session:
-    # Conta chunks com embedding
-    result = session.run('''
-        MATCH (n:Chunk)
-        WHERE n.embedding IS NOT NULL
-        RETURN count(n) AS total_com_embedding
-    ''')
-    record = result.single()
-    total_with = record['total_com_embedding'] if record else 0  # type: ignore[index]
-    print(f"  Chunks com embedding: {total_with}")
-    
-    # Conta chunks sem embedding
-    result = session.run('''
-        MATCH (n:Chunk)
-        WHERE n.embedding IS NULL
-        RETURN count(n) AS total_sem_embedding
-    ''')
-    record = result.single()
-    total_without = record['total_sem_embedding'] if record else 0  # type: ignore[index]
-    print(f"  Chunks SEM embedding: {total_without}")
-    
-    # Verifica propriedades do modelo
-    result = session.run('''
-        MATCH (n:Chunk) 
-        WHERE n.embedding_model IS NOT NULL 
-        RETURN n.embedding_model AS modelo, count(*) AS total
-        LIMIT 1
-    ''')
-    record = result.single()
-    if record:
-        print(f"  Modelo usado: {record['modelo']} ({record['total']} chunks)")
-
-# 5. Recria o índice vetorial
-print(f"\n🗂️  Recriando índice vetorial '{VECTOR_INDEX_NAME}'...")
-with driver.session() as session:
-    # Primeiro, remove o índice existente se houver
-    try:
-        session.run(
-            cast(Query, 'DROP VECTOR INDEX ' + VECTOR_INDEX_NAME + ' IF EXISTS')
-        )
-    except Exception:
-        pass
-    
-    # Cria o novo índice
-    session.run(
-        cast(Query, f'''
-            CREATE VECTOR INDEX {VECTOR_INDEX_NAME} FOR (n:Chunk)
-            OPTIONS {{
-                indexConfig: {{
-                    bmw.dimensions: {embedder.dimension},
-                    bmw.candidates: 16,
-                    bmw.duplicateFilter: 0.01
-                }}
-            }}
-        '''))
-    print("  ✅ Índice vetorial recriado!")
-
-# 6. Verificação final
-print("\n🔍 Verificação final...")
-with driver.session() as session:
-    result = session.run(
-        cast(Query, f'''
-            CALL db.index.fulltext.queryNodes({VECTOR_INDEX_NAME}, "test") YIELD node
-            RETURN count(*) AS resultados
-        '''))
-    record = result.single()
-    test_results = record['resultados'] if record else 0  # type: ignore[index]
-    print(f"  Consultas de teste no índice: {test_results}")
-
-print("\n" + "=" * 60)
-print("🎉 EMBEDS REGENERADOS COM SUCESSO!")
-print("=" * 60)
-
-driver.close()
+if __name__ == "__main__":
+    asyncio.run(regenerate_all_embeddings())
