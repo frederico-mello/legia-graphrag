@@ -48,21 +48,45 @@ def extract_entities(query: str) -> List[str]:
     # Normaliza removendo acentos para matching de temas
     query_normalized = unicodedata.normalize('NFKD', query_lower).encode('ASCII', 'ignore').decode('utf-8')
     
-    # Padrão para artigos: "artigo X", "art. X", "parágrafo X", "par. X"
-    article_pattern = r'(?:artigo|art\.?|parágrafo|par\.?|inciso|alínea)\s*(?:\s*[.,]?\s*)?(?:\s*(\d+)[^\d\s,]{0,10})?'
-    for match in re.finditer(article_pattern, query_lower):
+    # Padrão para artigos: artigo X, art. X, parágrafo X, par. X, alínea a, inciso I, § X
+    # Suporta: artigo 12, art. 12, parágrafo 3, par. 3, alínea a, inciso I, § 3
+    # Também suporta plurais: artigos 10, parágrafos 3, etc.
+    # Pattern 1: singular/plural com número direto - 'artigo 12', 'artigos 10', 'art. 12'
+    article_pattern1 = r'\b(?:artigo|art\.?|par[àa]grafo|par\.?|alínea|alinea|inciso|§)[s]?\s*(\d+|[a-df-z]|[ivxlcdm]+)\b'
+    for match in re.finditer(article_pattern1, query_lower):
         if match.group(1):
             entities.append(f"artigo:{match.group(1)}")
-    
-    # Padrão para números de normas: "norma X", "decreto X", "portaria X"
-    norm_pattern = r'(?:norma|decreto|portaria|resolu[cç]ao|instru[cç]ao|lei|deliberaca[o]|resolvi)[\s,:\-]+(\d{4,8})[\s,:\-]*(?:/\s*(\d{4}))?'
+
+    # Padrão para números de normas: Lei X.Y/Z, Lei nº X.Y/Z, Decreto n. X.Y/Z
+    # Suporta formatos comuns do direito brasileiro:
+    # - Lei X.Y/Z
+    # - Lei nº X.Y/Z
+    # - Lei n. X.Y/Z
+    # - Decreto nº X.Y/Z
+
+    # Pattern principal para Lei nº X.Y/Z e similares
+    norm_pattern = r'(?:lei|decreto|portaria|resolu[cç]ao|instru[cç]ao|deliberaca[o])\s+(?:n[\u00ba\u00b0]\.?\s+)?([\d]+\.[\d]+(?:\.[\d]+)?(?:/[\d]+)?)'
     for match in re.finditer(norm_pattern, query_lower):
-        base = match.group(1)
-        year = match.group(2)
-        if year:
-            entities.append(f"norma:{base}/{year}")
-        else:
-            entities.append(f"norma:{base}")
+        if match.group(1):
+            # Parse 10.261/1968 or 10.261
+            parts = match.group(1).split('/')
+            if len(parts) == 2:
+                entities.append(f"norma:{parts[0]}/{parts[1]}")
+            else:
+                entities.append(f"norma:{parts[0]}")
+
+    # Pattern alternativo para Portaria XYZ/2024
+    alt_norm_pattern = r'(?:portaria|resolu[cç]ao|instru[cç]ao)\s+([A-Z]{2,4}/[\d]{4})'
+    for match in re.finditer(alt_norm_pattern, query_lower):
+        if match.group(1):
+            entities.append(f"norma:{match.group(1)}")
+
+    # Pattern para Resolução X (número simples) ou Resolução nº X
+    # Inclui 'resolução', 'resolucao', 'resoluçao', 'resolucão'
+    resolvi_pattern = r'\b(?:resolu[ção]ao|resolucao|resolução|resolucão)\s+(?:n[\u00ba\u00b0]\.?\s+|número\s+)?(\d+)\b'
+    for match in re.finditer(resolvi_pattern, query_lower):
+        if match.group(1):
+            entities.append(f"norma:{match.group(1)}")
     
     # Padrão para temas comuns
     common_themes = [
