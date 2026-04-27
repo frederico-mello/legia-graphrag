@@ -15,6 +15,8 @@ import os
 import gc
 from dotenv import load_dotenv
 from neo4j import GraphDatabase
+from constants import RELATION_WEIGHTS
+from sklearn.feature_extraction.text import TfidfVectorizer
 
 logging.basicConfig(
     level=logging.INFO,
@@ -24,6 +26,234 @@ logger = logging.getLogger(__name__)
 
 # Carrega variáveis de ambiente
 load_dotenv()
+
+# =============================================================================
+# Padrões Regex para extrair referências a outras normas
+# =============================================================================
+
+# Padrão para identificar tipos de norma (Lei, Decreto, Resolução, etc.)
+NORMA_TYPES = r'(?:Lei|Decreto|Resolução|Portaria|Deliberação|Instrução Normativa)'
+
+# Padrão para número de norma: X.Y/Z ou X.Y ou X/Y
+NORMA_NUMBER = r'(\d+(?:\.\d+)?(?:\/\d+)?)'
+
+# Padrões para ALTERA
+ALTERA_PATTERNS = [
+    # "altera a Lei 10.261/1968"
+    re.compile(r'altera\s+(?:a\s+)?(?:Lei|Decreto|Resolução|Portaria|Deliberação|Instrução Normativa)\s*' + NORMA_NUMBER, re.IGNORECASE),
+    # "altera o Decreto X.Y/Z"
+    re.compile(r'altera\s+(?:o\s+)?(?:Lei|Decreto|Resolução|Portaria|Deliberação|Instrução Normativa)\s*' + NORMA_NUMBER, re.IGNORECASE),
+    # "fica alterada a Lei..."
+    re.compile(r'fica(?:m)?\s*alterada?\s+(?:a\s+)?(?:Lei|Decreto|Resolução|Portaria|Deliberação|Instrução Normativa)\s*' + NORMA_NUMBER, re.IGNORECASE),
+    # "são alteradas as disposições da Lei..."
+    re.compile(r'são\s*alteradas\s+(?:as\s+)?(?:disposições\s+)?(?:da\s+)?(?:Lei|Decreto|Resolução|Portaria|Deliberação|Instrução Normativa)\s*' + NORMA_NUMBER, re.IGNORECASE),
+]
+
+# Padrões para REVOGA
+REVOGA_PATTERNS = [
+    # "revoga a Lei 10.261/1968"
+    re.compile(r'revoga\s+(?:a\s+)?(?:Lei|Decreto|Resolução|Portaria|Deliberação|Instrução Normativa)\s*' + NORMA_NUMBER, re.IGNORECASE),
+    # "revoga o Decreto X.Y/Z"
+    re.compile(r'revoga\s+(?:o\s+)?(?:Lei|Decreto|Resolução|Portaria|Deliberação|Instrução Normativa)\s*' + NORMA_NUMBER, re.IGNORECASE),
+    # "revogada pela Lei..."
+    re.compile(r'revogad[oa]\s+(?:pela\s+)?(?:Lei|Decreto|Resolução|Portaria|Deliberação|Instrução Normativa)\s*' + NORMA_NUMBER, re.IGNORECASE),
+    # "ficam revogadas as disposições..."
+    re.compile(r'ficam\s*revogadas?\s+(?:as\s+)?(?:disposições\s+)?(?:da\s+)?(?:Lei|Decreto|Resolução|Portaria|Deliberação|Instrução Normativa)\s*' + NORMA_NUMBER, re.IGNORECASE),
+    # "revogam-se as disposições..."
+    re.compile(r'revogam[_-]?se\s+(?:as\s+)?(?:disposições\s+)?(?:da\s+)?(?:Lei|Decreto|Resolução|Portaria|Deliberação|Instrução Normativa)\s*' + NORMA_NUMBER, re.IGNORECASE),
+]
+
+# Padrões para SUPERSEEDS (substituição tácita)
+# Mais complexo - geralmente inferido quando uma norma posterior trata do mesmo assunto
+SUPERSEEDS_PATTERNS = [
+    # "substitui a Lei..."
+    re.compile(r'substitui\s+(?:a\s+)?(?:Lei|Decreto|Resolução|Portaria|Deliberação|Instrução Normativa)\s*' + NORMA_NUMBER, re.IGNORECASE),
+    # "substituída pela Lei..."
+    re.compile(r'substitu[íi]da?\s+(?:pela\s+)?(?:Lei|Decreto|Resolução|Portaria|Deliberação|Instrução Normativa)\s*' + NORMA_NUMBER, re.IGNORECASE),
+    # "dispõe sobre..." (pode indicar substituição implícita)
+    re.compile(r'dispõe\s+sobre\s+(?:a\s+)?(?:Lei|Decreto|Resolução|Portaria|Deliberação|Instrução Normativa)\s*' + NORMA_NUMBER, re.IGNORECASE),
+]
+
+
+def extract_norma_references(text: str) -> dict:
+    """
+    Extrai referências a outras normas do texto.
+    
+    Args:
+        text: Texto para analisar
+        
+    Returns:
+        Dict com listas de IDs de normas para cada tipo de relacionamento:
+        {
+            'altera': ['10.261/1968', '12.345/2020'],
+            'revoga': ['9.111/2015'],
+            'superseeds': []
+        }
+    """
+    if not text:
+        return {'altera': [], 'revoga': [], 'superseeds': []}
+    
+    text_lower = text.lower()
+    references = {
+        'altera': set(),
+        'revoga': set(),
+        'superseeds': set()
+    }
+    
+    # Extrai referências ALTERA
+    for pattern in ALTERA_PATTERNS:
+        for match in pattern.finditer(text):
+            norma_id = match.group(1)
+            if norma_id:
+                references['altera'].add(norma_id)
+    
+    # Extrai referências REVOGA
+    for pattern in REVOGA_PATTERNS:
+        for match in pattern.finditer(text):
+            norma_id = match.group(1)
+            if norma_id:
+                references['revoga'].add(norma_id)
+    
+    # Extrai referências SUPERSEEDS
+    for pattern in SUPERSEEDS_PATTERNS:
+        for match in pattern.finditer(text):
+            norma_id = match.group(1)
+            if norma_id:
+                references['superseeds'].add(norma_id)
+    
+    return {
+        'altera': list(references['altera']),
+        'revoga': list(references['revoga']),
+        'superseeds': list(references['superseeds'])
+    }
+
+
+def create_norma_norma_relationships(driver):
+    """
+    Cria relacionamentos ALTERA, REVOGA e SUPERSEEDS entre normas.
+    
+    Percorre todos os nós Norma e Chunk, extrai referências a outras normas
+    do texto/ementa e cria os relacionamentos apropriados.
+    """
+    print("\n🔗 Criando relacionamentos Norma-Norma (ALTERA, REVOGA, SUPERSEEDS)...")
+    
+    stats = {
+        'altera': 0,
+        'revoga': 0,
+        'superseeds': 0,
+        'altera_refs_found': 0,
+        'revoga_refs_found': 0,
+        'superseeds_refs_found': 0,
+    }
+    
+    batch_size = 50
+    offset = 0
+    
+    with driver.session() as session:
+        while True:
+            # Busca normas com seus textos em batch
+            query = """
+            MATCH (n:Norma)
+            WHERE n.id IS NOT NULL
+            RETURN n.id AS norma_id, n.titulo AS titulo, n.data AS data
+            SKIP $offset
+            LIMIT $batch_size
+            """
+            
+            result = session.run(query, offset=offset, batch_size=batch_size)
+            records = list(result)
+            
+            if not records:
+                break
+            
+            for record in records:
+                norma_id = record['norma_id']
+                
+                # Busca o texto completo da norma para análise
+                text_query = """
+                MATCH (n:Norma {id: $norma_id})
+                OPTIONAL MATCH (n)-[:GENERATES]->(c:Chunk)
+                WITH n, collect(c.text) AS chunks_texts
+                RETURN n.id AS norma_id,
+                       n.titulo AS titulo,
+                       n.data AS data,
+                       chunks_texts AS texts
+                """
+                
+                text_result = session.run(text_query, norma_id=norma_id)
+                text_record = list(text_result)
+                
+                if not text_record:
+                    continue
+                
+                text_data = text_record[0]
+                titulo = text_data.get('titulo', '') or ''
+                texts = text_data.get('texts', []) or []
+                
+                # Combina título + textos dos chunks para análise
+                full_text = titulo + ' ' + ' '.join([t for t in texts if t])
+                
+                # Extrai referências
+                refs = extract_norma_references(full_text)
+                
+                stats['altera_refs_found'] += len(refs['altera'])
+                stats['revoga_refs_found'] += len(refs['revoga'])
+                stats['superseeds_refs_found'] += len(refs['superseeds'])
+                
+                # Cria relacionamentos ALTERA
+                for ref_id in refs['altera']:
+                    try:
+                        session.run("""
+                            MATCH (n1:Norma {id: $norma_id})
+                            MERGE (n2:Norma {id: $ref_id})
+                            MERGE (n1)-[r:ALTERA]->(n2)
+                            SET r.weight = $weight
+                        """, norma_id=norma_id, ref_id=ref_id, weight=RELATION_WEIGHTS['ALTERA'])
+                        stats['altera'] += 1
+                    except Exception as e:
+                        logger.debug(f"Erro ao criar ALTERA: {e}")
+                
+                # Cria relacionamentos REVOGA
+                for ref_id in refs['revoga']:
+                    try:
+                        session.run("""
+                            MATCH (n1:Norma {id: $norma_id})
+                            MERGE (n2:Norma {id: $ref_id})
+                            MERGE (n1)-[r:REVOGA]->(n2)
+                            SET r.weight = $weight
+                        """, norma_id=norma_id, ref_id=ref_id, weight=RELATION_WEIGHTS['REVOGA'])
+                        stats['revoga'] += 1
+                    except Exception as e:
+                        logger.debug(f"Erro ao criar REVOGA: {e}")
+                
+                # Cria relacionamentos SUPERSEEDS
+                for ref_id in refs['superseeds']:
+                    try:
+                        session.run("""
+                            MATCH (n1:Norma {id: $norma_id})
+                            MERGE (n2:Norma {id: $ref_id})
+                            MERGE (n1)-[r:SUPERSEEDS]->(n2)
+                            SET r.weight = $weight
+                        """, norma_id=norma_id, ref_id=ref_id, weight=RELATION_WEIGHTS['SUPERSEEDS'])
+                        stats['superseeds'] += 1
+                    except Exception as e:
+                        logger.debug(f"Erro ao criar SUPERSEEDS: {e}")
+            
+            offset += batch_size
+            
+            if offset % 200 == 0:
+                print(f"  ⏳ Processadas {offset} normas...")
+    
+    print(f"\n  📊 Estatísticas de referências encontradas:")
+    print(f"     - ALTERA: {stats['altera_refs_found']} referências")
+    print(f"     - REVOGA: {stats['revoga_refs_found']} referências")
+    print(f"     - SUPERSEEDS: {stats['superseeds_refs_found']} referências")
+    print(f"\n  ✅ Relacionamentos criados:")
+    print(f"     - ALTERA: {stats['altera']}")
+    print(f"     - REVOGA: {stats['revoga']}")
+    print(f"     - SUPERSEEDS: {stats['superseeds']}")
+    
+    return stats
 
 
 def create_constraints(driver):
@@ -46,6 +276,28 @@ def create_constraints(driver):
                 logger.debug(f"Erro ao criar constraint: {e}")
     
     print("  ✅ Constraints criadas")
+
+
+def create_keyword_indexes(driver):
+    """Cria índices para o label Keyword."""
+    print("\n📇 Criando índices para Keyword...")
+    
+    indexes = [
+        # Índice B-tree para Keyword.termo
+        "CREATE INDEX keyword_termo IF NOT EXISTS FOR (k:Keyword) ON (k.termo)",
+        # Índice full-text para Keyword.termo
+        "CREATE FULLTEXT INDEX keyword_fulltext IF NOT EXISTS FOR (k:Keyword) ON EACH [k.termo]",
+    ]
+    
+    with driver.session() as session:
+        for index_query in indexes:
+            try:
+                session.run(index_query)
+                print(f"  ✅ Índice criado: {index_query}")
+            except Exception as e:
+                logger.debug(f"Erro ao criar índice: {e}")
+    
+    print("  ✅ Índices para Keyword criados")
 
 
 def enrich_normas(driver):
@@ -344,6 +596,117 @@ def _create_aplica_a_relationships(driver, orgaos):
         return count
 
 
+def extract_keywords_tfidf(texts: list, top_n: int = 50, min_freq: float = 0.01) -> list:
+    """
+    Extrai keywords usando TF-IDF.
+    
+    Args:
+        texts: Lista de textos para análise
+        top_n: Número máximo de keywords a retornar
+        min_freq: Frequência mínima normalizada (0.0 a 1.0)
+        
+    Returns:
+        Lista de tuples (termo, freq_normalizada)
+    """
+    if not texts:
+        return []
+    
+    # Filtra textos vazios
+    texts = [t for t in texts if t and isinstance(t, str) and len(t.strip()) > 0]
+    if not texts:
+        return []
+    
+    try:
+        # Configura TF-IDF com stop words em português
+        vectorizer = TfidfVectorizer(
+            max_features=top_n * 2,  # Pedimos mais para filtrar depois
+            stop_words='portuguese',
+            ngram_range=(1, 2),  # Unigrams e bigrams
+            min_df=2,  # Aparece em pelo menos 2 documentos
+            max_df=0.95,  # Ignora termos que aparecem em >95% dos documentos
+        )
+        
+        tfidf_matrix = vectorizer.fit_transform(texts)
+        feature_names = vectorizer.get_feature_names_out()
+        
+        # Calcula a frequência média de cada termo (normalizada)
+        term_freq = tfidf_matrix.mean(axis=0).A1
+        
+        # Cria lista de (termo, frequência)
+        keywords = list(zip(feature_names, term_freq))
+        
+        # Ordena por frequência (maior primeiro)
+        keywords.sort(key=lambda x: x[1], reverse=True)
+        
+        # Filtra por frequência mínima e limita a top_n
+        filtered = [
+            (term, round(freq, 6))
+            for term, freq in keywords
+            if freq >= min_freq
+        ][:top_n]
+        
+        return filtered
+        
+    except Exception as e:
+        logger.debug(f"Erro na extração TF-IDF: {e}")
+        return []
+
+
+def enrich_keywords(driver):
+    """
+    Cria nós Keyword a partir dos textos dos Chunks usando TF-IDF.
+    
+    Extrai as keywords mais relevantes de todos os chunks e cria
+    os nós Keyword com propriedade freq_normalizada.
+    """
+    print("\n🔑 Criando nós Keyword via TF-IDF...")
+    
+    with driver.session() as session:
+        # Busca todos os textos dos chunks
+        print("  📥 Buscando textos dos chunks...")
+        query = """
+        MATCH (c:Chunk)
+        WHERE c.text IS NOT NULL AND c.text <> ''
+        RETURN c.text AS text
+        """
+        
+        result = session.run(query)
+        texts = [record['text'] for record in result]
+        
+        if not texts:
+            print("  ⚠️ Nenhum texto encontrado nos chunks")
+            return 0
+        
+        print(f"  📊 Processando {len(texts)} chunks...")
+        
+        # Extrai keywords via TF-IDF
+        keywords = extract_keywords_tfidf(texts, top_n=100, min_freq=0.001)
+        
+        if not keywords:
+            print("  ⚠️ Nenhuma keyword extraída")
+            return 0
+        
+        print(f"  🔑 {len(keywords)} keywords extraídas")
+        
+        # Cria os nós Keyword
+        created = 0
+        for termo, freq in keywords:
+            try:
+                session.run("""
+                    MERGE (k:Keyword {termo: $termo})
+                    SET k.freq_normalizada = $freq
+                    """,
+                    termo=termo,
+                    freq=freq
+                )
+                created += 1
+            except Exception as e:
+                logger.debug(f"Erro ao criar Keyword: {e}")
+        
+        print(f"  ✅ {created} nós Keyword criados")
+        return created
+
+
 def verify_enrichment(driver):
     """Verifica o enriquecimento do grafo."""
     print("\n🔍 Verificando enriquecimento do grafo...")
@@ -355,9 +718,13 @@ def verify_enrichment(driver):
         "Artigos": "MATCH (a:Artigo) RETURN count(a) AS count",
         "Temas": "MATCH (t:Tema) RETURN count(t) AS count",
         "Órgãos": "MATCH (o:Orgao) RETURN count(o) AS count",
+        "Keywords": "MATCH (k:Keyword) RETURN count(k) AS count",
         "HAS_ARTIGO": "MATCH (:Chunk)-[:HAS_ARTIGO]->(:Artigo) RETURN count(*) AS count",
         "REGULAMENTA": "MATCH (:Norma)-[:REGULAMENTA]->(:Tema) RETURN count(*) AS count",
         "APLICA_A": "MATCH (:Norma)-[:APLICA_A]->(:Orgao) RETURN count(*) AS count",
+        "ALTERA": "MATCH (:Norma)-[:ALTERA]->(:Norma) RETURN count(*) AS count",
+        "REVOGA": "MATCH (:Norma)-[:REVOGA]->(:Norma) RETURN count(*) AS count",
+        "SUPERSEEDS": "MATCH (:Norma)-[:SUPERSEEDS]->(:Norma) RETURN count(*) AS count",
     }
     
     with driver.session() as session:
@@ -392,19 +759,28 @@ def main():
         # Passo 1: Cria constraints
         create_constraints(driver)
         
-        # Passo 2: Cria normas
+        # Passo 2: Cria índices para Keyword
+        create_keyword_indexes(driver)
+        
+        # Passo 3: Cria normas
         enrich_normas(driver)
         
-        # Passo 3: Cria artigos
+        # Passo 4: Cria artigos
         extract_articles_cypher(driver)
         
-        # Passo 4: Cria temas
+        # Passo 5: Cria temas
         enrich_themes(driver)
         
-        # Passo 5: Cria órgãos
+        # Passo 6: Cria órgãos
         enrich_orgaos(driver)
         
-        # Passo 6: Verifica resultados
+        # Passo 7: Cria keywords via TF-IDF
+        enrich_keywords(driver)
+        
+        # Passo 8: Cria relacionamentos Norma-Norma (ALTERA, REVOGA, SUPERSEEDS)
+        create_norma_norma_relationships(driver)
+        
+        # Passo 9: Verifica resultados
         verify_enrichment(driver)
         
         print("\n✅ Enriquecimento concluído!")

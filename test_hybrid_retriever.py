@@ -192,12 +192,20 @@ class TestRelationWeights(unittest.TestCase):
     """Testes para pesos das relações"""
 
     def test_relation_weights(self):
-        """Testa pesos das relações"""
+        """Testa pesos das relações (valores oficiais do schema)"""
         self.assertEqual(RELATION_WEIGHTS["HAS_ARTIGO"], 1.0)
+        self.assertEqual(RELATION_WEIGHTS["BELONGS_TO"], 1.0)
+        self.assertEqual(RELATION_WEIGHTS["NEXT_CHUNK"], 0.3)
+        self.assertEqual(RELATION_WEIGHTS["GENERATES"], 1.0)
+        self.assertEqual(RELATION_WEIGHTS["ALTERA"], 0.8)
+        self.assertEqual(RELATION_WEIGHTS["REVOGA"], 0.9)
+        self.assertEqual(RELATION_WEIGHTS["SUPERSEEDS"], 0.7)
+        self.assertEqual(RELATION_WEIGHTS["RELATED_TO"], 0.4)
         self.assertEqual(RELATION_WEIGHTS["REGULAMENTA"], 0.8)
-        self.assertEqual(RELATION_WEIGHTS["ALTERA"], 0.6)
-        self.assertEqual(RELATION_WEIGHTS["REVOGA"], 0.5)
-        self.assertEqual(RELATION_WEIGHTS["APLICA_A"], 0.7)
+        self.assertEqual(RELATION_WEIGHTS["APLICA_A"], 0.6)
+        self.assertEqual(RELATION_WEIGHTS["DISCUTE_SOBRE"], 0.7)
+        self.assertEqual(RELATION_WEIGHTS["MENTIONS"], 0.5)
+        self.assertEqual(RELATION_WEIGHTS["SIMILAR_TO"], 0.6)
 
 
 if __name__ == "__main__":

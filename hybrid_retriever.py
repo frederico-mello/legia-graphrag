@@ -8,20 +8,13 @@ import logging
 import unicodedata
 from typing import List, Dict, Tuple, Any, Optional
 
+from constants import RELATION_WEIGHTS
+
 logger = logging.getLogger(__name__)
 
 # ============================================================================
 # Constantes de Configuração
 # ============================================================================
-
-# Pesos para tipos de relação no grafo
-RELATION_WEIGHTS = {
-    "HAS_ARTIGO": 1.0,
-    "REGULAMENTA": 0.8,
-    "ALTERA": 0.6,
-    "REVOGA": 0.5,
-    "APLICA_A": 0.7
-}
 
 # Pesos para combinação híbrida (padrão)
 DEFAULT_ALPHA = 0.6  # Peso vetorial

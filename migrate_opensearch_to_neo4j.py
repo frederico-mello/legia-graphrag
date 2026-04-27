@@ -1,309 +1,1006 @@
-"""
-Script de Migração: OpenSearch → Neo4j
-Lê os chunks do arquivo JSON do OpenSearch e popula o servidor Neo4j.
-"""
+#!/usr/bin/env python3
+r'''
+Script de Migração: OpenSearch leg20 → Neo4j
+
+Este script migra os dados do índice OpenSearch 'leg20' para o grafo Neo4j,
+criando nós (Norma, Artigo, Chunk, Tema, Orgao) e seus relacionamentos.
+
+Uso:
+    python migrate_opensearch_to_neo4j.py [--create-indexes-only] [--batch-size 100]
+
+Dependências:
+    - neo4j>=5.0
+    - opensearch-py>=2.0
+    - sentence-transformers (para gerar embeddings)
+    - python-dotenv
+
+Configuração (.env):
+    - NEO4J_URI, NEO4J_USER, NEO4J_PASSWORD
+    - OPENSEARCH_URI, OPENSEARCH_USER, OPENSEARCH_PASSWORD, OPENSEARCH_INDEX
+    - EMBEDDING_MODEL, EMBEDDING_DIMENSION (1024 para BAAI/bge-m3)
+'''
 
 import os
-import json
-import time
-from dotenv import load_dotenv
+import sys
+import re
+import argparse
+import logging
+from typing import List, Dict, Tuple, Optional, Any
+from dataclasses import dataclass
 
-load_dotenv()
+from constants import RELATION_WEIGHTS
 
-# Configurações Neo4j
-NEO4J_URI = os.getenv("NEO4J_URI", "neo4j://localhost:7687")
-NEO4J_USER = os.getenv("NEO4J_USER", "neo4j")
-NEO4J_PASSWORD = os.getenv("NEO4J_PASSWORD", "")
-VECTOR_INDEX_NAME = os.getenv("VECTOR_INDEX_NAME", "legia")
+# Setup logging
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
+
+# Carrega .env
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+    logger.info('.env carregado com sucesso')
+except ImportError:
+    logger.warning('python-dotenv não instalado - usando variáveis de ambiente')
+
+# ============================================================================
+# Configurações
+# ============================================================================
+
+NEO4J_URI = os.getenv('NEO4J_URI', 'neo4j://localhost:7687')
+NEO4J_USER = os.getenv('NEO4J_USER', 'neo4j')
+NEO4J_PASSWORD = os.getenv('NEO4J_PASSWORD', '')
+
+OPENSEARCH_URI = os.getenv('OPENSEARCH_URI', 'http://localhost:9200')
+OPENSEARCH_USER = os.getenv('OPENSEARCH_USER', 'admin')
+OPENSEARCH_PASSWORD = os.getenv('OPENSEARCH_PASSWORD', '')
+OPENSEARCH_INDEX = os.getenv('OPENSEARCH_INDEX', 'leg20')
+
+EMBEDDING_MODEL = os.getenv('EMBEDDING_MODEL', 'BAAI/bge-m3')
+EMBEDDING_DIMENSION = int(os.getenv('EMBEDDING_DIMENSION', '1024'))
+
+BATCH_SIZE = int(os.getenv('MIGRATION_BATCH_SIZE', '50'))
+CHUNK_SIZE = int(os.getenv('CHUNK_SIZE', '500'))  # caracteres por chunk
 
 
-def load_opensearch_json(filepath: str = "opensearch.json") -> list:
-    """Carrega todos os hits do arquivo JSON do OpenSearch"""
-    with open(filepath, "r", encoding="utf-8") as f:
-        data = json.load(f)
+@dataclass
+class MigrationStats:
+    '''Estatísticas da migração'''
+    normas_created: int = 0
+    chunks_created: int = 0
+    artigos_created: int = 0
+    temas_created: int = 0
+    orgaos_created: int = 0
+    relationships_created: int = 0
+    errors: int = 0
+    batches_processed: int = 0
+
+
+# ============================================================================
+# Classes de Migração
+# ============================================================================
+
+class OpenSearchClient:
+    '''Cliente OpenSearch para extração de dados'''
     
-    hits = data.get("hits", {}).get("hits", [])
-    total = data.get("hits", {}).get("total", {})
+    def __init__(self, uri: str, user: str, password: str, index: str):
+        from opensearchpy import OpenSearch
+        
+        self.index = index
+        self.client = OpenSearch(
+            [uri],
+            http_auth=(user, password),
+            verify_certs=False,
+            ssl_show_warn=False
+        )
+        logger.info(f'Conectado ao OpenSearch: {uri}/{index}')
     
-    print(f"📊 Total de documentos no OpenSearch: {total.get('value', len(hits))} (relation: {total.get('relation', 'N/A')})")
-    print(f"📄 Hits carregados do JSON: {len(hits)}")
+    def get_total_docs(self) -> int:
+        '''Retorna o total de documentos no índice'''
+        result = self.client.count(index=self.index)
+        return result['count']
     
-    return hits
-
-
-def connect_neo4j():
-    """Conecta ao Neo4j e retorna o driver"""
-    from neo4j import GraphDatabase
-    
-    if not NEO4J_PASSWORD:
-        raise ValueError("NEO4J_PASSWORD não configurado. Defina no .env")
-    
-    driver = GraphDatabase.driver(NEO4J_URI, auth=(NEO4J_USER, NEO4J_PASSWORD))
-    
-    # Testa conexão
-    with driver.session() as session:
-        result = session.run("RETURN 1 AS test")
-        record = result.single()
-        if record is not None and record["test"] == 1:
-            print(f"✅ Conectado ao Neo4j em {NEO4J_URI}")
-    
-    return driver
-
-
-def create_constraints(driver):
-    """Cria constraints únicas para os nós"""
-    constraints = [
-        "CREATE CONSTRAINT chunk_id_unique IF NOT EXISTS FOR (c:Chunk) REQUIRE c.id IS UNIQUE",
-        "CREATE CONSTRAINT doc_id_unique IF NOT EXISTS FOR (d:Document) REQUIRE d.idDocumento IS UNIQUE",
-    ]
-    
-    with driver.session() as session:
-        for constraint in constraints:
-            try:
-                session.run(constraint)
-                print("  ✅ Constraint criada/verificada")
-            except Exception as e:
-                print(f"  ⚠️ Constraint: {e}")
-
-
-def create_vector_index(driver, dimensions: int = 1536):
-    """Cria índice vetorial para busca por similaridade"""
-    with driver.session() as session:
+    def scroll_all(self, batch_size: int = 100, scroll_timeout: str = '2m'):
+        """
+        Itera sobre todos os documentos usando Point-In-Time (PIT) API ou search_after.
+        
+        Yields:
+            Documentos do OpenSearch (dict com _id e _source)
+        """
+        total_fetched = 0
+        
+        # Tenta usar Point-In-Time (PIT) API - forma moderna do OpenSearch
         try:
-            # Verifica se índice já existe
-            check_query = "SHOW INDEXES YIELD name WHERE name = $index_name"
-            result = session.run(check_query, index_name=VECTOR_INDEX_NAME)
-            exists = result.single() is not None
+            pit = self.client.open_point_in_time(
+                index=self.index,
+                keep_alive=scroll_timeout
+            )
+            pit_id = pit['id']
             
-            if exists:
-                print(f"  ℹ️ Índice vetorial '{VECTOR_INDEX_NAME}' já existe")
-                return
+            search_after = None
             
-            # Cria índice vetorial
-            create_query = f"""
-            CREATE VECTOR INDEX {VECTOR_INDEX_NAME} IF NOT EXISTS
-            FOR (c:Chunk)
-            ON c.embedding
-            OPTIONS {{
-                indexConfig: {{
-                    `vector.dimensions`: {dimensions},
-                    `vector.similarity_function`: 'cosine'
-                }}
-            }}
-            """
-            session.run(create_query)
-            print(f"  ✅ Índice vetorial '{VECTOR_INDEX_NAME}' criado ({dimensions} dimensões)")
+            while True:
+                query = {
+                    'query': {'match_all': {}},
+                    'size': batch_size,
+                    'pit': {'id': pit_id, 'keep_alive': scroll_timeout},
+                    'sort': [{'_doc': 'asc'}]
+                }
+                
+                if search_after:
+                    query['search_after'] = search_after
+                
+                result = self.client.search(**query)
+                hits = result['hits']['hits']
+                
+                if not hits:
+                    break
+                
+                for hit in hits:
+                    total_fetched += 1
+                    yield hit
+                    search_after = hit.get('sort')
+                
+                # Renovar PIT para manter alive
+                try:
+                    self.client.close_point_in_time(pit_id)
+                except Exception:
+                    pass
+                pit = self.client.open_point_in_time(
+                    index=self.index,
+                    keep_alive=scroll_timeout
+                )
+                pit_id = pit['id']
+            
+            # Fechar PIT
+            try:
+                self.client.close_point_in_time(pit_id)
+            except Exception:
+                pass
+                
+            logger.info(f'Scroll concluido - total de {total_fetched} documentos processados')
+            return
             
         except Exception as e:
-            print(f"  ⚠️ Erro ao criar índice vetorial: {e}")
-
-
-def migrate_chunks(driver, hits: list, batch_size: int = 50):
-    """Migra os chunks do OpenSearch para o Neo4j em lotes"""
-    total = len(hits)
-    migrated = 0
-    errors = 0
-    
-    print(f"\n🚀 Iniciando migração de {total} chunks...")
-    
-    for i in range(0, total, batch_size):
-        batch = hits[i:i + batch_size]
+            logger.warning(f'PIT API nao disponivel: {e}. Tentando search_after...')
         
-        with driver.session() as session:
-            for hit in batch:
+        # Fallback: search_after com sort
+        query = {'query': {'match_all': {}}, 'size': batch_size, 'sort': [{'_doc': 'asc'}]}
+        
+        result = self.client.search(index=self.index, body=query)
+        hits = result['hits']['hits']
+        
+        if not hits:
+            logger.info('Nenhum documento encontrado')
+            return
+        
+        # Verifica se _scroll_id existe
+        if '_scroll_id' in result:
+            scroll_id = result['_scroll_id']
+            while hits:
+                for hit in hits:
+                    total_fetched += 1
+                    yield hit
+                
+                result = self.client.scroll(scroll_id=scroll_id, scroll=scroll_timeout)
+                if '_scroll_id' not in result:
+                    break
+                scroll_id = result['_scroll_id']
+                hits = result['hits']['hits']
+            
+            try:
+                self.client.clear_scroll(scroll_id=scroll_id)
+            except Exception:
+                pass
+        else:
+            # search_after sem scroll_id
+            sort_values = None
+            while hits:
+                for hit in hits:
+                    total_fetched += 1
+                    yield hit
+                    sort_values = hit.get('sort')
+                
+                query = {
+                    'query': {'match_all': {}},
+                    'size': batch_size,
+                    'search_after': sort_values,
+                    'sort': [{'_doc': 'asc'}]
+                }
+                result = self.client.search(index=self.index, body=query)
+                hits = result['hits']['hits']
+        
+        logger.info(f'Scroll concluido - total de {total_fetched} documentos processados')
+
+
+
+class Neo4jWriter:
+    '''Writer para inserção de dados no Neo4j'''
+    
+    def __init__(self, uri: str, user: str, password: str):
+        from neo4j import GraphDatabase
+        
+        self.driver = GraphDatabase.driver(uri, auth=(user, password))
+        logger.info(f'Conectado ao Neo4j: {uri}')
+    
+    def close(self):
+        '''Fecha a conexão'''
+        self.driver.close()
+    
+    def create_indexes(self, vector_dimension: int = 1024):
+        '''
+        Cria todos os índices necessários conforme graph-schema.md.
+        
+        Args:
+            vector_dimension: Dimensão dos embeddings (1024 para BAAI/bge-m3)
+        '''
+        logger.info('Criando índices no Neo4j...')
+        
+        indexes = [
+            # Índices de propriedade B-tree
+            ('norma_id_norma', 'Norma', 'id_norma'),
+            ('norma_tipo', 'Norma', 'tipo'),
+            ('norma_data', 'Norma', 'data'),
+            ('norma_data_range', 'Norma', 'data'),
+            ('norma_orgao', 'Norma', 'orgao'),
+            ('norma_ano', 'Norma', 'ano'),
+            ('artigo_numero', 'Artigo', 'numero'),
+            ('artigo_norma_id', 'Artigo', 'norma_id'),
+            ('tema_nome', 'Tema', 'nome'),
+            ('tema_categoria', 'Tema', 'categoria'),
+            ('orgao_nome', 'Orgao', 'nome'),
+            ('orgao_sigla', 'Orgao', 'sigla'),
+            ('orgao_tipo', 'Orgao', 'tipo'),
+            ('orgao_nivel', 'Orgao', 'nivel'),
+            ('chunk_id', 'Chunk', 'id'),
+            ('chunk_norma_id', 'Chunk', 'norma_id'),
+            ('chunk_split', 'Chunk', 'split'),
+            ('chunk_created_at', 'Chunk', 'created_at'),
+            # Conceito - Tarefa 3.1
+            ('conceito_nome', 'Conceito', 'nome'),
+            ('conceito_categoria', 'Conceito', 'categoria'),
+        ]
+        
+        with self.driver.session() as session:
+            # Cria índices de propriedade
+            for idx_name, label, prop in indexes:
                 try:
-                    doc_id = hit["_id"]
-                    source = hit["_source"]
-                    
-                    text = source.get("text", "")
-                    vector = source.get("vector", [])
-                    metadata = source.get("metadata", {})
-                    
-                    # Extrai metadados
-                    id_documento = metadata.get("idDocumento", "")
-                    split_num = metadata.get("split", "")
-                    url = metadata.get("url", "")
-                    update_ts = metadata.get("update", "")
-                    is_noticia = metadata.get("noticia", "false") == "true"
-                    is_custom = metadata.get("custom", "false") == "true"
-                    data_doc = metadata.get("data", "")
-                    id_conteudo = metadata.get("idConteudo", "")
-                    
-                    # Query de merge para o Chunk
-                    chunk_query = """
-                    MERGE (c:Chunk {id: $doc_id})
-                    SET c.text = $text,
-                        c.embedding = $vector,
-                        c.split = $split_num,
-                        c.url = $url,
-                        c.update_timestamp = $update_ts,
-                        c.is_noticia = $is_noticia,
-                        c.is_custom = $is_custom,
-                        c.data_documento = $data_doc,
-                        c.id_conteudo = $id_conteudo,
-                        c.source_index = $source_index,
-                        c.migrated_at = datetime()
-                    """
-                    
-                    session.run(chunk_query, 
-                        doc_id=doc_id,
-                        text=text,
-                        vector=vector if vector else None,
-                        split_num=split_num,
-                        url=url,
-                        update_ts=update_ts,
-                        is_noticia=is_noticia,
-                        is_custom=is_custom,
-                        data_doc=data_doc,
-                        id_conteudo=id_conteudo,
-                        source_index=hit.get("_index", "")
-                    )
-                    
-                    # Cria nó Document e relacionamento se houver idDocumento
-                    if id_documento:
-                        doc_query = """
-                        MERGE (d:Document {idDocumento: $id_documento})
-                        SET d.updated_at = datetime()
-                        WITH d
-                        MATCH (c:Chunk {id: $doc_id})
-                        MERGE (c)-[:BELONGS_TO]->(d)
-                        """
-                        session.run(doc_query, 
-                            id_documento=id_documento,
-                            doc_id=doc_id
-                        )
-                    
-                    migrated += 1
-                    
+                    session.run(f'CREATE INDEX {idx_name} FOR (n:{label}) ON (n.{prop})')  # type: ignore[arg-type]
+                    logger.info(f'  ✅ Índice criado: {idx_name}')
                 except Exception as e:
-                    errors += 1
-                    print(f"  ❌ Erro ao migrar chunk {hit.get('_id', '?')}: {e}")
+                    if 'already exists' in str(e).lower():
+                        logger.info(f'  ℹ️  Índice já existe: {idx_name}')
+                    else:
+                        logger.error(f'  ❌ Erro ao criar {idx_name}: {e}')
+            
+            # Cria índice vetorial para chunks
+            try:
+                session.run(f'''
+                    CREATE VECTOR INDEX chunk_embedding_index IF NOT EXISTS
+                    FOR (n:Chunk) ON (n.embedding)
+                    OPTIONS {{
+                        indexConfig: {{
+                            `vector.dimensions`: {vector_dimension},
+                            `vector.similarity_function`: 'cosine'
+                        }}
+                    }}
+                ''')  # type: ignore[arg-type]
+                logger.info('  ✅ Índice vetorial chunk_embedding_index criado')
+            except Exception as e:
+                if 'already exists' in str(e).lower():
+                    logger.info('  ℹ️  Índice vetorial chunk_embedding_index já existe')
+                else:
+                    logger.error(f'  ❌ Erro ao criar índice vetorial: {e}')
+            
+            # Cria índice vetorial para temas
+            try:
+                session.run(f'''
+                    CREATE VECTOR INDEX tema_embedding_index IF NOT EXISTS
+                    FOR (n:Tema) ON (n.embedding)
+                    OPTIONS {{
+                        indexConfig: {{
+                            `vector.dimensions`: {vector_dimension},
+                            `vector.similarity_function`: 'cosine'
+                        }}
+                    }}
+                ''')  # type: ignore[arg-type]
+                logger.info('  ✅ Índice vetorial tema_embedding_index criado')
+            except Exception as e:
+                if 'already exists' in str(e).lower():
+                    logger.info('  ℹ️  Índice vetorial tema_embedding_index já existe')
+                else:
+                    logger.error(f'  ❌ Erro ao criar índice vetorial para temas: {e}')
+            
+            # Cria índice vetorial para ementa_embedding (Norma)
+            try:
+                session.run(f'''
+                    CREATE VECTOR INDEX norma_ementa_embedding_index IF NOT EXISTS
+                    FOR (n:Norma) ON (n.ementa_embedding)
+                    OPTIONS {{
+                        indexConfig: {{
+                            `vector.dimensions`: {vector_dimension},
+                            `vector.similarity_function`: 'cosine'
+                        }}
+                    }}
+                ''')  # type: ignore[arg-type]
+                logger.info('  ✅ Índice vetorial norma_ementa_embedding_index criado')
+            except Exception as e:
+                if 'already exists' in str(e).lower():
+                    logger.info('  ℹ️  Índice vetorial norma_ementa_embedding_index já existe')
+                else:
+                    logger.error(f'  ❌ Erro ao criar índice vetorial para ementa_embedding: {e}')
+            
+            # Cria índice vetorial para Conceito - Tarefa 3.1
+            try:
+                session.run(f'''
+                    CREATE VECTOR INDEX conceito_embedding_index IF NOT EXISTS
+                    FOR (n:Conceito) ON (n.embedding)
+                    OPTIONS {{
+                        indexConfig: {{
+                            `vector.dimensions`: {vector_dimension},
+                            `vector.similarity_function`: 'cosine'
+                        }}
+                    }}
+                ''')  # type: ignore[arg-type]
+                logger.info('  ✅ Índice vetorial conceito_embedding_index criado')
+            except Exception as e:
+                if 'already exists' in str(e).lower():
+                    logger.info('  ℹ️  Índice vetorial conceito_embedding_index já existe')
+                else:
+                    logger.error(f'  ❌ Erro ao criar índice vetorial para Conceito: {e}')
+            
+            # Cria índices full-text para busca textual eficiente
+            fulltext_indexes = [
+                ('norma_ementa_fulltext', 'Norma', ['n.ementa', 'n.full_text']),
+                ('tema_nome_fulltext', 'Tema', ['n.nome', 'n.descricao']),
+                ('conceito_fulltext', 'Conceito', ['n.nome', 'n.definicao']),
+                ('orgao_fulltext', 'Orgao', ['n.nome', 'n.sigla']),
+            ]
+            
+            for idx_name, label, props in fulltext_indexes:
+                try:
+                    props_str = ', '.join(props)
+                    session.run(f'CREATE FULLTEXT INDEX {idx_name} IF NOT EXISTS FOR (n:{label}) ON EACH [{props_str}]')  # type: ignore[arg-type]
+                    logger.info(f'  ✅ Índice full-text criado: {idx_name}')
+                except Exception as e:
+                    if 'already exists' in str(e).lower():
+                        logger.info(f'  ℹ️  Índice full-text já existe: {idx_name}')
+                    else:
+                        logger.error(f'  ❌ Erro ao criar {idx_name}: {e}')
         
-        # Progresso
-        progress = min(i + batch_size, total)
-        print(f"  📦 Lote {i // batch_size + 1}: {progress}/{total} processados ({migrated} migrados, {errors} erros)")
+        logger.info('Índices criados com sucesso!')
     
-    print(f"\n✅ Migração concluída: {migrated} chunks migrados, {errors} erros")
-    return migrated, errors
-
-
-def create_document_relationships(driver):
-    """Cria relacionamentos entre chunks do mesmo documento"""
-    print("\n🔗 Criando relacionamentos entre chunks do mesmo documento...")
+    def write_norma(self, norma_data: Dict, stats: MigrationStats):
+        '''
+        Escreve uma norma e seus componentes derivados no grafo.
+        
+        Args:
+            norma_data: Dados da norma (id_norma, tipo, data, orgao, ementa, texto, etc.)
+            stats: Objeto para coleta de estatísticas
+        '''
+        with self.driver.session() as session:
+            try:
+                id_norma = norma_data.get('id_norma')
+                tipo = norma_data.get('tipo', 'Norma')
+                data = norma_data.get('data')
+                orgao = norma_data.get('orgao', 'UNESP')
+                ementa = norma_data.get('ementa', '')
+                texto = norma_data.get('texto', '')
+                
+                # Extrair ano do ID ou da data
+                ano = norma_data.get('ano')
+                if not ano and id_norma:
+                    match = re.search(r'/(\\d{4})$', id_norma)
+                    if match:
+                        ano = int(match.group(1))
+                
+                # Extrair número
+                numero = norma_data.get('numero')
+                if not numero and id_norma:
+                    match = re.search(r'^(\n[\"•\"]+)/', id_norma)
+                    if match:
+                        numero = match.group(1)
+                
+                # Criar nó Norma
+                session.run('''
+                    MERGE (n:Norma {id_norma: $id_norma})
+                    SET n.tipo = $tipo,
+                        n.data = CASE WHEN $data IS NOT NULL THEN datetime($data) ELSE NULL END,
+                        n.orgao = $orgao,
+                        n.ementa = $ementa,
+                        n.full_text = $texto,
+                        n.numero = $numero,
+                        n.ano = $ano,
+                        n.ementa_embedding = $ementa_embedding,
+                        n.created_at = datetime()
+                ''', {
+                    'id_norma': id_norma,
+                    'tipo': tipo,
+                    'data': data,
+                    'orgao': orgao,
+                    'ementa': ementa,
+                    'texto': texto,
+                    'numero': numero,
+                    'ano': ano,
+                    'ementa_embedding': norma_data.get('ementa_embedding')
+                })
+                stats.normas_created += 1
+                
+                # Criar nós Artigo
+                artigos = self._extract_artigos(texto)
+                for art_num, art_data in artigos.items():
+                    session.run('''
+                        MATCH (n:Norma {id_norma: $norma_id})
+                        MERGE (a:Artigo {numero: $numero, norma_id: $norma_id})
+                        SET a.texto = $texto,
+                            a.titulo = $titulo,
+                            a.incisos = $incisos,
+                            a.alineas = $alineas
+                        WITH n, a
+                        MERGE (n)-[:HAS_ARTIGO]->(a)
+                    ''', {
+                        'norma_id': id_norma,
+                        'numero': art_num,
+                        'texto': art_data.get('texto'),
+                        'titulo': art_data.get('titulo'),
+                        'incisos': art_data.get('incisos'),
+                        'alineas': art_data.get('alineas')
+                    })
+                    stats.artigos_created += 1
+                
+                # Criar chunks
+                chunks = self._split_into_chunks(texto, CHUNK_SIZE)
+                for i, chunk_text in enumerate(chunks):
+                    # Usar embedding do OpenSearch se disponível, ou marca como pendente
+                    embedding = norma_data.get('vector')
+                    
+                    session.run('''
+                        MATCH (n:Norma {id_norma: $norma_id})
+                        CREATE (c:Chunk {
+                            id: $chunk_id,
+                            content: $content,
+                            embedding: $embedding,
+                            split: $split,
+                            chunk_type: $chunk_type,
+                            norma_id: $norma_id
+                        })
+                        CREATE (c)-[:BELONGS_TO]->(n)
+                    ''', {
+                        'norma_id': id_norma,
+                        'chunk_id': f'{id_norma}-chunk-{i:04d}',
+                        'content': chunk_text,
+                        'embedding': embedding if embedding else None,
+                        'split': i,
+                        'chunk_type': 'paragraph'
+                    })
+                    stats.chunks_created += 1
+                
+                # Criar relacionamentos NEXT_CHUNK entre chunks consecutivos
+                if len(chunks) > 1:
+                    result = session.run('''
+                        MATCH (c:Chunk {norma_id: $norma_id})
+                        WITH c ORDER BY c.split
+                        WITH collect(c) AS chunks
+                        UNWIND range(0, size(chunks)-2) AS i
+                        CREATE (chunks[i])-[:NEXT_CHUNK {weight: $weight}]->(chunks[i+1])
+                        RETURN count(*) AS relationships_created
+                    ''', {'norma_id': id_norma, 'weight': RELATION_WEIGHTS["NEXT_CHUNK"]})
+                    record = result.single()
+                    next_chunk_count = record['relationships_created'] if record else 0
+                    stats.relationships_created += next_chunk_count
+                    logger.debug(f'Criados {next_chunk_count} relacionamentos NEXT_CHUNK para norma {id_norma}')
+                
+                # Criar relacionamentos REGULAMENTA com Temas
+                temas = self._extract_temas(ementa + ' ' + texto)
+                for tema in temas:
+                    # Obter dados do tema passados via norma_data
+                    tema_data = norma_data.get('temas_data', {}).get(tema, {})
+                    
+                    session.run('''
+                        MATCH (n:Norma {id_norma: $norma_id})
+                        MERGE (t:Tema {nome: $tema})
+                        SET t.descricao = $descricao,
+                            t.categoria = $categoria,
+                            t.embedding = $embedding
+                        MERGE (n)-[:REGULAMENTA]->(t)
+                    ''', {
+                        'norma_id': id_norma,
+                        'tema': tema,
+                        'descricao': tema_data.get('descricao', f'Normas relacionadas a {tema}'),
+                        'categoria': tema_data.get('categoria', 'administrativo'),
+                        'embedding': tema_data.get('embedding')
+                    })
+                    stats.temas_created += 1
+                
+                # Criar relacionamento APLICA_A com Órgão
+                # Extrair sigla do nome (primeiras letras maiúsculas)
+                sigla = ''.join([w[0] for w in orgao.split() if w and w[0].isupper()]) if orgao else None
+                
+                session.run('''
+                    MATCH (n:Norma {id_norma: $norma_id})
+                    MERGE (o:Orgao {nome: $orgao})
+                    SET o.sigla = $sigla,
+                        o.tipo = $tipo,
+                        o.nivel = $nivel
+                    MERGE (n)-[:APLICA_A]->(o)
+                ''', {
+                    'norma_id': id_norma,
+                    'orgao': orgao,
+                    'sigla': sigla,
+                    'tipo': None,
+                    'nivel': None
+                })
+                stats.orgaos_created += 1
+                stats.relationships_created += 1
+                
+            except Exception as e:
+                logger.error('Erro ao escrever norma {}: {}'.format(norma_data.get('id_norma'), e))
+                stats.errors += 1
     
-    with driver.session() as session:
-        # Relaciona chunks sequenciais do mesmo documento
-        query = """
-        MATCH (c1:Chunk)-[:BELONGS_TO]->(d:Document)<-[:BELONGS_TO]-(c2:Chunk)
-        WHERE c1.split IS NOT NULL AND c2.split IS NOT NULL
-          AND toInteger(c1.split) = toInteger(c2.split) - 1
-          AND c1.id <> c2.id
-        MERGE (c1)-[:NEXT_CHUNK]->(c2)
-        RETURN count(*) AS relationships_created
-        """
-        result = session.run(query)
-        count = result.single()["relationships_created"]
-        print(f"  ✅ {count} relacionamentos NEXT_CHUNK criados")
-
-
-def verify_migration(driver):
-    """Verifica a migração contando nós e relacionamentos"""
-    print("\n🔍 Verificando migração...")
+    def write_batch(self, docs: List[Dict], stats: MigrationStats):
+        '''
+        Escreve um lote de documentos.
+        
+        Args:
+            docs: Lista de documentos do OpenSearch
+            stats: Estatísticas da migração
+        '''
+        for doc in docs:
+            norma_data = doc.get('_source', {})
+            norma_data['_id'] = doc.get('_id')
+            
+            # Se não tiver id_norma, usar _id
+            if not norma_data.get('id_norma'):
+                norma_data['id_norma'] = doc.get('_id')
+            
+            self.write_norma(norma_data, stats)
+        
+        stats.batches_processed += 1
     
-    with driver.session() as session:
-        # Conta chunks
-        result = session.run("MATCH (c:Chunk) RETURN count(c) AS total")
-        chunk_count = result.single()["total"]
+    @staticmethod
+    def _extract_artigos(texto: str) -> Dict[str, Dict]:
+        '''
+        Extrai artigos do texto da norma.
         
-        # Conta documentos
-        result = session.run("MATCH (d:Document) RETURN count(d) AS total")
-        doc_count = result.single()["total"]
+        Args:
+            texto: Texto completo da norma
+            
+        Returns:
+            Dict mapping número do artigo -> {texto, titulo, incisos, alineas}
+        '''
+        artigos = {}
         
-        # Conta relacionamentos
-        result = session.run("MATCH ()-[r:BELONGS_TO]->() RETURN count(r) AS total")
-        belongs_count = result.single()["total"]
+        current_article = None
+        current_text = []
+        current_titulo = None
+        current_incisos = []
+        current_alineas = []
         
-        result = session.run("MATCH ()-[r:NEXT_CHUNK]->() RETURN count(r) AS total")
-        next_count = result.single()["total"]
+        for line in texto.split('\n'):
+            line = line.strip()
+            if not line:
+                continue
+            
+            # Verifica se é um novo artigo
+            art_match = re.match(r'Art(?:\\.?|igo)\s+(\d+|[IVXLC]+)[º]?(?:\.\s+|-?\s*)(.*)', line, re.IGNORECASE)
+            par_match = re.match(r'§\s*(\d+|[IVXLC]+)[º]?', line)
+            
+            if art_match or par_match:
+                # Salva artigo anterior
+                if current_article is not None:
+                    artigos[current_article] = {
+                        'texto': ' '.join(current_text).strip(),
+                        'titulo': current_titulo,
+                        'incisos': current_incisos if current_incisos else None,
+                        'alineas': current_alineas if current_alineas else None
+                    }
+                    current_text = []
+                    current_titulo = None
+                    current_incisos = []
+                    current_alineas = []
+                
+                if art_match:
+                    current_article = art_match.group(1)
+                elif par_match:
+                    current_article = f'§{par_match.group(1)}'
+                else:
+                    current_article = None  # não deve acontecer, mas satisfaz o verificador de tipo
+                
+                # Extrai título se houver (após o número e " - ")
+                if art_match and art_match.group(2):
+                    full_content = art_match.group(2)
+                    if ' - ' in full_content:
+                        parts = full_content.split(' - ', 1)
+                        current_titulo = parts[0].strip()
+                        current_text.append(parts[1])
+                    else:
+                        current_text.append(full_content)
+            elif current_article is not None:
+                # Verifica se é inciso (I, II, III, 1, 2, 3, etc. no início)
+                inciso_match = re.match(r'^(I{1,3}|IV|V|VI|[1-9])[º]?\s+[–\-–]\s+(.+)', line)
+                alinea_match = re.match(r'^[a-z][\.\)]\s+(.+)', line)
+                
+                if inciso_match:
+                    current_incisos.append(inciso_match.group(2))
+                elif alinea_match:
+                    current_alineas.append(alinea_match.group(1))
+                else:
+                    current_text.append(line)
         
-        # Verifica índice vetorial
-        result = session.run(f"SHOW INDEXES YIELD name WHERE name = '{VECTOR_INDEX_NAME}'")
-        has_vector_index = result.single() is not None
+        # Salva último artigo
+        if current_article is not None and current_text:
+            artigos[current_article] = {
+                'texto': ' '.join(current_text).strip(),
+                'titulo': current_titulo,
+                'incisos': current_incisos if current_incisos else None,
+                'alineas': current_alineas if current_alineas else None
+            }
         
-        print(f"  📊 Chunks: {chunk_count}")
-        print(f"  📄 Documentos: {doc_count}")
-        print(f"  🔗 Relacionamentos BELONGS_TO: {belongs_count}")
-        print(f"  🔗 Relacionamentos NEXT_CHUNK: {next_count}")
-        print(f"  🧮 Índice vetorial: {'✅ Existe' if has_vector_index else '❌ Não encontrado'}")
+        return artigos
+    
+    @staticmethod
+    def _split_into_chunks(texto: str, chunk_size: int = 500) -> List[str]:
+        '''
+        Divide texto em chunks de tamanho fixo.
         
-        return {
-            "chunks": chunk_count,
-            "documents": doc_count,
-            "belongs_to": belongs_count,
-            "next_chunk": next_count,
-            "has_vector_index": has_vector_index
+        Args:
+            texto: Texto a dividir
+            chunk_size: Tamanho máximo de cada chunk (em caracteres)
+            
+        Returns:
+            Lista de chunks
+        '''
+        if not texto or len(texto) == 0:
+            return []
+        
+        chunks = []
+        
+        # Dividir por parágrafos primeiro
+        paragraphs = re.split(r'\n\n+', texto)
+        current_chunk = ''
+        
+        for para in paragraphs:
+            if len(current_chunk) + len(para) + 2 <= chunk_size:
+                current_chunk += para + '\n\n'
+            else:
+                if current_chunk:
+                    chunks.append(current_chunk.strip())
+                
+                # Se o parágrafo é maior que o chunk_size, dividir por sentenças
+                if len(para) > chunk_size:
+                    sentences = re.split(r'(?<=[.!?])\n?\n?', para)
+                    current_chunk = ''
+                    for sent in sentences:
+                        if len(current_chunk) + len(sent) + 1 <= chunk_size:
+                            current_chunk += sent + ' '
+                        else:
+                            if current_chunk:
+                                chunks.append(current_chunk.strip())
+                            current_chunk = sent + ' '
+                else:
+                    current_chunk = para + '\n\n'
+        
+        if current_chunk.strip():
+            chunks.append(current_chunk.strip())
+        
+        return chunks if chunks else [texto[:chunk_size]]
+    
+    @staticmethod
+    def _extract_temas(texto: str) -> List[str]:
+        '''
+        Extrai temas do texto usando palavras-chave comuns.
+        
+        Args:
+            texto: Texto para extrair temas
+            
+        Returns:
+            Lista de temas encontrados
+        '''
+        temas_encontrados = []
+        
+        # Mapeamento de termos para temas canonicalizados
+        theme_mappings = {
+            'pós-graduação': ['pós-graduação', 'pos-graduacao', 'posgraduacao', 'pós grad'],
+            'graduação': ['graduação', 'graduacao', 'gradua', 'ensino superior'],
+            'extensão': ['extensão', 'extensao', 'extensão universitária'],
+            'pesquisa': ['pesquisa', 'investigação', 'iniciação científica'],
+            'estágio': ['estágio', 'estagio', 'estagiário'],
+            'docência': ['docência', 'docencia', 'ensino', 'professor'],
+            'administração': ['administração', 'administração pública', 'gestão'],
+            'orçamento': ['orçamento', 'financeiro', 'recursos'],
+            'licenciamento': ['licenciamento', 'credenciamento', 'autorização'],
+            'biblioteca': ['biblioteca', 'acervo', 'informação'],
+            'transparência': ['transparência', 'acesso à informação', ' accountability'],
+            'sustentabilidade': ['sustentabilidade', 'meio ambiente', 'ambiental'],
+            'saúde': ['saúde', 'assistência', 'médico'],
+            'tecnologia': ['tecnologia', 'informática', 'digital'],
+            'inovação': ['inovação', 'inovacao', 'inovação tecnológica'],
+            'concurso': ['concurso', 'seleção', 'contratação'],
+            'bolsa': ['bolsa', 'auxílio', 'assistência estudantil'],
+            'matrícula': ['matrícula', 'matricula', 'inscrição'],
+            'trancamento': ['trancamento', 'cancelamento', 'abandono'],
+            'transferência': ['transferência', 'transferencia', 'mudança de curso'],
+            'colação': ['colação', 'formatura', 'conclusão'],
         }
+        
+        texto_lower = texto.lower()
+        
+        for tema_canonical, variations in theme_mappings.items():
+            for variation in variations:
+                if variation in texto_lower:
+                    if tema_canonical not in temas_encontrados:
+                        temas_encontrados.append(tema_canonical)
+                    break
+        
+        return temas_encontrados
 
+
+class Embedder:
+    '''Wrapper para geração de embeddings usando OpenRouter API'''
+    
+    def __init__(self, model_name: str = EMBEDDING_MODEL, dimension: int = EMBEDDING_DIMENSION):
+        self.model_name = model_name
+        self.dimension = dimension
+        
+        try:
+            from openrouter_embedder import OpenRouterEmbedder
+            logger.info(f'Carregando modelo de embedding: {model_name}')
+            self.model = OpenRouterEmbedder(model_name=model_name)
+            logger.info(f'  Embedder OpenRouter carregado ({self.model.dimension} dimensões)')
+        except ImportError as e:
+            logger.error(f'Erro ao carregar OpenRouterEmbedder: {e}')
+            self.model = None
+    
+    def encode(self, texts: List[str], batch_size: int = 32) -> List[List[float]]:
+        '''
+        Gera embeddings para uma lista de textos.
+        
+        Args:
+            texts: Lista de textos
+            batch_size: Tamanho do lote para processamento
+            
+        Returns:
+            Lista de vetores de embedding
+        '''
+        if self.model is None:
+            logger.error('Modelo de embedding não disponível')
+            return [[0.0] * self.dimension for _ in texts]
+        
+        try:
+            embeddings = self.model.embed(texts)
+            return embeddings
+        except Exception as e:
+            logger.error(f'Erro ao gerar embeddings: {e}')
+            return [[0.0] * self.dimension for _ in texts]
+    
+    def encode_single(self, text: str) -> List[float]:
+        '''Gera embedding para um único texto'''
+        return self.encode([text])[0]
+
+
+# ============================================================================
+# Pipeline de Migração
+# ============================================================================
+
+class MigrationPipeline:
+    '''Pipeline principal de migração OpenSearch → Neo4j'''
+    
+    def __init__(
+        self,
+        os_uri: str,
+        os_user: str,
+        os_password: str,
+        os_index: str,
+        neo4j_uri: str,
+        neo4j_user: str,
+        neo4j_password: str,
+        batch_size: int = BATCH_SIZE
+    ):
+        self.os_client = OpenSearchClient(os_uri, os_user, os_password, os_index)
+        self.neo4j_writer = Neo4jWriter(neo4j_uri, neo4j_user, neo4j_password)
+        self.batch_size = batch_size
+        self.stats = MigrationStats()
+        self.embedder = None  # Lazy loading
+    
+    def run(self, create_indexes: bool = True, use_embeddings: bool = True):
+        '''
+        Executa a migração completa.
+        
+        Args:
+            create_indexes: Se True, cria os índices no Neo4j antes da migração
+            use_embeddings: Se True, usa embeddings do OpenSearch (se disponíveis)
+        '''
+        logger.info('=' * 60)
+        logger.info('INICIANDO MIGRAÇÃO: OpenSearch → Neo4j')
+        logger.info('=' * 60)
+        
+        # Criar índices
+        if create_indexes:
+            self.neo4j_writer.create_indexes(EMBEDDING_DIMENSION)
+        
+        # Total de documentos
+        total_docs = self.os_client.get_total_docs()
+        logger.info(f'Documentos a migrar: {total_docs}')
+        
+        # Inicializar embedder se necessário
+        if use_embeddings:
+            self.embedder = Embedder()
+        
+        # Migração em lotes
+        batch = []
+        
+        for i, doc in enumerate(self.os_client.scroll_all(self.batch_size)):
+            # Adicionar dados do OpenSearch
+            doc_data = {
+                '_id': doc['_id'],
+                '_source': doc.get('_source', {})
+            }
+            
+            # Se não tem id_norma, usar _id
+            if not doc_data['_source'].get('id_norma'):
+                doc_data['_source']['id_norma'] = doc['_id']
+            
+            batch.append(doc_data)
+            
+            # Processar lote
+            if len(batch) >= self.batch_size:
+                self._process_batch(batch, use_embeddings)
+                batch = []
+                
+                # Log de progresso
+                processed = min((i + 1), total_docs)
+                logger.info(f'Progresso: {processed}/{total_docs} ({100*processed/total_docs:.1f}%)')
+        
+        # Processar lote final
+        if batch:
+            self._process_batch(batch, use_embeddings)
+        
+        # Resumo
+        self._print_summary()
+        
+        # Fechar conexões
+        self.neo4j_writer.close()
+        
+        logger.info('Migração concluída!')
+        return self.stats
+    
+    def _process_batch(self, batch: List[Dict], use_embeddings: bool):
+        '''Processa um lote de documentos'''
+        
+        for doc in batch:
+            norma_data = doc['_source']
+            
+            # Se não tiver embedding do OpenSearch, gerar
+            if use_embeddings and not norma_data.get('vector'):
+                if self.embedder and norma_data.get('texto'):
+                    # Gerar embedding do texto
+                    try:
+                        norma_data['vector'] = self.embedder.encode_single(norma_data['texto'][:1000])
+                    except Exception as e:
+                        logger.debug(f'Erro ao gerar embedding: {e}')
+            
+            # Gerar embedding da ementa para busca vetorial
+            if use_embeddings and not norma_data.get('ementa_embedding'):
+                if self.embedder and norma_data.get('ementa'):
+                    try:
+                        norma_data['ementa_embedding'] = self.embedder.encode_single(norma_data['ementa'][:500])
+                    except Exception as e:
+                        logger.debug(f'Erro ao gerar embedding da ementa: {e}')
+            
+            # Preparar dados dos temas (descricao, categoria, embedding)
+            temas_text = self.neo4j_writer._extract_temas(
+                norma_data.get('ementa', '') + ' ' + norma_data.get('texto', '')
+            )
+            temas_data = {}
+            tema_categorias = {
+                'pós-graduação': 'ensino',
+                'graduação': 'ensino',
+                'extensão': 'extensao',
+                'pesquisa': 'pesquisa',
+                'estágio': 'ensino',
+                'docência': 'ensino',
+                'administração': 'administrativo',
+                'orçamento': 'financeiro',
+                'licenciamento': 'administrativo',
+                'biblioteca': 'administrativo',
+                'transparência': 'administrativo',
+                'sustentabilidade': 'administrativo',
+                'saúde': 'administrativo',
+                'tecnologia': 'administrativo',
+                'inovação': 'administrativo',
+                'concurso': 'administrativo',
+                'bolsa': 'ensino',
+                'matrícula': 'ensino',
+                'trancamento': 'ensino',
+                'transferência': 'ensino',
+                'colação': 'ensino',
+            }
+            for tema in temas_text:
+                tema_embedding = None
+                if use_embeddings and self.embedder:
+                    try:
+                        tema_embedding = self.embedder.encode_single(tema)
+                    except Exception as e:
+                        logger.debug(f'Erro ao gerar embedding do tema: {e}')
+                temas_data[tema] = {
+                    'descricao': f'Normas relacionadas a {tema}',
+                    'categoria': tema_categorias.get(tema, 'administrativo'),
+                    'embedding': tema_embedding
+                }
+            norma_data['temas_data'] = temas_data
+            
+            self.neo4j_writer.write_norma(norma_data, self.stats)
+        
+        self.stats.batches_processed += 1
+    
+    def _print_summary(self):
+        '''Imprime resumo da migração'''
+        logger.info('=' * 60)
+        logger.info('RESUMO DA MIGRAÇÃO')
+        logger.info('=' * 60)
+        logger.info(f'  Normas criadas: {self.stats.normas_created}')
+        logger.info(f'  Chunks criados: {self.stats.chunks_created}')
+        logger.info(f'  Artigos criados: {self.stats.artigos_created}')
+        logger.info(f'  Temas criados: {self.stats.temas_created}')
+        logger.info(f'  Orgaos criados: {self.stats.orgaos_created}')
+        logger.info(f'  Relacionamentos criados: {self.stats.relationships_created}')
+        logger.info(f'  Lotes processados: {self.stats.batches_processed}')
+        logger.info(f'  Erros: {self.stats.errors}')
+        logger.info('=' * 60)
+
+
+# ============================================================================
+# Main
+# ============================================================================
 
 def main():
-    """Função principal"""
-    print("=" * 60)
-    print("🔄 MIGRAÇÃO OPENSEARCH → NEO4J")
-    print("=" * 60)
+    parser = argparse.ArgumentParser(
+        description='Migração de dados OpenSearch leg20 para Neo4j'
+    )
+    parser.add_argument(
+        '--create-indexes-only',
+        action='store_true',
+        help='Apenas criar índices, não migrar dados'
+    )
+    parser.add_argument(
+        '--batch-size',
+        type=int,
+        default=BATCH_SIZE,
+        help=f'Tamanho do lote de migração (padrão: {BATCH_SIZE})'
+    )
+    parser.add_argument(
+        '--skip-embeddings',
+        action='store_true',
+        help='Não usar embeddings (migração mais rápida)'
+    )
     
-    start_time = time.time()
+    args = parser.parse_args()
     
-    # 1. Carrega dados do OpenSearch
-    print("\n📂 Carregando dados do OpenSearch...")
-    hits = load_opensearch_json("opensearch.json")
+    # Criar pipeline
+    pipeline = MigrationPipeline(
+        os_uri=OPENSEARCH_URI,
+        os_user=OPENSEARCH_USER,
+        os_password=OPENSEARCH_PASSWORD,
+        os_index=OPENSEARCH_INDEX,
+        neo4j_uri=NEO4J_URI,
+        neo4j_user=NEO4J_USER,
+        neo4j_password=NEO4J_PASSWORD,
+        batch_size=args.batch_size
+    )
     
-    if not hits:
-        print("❌ Nenhum dado encontrado no arquivo opensearch.json")
-        return
-    
-    # 2. Conecta ao Neo4j
-    print("\n🔌 Conectando ao Neo4j...")
-    driver = connect_neo4j()
-    
-    try:
-        # 3. Cria constraints
-        print("\n🔒 Criando constraints...")
-        create_constraints(driver)
-        
-        # 4. Cria índice vetorial
-        print("\n🧮 Criando índice vetorial...")
-        # Detecta dimensões do primeiro vetor
-        first_vector = hits[0].get("_source", {}).get("vector", [])
-        dimensions = len(first_vector) if first_vector else 1536
-        print(f"  📐 Dimensões detectadas: {dimensions}")
-        create_vector_index(driver, dimensions)
-        
-        # 5. Migra chunks
-        migrated, errors = migrate_chunks(driver, hits)
-        
-        # 6. Cria relacionamentos
-        create_document_relationships(driver)
-        
-        # 7. Verifica migração
-        stats = verify_migration(driver)
-        
-        # Resumo final
-        elapsed = time.time() - start_time
-        print("\n" + "=" * 60)
-        print("📊 RESUMO DA MIGRAÇÃO")
-        print("=" * 60)
-        print(f"  ⏱️  Tempo total: {elapsed:.2f}s")
-        print(f"  📦 Chunks migrados: {migrated}")
-        print(f"  ❌ Erros: {errors}")
-        print(f"  📄 Documentos únicos: {stats['documents']}")
-        print(f"  🔗 Relacionamentos: {stats['belongs_to'] + stats['next_chunk']}")
-        print(f"  🧮 Índice vetorial: {'✅' if stats['has_vector_index'] else '❌'}")
-        print("=" * 60)
-        
-    finally:
-        driver.close()
-        print("\n👋 Conexão Neo4j fechada")
+    if args.create_indexes_only:
+        # Apenas criar índices
+        logger.info('Modo: Criar apenas índices')
+        pipeline.neo4j_writer.create_indexes(EMBEDDING_DIMENSION)
+    else:
+        # Migração completa
+        pipeline.run(
+            create_indexes=True,
+            use_embeddings=not args.skip_embeddings
+        )
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()

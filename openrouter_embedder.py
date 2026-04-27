@@ -17,7 +17,7 @@ class OpenRouterEmbedder(OpenAIEmbeddings):
     Usa o modelo BAAI/bge-m3 para embeddings.
     
     Exemplos de modelos de embeddings no OpenRouter:
-        - BAAI/bge-m3: 1536 dimensões (padrão)
+        - BAAI/bge-m3: 1024 dimensões (padrão)
         - openai/text-embedding-3-small: 1536 dimensões
         - openai/text-embedding-3-large: 3072 dimensões
         - nvidia/nv-embedqa-mistral-v2-lite: 384 dimensões

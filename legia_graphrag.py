@@ -27,12 +27,12 @@ OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
 VECTOR_INDEX_NAME = os.getenv("VECTOR_INDEX_NAME", "legia")
 
 # Modelo de embeddings (usado tanto na ingestão quanto nas consultas)
-# Padrão: "BAAI/bge-m3" (1536 dimensões, suporta dense retrieval multi-lingual)
+# Padrão: "BAAI/bge-m3" (1024 dimensões, suporta dense retrieval multi-lingual)
 EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "BAAI/bge-m3")
 
 # Dimensões do modelo de embeddings (detectado automaticamente do Neo4J)
-# Padrão: 1536 para BAAI/bge-m3
-EMBEDDING_DIMENSIONS = 1536
+# Padrão: 1024 para BAAI/bge-m3
+EMBEDDING_DIMENSIONS = 1024
 
 # Modo exclusivo: Neo4J + OpenRouter
 if not OPENROUTER_API_KEY or not NEO4J_PASSWORD:
