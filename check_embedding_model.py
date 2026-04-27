@@ -43,11 +43,14 @@ with driver.session() as session:
         MATCH (n:Chunk) 
         WHERE n.embedding IS NOT NULL 
         LIMIT 1
-        RETURN apoc.map.removeKeys(keys(n), 'embedding') AS props
+        RETURN n
     ''')
     for record in result:
-        props = record['props']
-        print(f"  Propriedades: {props}")
+        node = record['n']
+        props = dict(node)
+        # Remove 'embedding' para ver as outras propriedades
+        props_without_embedding = {k: v for k, v in props.items() if k != 'embedding'}
+        print(f"  Propriedades: {props_without_embedding}")
 
 driver.close()
 print("\n✅ Verificação concluída!")

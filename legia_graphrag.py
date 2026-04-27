@@ -116,7 +116,7 @@ async def ingest_legislacao(neo4j_driver, texto_normas: List[str], metadados: Li
     """Ingestão de normas no Neo4J + OpenRouter"""
     from neo4j_graphrag.llm import OpenAILLM
     from neo4j_graphrag.experimental.pipeline.kg_builder import SimpleKGPipeline
-    from sentence_transformers_embedder import SentenceTransformerEmbedder
+    from openrouter_embedder import OpenRouterEmbedder
     
     SCHEMA = {
         "node_types": ["Norma", "Artigo", "Tema", "Orgao"],
@@ -135,7 +135,7 @@ async def ingest_legislacao(neo4j_driver, texto_normas: List[str], metadados: Li
         api_key=OPENROUTER_API_KEY,
         base_url=OPENROUTER_API_URL
     )
-    embedder = SentenceTransformerEmbedder(model_name=EMBEDDING_MODEL)
+    embedder = OpenRouterEmbedder(model_name=EMBEDDING_MODEL)
     
     kg_builder = SimpleKGPipeline(
         llm=llm, driver=neo4j_driver, embedder=embedder, schema=SCHEMA
@@ -308,7 +308,7 @@ def query_neo4j_graphrag(pergunta: str, top_k: int = 5):
     """Query no Neo4J + OpenRouter
     
     Args:
-        pergunta: A pergunta para buscar no GraphRAG.
+        pergunta: O problema para buscar no GraphRAG.
         top_k: Número de resultados a retornar.
         
     Returns:
@@ -317,7 +317,7 @@ def query_neo4j_graphrag(pergunta: str, top_k: int = 5):
     from neo4j_graphrag.retrievers import VectorRetriever
     from neo4j_graphrag.generation import GraphRAG
     from neo4j_graphrag.llm import OpenAILLM
-    from sentence_transformers_embedder import SentenceTransformerEmbedder
+    from openrouter_embedder import OpenRouterEmbedder
     
     setup_openrouter_env()
     
@@ -326,7 +326,7 @@ def query_neo4j_graphrag(pergunta: str, top_k: int = 5):
         api_key=OPENROUTER_API_KEY,
         base_url=OPENROUTER_API_URL
     )
-    embedder = SentenceTransformerEmbedder(model_name=EMBEDDING_MODEL)
+    embedder = OpenRouterEmbedder(model_name=EMBEDDING_MODEL)
     
     driver = setup_neo4j_connection()
     retriever = VectorRetriever(driver, VECTOR_INDEX_NAME, embedder)
@@ -348,17 +348,113 @@ def query_neo4j_graphrag(pergunta: str, top_k: int = 5):
     return resposta_completa
 
 
-def main_neo4j():
-    """Main para modo Neo4J (async)"""
+# ============================================================================
+# HYBRID GRAPH RAG - Função principal para busca híbrida (Vector + Graph)
+# ============================================================================
+
+def query_hybrid_graphrag(pergunta: str, top_k: int = 5, alpha: float = 0.6, beta: float = 0.4, include_graph_context: bool = True) -> str:
+    """Query híbrido no Neo4J + OpenRouter combinando Vector e Graph (Cypher) retrieval.
+    
+    Esta função executa tanto busca vetorial quanto queries Cypher no grafo,
+    combina os resultados com pesos ajustáveis e envia o contexto enriquecido
+    para o LLM gerar uma resposta.
+    
+    Args:
+        pergunta: O problema para buscar no Hybrid GraphRAG.
+        top_k: Número de resultados a retornar.
+        alpha: Peso da busca vetorial (0.0 a 1.0). Padrão: 0.6
+        beta: Peso da busca graph (0.0 a 1.0). Padrão: 0.4
+        include_graph_context: Se True, inclui contexto do grafo na resposta.
+        
+    Returns:
+        String com a resposta formatada.
+    """
+    from neo4j_graphrag.retrievers import VectorRetriever
+    from neo4j_graphrag.generation import GraphRAG
+    from neo4j_graphrag.llm import OpenAILLM
+    from openrouter_embedder import OpenRouterEmbedder
+    from hybrid_retriever import hybrid_retrieve
+    
+    setup_openrouter_env()
+    
+    llm = OpenAILLM(
+        model_name="qwen/qwen3.6-plus",
+        api_key=OPENROUTER_API_KEY,
+        base_url=OPENROUTER_API_URL
+    )
+    embedder = OpenRouterEmbedder(model_name=EMBEDDING_MODEL)
+    
     driver = setup_neo4j_connection()
-    setup_vector_index(driver)
     
-    # Ingestão: dados já migrados via migrate_opensearch_to_neo4j.py
+    # Executa busca híbrida
+    hybrid_results, graph_metadata = hybrid_retrieve(
+        driver=driver,
+        vector_index_name=VECTOR_INDEX_NAME,
+        embedder=embedder,
+        query_text=pergunta,
+        top_k=top_k,
+        alpha=alpha,
+        beta=beta
+    )
     
-    # Query
-    resposta = query_neo4j_graphrag("Normas sobre estágio UNESP")
-    print("💬", resposta)
+    # Formata o contexto para o LLM
+    contexto = ""
+    if include_graph_context:
+        contexto = "\n\n📊 **Contexto do Grafo:**\n"
+        for i, result in enumerate(hybrid_results, 1):
+            contexto += f"{i}. [{result['source']}] {result.get('text', 'Sem texto')}\n"
+            contexto += f"   Score: {result['hybrid_score']:.4f} (Vet: {result['vector_score']:.4f}, Graf: {result['graph_score']:.4f})\n\n"
+    
+    # Cria retriever vetorial para o GraphRAG
+    retriever = VectorRetriever(driver, VECTOR_INDEX_NAME, embedder)
+    rag = GraphRAG(retriever=retriever, llm=llm)
+    
+    # Envia o contexto híbrido para o LLM
+    contexto_completo = f"{pergunta}\n\n{contexto}" if include_graph_context else pergunta
+    result = rag.search(query_text=contexto_completo, retriever_config={"top_k": top_k}, return_context=True)
+    
+    resposta_completa = result.answer
+    
+    # Adiciona contexto vetorial se disponível
+    if hasattr(result, 'retriever_result') and result.retriever_result:
+        resposta_completa += "\n\n📋 **Contexto Vetorial:**\n"
+        chunks, debug_info = format_context_items(result.retriever_result)
+        resposta_completa += "\n".join(chunks)
+        if debug_info:
+            resposta_completa += "\n" + "\n".join(debug_info)
+    
+    # Adiciona metadados do grafo
+    resposta_completa += "\n\n🔍 **Metadados do Grafo:**\n"
+    resposta_completa += f"   Entidades extraídas: {graph_metadata.get('entities', [])}\n"
+    resposta_completa += f"   Queries executadas: {len(graph_metadata.get('cypher_results', {}))}\n"
+    
+    return resposta_completa
+
+
+def main_hybrid():
+    """Main para modo Hybrid GraphRAG (Vector + Graph)"""
+    print("\n🚀 Executando Hybrid GraphRAG...")
+    
+    # Query de teste
+    resposta = query_hybrid_graphrag(
+        pergunta="Quais normas regulamentam estágio na UNESP?",
+        top_k=5,
+        alpha=0.6,
+        beta=0.4,
+        include_graph_context=True
+    )
+    
+    print("💬 Resposta Hybrid GraphRAG:")
+    print(resposta)
 
 
 if __name__ == "__main__":
-    main_neo4j()
+    # Executa ambos os modos
+    print("\n📌 Executando modo Vector GraphRAG...")
+    resposta_vector = query_neo4j_graphrag("Normas sobre estágio UNESP")
+    print("💬 Resposta Vector GraphRAG:")
+    print(resposta_vector)
+    
+    # Executa modo Hybrid GraphRAG
+    print("\n📌 Executando modo Hybrid GraphRAG...")
+    main_hybrid()

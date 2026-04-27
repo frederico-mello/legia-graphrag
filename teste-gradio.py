@@ -12,25 +12,40 @@ import asyncio
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import gradio as gr
-from legia_graphrag import query_neo4j_graphrag, NEO4J_URI, OPENROUTER_API_KEY
+from legia_graphrag import query_neo4j_graphrag, query_hybrid_graphrag, NEO4J_URI, OPENROUTER_API_KEY
 
 # ============================================================================
-# FUNÇÃO DE BUSCA
+# FUNÇÕES DE BUSCA
 # ============================================================================
 
-def search(query: str, top_k: int = 5):
+def search_vector(query: str, top_k: int = 5):
     """
-    Função principal de busca Neo4J + OpenRouter.
+    Função de busca vetorial Neo4J + OpenRouter.
     Realiza busca vetorial no Neo4J e gera resposta com LLM.
     """
     if not query or not query.strip():
         return "⚠️ Por favor, digite uma consulta."
     
     try:
-        result = asyncio.run(query_neo4j_graphrag(query, top_k))
-        return f"💬 Resposta Neo4J + OpenRouter:\n{result}"
+        result = query_neo4j_graphrag(query, top_k)
+        return f"💬 Resposta Vector GraphRAG:\n{result}"
     except Exception as e:
-        return f"⚠️ Erro na busca Neo4J:\n{e}\n\nVerifique:\n- Neo4J rodando em {NEO4J_URI}\n- OPENROUTER_API_KEY configurada"
+        return f"⚠️ Erro na busca Vector:\n{e}\n\nVerifique:\n- Neo4J rodando em {NEO4J_URI}\n- OPENROUTER_API_KEY configurada"
+
+
+def search_hybrid(query: str, top_k: int = 5, alpha: float = 0.6, beta: float = 0.4):
+    """
+    Função de busca híbrida (Vector + Graph/Cypher) Neo4J + OpenRouter.
+    Combina resultados vetoriais e queries Cypher para contexto enriquecido.
+    """
+    if not query or not query.strip():
+        return "⚠️ Por favor, digite uma consulta."
+    
+    try:
+        result = query_hybrid_graphrag(query, top_k=top_k, alpha=alpha, beta=beta, include_graph_context=True)
+        return f"💬 Resposta Hybrid GraphRAG:\n{result}"
+    except Exception as e:
+        return f"⚠️ Erro na busca Hybrid:\n{e}\n\nVerifique:\n- Neo4J rodando em {NEO4J_URI}\n- OPENROUTER_API_KEY configurada\n- hybrid_retriever.py presente"
 
 
 # ============================================================================
@@ -63,17 +78,50 @@ def main():
                     maximum=10,
                     value=3,
                     step=1,
-                    label="Número de resultados"
+                    label="Número de resultados (top_k)"
+                )
+        
+        # Toggle para modo Vector vs Hybrid
+        mode_toggle = gr.Radio(
+            choices=["Vector", "Hybrid"],
+            value="Vector",
+            label="Modo de Busca",
+            interactive=True
+        )
+        
+        # Sliders para alpha e beta (pesos do Hybrid)
+        with gr.Accordion("⚙️ Configurações Avançadas (Hybrid)", open=False):
+            with gr.Row():
+                alpha_input = gr.Slider(
+                    minimum=0.0,
+                    maximum=1.0,
+                    value=0.6,
+                    step=0.1,
+                    label="Alpha (peso Vector)"
+                )
+                beta_input = gr.Slider(
+                    minimum=0.0,
+                    maximum=1.0,
+                    value=0.4,
+                    step=0.1,
+                    label="Beta (peso Graph)"
                 )
         
         output = gr.Textbox(label="Resultados", lines=25)
         
-        search_input.submit(fn=search, inputs=[search_input, top_k_input], outputs=output)
-        search_button.click(fn=search, inputs=[search_input, top_k_input], outputs=output)
+        # Conecta eventos ao modo correto
+        def handle_search(query, top_k, mode, alpha, beta):
+            if mode == "Hybrid":
+                return search_hybrid(query, top_k, alpha, beta)
+            else:
+                return search_vector(query, top_k)
+        
+        search_input.submit(fn=handle_search, inputs=[search_input, top_k_input, mode_toggle, alpha_input, beta_input], outputs=output)
+        search_button.click(fn=handle_search, inputs=[search_input, top_k_input, mode_toggle, alpha_input, beta_input], outputs=output)
         
         # Exemplos
         gr.Markdown("### 💡 Exemplos de buscas:")
-        examples = gr.Examples(inputs=[search_input, top_k_input], examples=[["pos-graduacao", 3], ["extensao", 3], ["pesquisa", 3], ["especializacao", 3], ["curso", 3]])
+        examples = gr.Examples(inputs=[search_input], examples=[["pos-graduacao"], ["extensao"], ["pesquisa"], ["especializacao"], ["curso"]])
     
     demo.queue().launch(share=True)
 

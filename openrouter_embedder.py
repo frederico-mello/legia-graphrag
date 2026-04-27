@@ -68,7 +68,19 @@ class OpenRouterEmbedder(OpenAIEmbeddings):
         return self._dimensions
     
     def embed(self, texts: List[str]) -> List[List[float]]:
-        response = self.client.embeddings.create(input=texts, model=self.model_name)
+        """Gera embeddings para uma lista de textos.
+        
+        Filtra textos vazios e truncar textos muito longos para evitar erros da API.
+        """
+        # Truncar textos muito longos (limite seguro de ~8000 tokens ~16000 chars)
+        MAX_CHARS = 16000
+        cleaned_texts = []
+        for text in texts:
+            if len(text) > MAX_CHARS:
+                text = text[:MAX_CHARS]
+            cleaned_texts.append(text)
+        
+        response = self.client.embeddings.create(input=cleaned_texts, model=self.model_name)
         return [item.embedding for item in response.data]
     
     def embed_single(self, text: str) -> List[float]:

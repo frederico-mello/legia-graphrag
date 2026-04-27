@@ -6,6 +6,9 @@ Reprocessa todos os chunks, inclusive os que já têm embedding antigo.
 
 import os
 import asyncio
+import time
+import concurrent.futures
+import random
 from typing import cast
 from neo4j import Query
 from dotenv import load_dotenv
@@ -75,13 +78,11 @@ def fetch_all_chunks(driver):
         return chunks
 
 def update_embedding(driver, chunk_id, embedding):
-    """Atualiza o embedding de um chunk no Neo4J."""
+    """Atualiza o embedding de um chunk no Neo4J usando Cypher nativo (sem APOC)."""
     with driver.session() as session:
         session.run("""
             MATCH (c:Chunk) WHERE c.id = $chunk_id
-            CALL apoc.create.setNodeProperty(c, 'embedding', $embedding)
-            YIELD node
-            RETURN node
+            SET c.embedding = $embedding
         """, chunk_id=chunk_id, embedding=embedding)
 
 async def regenerate_all_embeddings():
@@ -104,81 +105,134 @@ async def regenerate_all_embeddings():
             print("\n⚠️  Nenhum chunk encontrado. Saindo.")
             return
         
-        # Processa embeddings em batches
-        batch_size = 10
-        success = 0
-        errors = 0
-        total = len(chunks)
+        # Configura concurrency para processamento paralelo
+        batch_size = 50  # Reduzido para maior estabilidade com OpenRouter
+        max_concurrent = 3  # Reduzido para evitar sobrecarga na API
+        semaphore = asyncio.Semaphore(max_concurrent)
+        
+        # Divide chunks em batches
+        batches = []
+        for i in range(0, len(chunks), batch_size):
+            batches.append(chunks[i:i+batch_size])
+        
+        total_batches = len(batches)
+        total_chunks = len(chunks)
+        
+        # Contadores de progresso
+        completed_batches = 0
+        completed_chunks = 0
+        failed_chunks = 0
+        start_time = time.time()
         
         print(f"\n🔄 Iniciando regeneração de embeddings...")
         print(f"  Batch size: {batch_size}")
+        print(f"  Total de batches: {total_batches}")
+        print(f"  Total de chunks: {total_chunks}")
+        print(f"  Concorrência máxima: {max_concurrent} batches simultâneos")
         print(f"  Modelo: {OPENROUTER_EMBEDDING_MODEL}")
         print(f"  Dimensões: {embedder.dimension}")
         print()
         
-        for i in range(0, len(chunks), batch_size):
-            batch = chunks[i:i+batch_size]
-            batch_num = i // batch_size + 1
-            total_batches = (len(chunks) + batch_size - 1) // batch_size
-            
-            print(f"Processando lote {batch_num}/{total_batches} ({i+1}-{min(i+batch_size, len(chunks))}/{len(chunks)})")
-            
-            try:
-                # Gera embeddings para o batch
-                texts = [c["text"] for c in batch if c["text"]]
-                if not texts:
+        async def process_batch(batch, batch_index):
+            """Processa um único batch de chunks com retry e validação."""
+            nonlocal completed_batches, completed_chunks, failed_chunks
+            async with semaphore:
+                batch_num = batch_index + 1
+                print(f"▶️  Processando lote {batch_num}/{total_batches} ({batch_index*batch_size+1}-{min((batch_index+1)*batch_size, total_chunks)}/{total_chunks})")
+                
+                # Filtra chunks válidos (com texto não vazio)
+                valid_chunks = [c for c in batch if c.get("text") and len(c["text"].strip()) > 0]
+                if not valid_chunks:
                     print(f"  ⚠️  Pular lote vazio")
-                    continue
+                    completed_batches += 1
+                    return
                 
-                embeddings = embedder.embed(texts)
+                # Retry com backoff exponencial para geração de embeddings
+                max_retries = 3
+                embeddings = None
+                # Truncar textos muito longos para evitar erros da API
+                MAX_CHARS = 16000
+                texts = []
+                skipped_chunks = []
+                for c in valid_chunks:
+                    if len(c["text"]) > MAX_CHARS:
+                        c["text"] = c["text"][:MAX_CHARS]
+                    texts.append(c["text"])
                 
-                # Atualiza no Neo4J
-                for chunk, embedding in zip(batch, embeddings):
-                    if not chunk["text"]:
-                        continue
+                for attempt in range(max_retries):
                     try:
-                        update_embedding(driver, chunk["id"], embedding)
-                        success += 1
+                        # Executa em thread para não bloquear o event loop
+                        loop = asyncio.get_event_loop()
+                        with concurrent.futures.ThreadPoolExecutor(max_workers=1) as executor:
+                            embeddings = await loop.run_in_executor(executor, embedder.embed, texts)
+                        
+                        # Valida o número de embeddings retornados
+                        if len(embeddings) != len(texts):
+                            raise ValueError(f"Esperado {len(texts)} embeddings, recebido {len(embeddings)}")
+                        
+                        break  # Sucesso, sai do loop de retry
                     except Exception as e:
-                        errors += 1
-                        print(f"  ❌ Erro ao atualizar chunk {chunk['id']}: {e}")
+                        if attempt < max_retries - 1:
+                            wait_time = (2 ** attempt) + random.uniform(0, 1)
+                            print(f"  ⏳ Tentativa {attempt + 1}/{max_retries} falhou, aguardando {wait_time:.1f}s: {e}")
+                            await asyncio.sleep(wait_time)
+                        else:
+                            # Após esgotar retries, conta como falha mas não interrompe o processamento
+                            failed_chunks += len(texts)
+                            print(f"  ❌ Falha após {max_retries} tentativas: {e}")
+                            completed_batches += 1
+                            elapsed = time.time() - start_time
+                            avg_time = elapsed / completed_batches if completed_batches > 0 else 0
+                            remaining = avg_time * (total_batches - completed_batches)
+                            mins, secs = divmod(remaining, 60)
+                            progress = completed_batches / total_batches * 100
+                            bar = '█' * int(progress / 5) + '░' * (20 - int(progress / 5))
+                            print(f"  [{bar}] {progress:.1f}% | Lote {completed_batches}/{total_batches} | ⏱️ ~{mins:.0f}m {secs:.0f}s restante | ✅ {completed_chunks} | ❌ {failed_chunks}")
+                            return
                 
-                print(f"  ✅ Lote {batch_num} concluído")
-                
-            except Exception as e:
-                errors += len(batch)
-                print(f"  ❌ Erro no lote {i // batch_size + 1}: {e}")
-                print("  ⚠️  Tentando com batch menor...")
-                
-                # Tenta novamente com batch metade do tamanho
-                try:
-                    half_batch_size = max(1, batch_size // 2)
-                    for chunk in batch:
-                        text = chunk['text']
-                        if not text:
-                            continue
+                # Atualiza no Neo4J se embeddings foram gerados com sucesso
+                if embeddings is not None:
+                    loop = asyncio.get_event_loop()
+                    for chunk, embedding in zip(valid_chunks, embeddings):
                         try:
-                            embedding = embedder.embed_single(text)
-                            update_embedding(driver, chunk['id'], embedding)
-                            success += 1
-                        except Exception as e2:
-                            errors += 1
-                            print(f"  ❌ Erro ao processar chunk individual: {e2}")
-                except Exception as e2:
-                    print(f"  ❌ Erro na tentativa com batch menor: {e2}")
-                    
-            # Atualiza batch_size para próxima iteração
-            batch_size = max(1, batch_size // 2)
+                            await loop.run_in_executor(None, lambda cid=chunk["id"], emb=embedding: update_embedding(driver, cid, emb))
+                            completed_chunks += 1
+                        except Exception as e:
+                            failed_chunks += 1
+                            print(f"  ❌ Erro ao atualizar chunk {chunk['id']}: {e}")
+                
+                completed_batches += 1
+                
+                # Calcula tempo decorrido e estimativa
+                elapsed = time.time() - start_time
+                avg_time = elapsed / completed_batches if completed_batches > 0 else 0
+                remaining = avg_time * (total_batches - completed_batches)
+                mins, secs = divmod(remaining, 60)
+                
+                # Barra de progresso (usa newline para evitar conflito entre tasks)
+                progress = completed_batches / total_batches * 100
+                bar = '█' * int(progress / 5) + '░' * (20 - int(progress / 5))
+                print(f"  [{bar}] {progress:.1f}% | Lote {completed_batches}/{total_batches} | ⏱️ ~{mins:.0f}m {secs:.0f}s restante | ✅ {completed_chunks} | ❌ {failed_chunks}")
+        
+        # Executa todos os batches em paralelo
+        tasks = [process_batch(batch, i) for i, batch in enumerate(batches)]
+        await asyncio.gather(*tasks)
+        
+        # Tempo final
+        total_time = time.time() - start_time
+        mins, secs = divmod(total_time, 60)
         
         print("\n" + "=" * 60)
         print("📈 RESULTADO FINAL")
         print("=" * 60)
-        print(f"  Chunks processados: {success}")
-        print(f"  Erros: {errors}")
-        print(f"  Total: {success + errors}")
+        print(f"  Chunks processados: {completed_chunks}")
+        print(f"  Erros: {failed_chunks}")
+        print(f"  Total: {completed_chunks + failed_chunks}")
+        print(f"  Tempo total: {mins:.0f}m {secs:.0f}s")
+        print(f"  Taxa: {completed_chunks / total_time:.2f} chunks/seg")
         
-        if errors > 0:
-            print(f"\n⚠️  {errors} chunks não puderam ser processados.")
+        if failed_chunks > 0:
+            print(f"\n⚠️  {failed_chunks} chunks não puderam ser processados.")
         else:
             print(f"\n✅ Todos os chunks foram processados com sucesso!")
             
