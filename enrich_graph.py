@@ -2,17 +2,20 @@
 Script para enriquecer o grafo Neo4J com labels semânticos.
 
 Este script cria:
-- Norma nodes a partir de Document nodes
-- Artigo nodes a partir de referências no texto dos chunks
+- Relacionamentos semânticos (REGULAMENTA, HAS_ARTIGO, APLICA_A)
 - Tema nodes a partir de uma lista pré-definida
 - Orgao nodes a partir de uma lista pré-definida
-- Relacionamentos semânticos (REGULAMENTA, HAS_ARTIGO, APLICA_A)
+- Relacionamentos ALTERA, REVOGA, SUPERSEEDS entre normas
+
+Pré-requisito: migrate_opensearch_to_neo4j.py já deve ter sido executado
+para criar os nós Norma, Chunk, Artigo, Tema, Orgao iniciais.
 """
 
 import re
 import logging
 import os
 import gc
+import numpy as np
 from dotenv import load_dotenv
 from neo4j import GraphDatabase
 from constants import RELATION_WEIGHTS
@@ -132,7 +135,7 @@ def create_norma_norma_relationships(driver):
     """
     Cria relacionamentos ALTERA, REVOGA e SUPERSEEDS entre normas.
     
-    Percorre todos os nós Norma e Chunk, extrai referências a outras normas
+    Percorre todos os nós Norma e extrai referências a outras normas
     do texto/ementa e cria os relacionamentos apropriados.
     """
     print("\n🔗 Criando relacionamentos Norma-Norma (ALTERA, REVOGA, SUPERSEEDS)...")
@@ -154,8 +157,8 @@ def create_norma_norma_relationships(driver):
             # Busca normas com seus textos em batch
             query = """
             MATCH (n:Norma)
-            WHERE n.id IS NOT NULL
-            RETURN n.id AS norma_id, n.titulo AS titulo, n.data AS data
+            WHERE n.id_norma IS NOT NULL
+            RETURN n.id_norma AS norma_id, n.ementa AS ementa, n.full_text AS full_text
             SKIP $offset
             LIMIT $batch_size
             """
@@ -171,13 +174,12 @@ def create_norma_norma_relationships(driver):
                 
                 # Busca o texto completo da norma para análise
                 text_query = """
-                MATCH (n:Norma {id: $norma_id})
-                OPTIONAL MATCH (n)-[:GENERATES]->(c:Chunk)
-                WITH n, collect(c.text) AS chunks_texts
-                RETURN n.id AS norma_id,
-                       n.titulo AS titulo,
-                       n.data AS data,
-                       chunks_texts AS texts
+                MATCH (n:Norma {id_norma: $norma_id})
+                OPTIONAL MATCH (c:Chunk)-[:BELONGS_TO]->(n)
+                WITH n, collect(c.content) AS chunks_contents
+                RETURN n.id_norma AS norma_id,
+                       n.ementa AS ementa,
+                       chunks_contents AS contents
                 """
                 
                 text_result = session.run(text_query, norma_id=norma_id)
@@ -187,14 +189,15 @@ def create_norma_norma_relationships(driver):
                     continue
                 
                 text_data = text_record[0]
-                titulo = text_data.get('titulo', '') or ''
-                texts = text_data.get('texts', []) or []
+                ementa = text_data.get('ementa', '') or ''
+                full_text = text_data.get('full_text', '') or ''
+                contents = text_data.get('contents', []) or []
                 
-                # Combina título + textos dos chunks para análise
-                full_text = titulo + ' ' + ' '.join([t for t in texts if t])
+                # Combina ementa + full_text + conteúdos dos chunks para análise
+                all_text = ementa + ' ' + full_text + ' ' + ' '.join([t for t in contents if t])
                 
                 # Extrai referências
-                refs = extract_norma_references(full_text)
+                refs = extract_norma_references(all_text)
                 
                 stats['altera_refs_found'] += len(refs['altera'])
                 stats['revoga_refs_found'] += len(refs['revoga'])
@@ -204,8 +207,8 @@ def create_norma_norma_relationships(driver):
                 for ref_id in refs['altera']:
                     try:
                         session.run("""
-                            MATCH (n1:Norma {id: $norma_id})
-                            MERGE (n2:Norma {id: $ref_id})
+                            MATCH (n1:Norma {id_norma: $norma_id})
+                            MERGE (n2:Norma {id_norma: $ref_id})
                             MERGE (n1)-[r:ALTERA]->(n2)
                             SET r.weight = $weight
                         """, norma_id=norma_id, ref_id=ref_id, weight=RELATION_WEIGHTS['ALTERA'])
@@ -217,8 +220,8 @@ def create_norma_norma_relationships(driver):
                 for ref_id in refs['revoga']:
                     try:
                         session.run("""
-                            MATCH (n1:Norma {id: $norma_id})
-                            MERGE (n2:Norma {id: $ref_id})
+                            MATCH (n1:Norma {id_norma: $norma_id})
+                            MERGE (n2:Norma {id_norma: $ref_id})
                             MERGE (n1)-[r:REVOGA]->(n2)
                             SET r.weight = $weight
                         """, norma_id=norma_id, ref_id=ref_id, weight=RELATION_WEIGHTS['REVOGA'])
@@ -230,8 +233,8 @@ def create_norma_norma_relationships(driver):
                 for ref_id in refs['superseeds']:
                     try:
                         session.run("""
-                            MATCH (n1:Norma {id: $norma_id})
-                            MERGE (n2:Norma {id: $ref_id})
+                            MATCH (n1:Norma {id_norma: $norma_id})
+                            MERGE (n2:Norma {id_norma: $ref_id})
                             MERGE (n1)-[r:SUPERSEEDS]->(n2)
                             SET r.weight = $weight
                         """, norma_id=norma_id, ref_id=ref_id, weight=RELATION_WEIGHTS['SUPERSEEDS'])
@@ -261,7 +264,7 @@ def create_constraints(driver):
     print("\n🔧 Criando constraints de unicidade...")
     
     constraints = [
-        "CREATE CONSTRAINT IF NOT EXISTS FOR n:Norma ASSERT n.id IS UNIQUE",
+        "CREATE CONSTRAINT IF NOT EXISTS FOR n:Norma ASSERT n.id_norma IS UNIQUE",
         "CREATE CONSTRAINT IF NOT EXISTS FOR n:Artigo ASSERT n.numero IS UNIQUE",
         "CREATE CONSTRAINT IF NOT EXISTS FOR n:Tema ASSERT n.nome IS UNIQUE",
         "CREATE CONSTRAINT IF NOT EXISTS FOR n:Orgao ASSERT n.nome IS UNIQUE",
@@ -302,29 +305,24 @@ def create_keyword_indexes(driver):
 
 def enrich_normas(driver):
     """
-    Cria nós Norma a partir dos nós Document.
+    Verifica e relata normas já existentes no grafo.
     
-    Cada Document é mapeado para um Norma node.
+    As normas já foram criadas pelo migrate_opensearch_to_neo4j.py.
     """
-    print("\n⚖️  Criando nós Norma a partir dos Documents...")
+    print("\n⚖️  Verificando nós Norma existentes no grafo...")
     
     with driver.session() as session:
         query = """
-        MATCH (d:Document)
-        WHERE d.id IS NOT NULL
-        MERGE (n:Norma {id: d.id})
-        SET n.id_conteudo = d.id_conteudo,
-            n.titulo = d.titulo,
-            n.data = d.data,
-            n.link = d.link
-        RETURN count(n) AS created
+        MATCH (n:Norma)
+        WHERE n.id_norma IS NOT NULL
+        RETURN count(n) AS total
         """
         
         result = session.run(query)
         records = list(result)
-        count = records[0]['created'] if records else 0
+        count = records[0]['total'] if records else 0
         
-        print(f"  ✅ {count} normas criadas")
+        print(f"  ✅ {count} normas encontradas no grafo")
         return count
 
 
@@ -336,6 +334,22 @@ def extract_articles_cypher(driver):
     Processa em batches pequenos e cria relacionamentos imediatamente.
     """
     print("\n📝 Criando nós Artigo a partir do texto dos Chunks...")
+    
+    print("  🔍 Verificando se existem chunks no banco...")
+    
+    # Primeiro verifica se há chunks
+    with driver.session() as session:
+        check_query = """MATCH (c:Chunk) WHERE c.content IS NOT NULL AND c.content <> '' RETURN count(c) AS count"""
+        result = session.run(check_query)
+        record = list(result)
+        chunk_count = record[0]['count'] if record else 0
+        
+        if chunk_count == 0:
+            print("  ⚠️  Nenhum chunk encontrado no banco. Pulando extração de artigos.")
+            print("  💡 Execute migrate_opensearch_to_neo4j.py primeiro para criar os chunks.")
+            return 0
+        
+        print(f"  📊 Encontrados {chunk_count} chunks com conteúdo.")
     
     print("  🔍 Extraindo artigos dos chunks...")
     
@@ -351,10 +365,10 @@ def extract_articles_cypher(driver):
         print("  ⏳ Processando chunks um a um...")
         
         while True:
-            # Query para buscar apenas o ID do chunk (sem texto)
+            # Query para buscar apenas o ID do chunk (sem conteúdo)
             query = """
             MATCH (c:Chunk)
-            WHERE c.text IS NOT NULL AND c.text <> ''
+            WHERE c.content IS NOT NULL AND c.content <> ''
             RETURN c.id AS chunk_id
             SKIP $offset
             LIMIT $batch_size
@@ -375,21 +389,21 @@ def extract_articles_cypher(driver):
             for record in records:
                 chunk_id = record['chunk_id']
                 
-                # Busca o texto deste chunk específico usando parâmetro
-                text_query = """
+                # Busca o conteúdo deste chunk específico usando parâmetro
+                content_query = """
                 MATCH (c:Chunk)
                 WHERE c.id = $chunk_id
-                RETURN c.text AS text
+                RETURN c.content AS content
                 """
                 
-                text_result = session.run(text_query, chunk_id=chunk_id)
-                text_record = list(text_result)
+                content_result = session.run(content_query, chunk_id=chunk_id)
+                content_record = list(content_result)
                 
-                if text_record:
-                    text = text_record[0]['text']
-                    if text:
+                if content_record:
+                    content = content_record[0]['content']
+                    if content:
                         # Encontra todas as referências a artigos
-                        for match in re.finditer(r'(?:artigo|art\.?)\s*[.,]?\s*(\d+)', text, re.IGNORECASE):
+                        for match in re.finditer(r'(?:artigo|art\.?)\s*[.,]?\s*(\d+)', content, re.IGNORECASE):
                             article_num = match.group(1)
                             
                             # Cria o nó Artigo se não existir
@@ -630,7 +644,8 @@ def extract_keywords_tfidf(texts: list, top_n: int = 50, min_freq: float = 0.01)
         feature_names = vectorizer.get_feature_names_out()
         
         # Calcula a frequência média de cada termo (normalizada)
-        term_freq = tfidf_matrix.mean(axis=0).A1
+        # Convertendo para array denso pois sparse matrices não têm método mean()
+        term_freq = np.mean(tfidf_matrix.toarray(), axis=0)  # type: ignore
         
         # Cria lista de (termo, frequência)
         keywords = list(zip(feature_names, term_freq))
@@ -662,25 +677,40 @@ def enrich_keywords(driver):
     print("\n🔑 Criando nós Keyword via TF-IDF...")
     
     with driver.session() as session:
-        # Busca todos os textos dos chunks
-        print("  📥 Buscando textos dos chunks...")
-        query = """
+        # Verifica se há chunks primeiro
+        print("  📥 Verificando chunks...")
+        check_query = """
         MATCH (c:Chunk)
-        WHERE c.text IS NOT NULL AND c.text <> ''
-        RETURN c.text AS text
+        WHERE c.content IS NOT NULL AND c.content <> ''
+        RETURN count(c) AS count
         """
         
-        result = session.run(query)
-        texts = [record['text'] for record in result]
+        result = session.run(check_query)
+        record = list(result)
+        chunk_count = record[0]['count'] if record else 0
         
-        if not texts:
-            print("  ⚠️ Nenhum texto encontrado nos chunks")
+        if chunk_count == 0:
+            print("  ⚠️ Nenhum chunk encontrado. Pulando extração de keywords.")
             return 0
         
-        print(f"  📊 Processando {len(texts)} chunks...")
+        print(f"  📊 Encontrados {chunk_count} chunks, buscando conteúdos...")
+        
+        query = """
+        MATCH (c:Chunk)
+        WHERE c.content IS NOT NULL AND c.content <> ''
+        RETURN c.content AS content
+        """
+        result = session.run(query)
+        contents = [record['content'] for record in result]
+        
+        if not contents:
+            print("  ⚠️ Nenhum conteúdo encontrado nos chunks")
+            return 0
+        
+        print(f"  📊 Processando {len(contents)} chunks...")
         
         # Extrai keywords via TF-IDF
-        keywords = extract_keywords_tfidf(texts, top_n=100, min_freq=0.001)
+        keywords = extract_keywords_tfidf(contents, top_n=100, min_freq=0.001)
         
         if not keywords:
             print("  ⚠️ Nenhuma keyword extraída")
@@ -713,7 +743,6 @@ def verify_enrichment(driver):
     
     queries = {
         "Chunks": "MATCH (c:Chunk) RETURN count(c) AS count",
-        "Documents": "MATCH (d:Document) RETURN count(d) AS count",
         "Normas": "MATCH (n:Norma) RETURN count(n) AS count",
         "Artigos": "MATCH (a:Artigo) RETURN count(a) AS count",
         "Temas": "MATCH (t:Tema) RETURN count(t) AS count",

@@ -93,7 +93,8 @@ class OpenSearchClient:
             [uri],
             http_auth=(user, password),
             verify_certs=False,
-            ssl_show_warn=False
+            ssl_show_warn=False,
+            timeout=60
         )
         logger.info(f'Conectado ao OpenSearch: {uri}/{index}')
     
@@ -113,11 +114,11 @@ class OpenSearchClient:
         
         # Tenta usar Point-In-Time (PIT) API - forma moderna do OpenSearch
         try:
-            pit = self.client.open_point_in_time(
+            pit = self.client.create_pit(
                 index=self.index,
-                keep_alive=scroll_timeout
+                params={'keep_alive': scroll_timeout}
             )
-            pit_id = pit['id']
+            pit_id = pit['pit_id']
             
             search_after = None
             
@@ -132,7 +133,7 @@ class OpenSearchClient:
                 if search_after:
                     query['search_after'] = search_after
                 
-                result = self.client.search(**query)
+                result = self.client.search(body=query)
                 hits = result['hits']['hits']
                 
                 if not hits:
@@ -145,18 +146,18 @@ class OpenSearchClient:
                 
                 # Renovar PIT para manter alive
                 try:
-                    self.client.close_point_in_time(pit_id)
+                    self.client.delete_pit(body={'pit_id': pit_id})
                 except Exception:
                     pass
-                pit = self.client.open_point_in_time(
+                pit = self.client.create_pit(
                     index=self.index,
-                    keep_alive=scroll_timeout
+                    params={'keep_alive': scroll_timeout}
                 )
-                pit_id = pit['id']
+                pit_id = pit['pit_id']
             
             # Fechar PIT
             try:
-                self.client.close_point_in_time(pit_id)
+                self.client.delete_pit(body={'pit_id': pit_id})
             except Exception:
                 pass
                 
@@ -184,7 +185,7 @@ class OpenSearchClient:
                     total_fetched += 1
                     yield hit
                 
-                result = self.client.scroll(scroll_id=scroll_id, scroll=scroll_timeout)
+                result = self.client.scroll(body={'scroll_id': scroll_id, 'scroll': scroll_timeout})
                 if '_scroll_id' not in result:
                     break
                 scroll_id = result['_scroll_id']
@@ -458,15 +459,14 @@ class Neo4jWriter:
                     
                     session.run('''
                         MATCH (n:Norma {id_norma: $norma_id})
-                        CREATE (c:Chunk {
-                            id: $chunk_id,
-                            content: $content,
-                            embedding: $embedding,
-                            split: $split,
-                            chunk_type: $chunk_type,
-                            norma_id: $norma_id
-                        })
-                        CREATE (c)-[:BELONGS_TO]->(n)
+                        MERGE (c:Chunk {id: $chunk_id})
+                        SET c.content = $content,
+                            c.embedding = $embedding,
+                            c.split = $split,
+                            c.chunk_type = $chunk_type,
+                            c.norma_id = $norma_id
+                        WITH c, n
+                        MERGE (c)-[:BELONGS_TO]->(n)
                     ''', {
                         'norma_id': id_norma,
                         'chunk_id': f'{id_norma}-chunk-{i:04d}',
