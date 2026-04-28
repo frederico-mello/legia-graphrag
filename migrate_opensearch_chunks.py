@@ -1,0 +1,439 @@
+#!/usr/bin/env python3
+"""
+Migração de dados OpenSearch leg20 para Neo4j.
+Adaptado para funcionar com chunks pré-processados do índice leg20.
+
+O índice leg20 contém:
+- text: texto do chunk
+- vector: embedding do texto
+- metadata: {split, data, idDocumento, update, idConteudo}
+"""
+
+import os
+import re
+import argparse
+import logging
+from dataclasses import dataclass, field
+from typing import Dict, List, Optional
+from pathlib import Path
+from dotenv import load_dotenv
+
+# Carregar variáveis de ambiente
+load_dotenv()
+
+from opensearchpy import OpenSearch
+from neo4j import GraphDatabase
+
+# Configuração
+OPENSEARCH_URI = os.getenv('OPENSEARCH_URI')
+OPENSEARCH_USER = os.getenv('OPENSEARCH_USER')
+OPENSEARCH_PASSWORD = os.getenv('OPENSEARCH_PASSWORD')
+OPENSEARCH_INDEX = 'leg20'
+
+NEO4J_URI = os.getenv('NEO4J_URI', 'bolt://localhost:7687')
+NEO4J_USER = os.getenv('NEO4J_USER', 'neo4j')
+NEO4J_PASSWORD = os.getenv('NEO4J_PASSWORD', '')
+
+EMBEDDING_DIMENSION = 1024
+BATCH_SIZE = 50
+
+# Logging
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
+
+
+@dataclass
+class MigrationStats:
+    """Estatísticas da migração."""
+    normas_created: int = 0
+    chunks_created: int = 0
+    artigos_created: int = 0
+    temas_created: int = 0
+    orgaos_created: int = 0
+    relationships_created: int = 0
+    batches_processed: int = 0
+    errors: int = 0
+
+
+class OpenSearchClient:
+    """Cliente OpenSearch para extração de dados do índice leg20."""
+    
+    def __init__(self, uri: str, user: str, password: str, index: str):
+        self.client = OpenSearch(
+            [uri],
+            http_auth=(user, password),
+            use_ssl=True,
+            verify_certs=False
+        )
+        self.index = index
+        logger.info(f"Conectado ao OpenSearch: {uri}/{index}")
+    
+    def get_total_docs(self) -> int:
+        """Retorna o total de documentos no índice."""
+        result = self.client.count(index=self.index)
+        return result['count']
+    
+    def scroll_all(self, batch_size: int = 100, scroll_timeout: str = '2m'):
+        """Itera sobre todos os documentos usando scroll API."""
+        scroll_id = None
+        try:
+            while True:
+                if scroll_id is None:
+                    result = self.client.search(
+                        index=self.index,
+                        body={"query": {"match_all": {}}},
+                        size=batch_size,
+                        scroll=scroll_timeout
+                    )
+                else:
+                    result = self.client.scroll(scroll_id=scroll_id, scroll=scroll_timeout)
+                
+                hits = result['hits']['hits']
+                if not hits:
+                    break
+                
+                for hit in hits:
+                    yield hit['_source'], hit.get('_score', 0)
+                
+                scroll_id = result['_scroll_id']
+                
+        finally:
+            if scroll_id:
+                try:
+                    self.client.clear_scroll(scroll_id=scroll_id)
+                except:
+                    pass
+
+
+class Neo4jWriter:
+    """Writer para inserção de dados no Neo4j."""
+    
+    def __init__(self, uri: str, user: str, password: str):
+        self.driver = GraphDatabase.driver(uri, auth=(user, password))
+        logger.info(f"Conectado ao Neo4j: {uri}")
+    
+    def close(self):
+        self.driver.close()
+    
+    def create_indexes(self):
+        """Cria índices e constraints no Neo4j."""
+        indexes = [
+            ('norma_id_unique', 'Norma', 'id_norma', 'unique'),
+            ('artigo_numero_unique', 'Artigo', 'numero', 'unique'),
+            ('tema_nome_unique', 'Tema', 'nome', 'unique'),
+            ('orgao_nome_unique', 'Orgao', 'nome', 'unique'),
+            ('chunk_id_unique', 'Chunk', 'id', 'unique'),
+            ('conceito_nome_unique', 'Conceito', 'nome', 'unique'),
+        ]
+        
+        btree_indexes = [
+            ('norma_tipo', 'Norma', 'tipo'),
+            ('norma_data', 'Norma', 'data'),
+            ('norma_orgao', 'Norma', 'orgao'),
+            ('artigo_norma_id', 'Artigo', 'norma_id'),
+            ('tema_categoria', 'Tema', 'categoria'),
+            ('orgao_sigla', 'Orgao', 'sigla'),
+            ('chunk_norma_id', 'Chunk', 'norma_id'),
+        ]
+        
+        with self.driver.session() as session:
+            # Criar constraints
+            for idx_name, label, prop, constraint_type in indexes:
+                try:
+                    if constraint_type == 'unique':
+                        session.run(f"""
+                            CREATE CONSTRAINT {idx_name} IF NOT EXISTS
+                            FOR (n:{label}) REQUIRE n.{prop} IS UNIQUE
+                        """)
+                        logger.info(f"  ✅ Constraint criado: {idx_name}")
+                except Exception as e:
+                    if 'AlreadyExists' in str(e) or 'already exists' in str(e).lower():
+                        logger.info(f"  ℹ️  Constraint já existe: {idx_name}")
+                    else:
+                        logger.error(f"  ❌ Erro ao criar {idx_name}: {e}")
+            
+            # Criar índices B-tree
+            for idx_name, label, prop in btree_indexes:
+                try:
+                    session.run(f"""
+                        CREATE INDEX {idx_name} IF NOT EXISTS
+                        FOR (n:{label}) ON (n.{prop})
+                    """)
+                    logger.info(f"  ✅ Índice criado: {idx_name}")
+                except Exception as e:
+                    if 'AlreadyExists' in str(e) or 'already exists' in str(e).lower():
+                        logger.info(f"  ℹ️  Índice já existe: {idx_name}")
+                    else:
+                        logger.error(f"  ❌ Erro ao criar {idx_name}: {e}")
+            
+            # Criar índice vetorial para chunks
+            try:
+                session.run("""
+                    CREATE VECTOR INDEX chunk_embedding_index IF NOT EXISTS
+                    FOR (n:Chunk) ON (n.embedding)
+                    OPTIONS {indexConfig: {
+                        `vector.dimensions`: 1024,
+                        `vector.similarity_function`: "cosine"
+                    }}
+                """)
+                logger.info(f"  ✅ Índice vetorial criado: chunk_embedding_index")
+            except Exception as e:
+                if 'already exists' in str(e).lower():
+                    logger.info(f"  ℹ️  Índice vetorial já existe")
+                else:
+                    logger.error(f"  ❌ Erro ao criar índice vetorial: {e}")
+    
+    def create_norma(self, norma_id: str, metadata: Dict, stats: MigrationStats):
+        """Cria um nó Norma e seus chunks associados."""
+        with self.driver.session() as session:
+            try:
+                id_documento = metadata.get('idDocumento', norma_id)
+                data_timestamp = metadata.get('data')
+                
+                # Converter timestamp para data legível se possível
+                data_str = None
+                if data_timestamp:
+                    try:
+                        data_int = int(data_timestamp)
+                        from datetime import datetime
+                        data_dt = datetime.fromtimestamp(data_int / 1000)
+                        data_str = data_dt.isoformat()
+                    except:
+                        data_str = str(data_timestamp)
+                
+                session.run('''
+                    MERGE (n:Norma {id_norma: $id_norma})
+                    SET n.tipo = 'Norma',
+                        n.data = $data,
+                        n.orgao = 'UNESP',
+                        n.id_documento = $id_documento,
+                        n.created_at = datetime()
+                ''', {
+                    'id_norma': norma_id,
+                    'data': data_str,
+                    'id_documento': id_documento
+                })
+                stats.normas_created += 1
+                
+            except Exception as e:
+                logger.error(f"Erro ao criar norma {norma_id}: {e}")
+                stats.errors += 1
+    
+    def create_chunk(self, norma_id: str, chunk_data: Dict, stats: MigrationStats):
+        """Cria um nó Chunk associado a uma Norma."""
+        with self.driver.session() as session:
+            try:
+                text = chunk_data.get('text', '')
+                vector = chunk_data.get('vector')
+                metadata = chunk_data.get('metadata', {})
+                split = metadata.get('split', 0)
+                id_conteudo = metadata.get('idConteudo', '')
+                
+                # Usar id_conteudo para tornar o chunk_id único
+                chunk_id = f"{id_conteudo}" if id_conteudo else f"{norma_id}-chunk-{int(split):04d}"
+                
+                session.run('''
+                    MATCH (n:Norma {id_norma: $norma_id})
+                    CREATE (c:Chunk {
+                        id: $chunk_id,
+                        content: $content,
+                        embedding: $embedding,
+                        split: $split,
+                        norma_id: $norma_id,
+                        id_conteudo: $id_conteudo
+                    })
+                    CREATE (c)-[:BELONGS_TO]->(n)
+                ''', {
+                    'norma_id': norma_id,
+                    'chunk_id': chunk_id,
+                    'content': text,
+                    'embedding': vector,
+                    'split': int(split) if split else 0,
+                    'id_conteudo': id_conteudo
+                })
+                stats.chunks_created += 1
+                
+            except Exception as e:
+                logger.error(f"Erro ao criar chunk: {e}")
+                stats.errors += 1
+    
+    def create_orgao(self, orgao_nome: str, stats: MigrationStats):
+        """Cria um nó Órgão."""
+        with self.driver.session() as session:
+            try:
+                sigla = ''.join([w[0] for w in orgao_nome.split() if w and w[0].isupper()])
+                
+                session.run('''
+                    MERGE (o:Orgao {nome: $nome})
+                    SET o.sigla = $sigla,
+                        o.tipo = 'instituicao'
+                ''', {'nome': orgao_nome, 'sigla': sigla})
+                stats.orgaos_created += 1
+                
+            except Exception as e:
+                logger.error(f"Erro ao criar orgão: {e}")
+                stats.errors += 1
+    
+    def create_norma_orgao_relationship(self, norma_id: str, orgao_nome: str, stats: MigrationStats):
+        """Cria relacionamento APLICA_A entre Norma e Órgão."""
+        with self.driver.session() as session:
+            try:
+                session.run('''
+                    MATCH (n:Norma {id_norma: $norma_id})
+                    MATCH (o:Orgao {nome: $orgao_nome})
+                    MERGE (n)-[:APLICA_A]->(o)
+                ''', {'norma_id': norma_id, 'orgao_nome': orgao_nome})
+                stats.relationships_created += 1
+                
+            except Exception as e:
+                logger.error(f"Erro ao criar relacionamento: {e}")
+                stats.errors += 1
+    
+    def create_next_chunk_relationships(self, norma_id: str, stats: MigrationStats):
+        """Cria relacionamentos NEXT_CHUNK entre chunks consecutivos de uma norma."""
+        with self.driver.session() as session:
+            try:
+                result = session.run('''
+                    MATCH (c:Chunk {norma_id: $norma_id})
+                    WITH c ORDER BY c.split
+                    WITH collect(c) AS chunks
+                    FOREACH (i IN range(0, size(chunks)-2) | 
+                        CREATE (chunks[i])-[:NEXT_CHUNK]->(chunks[i+1])
+                    )
+                    RETURN size(chunks) - 1 AS relationships_created
+                ''', {'norma_id': norma_id})
+                record = result.single()
+                if record:
+                    stats.relationships_created += record['relationships_created']
+            except Exception as e:
+                logger.error(f"Erro ao criar NEXT_CHUNK: {e}")
+                stats.errors += 1
+
+
+class MigrationPipeline:
+    """Pipeline principal de migração."""
+    
+    def __init__(self, os_uri: str, os_user: str, os_password: str, os_index: str,
+                 neo4j_uri: str, neo4j_user: str, neo4j_password: str,
+                 batch_size: int = BATCH_SIZE):
+        self.os_client = OpenSearchClient(os_uri, os_user, os_password, os_index)
+        self.neo4j_writer = Neo4jWriter(neo4j_uri, neo4j_user, neo4j_password)
+        self.batch_size = batch_size
+        self.stats = MigrationStats()
+    
+    def run(self, create_indexes: bool = True):
+        """Executa a migração completa."""
+        if create_indexes:
+            logger.info("Criando índices no Neo4j...")
+            self.neo4j_writer.create_indexes()
+        
+        logger.info("=" * 60)
+        logger.info("INICIANDO MIGRAÇÃO: OpenSearch → Neo4j")
+        logger.info("=" * 60)
+        
+        # Agrupar chunks por idDocumento
+        docs_by_norma = {}
+        
+        total_docs = self.os_client.get_total_docs()
+        logger.info(f"Total de documentos no OpenSearch: {total_docs}")
+        
+        for i, (doc, score) in enumerate(self.os_client.scroll_all(batch_size=self.batch_size)):
+            metadata = doc.get('metadata', {})
+            id_documento = metadata.get('idDocumento', '')
+            
+            if not id_documento:
+                # Gerar ID se não houver
+                id_documento = f"norma-{i}"
+            
+            if id_documento not in docs_by_norma:
+                docs_by_norma[id_documento] = []
+            
+            docs_by_norma[id_documento].append(doc)
+            
+            if (i + 1) % 5000 == 0:
+                logger.info(f"Processados {i + 1}/{total_docs} chunks...")
+        
+        logger.info(f"Agrupados {len(docs_by_norma)} normas únicas")
+        
+        # Criar normas e chunks
+        logger.info("Criando nós e relacionamentos...")
+        
+        for norma_id, chunks in docs_by_norma.items():
+            # Criar nó Norma
+            first_chunk = chunks[0]
+            first_metadata = first_chunk.get('metadata', {})
+            
+            self.neo4j_writer.create_norma(norma_id, first_metadata, self.stats)
+            
+            # Criar chunks
+            for chunk in chunks:
+                self.neo4j_writer.create_chunk(norma_id, chunk, self.stats)
+            
+            # Criar NEXT_CHUNK
+            if len(chunks) > 1:
+                self.neo4j_writer.create_next_chunk_relationships(norma_id, self.stats)
+            
+            # Criar Orgão UNESP
+            self.neo4j_writer.create_orgao('UNESP', self.stats)
+            
+            # Relacionar norma ao orgão
+            self.neo4j_writer.create_norma_orgao_relationship(norma_id, 'UNESP', self.stats)
+            
+            if self.stats.normas_created % 100 == 0:
+                logger.info(f"Normas criadas: {self.stats.normas_created}, Chunks: {self.stats.chunks_created}")
+        
+        self._print_summary()
+        return self.stats
+    
+    def _print_summary(self):
+        """Imprime o resumo da migração."""
+        logger.info("=" * 60)
+        logger.info("RESUMO DA MIGRAÇÃO")
+        logger.info("=" * 60)
+        logger.info(f"  Normas criadas: {self.stats.normas_created}")
+        logger.info(f"  Chunks criados: {self.stats.chunks_created}")
+        logger.info(f"  Artigos criados: {self.stats.artigos_created}")
+        logger.info(f"  Temas criados: {self.stats.temas_created}")
+        logger.info(f"  Orgãos criados: {self.stats.orgaos_created}")
+        logger.info(f"  Relacionamentos criados: {self.stats.relationships_created}")
+        logger.info(f"  Erros: {self.stats.errors}")
+        logger.info("=" * 60)
+        logger.info("Migração concluída!")
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description='Migração de dados OpenSearch leg20 para Neo4j'
+    )
+    parser.add_argument(
+        '--create-indexes-only',
+        action='store_true',
+        help='Apenas criar índices, não migrar dados'
+    )
+    
+    args = parser.parse_args()
+    
+    pipeline = MigrationPipeline(
+        os_uri=OPENSEARCH_URI,
+        os_user=OPENSEARCH_USER,
+        os_password=OPENSEARCH_PASSWORD,
+        os_index=OPENSEARCH_INDEX,
+        neo4j_uri=NEO4J_URI,
+        neo4j_user=NEO4J_USER,
+        neo4j_password=NEO4J_PASSWORD
+    )
+    
+    if args.create_indexes_only:
+        logger.info('Modo: Criar apenas índices')
+        pipeline.neo4j_writer.create_indexes()
+    else:
+        pipeline.run(create_indexes=True)
+    
+    pipeline.neo4j_writer.close()
+
+
+if __name__ == '__main__':
+    main()
