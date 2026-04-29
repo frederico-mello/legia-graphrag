@@ -3,16 +3,22 @@
 import os
 import asyncio
 from typing import Any
-from legia_graphrag import setup_neo4j_connection, setup_openrouter_env
+from dotenv import load_dotenv
+load_dotenv()
+from legia_graphrag import setup_neo4j_connection, OPENROUTER_API_KEY, OPENROUTER_API_URL
 from neo4j_graphrag.retrievers import VectorRetriever
 from neo4j_graphrag.embeddings import OpenAIEmbeddings
 
-# Configura OpenRouter
-setup_openrouter_env()
+if not OPENROUTER_API_KEY:
+    raise RuntimeError(
+        "OPENROUTER_API_KEY nao configurada. "
+        "Defina no .env: OPENROUTER_API_KEY=sk-or-v1-..."
+    )
+
 embedder = OpenAIEmbeddings(
     model='openai/text-embedding-3-small',
-    api_key=os.getenv('OPENROUTER_API_KEY', 'sk-1'),
-    base_url='https://openrouter.ai/api/v1'
+    api_key=OPENROUTER_API_KEY,
+    base_url=OPENROUTER_API_URL
 )
 
 # Conecta ao Neo4J

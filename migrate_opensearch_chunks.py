@@ -29,10 +29,13 @@ OPENSEARCH_URI = os.getenv('OPENSEARCH_URI')
 OPENSEARCH_USER = os.getenv('OPENSEARCH_USER')
 OPENSEARCH_PASSWORD = os.getenv('OPENSEARCH_PASSWORD')
 OPENSEARCH_INDEX = 'leg20'
+OPENSEARCH_VERIFY_CERTS = os.getenv('OPENSEARCH_VERIFY_CERTS', 'true').lower() not in ('false', '0', 'no')
 
-NEO4J_URI = os.getenv('NEO4J_URI', 'bolt://localhost:7687')
+from constants import require_env
+
+NEO4J_URI = os.getenv('NEO4J_URI', 'neo4j+s://localhost:7687')
 NEO4J_USER = os.getenv('NEO4J_USER', 'neo4j')
-NEO4J_PASSWORD = os.getenv('NEO4J_PASSWORD', '')
+NEO4J_PASSWORD = require_env('NEO4J_PASSWORD')
 
 EMBEDDING_DIMENSION = 1024
 BATCH_SIZE = 50
@@ -66,7 +69,7 @@ class OpenSearchClient:
             [uri],
             http_auth=(user, password),
             use_ssl=True,
-            verify_certs=False
+            verify_certs=OPENSEARCH_VERIFY_CERTS
         )
         self.index = index
         logger.info(f"Conectado ao OpenSearch: {uri}/{index}")
@@ -84,12 +87,14 @@ class OpenSearchClient:
                 if scroll_id is None:
                     result = self.client.search(
                         index=self.index,
-                        body={"query": {"match_all": {}}},
-                        size=batch_size,
-                        scroll=scroll_timeout
+                        body={"query": {"match_all": {}}, "size": batch_size},
+                        params={"scroll": scroll_timeout}
                     )
                 else:
-                    result = self.client.scroll(scroll_id=scroll_id, scroll=scroll_timeout)
+                    result = self.client.scroll(
+                        scroll_id=scroll_id,
+                        params={"scroll": scroll_timeout}
+                    )
                 
                 hits = result['hits']['hits']
                 if not hits:
@@ -104,8 +109,10 @@ class OpenSearchClient:
             if scroll_id:
                 try:
                     self.client.clear_scroll(scroll_id=scroll_id)
-                except:
-                    pass
+                except Exception as e:
+                    logger.warning(
+                        "Falha ao limpar scroll %s: %s", scroll_id, e
+                    )
 
 
 class Neo4jWriter:
@@ -144,10 +151,13 @@ class Neo4jWriter:
             for idx_name, label, prop, constraint_type in indexes:
                 try:
                     if constraint_type == 'unique':
-                        session.run(f"""
-                            CREATE CONSTRAINT {idx_name} IF NOT EXISTS
-                            FOR (n:{label}) REQUIRE n.{prop} IS UNIQUE
-                        """)
+                        # Pylance false-positive: f-string produz str, mas Neo4j driver
+                        # aceita str normalmente em runtime
+                        query = (
+                            f"CREATE CONSTRAINT {idx_name} IF NOT EXISTS "
+                            f"FOR (n:{label}) REQUIRE n.{prop} IS UNIQUE"
+                        )
+                        session.run(query)  # type: ignore[arg-type]
                         logger.info(f"  ✅ Constraint criado: {idx_name}")
                 except Exception as e:
                     if 'AlreadyExists' in str(e) or 'already exists' in str(e).lower():
@@ -158,10 +168,13 @@ class Neo4jWriter:
             # Criar índices B-tree
             for idx_name, label, prop in btree_indexes:
                 try:
-                    session.run(f"""
-                        CREATE INDEX {idx_name} IF NOT EXISTS
-                        FOR (n:{label}) ON (n.{prop})
-                    """)
+                    # Pylance false-positive: f-string produz str, mas Neo4j driver
+                    # aceita str normalmente em runtime
+                    query = (
+                        f"CREATE INDEX {idx_name} IF NOT EXISTS "
+                        f"FOR (n:{label}) ON (n.{prop})"
+                    )
+                    session.run(query)  # type: ignore[arg-type]
                     logger.info(f"  ✅ Índice criado: {idx_name}")
                 except Exception as e:
                     if 'AlreadyExists' in str(e) or 'already exists' in str(e).lower():
@@ -201,7 +214,7 @@ class Neo4jWriter:
                         from datetime import datetime
                         data_dt = datetime.fromtimestamp(data_int / 1000)
                         data_str = data_dt.isoformat()
-                    except:
+                    except (ValueError, TypeError, OSError):
                         data_str = str(data_timestamp)
                 
                 session.run('''
@@ -300,9 +313,9 @@ class Neo4jWriter:
                     MATCH (c:Chunk {norma_id: $norma_id})
                     WITH c ORDER BY c.split
                     WITH collect(c) AS chunks
-                    FOREACH (i IN range(0, size(chunks)-2) | 
-                        CREATE (chunks[i])-[:NEXT_CHUNK]->(chunks[i+1])
-                    )
+                    UNWIND range(0, size(chunks)-2) AS i
+                    WITH chunks[i] AS a, chunks[i+1] AS b
+                    CREATE (a)-[:NEXT_CHUNK]->(b)
                     RETURN size(chunks) - 1 AS relationships_created
                 ''', {'norma_id': norma_id})
                 record = result.single()
@@ -415,6 +428,26 @@ def main():
     )
     
     args = parser.parse_args()
+    
+    # Validar variáveis de ambiente obrigatórias
+    missing_vars = []
+    if not OPENSEARCH_URI:
+        missing_vars.append('OPENSEARCH_URI')
+    if not OPENSEARCH_USER:
+        missing_vars.append('OPENSEARCH_USER')
+    if not OPENSEARCH_PASSWORD:
+        missing_vars.append('OPENSEARCH_PASSWORD')
+    if missing_vars:
+        logger.error(
+            "Variáveis de ambiente obrigatórias não definidas: %s",
+            ', '.join(missing_vars)
+        )
+        raise SystemExit(1)
+    
+    # Type narrowing para Pylance: após validação, as vars são garantidamente str
+    assert OPENSEARCH_URI is not None
+    assert OPENSEARCH_USER is not None
+    assert OPENSEARCH_PASSWORD is not None
     
     pipeline = MigrationPipeline(
         os_uri=OPENSEARCH_URI,

@@ -14,15 +14,17 @@ except ImportError:
     print("⚠️  python-dotenv não instalado - variáveis devem ser carregadas manualmente")
 
 import os
+import re
 from typing import List, Tuple, Dict
+from constants import require_env
 
 # Constantes
 OPENROUTER_API_URL = "https://openrouter.ai/api/v1"
 
 # Configurações
-NEO4J_URI = os.getenv("NEO4J_URI", "neo4j://localhost:7687")
+NEO4J_URI = os.getenv("NEO4J_URI", "neo4j+s://localhost:7687")
 NEO4J_USER = os.getenv("NEO4J_USER", "neo4j")
-NEO4J_PASSWORD = os.getenv("NEO4J_PASSWORD", "")
+NEO4J_PASSWORD = require_env("NEO4J_PASSWORD")
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
 VECTOR_INDEX_NAME = os.getenv("VECTOR_INDEX_NAME", "legia")
 
@@ -35,9 +37,9 @@ EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "BAAI/bge-m3")
 EMBEDDING_DIMENSIONS = 1024
 
 # Modo exclusivo: Neo4J + OpenRouter
-if not OPENROUTER_API_KEY or not NEO4J_PASSWORD:
-    print("⚠️  Aviso: OPENROUTER_API_KEY ou NEO4J_PASSWORD não configurados.")
-    print("   O modo Neo4J estará disponível, mas pode falhar sem essas configurações.")
+if not OPENROUTER_API_KEY:
+    print("⚠️  Aviso: OPENROUTER_API_KEY não configurada.")
+    print("   O modo Neo4J estará disponível, mas pode falhar sem essa configuração.")
 print("🚀 Modo: Neo4J + OpenRouter (exclusivo)")
 
 
@@ -58,12 +60,45 @@ def setup_neo4j_connection():
         raise RuntimeError(f"Erro ao conectar Neo4J ({NEO4J_URI}): {e}")
 
 
+def create_openrouter_llm(model_name: str = "qwen/qwen3.6-plus", temperature: float = 0.0):
+    """Cria um LLM configurado para OpenRouter SEM poluir os.environ.
+
+    Substitui a antiga funcao setup_openrouter_env() que definia
+    OPENAI_API_KEY globalmente no ambiente do processo.
+
+    Args:
+        model_name: Nome do modelo OpenRouter (ex: 'qwen/qwen3.6-plus').
+        temperature: Temperatura do modelo (0.0 = deterministico).
+
+    Returns:
+        Instancia de OpenAILLM configurada para OpenRouter.
+    """
+    from neo4j_graphrag.llm import OpenAILLM
+    return OpenAILLM(
+        model_name=model_name,
+        model_params={"temperature": temperature},
+        api_key=OPENROUTER_API_KEY,
+        base_url=OPENROUTER_API_URL
+    )
+
+
+# Alias para compatibilidade com codigo que ainda referencia setup_openrouter_env
 def setup_openrouter_env():
-    """Configura variáveis de ambiente para OpenRouter"""
-    import os
-    os.environ["OPENAI_BASE_URL"] = OPENROUTER_API_URL
-    os.environ["OPENAI_API_KEY"] = OPENROUTER_API_KEY or ""
-    print("✅ OpenRouter configurado - base URL:", os.environ.get("OPENAI_BASE_URL", "NÃO DEFINIDA"))
+    """DEPRECATED: Use create_openrouter_llm() em vez disso.
+    
+    Mantido apenas para compatibilidade. Nao polui mais os.environ.
+    """
+    import warnings
+    warnings.warn(
+        "setup_openrouter_env() esta deprecated. Use create_openrouter_llm().",
+        DeprecationWarning,
+        stacklevel=2
+    )
+    if not OPENROUTER_API_KEY:
+        raise RuntimeError(
+            "OPENROUTER_API_KEY nao configurada. "
+            "Defina no .env: OPENROUTER_API_KEY=sk-or-v1-..."
+        )
 
 
 def setup_vector_index(driver, dimensions: int | None = None):
@@ -114,9 +149,8 @@ def setup_vector_index(driver, dimensions: int | None = None):
 
 async def ingest_legislacao(neo4j_driver, texto_normas: List[str], metadados: List[Dict]):
     """Ingestão de normas no Neo4J + OpenRouter"""
-    from neo4j_graphrag.llm import OpenAILLM
     from neo4j_graphrag.experimental.pipeline.kg_builder import SimpleKGPipeline
-    from openrouter_embedder import OpenRouterEmbedder
+    from embedder import OpenRouterEmbedder
     
     SCHEMA = {
         "node_types": ["Norma", "Artigo", "Tema", "Orgao"],
@@ -129,12 +163,7 @@ async def ingest_legislacao(neo4j_driver, texto_normas: List[str], metadados: Li
         ]
     }
     
-    llm = OpenAILLM(
-        model_name="qwen/qwen3.6-plus",
-        model_params={"temperature": 0.1},
-        api_key=OPENROUTER_API_KEY,
-        base_url=OPENROUTER_API_URL
-    )
+    llm = create_openrouter_llm(model_name="qwen/qwen3.6-plus", temperature=0.1)
     embedder = OpenRouterEmbedder(model_name=EMBEDDING_MODEL)
     
     kg_builder = SimpleKGPipeline(
@@ -286,6 +315,50 @@ def _extract_node_from_item(r_item):
     return None
 
 
+# Constantes de validacao de input
+MAX_QUERY_LENGTH = int(os.getenv("MAX_QUERY_LENGTH", "500"))
+FORBIDDEN_PATTERNS = [
+    r'DROP\s+', r'DELETE\s+', r'REMOVE\s+', r'DETACH\s+',
+    r'\\x[0-9a-fA-F]{2}', r'\\u[0-9a-fA-F]{4}',
+]
+
+
+def sanitize_query(query: str) -> str:
+    """Valida e sanitiza a consulta do usuario.
+
+    Remove caracteres de controle e bloqueia padroes perigosos.
+    Usada como primeira linha de defesa antes de enviar a query
+    ao Neo4j e ao LLM.
+
+    Args:
+        query: Texto da consulta do usuario.
+
+    Returns:
+        Texto sanitizado.
+
+    Raises:
+        ValueError: Se a consulta for vazia, muito longa ou conter padroes proibidos.
+    """
+    import unicodedata
+
+    if not query or not query.strip():
+        raise ValueError("Consulta vazia")
+
+    if len(query) > MAX_QUERY_LENGTH:
+        raise ValueError(f"Consulta excede {MAX_QUERY_LENGTH} caracteres")
+
+    for pattern in FORBIDDEN_PATTERNS:
+        if re.search(pattern, query, re.IGNORECASE):
+            raise ValueError("Consulta contem padroes nao permitidos")
+
+    # Remove caracteres de controle Unicode, mantendo quebras de linha e tabs
+    sanitized = ''.join(
+        ch for ch in query
+        if unicodedata.category(ch)[0] != 'C' or ch in ('\n', '\t', '\r')
+    )
+    return sanitized.strip()
+
+
 def _process_node_text(node):
     """Processa o texto de um node, com limitação de tamanho."""
     if not node:
@@ -316,16 +389,12 @@ def query_neo4j_graphrag(pergunta: str, top_k: int = 5):
     """
     from neo4j_graphrag.retrievers import VectorRetriever
     from neo4j_graphrag.generation import GraphRAG
-    from neo4j_graphrag.llm import OpenAILLM
-    from openrouter_embedder import OpenRouterEmbedder
+    from embedder import OpenRouterEmbedder
     
-    setup_openrouter_env()
+    # Sanitiza a query do usuario
+    pergunta = sanitize_query(pergunta)
     
-    llm = OpenAILLM(
-        model_name="qwen/qwen3.6-plus",
-        api_key=OPENROUTER_API_KEY,
-        base_url=OPENROUTER_API_URL
-    )
+    llm = create_openrouter_llm()
     embedder = OpenRouterEmbedder(model_name=EMBEDDING_MODEL)
     
     driver = setup_neo4j_connection()
@@ -371,17 +440,13 @@ def query_hybrid_graphrag(pergunta: str, top_k: int = 5, alpha: float = 0.6, bet
     """
     from neo4j_graphrag.retrievers import VectorRetriever
     from neo4j_graphrag.generation import GraphRAG
-    from neo4j_graphrag.llm import OpenAILLM
-    from openrouter_embedder import OpenRouterEmbedder
+    from embedder import OpenRouterEmbedder
     from hybrid_retriever import hybrid_retrieve
     
-    setup_openrouter_env()
+    # Sanitiza a query do usuario
+    pergunta = sanitize_query(pergunta)
     
-    llm = OpenAILLM(
-        model_name="qwen/qwen3.6-plus",
-        api_key=OPENROUTER_API_KEY,
-        base_url=OPENROUTER_API_URL
-    )
+    llm = create_openrouter_llm()
     embedder = OpenRouterEmbedder(model_name=EMBEDDING_MODEL)
     
     driver = setup_neo4j_connection()

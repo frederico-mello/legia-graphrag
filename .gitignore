@@ -36,6 +36,7 @@ ENV/
 # Project specific
 *.log
 *.roo
+opensearch.json
 
 
 #Ignore vscode AI rules

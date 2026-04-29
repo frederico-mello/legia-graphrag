@@ -6,7 +6,7 @@ Este script migra os dados do índice OpenSearch 'leg20' para o grafo Neo4j,
 criando nós (Norma, Artigo, Chunk, Tema, Orgao) e seus relacionamentos.
 
 Uso:
-    python migrate_opensearch_to_neo4j.py [--create-indexes-only] [--batch-size 100]
+    python migrate_opensearch_to_neo4j.py [--create-indexes-only] [--batch-size 100] [--with-embeddings]
 
 Dependências:
     - neo4j>=5.0
@@ -28,7 +28,7 @@ import logging
 from typing import List, Dict, Tuple, Optional, Any
 from dataclasses import dataclass
 
-from constants import RELATION_WEIGHTS
+from constants import RELATION_WEIGHTS, require_env
 
 # Setup logging
 logging.basicConfig(
@@ -49,14 +49,15 @@ except ImportError:
 # Configurações
 # ============================================================================
 
-NEO4J_URI = os.getenv('NEO4J_URI', 'neo4j://localhost:7687')
+NEO4J_URI = os.getenv('NEO4J_URI', 'neo4j+s://localhost:7687')
 NEO4J_USER = os.getenv('NEO4J_USER', 'neo4j')
-NEO4J_PASSWORD = os.getenv('NEO4J_PASSWORD', '')
+NEO4J_PASSWORD = require_env('NEO4J_PASSWORD')
 
-OPENSEARCH_URI = os.getenv('OPENSEARCH_URI', 'http://localhost:9200')
+OPENSEARCH_URI = os.getenv('OPENSEARCH_URI', 'https://localhost:9200')
 OPENSEARCH_USER = os.getenv('OPENSEARCH_USER', 'admin')
 OPENSEARCH_PASSWORD = os.getenv('OPENSEARCH_PASSWORD', '')
 OPENSEARCH_INDEX = os.getenv('OPENSEARCH_INDEX', 'leg20')
+OPENSEARCH_VERIFY_CERTS = os.getenv('OPENSEARCH_VERIFY_CERTS', 'true').lower() not in ('false', '0', 'no')
 
 EMBEDDING_MODEL = os.getenv('EMBEDDING_MODEL', 'BAAI/bge-m3')
 EMBEDDING_DIMENSION = int(os.getenv('EMBEDDING_DIMENSION', '1024'))
@@ -92,8 +93,7 @@ class OpenSearchClient:
         self.client = OpenSearch(
             [uri],
             http_auth=(user, password),
-            verify_certs=False,
-            ssl_show_warn=False,
+            verify_certs=OPENSEARCH_VERIFY_CERTS,
             timeout=60
         )
         logger.info(f'Conectado ao OpenSearch: {uri}/{index}')
@@ -388,7 +388,7 @@ class Neo4jWriter:
                 data = norma_data.get('data')
                 orgao = norma_data.get('orgao', 'UNESP')
                 ementa = norma_data.get('ementa', '')
-                texto = norma_data.get('texto', '')
+                texto = norma_data.get('text', '')
                 
                 # Extrair ano do ID ou da data
                 ano = norma_data.get('ano')
@@ -484,7 +484,8 @@ class Neo4jWriter:
                         WITH c ORDER BY c.split
                         WITH collect(c) AS chunks
                         UNWIND range(0, size(chunks)-2) AS i
-                        CREATE (chunks[i])-[:NEXT_CHUNK {weight: $weight}]->(chunks[i+1])
+                        WITH chunks[i] AS a, chunks[i+1] AS b
+                        CREATE (a)-[:NEXT_CHUNK {weight: $weight}]->(b)
                         RETURN count(*) AS relationships_created
                     ''', {'norma_id': id_norma, 'weight': RELATION_WEIGHTS["NEXT_CHUNK"]})
                     record = result.single()
@@ -745,7 +746,7 @@ class Embedder:
         self.dimension = dimension
         
         try:
-            from openrouter_embedder import OpenRouterEmbedder
+            from embedder import OpenRouterEmbedder
             logger.info(f'Carregando modelo de embedding: {model_name}')
             self.model = OpenRouterEmbedder(model_name=model_name)
             logger.info(f'  Embedder OpenRouter carregado ({self.model.dimension} dimensões)')
@@ -804,7 +805,7 @@ class MigrationPipeline:
         self.stats = MigrationStats()
         self.embedder = None  # Lazy loading
     
-    def run(self, create_indexes: bool = True, use_embeddings: bool = True):
+    def run(self, create_indexes: bool = True, use_embeddings: bool = False):
         '''
         Executa a migração completa.
         
@@ -874,10 +875,10 @@ class MigrationPipeline:
             
             # Se não tiver embedding do OpenSearch, gerar
             if use_embeddings and not norma_data.get('vector'):
-                if self.embedder and norma_data.get('texto'):
+                if self.embedder and norma_data.get('text'):
                     # Gerar embedding do texto
                     try:
-                        norma_data['vector'] = self.embedder.encode_single(norma_data['texto'][:1000])
+                        norma_data['vector'] = self.embedder.encode_single(norma_data['text'][:1000])
                     except Exception as e:
                         logger.debug(f'Erro ao gerar embedding: {e}')
             
@@ -891,7 +892,7 @@ class MigrationPipeline:
             
             # Preparar dados dos temas (descricao, categoria, embedding)
             temas_text = self.neo4j_writer._extract_temas(
-                norma_data.get('ementa', '') + ' ' + norma_data.get('texto', '')
+                norma_data.get('ementa', '') + ' ' + norma_data.get('text', '')
             )
             temas_data = {}
             tema_categorias = {
@@ -971,9 +972,9 @@ def main():
         help=f'Tamanho do lote de migração (padrão: {BATCH_SIZE})'
     )
     parser.add_argument(
-        '--skip-embeddings',
+        '--with-embeddings',
         action='store_true',
-        help='Não usar embeddings (migração mais rápida)'
+        help='Incluir embeddings na migração (usa OpenSearch ou gera novos via embedder)'
     )
     
     args = parser.parse_args()
@@ -998,7 +999,7 @@ def main():
         # Migração completa
         pipeline.run(
             create_indexes=True,
-            use_embeddings=not args.skip_embeddings
+            use_embeddings=args.with_embeddings
         )
 
 

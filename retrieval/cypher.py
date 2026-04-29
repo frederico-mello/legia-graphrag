@@ -1,0 +1,109 @@
+"""
+Execucao de queries Cypher baseadas em entidades extraidas.
+"""
+
+import logging
+from typing import List, Dict, Any
+
+from .entities import identify_entity_type
+
+logger = logging.getLogger(__name__)
+
+
+def execute_cypher_queries(driver, query_text: str, entities: List[str]) -> Dict[str, Any]:
+    """
+    Executa queries Cypher baseadas em entidades extraidas.
+
+    Args:
+        driver: Driver do Neo4J
+        query_text: Texto da consulta original
+        entities: Lista de entidades extraidas (normas, artigos, temas, orgaos)
+
+    Returns:
+        Dict com os resultados de cada query
+    """
+    results = {
+        "article_connections": [],
+        "theme_norms": [],
+        "related_norms": [],
+        "applying_organs": [],
+        "full_paths": [],
+        "expanded_graph": [],
+        "entity_scores": {}
+    }
+
+    for entity in entities:
+        entity_type = identify_entity_type(driver, entity)
+        parts = entity.split(":", 1)
+        value = parts[-1].strip() if len(parts) > 1 else parts[0].strip()
+
+        if not value:
+            continue
+
+        if entity_type == "Artigo":
+            results["article_connections"] = execute_cypher(
+                driver,
+                "MATCH (a:Artigo {numero: $artigo})-[:HAS_ARTIGO]-(n:Norma) RETURN n, a, size((a)-[*]-()) as degree",
+                {"artigo": value}
+            )
+            results["entity_scores"][entity] = {"type": "Artigo", "score": len(results["article_connections"])}
+
+        elif entity_type == "Norma":
+            results["related_norms"] = execute_cypher(
+                driver,
+                "MATCH (n:Norma {id_norma: $norma_id}) OPTIONAL MATCH (n)-[:ALTERA|REVOGA]-(other:Norma) RETURN n, other, count(other) as related_count",
+                {"norma_id": value}
+            )
+            results["applying_organs"] = execute_cypher(
+                driver,
+                "MATCH (n:Norma {id_norma: $norma_id})-[:APLICA_A]-(o:Orgao) RETURN n, o",
+                {"norma_id": value}
+            )
+            results["entity_scores"][entity] = {"type": "Norma", "score": len(results["related_norms"]) + len(results["applying_organs"])}
+
+        elif entity_type == "Tema":
+            results["theme_norms"] = execute_cypher(
+                driver,
+                "MATCH (t:Tema)-[:REGULAMENTA]-(n:Norma) WHERE toLower(t.nome) =~ $tema_pattern RETURN n, t",
+                {"tema_pattern": f".*{value}.*"}
+            )
+            results["entity_scores"][entity] = {"type": "Tema", "score": len(results["theme_norms"])}
+
+        elif entity_type == "Orgao":
+            results["expanded_graph"] = execute_cypher(
+                driver,
+                "MATCH (o:Orgao {nome: $orgao})-[:APLICA_A]-(n:Norma)-[*1..2]-(other) RETURN DISTINCT o, n, other",
+                {"orgao": value}
+            )
+            results["entity_scores"][entity] = {"type": "Orgao", "score": len(results["expanded_graph"])}
+
+    return results
+
+
+def execute_cypher(driver, query: str, params: Dict) -> List[Dict]:
+    """
+    Executa uma query Cypher generica e retorna resultados como lista de dicts.
+
+    Args:
+        driver: Driver do Neo4J
+        query: Query Cypher
+        params: Parametros para a query
+
+    Returns:
+        Lista de dicts com os resultados
+    """
+    try:
+        from neo4j import GraphDatabase  # noqa: F811
+
+        with driver.session() as session:
+            result = session.run(query, **params)
+            records = []
+            for record in result:
+                # Converte cada record para dict
+                record_dict = dict(record)
+                records.append(record_dict)
+            return records
+
+    except Exception as e:
+        logger.error(f"Erro ao executar query Cypher: {e}")
+        return []

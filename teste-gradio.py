@@ -10,9 +10,16 @@ import asyncio
 
 # Adiciona o diretório pai ao path para importar o legia_graphrag
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from dotenv import load_dotenv
+load_dotenv()
 
 import gradio as gr
-from legia_graphrag import query_neo4j_graphrag, query_hybrid_graphrag, NEO4J_URI, OPENROUTER_API_KEY
+from legia_graphrag import query_neo4j_graphrag, query_hybrid_graphrag, NEO4J_URI, OPENROUTER_API_KEY, sanitize_query
+from rate_limiter import QUERY_LIMITER
+
+# Configuracao de autenticacao do Gradio
+GRADIO_USER = os.getenv("GRADIO_USER", "")
+GRADIO_PASSWORD = os.getenv("GRADIO_PASSWORD", "")
 
 # ============================================================================
 # FUNÇÕES DE BUSCA
@@ -26,11 +33,19 @@ def search_vector(query: str, top_k: int = 5):
     if not query or not query.strip():
         return "⚠️ Por favor, digite uma consulta."
     
+    # Rate limiting por IP (usando "gradio" como fallback)
+    client_id = os.getenv("GRADIO_CLIENT_ID", "gradio-user")
+    if not QUERY_LIMITER.is_allowed(client_id):
+        return "⚠️ Limite de requisicoes excedido. Aguarde alguns segundos."
+    
     try:
+        # Sanitizacao ja e feita dentro de query_neo4j_graphrag
         result = query_neo4j_graphrag(query, top_k)
+    except ValueError as e:
+        return f"⚠️ Consulta invalida: {e}"
         return f"💬 Resposta Vector GraphRAG:\n{result}"
     except Exception as e:
-        return f"⚠️ Erro na busca Vector:\n{e}\n\nVerifique:\n- Neo4J rodando em {NEO4J_URI}\n- OPENROUTER_API_KEY configurada"
+        return "⚠️ Erro na busca Vector. Verifique a conexao e as credenciais."
 
 
 def search_hybrid(query: str, top_k: int = 5, alpha: float = 0.6, beta: float = 0.4):
@@ -41,11 +56,19 @@ def search_hybrid(query: str, top_k: int = 5, alpha: float = 0.6, beta: float = 
     if not query or not query.strip():
         return "⚠️ Por favor, digite uma consulta."
     
+    # Rate limiting
+    client_id = os.getenv("GRADIO_CLIENT_ID", "gradio-user")
+    if not QUERY_LIMITER.is_allowed(client_id):
+        return "⚠️ Limite de requisicoes excedido. Aguarde alguns segundos."
+    
     try:
+        # Sanitizacao ja e feita dentro de query_hybrid_graphrag
         result = query_hybrid_graphrag(query, top_k=top_k, alpha=alpha, beta=beta, include_graph_context=True)
+    except ValueError as e:
+        return f"⚠️ Consulta invalida: {e}"
         return f"💬 Resposta Hybrid GraphRAG:\n{result}"
     except Exception as e:
-        return f"⚠️ Erro na busca Hybrid:\n{e}\n\nVerifique:\n- Neo4J rodando em {NEO4J_URI}\n- OPENROUTER_API_KEY configurada\n- hybrid_retriever.py presente"
+        return "⚠️ Erro na busca Hybrid. Verifique a conexao e as credenciais."
 
 
 # ============================================================================
@@ -59,9 +82,17 @@ def main():
     print("=" * 60)
     print("⚠️  Verifique as credenciais:\n")
     
+    # Configura autenticacao se credenciais foram fornecidas
+    auth = None
+    if GRADIO_USER and GRADIO_PASSWORD:
+        auth = (GRADIO_USER, GRADIO_PASSWORD)
+        print("🔒 Autenticacao Gradio ativada")
+    else:
+        print("⚠️  Gradio sem autenticacao — configure GRADIO_USER e GRADIO_PASSWORD no .env")
+    
     with gr.Blocks(title="Legia GraphRAG - Busca Inteligente") as demo:
         gr.Markdown("# 🔍 Legia GraphRAG - Busca Inteligente")
-        gr.Markdown("🔗 **Modo: Neo4J + OpenRouter (exclusivo)**\n\n⚠️ Configure as variáveis de ambiente:\n- `NEO4J_URI` (ex: `neo4j://localhost:7687`)\n- `NEO4J_PASSWORD`\n- `OPENROUTER_API_KEY`")
+        gr.Markdown("🔗 **Modo: Neo4J + OpenRouter (exclusivo)**\n\n⚠️ Configure as variaveis de ambiente no arquivo `.env`:\n- `NEO4J_URI` (ex: `neo4j+s://localhost:7687`)\n- `NEO4J_PASSWORD`\n- `OPENROUTER_API_KEY`")
         
         with gr.Row():
             with gr.Column(scale=2):
@@ -123,7 +154,7 @@ def main():
         gr.Markdown("### 💡 Exemplos de buscas:")
         examples = gr.Examples(inputs=[search_input], examples=[["pos-graduacao"], ["extensao"], ["pesquisa"], ["especializacao"], ["curso"]])
     
-    demo.queue().launch(share=True)
+    demo.queue().launch(share=False, server_name="127.0.0.1", auth=auth)
 
 
 if __name__ == "__main__":

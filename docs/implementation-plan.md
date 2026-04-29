@@ -63,7 +63,7 @@ RELATION_WEIGHTS = {
 - `legia_graphrag.py`
 - `migrate_opensearch_to_neo4j.py`
 - `sentence_transformers_embedder.py` (se existir)
-- `openrouter_embedder.py`
+- `embedder.py`
 
 **Passos de implementação:**
 - [ ] Verificar qual modelo está sendo usado atualmente (BAAI/bge-m3 = 1024d)

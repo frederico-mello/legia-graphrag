@@ -7,9 +7,11 @@ from neo4j import GraphDatabase
 # Carrega variáveis de ambiente
 load_dotenv()
 
-NEO4J_URI = os.getenv('NEO4J_URI', 'neo4j://localhost:7687')
+from constants import require_env
+
+NEO4J_URI = os.getenv('NEO4J_URI', 'neo4j+s://localhost:7687')
 NEO4J_USER = os.getenv('NEO4J_USER', 'neo4j')
-NEO4J_PASSWORD = os.getenv('NEO4J_PASSWORD', '')
+NEO4J_PASSWORD = require_env('NEO4J_PASSWORD')
 
 print(f'Conectando ao Neo4J em {NEO4J_URI}...')
 

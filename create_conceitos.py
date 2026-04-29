@@ -39,9 +39,11 @@ load_dotenv()
 # Configurações
 # ============================================================================
 
-NEO4J_URI = os.getenv('NEO4J_URI', 'neo4j://localhost:7687')
+from constants import require_env
+
+NEO4J_URI = os.getenv('NEO4J_URI', 'neo4j+s://localhost:7687')
 NEO4J_USER = os.getenv('NEO4J_USER', 'neo4j')
-NEO4J_PASSWORD = os.getenv('NEO4J_PASSWORD', '')
+NEO4J_PASSWORD = require_env('NEO4J_PASSWORD')
 
 EMBEDDING_MODEL = os.getenv('EMBEDDING_MODEL', 'BAAI/bge-m3')
 EMBEDDING_DIMENSION = int(os.getenv('EMBEDDING_DIMENSION', '1024'))
