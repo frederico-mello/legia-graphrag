@@ -41,7 +41,7 @@ load_dotenv()
 # Configuracoes
 # =============================================================================
 
-NEO4J_URI = os.getenv('NEO4J_URI', 'neo4j://localhost:7687')
+NEO4J_URI = os.getenv('NEO4J_URI', 'neo4j+s://localhost:7687')
 NEO4J_USER = os.getenv('NEO4J_USER', 'neo4j')
 NEO4J_PASSWORD = require_env("NEO4J_PASSWORD")
 
@@ -110,8 +110,7 @@ def main():
     args = parser.parse_args()
 
     print(f"\n🚀 Iniciando enriquecimento do grafo Neo4J (versao unificada)...")
-    print(f"   URI: {NEO4J_URI}")
-    print(f"   Embedder: Ollama ({OLLAMA_EMBED_MODEL}) @ {OLLAMA_BASE_URL}")
+    print(f"   Embedder: Ollama ({OLLAMA_EMBED_MODEL})")
 
     driver = None
     try:

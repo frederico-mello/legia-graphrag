@@ -49,17 +49,17 @@ def create_mentions_relationships(driver) -> int:
             return 0
 
         # Busca todas as normas
-        normas_query = "MATCH (n:Norma) RETURN n.id AS norma_id, n.titulo AS titulo"
+        normas_query = "MATCH (n:Norma) RETURN n.id_norma AS norma_id, n.ementa AS ementa"
         result = session.run(normas_query)
-        normas = [(r["norma_id"], r["titulo"]) for r in result]
+        normas = [(r["norma_id"], r["ementa"]) for r in result]
         print(f"  🔍 Processando {len(normas)} normas...")
 
-        for i, (norma_id, titulo) in enumerate(normas):
+        for i, (norma_id, ementa) in enumerate(normas):
             # Busca os chunks relacionados a esta norma
             chunks_query = """
-            MATCH (n:Norma {id: $norma_id})
-            OPTIONAL MATCH (n)-[:GENERATES]->(c:Chunk)
-            WITH n, collect(c.text) AS texts
+            MATCH (n:Norma {id_norma: $norma_id})
+            OPTIONAL MATCH (c:Chunk)-[:BELONGS_TO]->(n)
+            WITH n, collect(c.content) AS texts
             RETURN texts
             """
 
@@ -71,8 +71,8 @@ def create_mentions_relationships(driver) -> int:
                     if texts:
                         chunks_texts.extend([t for t in texts if t])
 
-                # Combina titulo + textos
-                combined_text = (titulo or "") + " " + " ".join([t for t in chunks_texts if t])
+                # Combina ementa + textos
+                combined_text = (ementa or "") + " " + " ".join([t for t in chunks_texts if t])
                 combined_text_lower = combined_text.lower()
 
                 # Verifica quais conceitos aparecem no texto
@@ -85,7 +85,7 @@ def create_mentions_relationships(driver) -> int:
                 for conceito in conceitos_encontrados:
                     try:
                         rel_query = """
-                        MATCH (n:Norma {id: $norma_id})
+                        MATCH (n:Norma {id_norma: $norma_id})
                         MATCH (c:Conceito {nome: $conceito})
                         MERGE (n)-[r:MENTIONS]->(c)
                         SET r.weight = $weight

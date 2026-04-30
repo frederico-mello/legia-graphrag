@@ -20,6 +20,9 @@ import urllib.error
 import urllib.request
 from typing import List, Optional, TYPE_CHECKING
 
+from dotenv import load_dotenv
+load_dotenv()
+
 # Tenta importar Embedder do neo4j_graphrag para compatibilidade de tipos.
 # Se nao disponivel, usa object como fallback (duck typing do Python resolve).
 if TYPE_CHECKING:

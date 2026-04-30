@@ -9,6 +9,40 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 
 logger = logging.getLogger(__name__)
 
+# Stop words em português — lista explícita necessária porque
+# scikit-learn >= 1.2 removeu as listas built-in de stop words
+# (apenas 'english' permanece). Ver:
+# https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.TfidfVectorizer.html
+PORTUGUESE_STOP_WORDS = [
+    "a", "às", "ao", "aos", "aquela", "aquelas", "aquele", "aqueles",
+    "aquilo", "as", "até", "com", "como", "da", "das", "de", "dela",
+    "delas", "dele", "deles", "depois", "do", "dos", "e", "é", "ela",
+    "elas", "ele", "eles", "em", "entre", "era", "essa", "essas",
+    "esse", "esses", "esta", "estamos", "estas", "estava", "estavam",
+    "este", "esteja", "estejam", "estejamos", "estes", "esteve",
+    "estive", "estivemos", "estiver", "estivera", "estiveram",
+    "estiverem", "estivermos", "estivesse", "estivessem",
+    "estivéssemos", "estivéramos", "estou", "está", "estávamos",
+    "estão", "eu", "foi", "fomos", "for", "fora", "foram", "forem",
+    "formos", "fosse", "fossem", "fôssemos", "fôramos", "fui", "há",
+    "haja", "hajam", "hajamos", "havemos", "haver", "havia", "haviam",
+    "houve", "houvemos", "houver", "houvera", "houveram", "houverem",
+    "houvermos", "houvesse", "houvessem", "houvéssemos", "houvéramos",
+    "isso", "isto", "já", "lhe", "lhes", "mais", "mas", "me", "mesmo",
+    "meu", "meus", "minha", "minhas", "muito", "na", "nas", "nem",
+    "no", "nos", "nossa", "nossas", "nosso", "nossos", "num", "numa",
+    "não", "nós", "o", "os", "ou", "para", "pela", "pelas", "pelo",
+    "pelos", "por", "qual", "quando", "que", "quem", "são", "se",
+    "seja", "sejam", "sejamos", "sem", "sendo", "ser", "seria",
+    "seriam", "seu", "seus", "sob", "sobre", "sua", "suas", "tal",
+    "também", "te", "tem", "temos", "tenha", "tenham", "tenhamos",
+    "tenho", "ter", "teria", "teriam", "teu", "teus", "teve", "tinha",
+    "tinham", "tive", "tivemos", "tiver", "tivera", "tiveram",
+    "tiverem", "tivermos", "tivesse", "tivessem", "tivéssemos",
+    "tivéramos", "tu", "tua", "tuas", "tém", "tínhamos", "um", "uma",
+    "você", "vocês", "vos", "à", "às",
+]
+
 
 def extract_keywords_tfidf(texts: list, top_n: int = 50, min_freq: float = 0.01) -> list:
     """
@@ -32,7 +66,7 @@ def extract_keywords_tfidf(texts: list, top_n: int = 50, min_freq: float = 0.01)
     try:
         vectorizer = TfidfVectorizer(
             max_features=top_n * 2,
-            stop_words='portuguese',
+            stop_words=PORTUGUESE_STOP_WORDS,
             ngram_range=(1, 2),
             min_df=2,
             max_df=0.95,

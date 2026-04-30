@@ -5,6 +5,7 @@ Criacao de constraints e indices no Neo4J.
 import logging
 from neo4j import GraphDatabase
 
+from constants import validate_neo4j_label, validate_neo4j_property
 from embedder import OLLAMA_EMBED_DIMENSIONS
 
 logger = logging.getLogger(__name__)
@@ -79,10 +80,12 @@ def create_vector_indexes(driver):
 
     with driver.session() as session:
         for idx in vector_indexes:
+            safe_label = validate_neo4j_label(idx['label'])
+            safe_prop = validate_neo4j_property(idx['property'])
             query = f"""
             CREATE VECTOR INDEX {idx['name']} IF NOT EXISTS
-            FOR (n:{idx['label']})
-            ON n.{idx['property']}
+            FOR (n:{safe_label})
+            ON n.{safe_prop}
             OPTIONS {{
                 indexProvider: 'vector-1.0',
                 indexConfig: {{

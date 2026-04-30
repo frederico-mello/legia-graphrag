@@ -74,7 +74,7 @@ def generate_chunk_embeddings(driver, embedder: Optional[OllamaEmbedder] = None)
             LIMIT $batch_size
             """
 
-            result = session.run(query, offset=0, batch_size=batch_size)
+            result = session.run(query, offset=offset, batch_size=batch_size)
             records = list(result)
 
             if not records:

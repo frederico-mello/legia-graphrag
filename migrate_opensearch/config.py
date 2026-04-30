@@ -26,7 +26,7 @@ NEO4J_PASSWORD = require_env('NEO4J_PASSWORD')
 
 OPENSEARCH_URI = os.getenv('OPENSEARCH_URI', 'https://localhost:9200')
 OPENSEARCH_USER = os.getenv('OPENSEARCH_USER', 'admin')
-OPENSEARCH_PASSWORD = os.getenv('OPENSEARCH_PASSWORD', '')
+OPENSEARCH_PASSWORD = require_env('OPENSEARCH_PASSWORD')
 OPENSEARCH_INDEX = os.getenv('OPENSEARCH_INDEX', 'leg20')
 OPENSEARCH_VERIFY_CERTS = os.getenv('OPENSEARCH_VERIFY_CERTS', 'true').lower() not in ('false', '0', 'no')
 

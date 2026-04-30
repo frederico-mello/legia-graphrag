@@ -54,7 +54,7 @@ def create_discute_sobre_relationships(driver) -> int:
             chunks_query = """
             MATCH (c:Chunk)-[:HAS_ARTIGO]->(a:Artigo)
             WHERE a.numero = $artigo_numero
-            RETURN collect(c.text) AS texts
+            RETURN collect(c.content) AS texts
             """
 
             try:

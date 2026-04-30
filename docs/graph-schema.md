@@ -65,6 +65,7 @@ graph TB
 | `numero` | String | Número da norma | ✅ B-tree |
 | `ano` | Integer | Ano de publicação | ✅ B-tree |
 | `ementa_embedding` | List<Float> | Embedding da ementa (1024d) | ✅ Vector |
+| `embedding_model` | String | Modelo usado para gerar embeddings (ex: "BAAI/bge-m3") | ❌ |
 | `created_at` | DateTime | Data de criação no grafo | ❌ |
 
 **Exemplo:**
@@ -113,6 +114,7 @@ graph TB
 | `descricao` | String | Descrição do tema | ❌ |
 | `categoria` | String | Categoria (ensino, pesquisa, extensão) | ✅ B-tree |
 | `embedding` | List<Float> | Embedding do tema (1024d) | ✅ Vector |
+| `embedding_model` | String | Modelo usado para gerar embeddings (ex: "BAAI/bge-m3") | ❌ |
 
 **Exemplo:**
 ```cypher
@@ -153,6 +155,7 @@ graph TB
 | `id` | String | ID único do chunk | ✅ B-tree |
 | `content` | String | Texto do chunk | ❌ |
 | `embedding` | List<Float> | Vetor de embedding (1024d) | ✅ Vector |
+| `embedding_model` | String | Modelo usado para gerar embeddings (ex: "BAAI/bge-m3") | ❌ |
 | `split` | Integer | Ordem do chunk no documento | ✅ B-tree |
 | `norma_id` | String | FK para norma de origem | ✅ B-tree |
 | `chunk_type` | String | Tipo (paragraph, sentence, heading) | ✅ B-tree |
@@ -221,6 +224,11 @@ graph TB
 | `RELATED_TO` | Norma | Norma | Relacionamento genérico | 0.4 |
 | `REGULAMENTA` | Tema | Norma | Tema regulamenta norma | 0.8 |
 | `APLICA_A` | Norma | Orgao | Norma aplica-se ao órgão | 0.6 |
+
+**Nota sobre direcionalidade:**
+- `(n1:Norma)-[:ALTERA]->(n2:Norma)` significa que **n1 altera n2**
+- `(n1:Norma)-[:REVOGA]->(n2:Norma)` significa que **n1 revoga n2**
+- `(n1:Norma)-[:SUPERSEEDS]->(n2:Norma)` significa que **n1 substitui n2**
 
 ### 4.3. Relacionamentos Semânticos para Busca
 
@@ -300,6 +308,18 @@ OPTIONS {
         `vector.similarity_function`: 'cosine'
     }
 }
+
+// Índice vetorial para ementas de normas (1024 dimensões - BAAI/bge-m3)
+CREATE VECTOR INDEX norma_ementa_embedding_index
+FOR (n:Norma)
+ON n.ementa_embedding
+OPTIONS {
+    indexProvider: 'vector-1.0',
+    indexConfig: {
+        `vector.dimensions`: 1024,
+        `vector.similarity_function`: 'cosine'
+    }
+}
 ```
 
 ### 5.2. Índices de Propriedade (B-tree)
@@ -323,6 +343,8 @@ CREATE INDEX tema_categoria FOR (n:Tema) ON (n.categoria)
 // Orgao
 CREATE INDEX orgao_nome FOR (n:Orgao) ON (n.nome)
 CREATE INDEX orgao_sigla FOR (n:Orgao) ON (n.sigla)
+CREATE INDEX orgao_tipo FOR (n:Orgao) ON (n.tipo)
+CREATE INDEX orgao_nivel FOR (n:Orgao) ON (n.nivel)
 
 // Chunk
 CREATE INDEX chunk_id FOR (n:Chunk) ON (n.id)
@@ -331,6 +353,7 @@ CREATE INDEX chunk_split FOR (n:Chunk) ON (n.split)
 
 // Conceito
 CREATE INDEX conceito_nome FOR (n:Conceito) ON (n.nome)
+CREATE INDEX conceito_categoria FOR (n:Conceito) ON (n.categoria)
 ```
 
 ### 5.3. Índices de Range para Datas
@@ -358,6 +381,9 @@ FOR (n:Conceito) ON [n.nome, n.definicao]
 
 CREATE FULLTEXT INDEX orgao_fulltext 
 FOR (n:Orgao) ON [n.nome, n.sigla]
+
+CREATE FULLTEXT INDEX keyword_fulltext 
+FOR (k:Keyword) ON EACH [k.termo]
 ```
 
 ### 5.5. Índices de Textos (Tokenizados)
@@ -366,6 +392,16 @@ FOR (n:Orgao) ON [n.nome, n.sigla]
 // Text index para busca por prefixo em IDs
 CREATE TEXT INDEX chunk_id_text FOR (n:Chunk) ON (n.id)
 CREATE TEXT INDEX norma_id_text FOR (n:Norma) ON (n.id_norma)
+```
+
+### 5.6. Constraints de Unicidade
+
+```cypher
+// Constraints de unicidade para garantir integridade referencial
+CREATE CONSTRAINT IF NOT EXISTS FOR n:Norma ASSERT n.id_norma IS UNIQUE
+CREATE CONSTRAINT IF NOT EXISTS FOR n:Artigo ASSERT n.numero IS UNIQUE
+CREATE CONSTRAINT IF NOT EXISTS FOR n:Tema ASSERT n.nome IS UNIQUE
+CREATE CONSTRAINT IF NOT EXISTS FOR n:Orgao ASSERT n.nome IS UNIQUE
 ```
 
 ---
