@@ -24,7 +24,7 @@ from .ranking import normalize_min_max, calculate_graph_score, rerank_hybrid
 from .hybrid import hybrid_retrieve
 
 # Re-export RELATION_WEIGHTS do constants.py (top-level) para compatibilidade
-from constants import RELATION_WEIGHTS  # noqa: F401
+from src.constants import RELATION_WEIGHTS  # noqa: F401
 
 __all__ = [
     # Constantes

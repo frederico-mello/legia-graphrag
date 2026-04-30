@@ -129,7 +129,7 @@ logger = logging.getLogger("legia.main")
 
 def _require_env(var_name: str) -> str:
     """Exige variável de ambiente, abortando se ausente/vazia."""
-    from constants import require_env
+    from src.constants import require_env
     return require_env(var_name)
 
 
@@ -177,8 +177,8 @@ def cmd_migrate(args):
     print("🚀 MIGRAÇÃO: OpenSearch → Neo4j")
     print("=" * 60)
 
-    from migrate_opensearch_to_neo4j import MigrationPipeline, BATCH_SIZE, EMBEDDING_DIMENSION
-    from migrate_opensearch_to_neo4j import (
+    from scripts.migrate_opensearch_to_neo4j import MigrationPipeline, BATCH_SIZE, EMBEDDING_DIMENSION
+    from scripts.migrate_opensearch_to_neo4j import (
         NEO4J_URI, NEO4J_USER, NEO4J_PASSWORD,
         OPENSEARCH_URI, OPENSEARCH_USER, OPENSEARCH_PASSWORD, OPENSEARCH_INDEX,
     )
@@ -222,7 +222,7 @@ def cmd_repopulate(args):
     print("🔄 REPOPULAÇÃO: ementa + full_text (OpenSearch → Neo4j)")
     print("=" * 60)
 
-    from repopulate_normas import RepopulatePipeline
+    from scripts.repopulate_normas import RepopulatePipeline
 
     pipeline = RepopulatePipeline(batch_size=args.batch_size)
     pipeline.run(
@@ -261,7 +261,7 @@ def cmd_enrich(args):
     if args.skip_norma_relationships:
         sys.argv.append("--skip-norma-relationships")
 
-    from enrich.cli import main as enrich_main
+    from src.enrich.cli import main as enrich_main
     enrich_main()
 
 
@@ -291,7 +291,7 @@ def cmd_semantic(args):
     if args.skip_similar_to:
         sys.argv.append("--skip-similar-to")
 
-    from semantic.cli import main as semantic_main
+    from src.semantic.cli import main as semantic_main
     semantic_main()
 
 
@@ -314,7 +314,7 @@ def cmd_embeddings(args):
     embed_type = args.type
 
     if embed_type == "ementa":
-        from generate_ementa_embeddings import generate_embeddings
+        from scripts.generate_ementa_embeddings import generate_embeddings
         generate_embeddings(
             batch_size=args.batch_size,
             limit=args.limit,
@@ -322,8 +322,8 @@ def cmd_embeddings(args):
     elif embed_type in ("chunks", "temas"):
         driver = _create_neo4j_driver()
         try:
-            from embedder import OllamaEmbedder
-            from enrich.embeddings import generate_chunk_embeddings, generate_tema_embeddings
+            from src.embedder import OllamaEmbedder
+            from src.enrich.embeddings import generate_chunk_embeddings, generate_tema_embeddings
 
             embedder = OllamaEmbedder()
             if embed_type == "chunks":
@@ -333,14 +333,14 @@ def cmd_embeddings(args):
         finally:
             driver.close()
     elif embed_type == "all":
-        from generate_ementa_embeddings import generate_embeddings
+        from scripts.generate_ementa_embeddings import generate_embeddings
 
         generate_embeddings(batch_size=args.batch_size, limit=args.limit)
 
         driver = _create_neo4j_driver()
         try:
-            from embedder import OllamaEmbedder
-            from enrich.embeddings import generate_chunk_embeddings, generate_tema_embeddings
+            from src.embedder import OllamaEmbedder
+            from src.enrich.embeddings import generate_chunk_embeddings, generate_tema_embeddings
 
             embedder = OllamaEmbedder()
             generate_chunk_embeddings(driver, embedder)
@@ -412,7 +412,7 @@ def cmd_ui(args):
         query_hybrid_graphrag,
         sanitize_query,
     )
-    from rate_limiter import QUERY_LIMITER
+    from src.rate_limiter import QUERY_LIMITER
 
     # Configuração de autenticação (opcional)
     gradio_user = os.getenv("GRADIO_USER")

@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from dotenv import load_dotenv
 from neo4j import GraphDatabase
 
-from constants import require_env
+from src.constants import require_env
 
 from .discute import create_discute_sobre_relationships
 from .mentions import create_mentions_relationships
@@ -101,7 +101,7 @@ def main():
     # Tenta importar embedder
     embedder = None
     try:
-        from embedder import OpenRouterEmbedder  # type: ignore[import]
+        from src.embedder import OpenRouterEmbedder  # type: ignore[import]
 
         api_key = os.getenv("OPENROUTER_API_KEY", "")
         if api_key:

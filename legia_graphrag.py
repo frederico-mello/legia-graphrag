@@ -16,7 +16,7 @@ except ImportError:
 import os
 import re
 from typing import List, Tuple, Dict
-from constants import require_env
+from src.constants import require_env
 
 # Constantes
 OPENROUTER_API_URL = "https://openrouter.ai/api/v1"
@@ -146,7 +146,7 @@ def setup_vector_index(driver, dimensions: int | None = None):
 async def ingest_legislacao(neo4j_driver, texto_normas: List[str], metadados: List[Dict]):
     """Ingestão de normas no Neo4J + OpenRouter"""
     from neo4j_graphrag.experimental.pipeline.kg_builder import SimpleKGPipeline
-    from embedder import OpenRouterEmbedder
+    from src.embedder import OpenRouterEmbedder
     
     SCHEMA = {
         "node_types": ["Norma", "Artigo", "Tema", "Orgao"],
@@ -428,7 +428,7 @@ def query_neo4j_graphrag(pergunta: str, top_k: int = 5):
     """
     from neo4j_graphrag.retrievers import VectorRetriever
     from neo4j_graphrag.generation import GraphRAG
-    from embedder import OpenRouterEmbedder
+    from src.embedder import OpenRouterEmbedder
     
     # Sanitiza a query do usuario
     pergunta = sanitize_query(pergunta)
@@ -481,8 +481,8 @@ def query_hybrid_graphrag(pergunta: str, top_k: int = 5, alpha: float = 0.6, bet
     """
     from neo4j_graphrag.retrievers import VectorRetriever
     from neo4j_graphrag.generation import GraphRAG
-    from embedder import OpenRouterEmbedder
-    from hybrid_retriever import hybrid_retrieve
+    from src.embedder import OpenRouterEmbedder
+    from src.retrieval.hybrid import hybrid_retrieve
     
     # Sanitiza a query do usuario
     pergunta = sanitize_query(pergunta)

@@ -156,7 +156,7 @@ def identify_entity_type(driver, entity: str) -> Optional[str]:
 
 def verify_entity_type(driver, node_type: str, prop_name: str, value: str) -> Optional[str]:
     """Verifica se um no existe no grafo."""
-    from constants import validate_neo4j_label, validate_neo4j_property
+    from src.constants import validate_neo4j_label, validate_neo4j_property
 
     safe_label = validate_neo4j_label(node_type)
     safe_prop = validate_neo4j_property(prop_name)

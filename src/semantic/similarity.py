@@ -12,7 +12,7 @@ from typing import Optional
 
 from typing import List
 
-from constants import RELATION_WEIGHTS
+from src.constants import RELATION_WEIGHTS
 
 logger = logging.getLogger(__name__)
 

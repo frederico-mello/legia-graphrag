@@ -7,7 +7,7 @@ ao artigo menciona o nome do tema.
 
 import logging
 
-from constants import RELATION_WEIGHTS
+from src.constants import RELATION_WEIGHTS
 
 logger = logging.getLogger(__name__)
 

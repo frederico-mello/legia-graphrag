@@ -31,7 +31,7 @@ OPENSEARCH_PASSWORD = os.getenv('OPENSEARCH_PASSWORD')
 OPENSEARCH_INDEX = 'leg20'
 OPENSEARCH_VERIFY_CERTS = os.getenv('OPENSEARCH_VERIFY_CERTS', 'true').lower() not in ('false', '0', 'no')
 
-from constants import require_env
+from src.constants import require_env
 
 NEO4J_URI = os.getenv('NEO4J_URI', 'neo4j+s://localhost:7687')
 NEO4J_USER = os.getenv('NEO4J_USER', 'neo4j')

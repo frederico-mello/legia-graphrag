@@ -7,7 +7,7 @@ o nome ou definicao do conceito.
 
 import logging
 
-from constants import RELATION_WEIGHTS
+from src.constants import RELATION_WEIGHTS
 
 logger = logging.getLogger(__name__)
 

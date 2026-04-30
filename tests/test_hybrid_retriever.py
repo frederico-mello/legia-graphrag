@@ -12,7 +12,7 @@ from unittest.mock import MagicMock, patch
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 # Importa do pacote retrieval (nova estrutura)
-from retrieval import (
+from src.retrieval import (
     extract_entities,
     identify_entity_type,
     verify_entity_type,

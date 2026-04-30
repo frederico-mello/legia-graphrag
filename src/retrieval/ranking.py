@@ -4,7 +4,7 @@ Reranking hibrido: normalizacao, score de grafo e combinacao ponderada.
 
 from typing import List, Dict
 
-from constants import RELATION_WEIGHTS
+from src.constants import RELATION_WEIGHTS
 from .constants import DEFAULT_ALPHA, DEFAULT_BETA
 
 

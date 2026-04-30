@@ -5,8 +5,8 @@ Criacao de constraints e indices no Neo4J.
 import logging
 from neo4j import GraphDatabase
 
-from constants import validate_neo4j_label, validate_neo4j_property
-from embedder import OLLAMA_EMBED_DIMENSIONS
+from src.constants import validate_neo4j_label, validate_neo4j_property
+from src.embedder import OLLAMA_EMBED_DIMENSIONS
 
 logger = logging.getLogger(__name__)
 

@@ -15,8 +15,8 @@ import sys
 from dotenv import load_dotenv
 from neo4j import GraphDatabase
 
-from constants import require_env
-from embedder import (
+from src.constants import require_env
+from src.embedder import (
     OllamaEmbedder,
     OLLAMA_BASE_URL,
     OLLAMA_EMBED_MODEL,

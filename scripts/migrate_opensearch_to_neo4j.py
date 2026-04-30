@@ -28,7 +28,7 @@ import logging
 from typing import List, Dict, Tuple, Optional, Any
 from dataclasses import dataclass
 
-from constants import RELATION_WEIGHTS, require_env
+from src.constants import RELATION_WEIGHTS, require_env
 
 # Setup logging
 logging.basicConfig(
@@ -746,7 +746,7 @@ class Embedder:
         self.dimension = dimension
         
         try:
-            from embedder import OpenRouterEmbedder
+            from src.embedder import OpenRouterEmbedder
             logger.info(f'Carregando modelo de embedding: {model_name}')
             self.model = OpenRouterEmbedder(model_name=model_name)
             logger.info(f'  Embedder OpenRouter carregado ({self.model.dimension} dimensões)')

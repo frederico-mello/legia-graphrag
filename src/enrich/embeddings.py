@@ -9,7 +9,7 @@ from typing import Optional
 
 from neo4j import GraphDatabase
 
-from embedder import (
+from src.embedder import (
     OllamaEmbedder,
     OLLAMA_EMBED_MODEL,
 )

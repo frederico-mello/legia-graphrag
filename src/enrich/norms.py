@@ -5,7 +5,7 @@ Enriquecimento: Normas e relacionamentos Norma-Norma (ALTERA, REVOGA, SUPERSEEDS
 import logging
 from neo4j import GraphDatabase
 
-from constants import RELATION_WEIGHTS
+from src.constants import RELATION_WEIGHTS
 from .patterns import extract_norma_references
 
 logger = logging.getLogger(__name__)

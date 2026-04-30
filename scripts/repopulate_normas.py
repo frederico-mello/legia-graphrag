@@ -45,7 +45,7 @@ try:
 except ImportError:
     logger.warning('python-dotenv nao instalado - usando variaveis de ambiente')
 
-from constants import require_env
+from src.constants import require_env
 
 # ============================================================================
 # Configurações
@@ -303,7 +303,7 @@ class OllamaEmbedderWrapper:
     """Wrapper para OllamaEmbedder com suporte a batch."""
 
     def __init__(self):
-        from embedder import OllamaEmbedder
+        from src.embedder import OllamaEmbedder
         self.embedder = OllamaEmbedder()
         self.dimension = self.embedder.dimension
         logger.info(f'Embedder Ollama inicializado: {self.embedder.model_name}, {self.dimension}d')

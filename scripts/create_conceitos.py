@@ -39,7 +39,7 @@ load_dotenv()
 # Configurações
 # ============================================================================
 
-from constants import require_env
+from src.constants import require_env
 
 NEO4J_URI = os.getenv('NEO4J_URI', 'neo4j+s://localhost:7687')
 NEO4J_USER = os.getenv('NEO4J_USER', 'neo4j')

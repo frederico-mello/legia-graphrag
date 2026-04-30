@@ -34,7 +34,7 @@ try:
 except ImportError:
     pass
 
-from constants import require_env
+from src.constants import require_env
 
 # ============================================================================
 # Configurações
@@ -52,7 +52,7 @@ class OllamaEmbedderWrapper:
     """Wrapper leve para o OllamaEmbedder."""
 
     def __init__(self):
-        from embedder import OllamaEmbedder
+        from src.embedder import OllamaEmbedder
         self.embedder = OllamaEmbedder()
         self.dimension = self.embedder.dimension
         logger.info(f'Embedder Ollama: {self.embedder.model_name}, {self.dimension}d')

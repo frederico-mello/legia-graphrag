@@ -8,7 +8,7 @@ centralizadas em um unico modulo.
 import os
 import logging
 
-from constants import require_env
+from src.constants import require_env
 
 logger = logging.getLogger(__name__)
 

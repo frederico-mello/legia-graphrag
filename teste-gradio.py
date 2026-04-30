@@ -15,7 +15,7 @@ load_dotenv()
 
 import gradio as gr
 from legia_graphrag import query_neo4j_graphrag, query_hybrid_graphrag, NEO4J_URI, OPENROUTER_API_KEY, sanitize_query
-from rate_limiter import QUERY_LIMITER
+from src.rate_limiter import QUERY_LIMITER
 
 # Configuracao de autenticacao do Gradio
 GRADIO_USER = os.getenv("GRADIO_USER", "")

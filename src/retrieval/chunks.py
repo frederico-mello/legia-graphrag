@@ -4,7 +4,7 @@ Extracao de chunks de texto a partir de resultados do grafo Neo4j.
 
 from typing import List, Dict, Any
 
-from constants import RELATION_WEIGHTS
+from src.constants import RELATION_WEIGHTS
 
 
 def extract_chunks_from_graph(graph_results: Dict[str, Any]) -> List[Dict[str, Any]]:
