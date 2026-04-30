@@ -92,7 +92,7 @@ def main():
     
     with gr.Blocks(title="Legia GraphRAG - Busca Inteligente") as demo:
         gr.Markdown("# 🔍 Legia GraphRAG - Busca Inteligente")
-        gr.Markdown("🔗 **Modo: Neo4J + OpenRouter (exclusivo)**\n\n⚠️ Configure as variaveis de ambiente no arquivo `.env`:\n- `NEO4J_URI` (ex: `neo4j+s://localhost:7687`)\n- `NEO4J_PASSWORD`\n- `OPENROUTER_API_KEY`")
+        gr.Markdown("🔗 **Modo: Neo4J + OpenRouter (exclusivo)**\n\n⚠️ Configure as variaveis de ambiente no arquivo `.env`:\n- `NEO4J_URI` (ex: `bolt://127.0.0.1:7687`)\n- `NEO4J_PASSWORD`\n- `OPENROUTER_API_KEY`")
         
         with gr.Row():
             with gr.Column(scale=2):

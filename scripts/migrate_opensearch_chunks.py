@@ -33,7 +33,7 @@ OPENSEARCH_VERIFY_CERTS = os.getenv('OPENSEARCH_VERIFY_CERTS', 'true').lower() n
 
 from src.constants import require_env
 
-NEO4J_URI = os.getenv('NEO4J_URI', 'neo4j+s://localhost:7687')
+NEO4J_URI = os.getenv('NEO4J_URI', 'bolt://127.0.0.1:7687')
 NEO4J_USER = os.getenv('NEO4J_USER', 'neo4j')
 NEO4J_PASSWORD = require_env('NEO4J_PASSWORD')
 
@@ -127,9 +127,9 @@ class Neo4jWriter:
     
     def create_indexes(self):
         """Cria índices e constraints no Neo4j."""
+        # Constraints de unicidade (simples)
         indexes = [
             ('norma_id_unique', 'Norma', 'id_norma', 'unique'),
-            ('artigo_numero_unique', 'Artigo', 'numero', 'unique'),
             ('tema_nome_unique', 'Tema', 'nome', 'unique'),
             ('orgao_nome_unique', 'Orgao', 'nome', 'unique'),
             ('chunk_id_unique', 'Chunk', 'id', 'unique'),
@@ -140,6 +140,7 @@ class Neo4jWriter:
             ('norma_tipo', 'Norma', 'tipo'),
             ('norma_data', 'Norma', 'data'),
             ('norma_orgao', 'Norma', 'orgao'),
+            ('artigo_numero', 'Artigo', 'numero'),
             ('artigo_norma_id', 'Artigo', 'norma_id'),
             ('tema_categoria', 'Tema', 'categoria'),
             ('orgao_sigla', 'Orgao', 'sigla'),
@@ -147,12 +148,17 @@ class Neo4jWriter:
         ]
         
         with self.driver.session() as session:
-            # Criar constraints
+            # Remove constraint antiga de Artigo (apenas numero) - migração para composite key
+            try:
+                session.run("DROP CONSTRAINT artigo_numero_unique IF EXISTS")
+                logger.info("  🔄 Constraint antigo artigo_numero_unique removido")
+            except Exception:
+                pass  # Nunca existiu, OK
+            
+            # Criar constraints simples
             for idx_name, label, prop, constraint_type in indexes:
                 try:
                     if constraint_type == 'unique':
-                        # Pylance false-positive: f-string produz str, mas Neo4j driver
-                        # aceita str normalmente em runtime
                         query = (
                             f"CREATE CONSTRAINT {idx_name} IF NOT EXISTS "
                             f"FOR (n:{label}) REQUIRE n.{prop} IS UNIQUE"
@@ -164,6 +170,20 @@ class Neo4jWriter:
                         logger.info(f"  ℹ️  Constraint já existe: {idx_name}")
                     else:
                         logger.error(f"  ❌ Erro ao criar {idx_name}: {e}")
+            
+            # Constraint composto: Artigo deve ser único por (numero, norma_id)
+            # Permite que normas diferentes tenham artigos com o mesmo número
+            try:
+                session.run("""
+                    CREATE CONSTRAINT artigo_numero_norma_unique IF NOT EXISTS
+                    FOR (n:Artigo) REQUIRE (n.numero, n.norma_id) IS UNIQUE
+                """)
+                logger.info("  ✅ Constraint composto criado: artigo_numero_norma_unique")
+            except Exception as e:
+                if 'AlreadyExists' in str(e) or 'already exists' in str(e).lower():
+                    logger.info("  ℹ️  Constraint composto já existe: artigo_numero_norma_unique")
+                else:
+                    logger.error(f"  ❌ Erro ao criar constraint composto artigo_numero_norma_unique: {e}")
             
             # Criar índices B-tree
             for idx_name, label, prop in btree_indexes:

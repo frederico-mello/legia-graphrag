@@ -19,7 +19,7 @@ consultas e interface Gradio, sem necessidade de conhecer detalhes internos.
 2. Preencha as variáveis obrigatórias no `.env`:
 
    [Neo4j]
-   NEO4J_URI=neo4j+s://localhost:7687
+   NEO4J_URI=bolt://127.0.0.1:7687
    NEO4J_USER=neo4j
    NEO4J_PASSWORD=sua-senha-neo4j
    NEO4J_DATABASE=neo4j
@@ -91,7 +91,7 @@ consultas e interface Gradio, sem necessidade de conhecer detalhes internos.
    OLLAMA_BASE_URL     — URL do servidor Ollama (apenas para embeddings)
 
  Opcionais (têm defaults):
-   NEO4J_URI           — URI do Neo4j (default: neo4j+s://localhost:7687)
+   NEO4J_URI           — URI do Neo4j (default: bolt://127.0.0.1:7687)
    NEO4J_USER          — Usuário Neo4j (default: neo4j)
    OPENSEARCH_URI      — URI do OpenSearch
    OPENSEARCH_INDEX    — Índice OpenSearch (default: leg20)
@@ -150,12 +150,22 @@ def _check_neo4j_connection(driver) -> bool:
 def _create_neo4j_driver():
     """Cria e retorna um driver Neo4j usando variáveis de ambiente."""
     from neo4j import GraphDatabase
+    from urllib.parse import urlparse
 
-    uri = os.getenv("NEO4J_URI", "neo4j+s://localhost:7687")
+    uri = os.getenv("NEO4J_URI", "bolt://127.0.0.1:7687")
     user = os.getenv("NEO4J_USER", "neo4j")
     password = _require_env("NEO4J_PASSWORD")
 
+    scheme = urlparse(uri).scheme if '://' in uri else 'desconhecido'
+    logger.info("Conectando ao Neo4j: %s (esquema: %s)", uri, scheme)
+    
+    if scheme.endswith('+s'):
+        logger.warning("⚠️  Esquema com SSL (+s) detectado. Se houver erro 'Unable to retrieve "
+                       "routing information', troque para bolt:// ou neo4j:// (sem +s).")
+
     driver = GraphDatabase.driver(uri, auth=(user, password))
+    logger.info("Driver Neo4j criado: %s (esquema: %s)", type(driver).__name__, scheme)
+    
     if not _check_neo4j_connection(driver):
         driver.close()
         sys.exit(1)
@@ -751,8 +761,8 @@ Exemplos:
     embeddings_parser.add_argument(
         "--batch-size",
         type=int,
-        default=50,
-        help="Tamanho do lote (default: 50)",
+        default=500,
+        help="Tamanho do lote (default: 500)",
     )
     embeddings_parser.add_argument(
         "--limit",

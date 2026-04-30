@@ -1,9 +1,19 @@
 """
 Embedder canônico do projeto Legia GraphRAG.
-Usa Ollama local com modelo bge-m3:latest como padrão.
+Usa Ollama local com modelo bge-m3:latest como padrão,
+com fallback automático para OpenRouter se Ollama estiver inacessível.
 
-Redireciona TODAS as chamadas de embedding para o Ollama local.
-Substitui o antigo openrouter_embedder.py.
+Estratégia de provider (OTIMIZADA):
+    1. Verifica disponibilidade do Ollama UMA ÚNICA VEZ no startup
+    2. Se Ollama responder, usa Ollama para TODA a execução
+    3. Se Ollama NÃO responder, usa OpenRouter para TODO o processo
+    4. NUNCA tenta Ollama novamente após falha no startup
+
+Otimizações de performance:
+    - LRU cache em memória (hash SHA256 do texto como key, limite 10.000 itens)
+    - ThreadPoolExecutor (max 10 workers) para paralelizar chamadas de embedding
+    - Sub-batches de 50 textos por worker para maximizar throughput
+    - Verificação única de startup evita timeouts repetidos por batch
 
 Compatibilidade:
     - OpenRouterEmbedder mantido como alias de OllamaEmbedder
@@ -11,14 +21,18 @@ Compatibilidade:
     - Mapeamento automático de nomes de modelo OpenRouter -> Ollama
 
 Reference: https://docs.ollama.com/api/embed
+Reference: https://openrouter.ai/docs/api/api-reference/embeddings/create-embeddings
 """
 
+import hashlib
 import json
 import logging
 import os
+import time
 import urllib.error
 import urllib.request
-from typing import List, Optional, TYPE_CHECKING
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from typing import Dict, List, Optional, Tuple, TYPE_CHECKING
 
 from dotenv import load_dotenv
 load_dotenv()
@@ -36,7 +50,67 @@ else:
 logger = logging.getLogger(__name__)
 
 # =============================================================================
-# Configuração padrão do Ollama
+# LRU Cache para embeddings (evita re-embeddar textos idênticos)
+# =============================================================================
+
+class _EmbeddingCache:
+    """LRU cache thread-safe para embeddings, keyed by SHA256 hash do texto."""
+
+    def __init__(self, max_size: int = 10000):
+        self._max_size = max_size
+        self._cache: Dict[str, List[float]] = {}
+        self._access_order: List[str] = []  # Lista ordenada por uso (MRU no final)
+        self._hits = 0
+        self._misses = 0
+
+    def _make_key(self, text: str) -> str:
+        """Gera uma chave de cache baseada no hash SHA256 do texto."""
+        return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+    def get(self, text: str) -> Optional[List[float]]:
+        """Retorna embedding do cache se existir, None caso contrário."""
+        key = self._make_key(text)
+        if key in self._cache:
+            # Move para o final (MRU)
+            self._access_order.remove(key)
+            self._access_order.append(key)
+            self._hits += 1
+            return self._cache[key]
+        self._misses += 1
+        return None
+
+    def put(self, text: str, embedding: List[float]) -> None:
+        """Armazena um embedding no cache. Evicta o LRU se necessário."""
+        key = self._make_key(text)
+        if key in self._cache:
+            self._access_order.remove(key)
+        elif len(self._cache) >= self._max_size:
+            # Evicta o menos recentemente usado (primeiro da lista)
+            oldest_key = self._access_order.pop(0)
+            del self._cache[oldest_key]
+        self._cache[key] = embedding
+        self._access_order.append(key)
+
+    @property
+    def stats(self) -> Dict[str, int]:
+        """Retorna estatísticas do cache."""
+        return {
+            "size": len(self._cache),
+            "max_size": self._max_size,
+            "hits": self._hits,
+            "misses": self._misses,
+        }
+
+    def clear(self) -> None:
+        """Limpa o cache."""
+        self._cache.clear()
+        self._access_order.clear()
+        self._hits = 0
+        self._misses = 0
+
+
+# =============================================================================
+# Configuração do Ollama (provedor primário)
 # =============================================================================
 
 _OLLAMA_URL = os.getenv("OLLAMA_BASE_URL")
@@ -48,7 +122,25 @@ if not _OLLAMA_URL:
 OLLAMA_BASE_URL = _OLLAMA_URL
 OLLAMA_EMBED_MODEL = os.getenv("OLLAMA_EMBED_MODEL", "bge-m3:latest")
 OLLAMA_EMBED_DIMENSIONS = 1024  # bge-m3 produz embeddings de 1024 dimensões
-EMBED_MAX_CHARS = 8000  # Limite seguro de caracteres por chunk para o Ollama
+EMBED_MAX_CHARS = 8000  # Limite seguro de caracteres por chunk
+
+# =============================================================================
+# Configuração do OpenRouter (fallback)
+# =============================================================================
+
+OPENROUTER_BASE_URL = os.getenv(
+    "OPENROUTER_BASE_URL",
+    "https://openrouter.ai/api/v1"
+).rstrip("/")
+OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "")
+OPENROUTER_EMBED_MODEL = "baai/bge-m3"
+
+# Timeout de 5 segundos para cada tentativa de embedding
+EMBED_TIMEOUT = 5
+
+# Configuração de paralelismo
+MAX_EMBED_WORKERS = int(os.getenv("EMBED_MAX_WORKERS", "10"))
+EMBED_SUB_BATCH_SIZE = int(os.getenv("EMBED_SUB_BATCH_SIZE", "500"))
 
 # Mapeamento de nomes de modelo OpenRouter -> Ollama para compatibilidade
 _MODEL_NAME_MAP = {
@@ -58,13 +150,28 @@ _MODEL_NAME_MAP = {
     "openai/text-embedding-3-large": "bge-m3:latest",
 }
 
+# Cache global compartilhado entre todas as instâncias de OllamaEmbedder
+_global_embedding_cache = _EmbeddingCache(max_size=10000)
+
+
+# =============================================================================
+# OllamaEmbedder com startup probe + cache + paralelismo
+# =============================================================================
 
 class OllamaEmbedder(_EmbedderBase):  # type: ignore[misc]
     """
-    Embedder que usa a API de embeddings do Ollama.
+    Embedder com verificação única de startup e lock de provider.
 
-    Usa o endpoint /api/embed do Ollama com o modelo bge-m3:latest.
-    Os embeddings gerados têm 1024 dimensões e são L2-normalizados.
+    Estratégia OTIMIZADA:
+        1. No __init__, verifica Ollama UMA vez (timeout 5s)
+        2. Se responder, locka em 'ollama' para toda a execução
+        3. Se falhar, locka em 'openrouter' para toda a execução
+        4. NUNCA tenta o outro provider após o lock
+
+    Otimizações:
+        - LRU cache global (hash SHA256, 10k itens)
+        - ThreadPoolExecutor (10 workers) para batches grandes
+        - Sub-batches de 50 textos por chamada de API
 
     Compatibilidade com neo4j_graphrag:
         - embed_query(text) -> List[float]
@@ -72,8 +179,6 @@ class OllamaEmbedder(_EmbedderBase):  # type: ignore[misc]
 
     Exemplo:
         embedder = OllamaEmbedder()
-        # ou com nome de modelo OpenRouter (mapeado automaticamente):
-        embedder = OllamaEmbedder(model_name="BAAI/bge-m3")
         embedding = embedder.embed_query("texto de exemplo")
     """
 
@@ -85,34 +190,100 @@ class OllamaEmbedder(_EmbedderBase):  # type: ignore[misc]
         dimension: int = OLLAMA_EMBED_DIMENSIONS,
     ):
         """
-        Inicializa o embedder Ollama.
+        Inicializa o embedder com verificação única de startup.
 
         Args:
             model_name: Nome do modelo Ollama (ex: 'bge-m3:latest').
-                        Nomes do OpenRouter como 'BAAI/bge-m3' são mapeados
-                        automaticamente para o equivalente Ollama.
-            api_key: Ignorado. Mantido para compatibilidade com a API antiga
-                     do OpenRouter. Ollama não requer API key.
+            api_key: Chave da API OpenRouter para fallback.
             base_url: URL base do servidor Ollama.
             dimension: Dimensão dos embeddings gerados (1024 para bge-m3).
         """
         self.base_url = base_url.rstrip("/")
-        # Mapeia nomes de modelo conhecidos do OpenRouter para Ollama
         self.model_name = _MODEL_NAME_MAP.get(model_name.lower(), model_name)
         self._dimension = dimension
         self._embed_url = f"{self.base_url}/api/embed"
 
+        # Configuração OpenRouter para fallback
+        self._openrouter_url = f"{OPENROUTER_BASE_URL}/embeddings"
+        self._openrouter_api_key = api_key or OPENROUTER_API_KEY
+        self._openrouter_model = OPENROUTER_EMBED_MODEL
+
+        # Provider lock: definido UMA vez no startup, nunca mais alterado
+        self._locked_provider: Optional[str] = None
+        self._last_provider: Optional[str] = None
+
+        # =====================================================================
+        # Verificação ÚNICA de startup: Ollama disponível?
+        # =====================================================================
         logger.info(
-            "OllamaEmbedder configurado: model=%s, dimensions=%d, server=%s",
-            self.model_name, dimension, base_url,
+            "🔍 Verificando disponibilidade do Ollama em %s (timeout=%ds)...",
+            self.base_url, EMBED_TIMEOUT,
         )
-        print(f"\U0001f9e0 OllamaEmbedder configurado: "
-              f"model={self.model_name}, dimensions={dimension}, server={base_url}")
+
+        if self._probe_ollama():
+            self._locked_provider = "ollama"
+            logger.info("✅ Ollama respondendo! Usando Ollama para toda a execução.")
+            print(f"🦙 OllamaEmbedder: provider LOCKED = ollama ({self.model_name}, {dimension}d)")
+        elif self._openrouter_api_key:
+            self._locked_provider = "openrouter"
+            logger.warning(
+                "⚠️  Ollama indisponível. Lockando em OpenRouter para toda a execução."
+            )
+            print(f"🔄 OllamaEmbedder: provider LOCKED = openrouter ({self._openrouter_model}, {dimension}d)")
+        else:
+            raise RuntimeError(
+                "❌ Ollama indisponível e OPENROUTER_API_KEY não configurada. "
+                "Nenhum provedor de embedding disponível."
+            )
+
+        print(f"📊 Cache de embeddings: até {_global_embedding_cache._max_size} itens "
+              f"| Workers: {MAX_EMBED_WORKERS} | Sub-batch: {EMBED_SUB_BATCH_SIZE}")
+
+    def _probe_ollama(self) -> bool:
+        """
+        Verifica se o Ollama está respondendo com uma chamada mínima.
+
+        Returns:
+            True se Ollama respondeu com sucesso, False caso contrário.
+        """
+        try:
+            payload = json.dumps({
+                "model": self.model_name,
+                "input": ["test"],
+                "truncate": True,
+            }).encode("utf-8")
+
+            req = urllib.request.Request(
+                self._embed_url,
+                data=payload,
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+
+            with urllib.request.urlopen(req, timeout=EMBED_TIMEOUT) as response:
+                data = json.loads(response.read().decode("utf-8"))
+                embeddings = data.get("embeddings", [])
+                if embeddings and len(embeddings) > 0:
+                    return True
+                return False
+        except Exception as e:
+            logger.warning("Ollama probe falhou: %s", _format_error(e))
+            return False
+
+    @property
+    def last_provider(self) -> Optional[str]:
+        """Retorna o último provedor utilizado: 'ollama' ou 'openrouter'."""
+        return self._last_provider
 
     @property
     def dimension(self) -> int:
         """Retorna as dimensões do embedding."""
         return self._dimension
+
+    @property
+    def cache_stats(self) -> Dict[str, int]:
+        """Retorna estatísticas do cache global de embeddings."""
+        return _global_embedding_cache.stats
 
     def embed_single(self, text: str) -> List[float]:
         """
@@ -129,7 +300,14 @@ class OllamaEmbedder(_EmbedderBase):  # type: ignore[misc]
 
     def embed_batch(self, texts: List[str]) -> List[List[float]]:
         """
-        Gera embeddings para uma lista de textos em uma única chamada à API.
+        Gera embeddings para uma lista de textos usando o provider lockado.
+
+        Estratégia OTIMIZADA:
+            1. Consulta cache LRU para cada texto (hash SHA256)
+            2. Para textos não cacheados, divide em sub-batches de 50
+            3. Processa sub-batches em paralelo via ThreadPoolExecutor (max 10 workers)
+            4. Armazena resultados no cache
+            5. Retorna lista completa na ordem original
 
         Args:
             texts: Lista de textos para gerar embeddings.
@@ -138,25 +316,148 @@ class OllamaEmbedder(_EmbedderBase):  # type: ignore[misc]
             Lista de embeddings (cada embedding é uma lista de floats).
 
         Raises:
-            urllib.error.URLError: Se a API do Ollama estiver indisponível.
-            json.JSONDecodeError: Se a resposta do Ollama for inválida.
+            RuntimeError: Se o provider lockado falhar.
         """
         if not texts:
             return []
 
-        # Trunca textos muito longos para evitar erros na API
-        cleaned_texts = []
-        for text in texts:
-            if not text or not isinstance(text, str):
-                cleaned_texts.append(" ")
-            elif len(text) > EMBED_MAX_CHARS:
-                cleaned_texts.append(text[:EMBED_MAX_CHARS])
-            else:
-                cleaned_texts.append(text)
+        # =====================================================================
+        # Passo 1: Consultar cache LRU para cada texto
+        # =====================================================================
+        cached_results: List[Optional[List[float]]] = [None] * len(texts)
+        uncached_indices: List[int] = []
+        uncached_texts: List[str] = []
 
+        for i, text in enumerate(texts):
+            # Normaliza texto para cache
+            cleaned = self._clean_text(text)
+            cached = _global_embedding_cache.get(cleaned)
+            if cached is not None:
+                cached_results[i] = cached
+            else:
+                uncached_indices.append(i)
+                uncached_texts.append(cleaned)
+
+        # Se tudo estava em cache, retorna imediatamente
+        if not uncached_texts:
+            logger.debug(
+                "🎯 Cache hit 100%%: %d/%d embeddings do cache",
+                len(texts), len(texts),
+            )
+            return cached_results  # type: ignore[return-value]
+
+        cache_hit_rate = (len(texts) - len(uncached_texts)) / len(texts) * 100
+        logger.debug(
+            "📊 Cache: %d hits, %d misses (%.1f%% hit rate)",
+            len(texts) - len(uncached_texts), len(uncached_texts), cache_hit_rate,
+        )
+
+        # =====================================================================
+        # Passo 2: Dividir textos não-cacheados em sub-batches
+        # =====================================================================
+        sub_batches: List[Tuple[int, List[str]]] = []
+        for start in range(0, len(uncached_texts), EMBED_SUB_BATCH_SIZE):
+            end = min(start + EMBED_SUB_BATCH_SIZE, len(uncached_texts))
+            sub_batches.append((start, uncached_texts[start:end]))
+
+        logger.debug(
+            "🔄 %d texto(s) não-cacheados → %d sub-batch(es) de até %d textos",
+            len(uncached_texts), len(sub_batches), EMBED_SUB_BATCH_SIZE,
+        )
+
+        # =====================================================================
+        # Passo 3: Processar sub-batches em paralelo
+        # =====================================================================
+        embed_func = (
+            self._embed_via_ollama
+            if self._locked_provider == "ollama"
+            else self._embed_via_openrouter
+        )
+
+        uncached_embeddings: List[Optional[List[float]]] = [None] * len(uncached_texts)
+
+        if len(sub_batches) == 1:
+            # Apenas um sub-batch: processa diretamente (sem overhead de threads)
+            _, batch_texts = sub_batches[0]
+            try:
+                batch_results = embed_func(batch_texts)
+                for j, emb in enumerate(batch_results):
+                    uncached_embeddings[j] = emb
+            except Exception as e:
+                logger.error(
+                    "❌ Falha no provider '%s': %s",
+                    self._locked_provider, _format_error(e),
+                )
+                raise RuntimeError(
+                    f"Provider lockado '{self._locked_provider}' falhou: {_format_error(e)}"
+                ) from e
+        else:
+            # Múltiplos sub-batches: processa em paralelo com ThreadPoolExecutor
+            workers = min(MAX_EMBED_WORKERS, len(sub_batches))
+            logger.debug("⚡ Paralelizando %d sub-batches com %d workers...",
+                         len(sub_batches), workers)
+
+            # Mapa offset -> tamanho do sub-batch para tratamento de erros
+            offset_to_size = {off: len(txts) for off, txts in sub_batches}
+
+            with ThreadPoolExecutor(max_workers=workers) as executor:
+                future_to_offset: Dict = {}
+                for offset, batch_texts in sub_batches:
+                    future = executor.submit(embed_func, batch_texts)
+                    future_to_offset[future] = offset
+
+                for future in as_completed(future_to_offset):
+                    offset = future_to_offset[future]
+                    try:
+                        batch_results = future.result()
+                        for j, emb in enumerate(batch_results):
+                            uncached_embeddings[offset + j] = emb
+                    except Exception as e:
+                        logger.error(
+                            "❌ Sub-batch offset=%d falhou: %s", offset, _format_error(e),
+                        )
+                        # Preenche com None para os indices desse sub-batch
+                        batch_len = offset_to_size.get(offset, EMBED_SUB_BATCH_SIZE)
+                        for j in range(batch_len):
+                            uncached_embeddings[offset + j] = None
+
+        # =====================================================================
+        # Passo 4: Armazenar no cache e montar resultado final
+        # =====================================================================
+        for i, idx in enumerate(uncached_indices):
+            emb = uncached_embeddings[i]
+            if emb is not None:
+                _global_embedding_cache.put(uncached_texts[i], emb)
+            cached_results[idx] = emb
+
+        self._last_provider = self._locked_provider
+        return cached_results  # type: ignore[return-value]
+
+    @staticmethod
+    def _clean_text(text: str) -> str:
+        """Normaliza e trunca texto para embedding/cache."""
+        if not text or not isinstance(text, str):
+            return " "
+        if len(text) > EMBED_MAX_CHARS:
+            return text[:EMBED_MAX_CHARS]
+        return text
+
+    def _embed_via_ollama(self, texts: List[str]) -> List[List[float]]:
+        """
+        Gera embeddings via API do Ollama.
+
+        Args:
+            texts: Lista de textos limpos e truncados.
+
+        Returns:
+            Lista de embeddings.
+
+        Raises:
+            urllib.error.URLError: Se a API estiver indisponível.
+        """
         payload = json.dumps({
             "model": self.model_name,
-            "input": cleaned_texts,
+            "input": texts,
             "truncate": True,
         }).encode("utf-8")
 
@@ -167,17 +468,63 @@ class OllamaEmbedder(_EmbedderBase):  # type: ignore[misc]
             method="POST",
         )
 
-        try:
-            with urllib.request.urlopen(req, timeout=120) as response:
-                data = json.loads(response.read().decode("utf-8"))
-                embeddings = data.get("embeddings", [])
-                return embeddings
-        except urllib.error.URLError as e:
-            logger.error("Erro ao chamar Ollama embed API: %s", e)
-            raise
-        except json.JSONDecodeError as e:
-            logger.error("Erro ao decodificar resposta do Ollama: %s", e)
-            raise
+        logger.debug(
+            "🦙 Embedding via Ollama: %d texto(s), model=%s",
+            len(texts), self.model_name,
+        )
+
+        with urllib.request.urlopen(req, timeout=EMBED_TIMEOUT) as response:
+            data = json.loads(response.read().decode("utf-8"))
+            embeddings = data.get("embeddings", [])
+            logger.debug("✅ Ollama: %d embedding(s) gerados", len(embeddings))
+            return embeddings
+
+    def _embed_via_openrouter(self, texts: List[str]) -> List[List[float]]:
+        """
+        Gera embeddings via API do OpenRouter.
+
+        Args:
+            texts: Lista de textos limpos e truncados.
+
+        Returns:
+            Lista de embeddings.
+
+        Raises:
+            RuntimeError: Se OPENROUTER_API_KEY não estiver configurada.
+        """
+        if not self._openrouter_api_key:
+            raise RuntimeError(
+                "OPENROUTER_API_KEY nao configurada."
+            )
+
+        payload = json.dumps({
+            "model": self._openrouter_model,
+            "input": texts,
+            "encoding_format": "float",
+        }).encode("utf-8")
+
+        req = urllib.request.Request(
+            self._openrouter_url,
+            data=payload,
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {self._openrouter_api_key}",
+            },
+            method="POST",
+        )
+
+        logger.debug(
+            "🔄 Embedding via OpenRouter: %d texto(s), model=%s",
+            len(texts), self._openrouter_model,
+        )
+
+        with urllib.request.urlopen(req, timeout=EMBED_TIMEOUT) as response:
+            data = json.loads(response.read().decode("utf-8"))
+            raw_embeddings = data.get("data", [])
+            raw_embeddings.sort(key=lambda x: x.get("index", 0))
+            embeddings = [item["embedding"] for item in raw_embeddings]
+            logger.debug("✅ OpenRouter: %d embedding(s) gerados", len(embeddings))
+            return embeddings
 
     def embed_query(self, text: str) -> List[float]:
         """
@@ -207,6 +554,15 @@ class OllamaEmbedder(_EmbedderBase):  # type: ignore[misc]
             Lista de embeddings.
         """
         return self.embed_batch(texts)
+
+
+# =============================================================================
+# Função auxiliar
+# =============================================================================
+
+def _format_error(exc: Exception) -> str:
+    """Formata uma exceção para logging, extraindo a mensagem relevante."""
+    return str(exc) or exc.__class__.__name__
 
 
 # =============================================================================

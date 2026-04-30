@@ -410,7 +410,7 @@ class RepopulatePipeline:
         }
 
         batch_ementas: List[Tuple[str, str]] = []  # (idDocumento, ementa)
-        EMBEDDING_BATCH_SIZE = 50
+        EMBEDDING_BATCH_SIZE = 500
 
         try:
             with driver.session() as session:

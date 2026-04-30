@@ -5,8 +5,14 @@ Script de Migração: OpenSearch leg20 → Neo4j
 Este script migra os dados do índice OpenSearch 'leg20' para o grafo Neo4j,
 criando nós (Norma, Artigo, Chunk, Tema, Orgao) e seus relacionamentos.
 
+Otimizações de performance:
+    - Batch size padrão: 500 (era 50)
+    - UNWIND para criação de chunks em batch (reduz overhead de transações)
+    - Métricas de throughput: log a cada 1000 itens ou 30 segundos
+    - Embeddings via OllamaEmbedder com cache LRU + startup probe
+
 Uso:
-    python migrate_opensearch_to_neo4j.py [--create-indexes-only] [--batch-size 100] [--with-embeddings]
+    python migrate_opensearch_to_neo4j.py [--create-indexes-only] [--batch-size 500] [--with-embeddings]
 
 Dependências:
     - neo4j>=5.0
@@ -25,8 +31,9 @@ import sys
 import re
 import argparse
 import logging
+import time
 from typing import List, Dict, Tuple, Optional, Any
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from src.constants import RELATION_WEIGHTS, require_env
 
@@ -49,7 +56,7 @@ except ImportError:
 # Configurações
 # ============================================================================
 
-NEO4J_URI = os.getenv('NEO4J_URI', 'neo4j+s://localhost:7687')
+NEO4J_URI = os.getenv('NEO4J_URI', 'bolt://127.0.0.1:7687')
 NEO4J_USER = os.getenv('NEO4J_USER', 'neo4j')
 NEO4J_PASSWORD = require_env('NEO4J_PASSWORD')
 
@@ -62,8 +69,12 @@ OPENSEARCH_VERIFY_CERTS = os.getenv('OPENSEARCH_VERIFY_CERTS', 'true').lower() n
 EMBEDDING_MODEL = os.getenv('EMBEDDING_MODEL', 'BAAI/bge-m3')
 EMBEDDING_DIMENSION = int(os.getenv('EMBEDDING_DIMENSION', '1024'))
 
-BATCH_SIZE = int(os.getenv('MIGRATION_BATCH_SIZE', '50'))
+BATCH_SIZE = int(os.getenv('MIGRATION_BATCH_SIZE', '500'))  # Otimizado: era 50
 CHUNK_SIZE = int(os.getenv('CHUNK_SIZE', '500'))  # caracteres por chunk
+
+# Intervalos para métricas de throughput
+THROUGHPUT_LOG_INTERVAL_ITEMS = 1000
+THROUGHPUT_LOG_INTERVAL_SECONDS = 30
 
 
 @dataclass
@@ -77,6 +88,50 @@ class MigrationStats:
     relationships_created: int = 0
     errors: int = 0
     batches_processed: int = 0
+
+
+class ThroughputTracker:
+    """Rastreia métricas de items/segundo e faz log periódico."""
+
+    def __init__(self):
+        self.start_time = time.time()
+        self.last_log_time = self.start_time
+        self.last_log_count = 0
+        self.total_processed = 0
+
+    def update(self, count: int) -> None:
+        """Registra mais 'count' itens processados."""
+        self.total_processed += count
+        now = time.time()
+        elapsed_total = now - self.start_time
+        elapsed_since_log = now - self.last_log_time
+        items_since_log = self.total_processed - self.last_log_count
+
+        should_log = (
+            items_since_log >= THROUGHPUT_LOG_INTERVAL_ITEMS
+            or elapsed_since_log >= THROUGHPUT_LOG_INTERVAL_SECONDS
+        )
+
+        if should_log and items_since_log > 0:
+            rate_recent = items_since_log / elapsed_since_log if elapsed_since_log > 0 else 0
+            rate_overall = self.total_processed / elapsed_total if elapsed_total > 0 else 0
+            logger.info(
+                f'📊 Throughput: {self.total_processed} normas processadas | '
+                f'{rate_recent:.1f} normas/s (recente) | '
+                f'{rate_overall:.1f} normas/s (média geral) | '
+                f'{elapsed_total:.0f}s decorridos'
+            )
+            self.last_log_time = now
+            self.last_log_count = self.total_processed
+
+    def summary(self) -> str:
+        """Retorna resumo final do throughput."""
+        elapsed = time.time() - self.start_time
+        rate = self.total_processed / elapsed if elapsed > 0 else 0
+        return (
+            f'{self.total_processed} itens em {elapsed:.1f}s '
+            f'({rate:.1f} itens/s)'
+        )
 
 
 # ============================================================================
@@ -222,9 +277,18 @@ class Neo4jWriter:
     
     def __init__(self, uri: str, user: str, password: str):
         from neo4j import GraphDatabase
+        from urllib.parse import urlparse
         
         self.driver = GraphDatabase.driver(uri, auth=(user, password))
+        driver_type = type(self.driver).__name__
+        scheme = urlparse(uri).scheme if '://' in uri else 'desconhecido'
+        
         logger.info(f'Conectado ao Neo4j: {uri}')
+        logger.info(f'  Driver: {driver_type} | Esquema: {scheme}')
+        
+        if scheme.endswith('+s'):
+            logger.warning('  ⚠️  Esquema com SSL (+s) detectado. Se houver erro "Unable to retrieve '
+                           'routing information", troque para bolt:// ou neo4j:// (sem +s).')
     
     def close(self):
         '''Fecha a conexão'''
@@ -265,6 +329,26 @@ class Neo4jWriter:
         ]
         
         with self.driver.session() as session:
+            # Remove constraint antiga de Artigo (apenas numero) - migração para composite key
+            try:
+                session.run("DROP CONSTRAINT artigo_numero_unique IF EXISTS")
+                logger.info('  🔄 Constraint antigo artigo_numero_unique removido')
+            except Exception:
+                pass  # Nunca existiu, OK
+            
+            # Cria constraint composto: Artigo único por (numero, norma_id)
+            try:
+                session.run("""
+                    CREATE CONSTRAINT artigo_numero_norma_unique IF NOT EXISTS
+                    FOR (n:Artigo) REQUIRE (n.numero, n.norma_id) IS UNIQUE
+                """)
+                logger.info('  ✅ Constraint composto: artigo_numero_norma_unique')
+            except Exception as e:
+                if 'already exists' in str(e).lower():
+                    logger.info('  ℹ️  Constraint composto artigo_numero_norma_unique já existe')
+                else:
+                    logger.error(f'  ❌ Erro constraint composto: {e}')
+
             # Cria índices de propriedade
             for idx_name, label, prop in indexes:
                 try:
@@ -451,47 +535,52 @@ class Neo4jWriter:
                     })
                     stats.artigos_created += 1
                 
-                # Criar chunks
+                # Criar chunks via UNWIND (batch insert otimizado)
                 chunks = self._split_into_chunks(texto, CHUNK_SIZE)
-                for i, chunk_text in enumerate(chunks):
-                    # Usar embedding do OpenSearch se disponível, ou marca como pendente
+                if chunks:
                     embedding = norma_data.get('vector')
-                    
+                    chunk_rows = []
+                    for i, chunk_text in enumerate(chunks):
+                        chunk_rows.append({
+                            'chunk_id': f'{id_norma}-chunk-{i:04d}',
+                            'content': chunk_text,
+                            'embedding': embedding if embedding else None,
+                            'split': i,
+                            'chunk_type': 'paragraph',
+                            'norma_id': id_norma,
+                        })
+
                     session.run('''
                         MATCH (n:Norma {id_norma: $norma_id})
-                        MERGE (c:Chunk {id: $chunk_id})
-                        SET c.content = $content,
-                            c.embedding = $embedding,
-                            c.split = $split,
-                            c.chunk_type = $chunk_type,
-                            c.norma_id = $norma_id
-                        WITH c, n
+                        UNWIND $rows AS row
+                        MERGE (c:Chunk {id: row.chunk_id})
+                        SET c.content = row.content,
+                            c.embedding = row.embedding,
+                            c.split = row.split,
+                            c.chunk_type = row.chunk_type,
+                            c.norma_id = row.norma_id
                         MERGE (c)-[:BELONGS_TO]->(n)
                     ''', {
                         'norma_id': id_norma,
-                        'chunk_id': f'{id_norma}-chunk-{i:04d}',
-                        'content': chunk_text,
-                        'embedding': embedding if embedding else None,
-                        'split': i,
-                        'chunk_type': 'paragraph'
+                        'rows': chunk_rows,
                     })
-                    stats.chunks_created += 1
-                
-                # Criar relacionamentos NEXT_CHUNK entre chunks consecutivos
-                if len(chunks) > 1:
-                    result = session.run('''
-                        MATCH (c:Chunk {norma_id: $norma_id})
-                        WITH c ORDER BY c.split
-                        WITH collect(c) AS chunks
-                        UNWIND range(0, size(chunks)-2) AS i
-                        WITH chunks[i] AS a, chunks[i+1] AS b
-                        CREATE (a)-[:NEXT_CHUNK {weight: $weight}]->(b)
-                        RETURN count(*) AS relationships_created
-                    ''', {'norma_id': id_norma, 'weight': RELATION_WEIGHTS["NEXT_CHUNK"]})
-                    record = result.single()
-                    next_chunk_count = record['relationships_created'] if record else 0
-                    stats.relationships_created += next_chunk_count
-                    logger.debug(f'Criados {next_chunk_count} relacionamentos NEXT_CHUNK para norma {id_norma}')
+                    stats.chunks_created += len(chunks)
+
+                    # Criar relacionamentos NEXT_CHUNK entre chunks consecutivos
+                    if len(chunks) > 1:
+                        result = session.run('''
+                            MATCH (c:Chunk {norma_id: $norma_id})
+                            WITH c ORDER BY c.split
+                            WITH collect(c) AS chunks
+                            UNWIND range(0, size(chunks)-2) AS i
+                            WITH chunks[i] AS a, chunks[i+1] AS b
+                            CREATE (a)-[:NEXT_CHUNK {weight: $weight}]->(b)
+                            RETURN count(*) AS relationships_created
+                        ''', {'norma_id': id_norma, 'weight': RELATION_WEIGHTS["NEXT_CHUNK"]})
+                        record = result.single()
+                        next_chunk_count = record['relationships_created'] if record else 0
+                        stats.relationships_created += next_chunk_count
+                        logger.debug(f'Criados {next_chunk_count} relacionamentos NEXT_CHUNK para norma {id_norma}')
                 
                 # Criar relacionamentos REGULAMENTA com Temas
                 temas = self._extract_temas(ementa + ' ' + texto)
@@ -739,28 +828,29 @@ class Neo4jWriter:
 
 
 class Embedder:
-    '''Wrapper para geração de embeddings usando OpenRouter API'''
+    '''Wrapper para geração de embeddings usando OllamaEmbedder com cache + paralelismo'''
     
     def __init__(self, model_name: str = EMBEDDING_MODEL, dimension: int = EMBEDDING_DIMENSION):
         self.model_name = model_name
         self.dimension = dimension
         
         try:
-            from src.embedder import OpenRouterEmbedder
+            from src.embedder import OllamaEmbedder
             logger.info(f'Carregando modelo de embedding: {model_name}')
-            self.model = OpenRouterEmbedder(model_name=model_name)
-            logger.info(f'  Embedder OpenRouter carregado ({self.model.dimension} dimensões)')
+            self.model = OllamaEmbedder(model_name=model_name)
+            logger.info(f'  Embedder carregado ({self.model.dimension} dimensões)')
         except ImportError as e:
-            logger.error(f'Erro ao carregar OpenRouterEmbedder: {e}')
+            logger.error(f'Erro ao carregar OllamaEmbedder: {e}')
             self.model = None
     
     def encode(self, texts: List[str], batch_size: int = 32) -> List[List[float]]:
         '''
         Gera embeddings para uma lista de textos.
+        Usa OllamaEmbedder.embed_batch que tem cache LRU + paralelismo.
         
         Args:
             texts: Lista de textos
-            batch_size: Tamanho do lote para processamento
+            batch_size: Ignorado (OllamaEmbedder gerencia internamente)
             
         Returns:
             Lista de vetores de embedding
@@ -804,6 +894,7 @@ class MigrationPipeline:
         self.batch_size = batch_size
         self.stats = MigrationStats()
         self.embedder = None  # Lazy loading
+        self.throughput = ThroughputTracker()
     
     def run(self, create_indexes: bool = True, use_embeddings: bool = False):
         '''
@@ -815,6 +906,7 @@ class MigrationPipeline:
         '''
         logger.info('=' * 60)
         logger.info('INICIANDO MIGRAÇÃO: OpenSearch → Neo4j')
+        logger.info(f'  Batch size: {self.batch_size} | Embeddings: {use_embeddings}')
         logger.info('=' * 60)
         
         # Criar índices
@@ -852,7 +944,8 @@ class MigrationPipeline:
                 
                 # Log de progresso
                 processed = min((i + 1), total_docs)
-                logger.info(f'Progresso: {processed}/{total_docs} ({100*processed/total_docs:.1f}%)')
+                pct = 100 * processed / total_docs if total_docs > 0 else 0
+                logger.info(f'Progresso: {processed}/{total_docs} ({pct:.1f}%)')
         
         # Processar lote final
         if batch:
@@ -868,59 +961,114 @@ class MigrationPipeline:
         return self.stats
     
     def _process_batch(self, batch: List[Dict], use_embeddings: bool):
-        '''Processa um lote de documentos'''
+        '''Processa um lote de documentos com geração de embeddings em batch'''
         
-        for doc in batch:
+        # =====================================================================
+        # Fase 1: Coletar todos os textos que precisam de embedding
+        # =====================================================================
+        textos_para_embed = []
+        ementas_para_embed = []
+        temas_para_embed = []
+        doc_text_indices = []
+        doc_ementa_indices = []
+        doc_tema_indices = []
+        
+        if use_embeddings and self.embedder:
+            for i, doc in enumerate(batch):
+                norma_data = doc['_source']
+                
+                # Embedding do texto (se não tiver do OpenSearch)
+                if not norma_data.get('vector') and norma_data.get('text'):
+                    textos_para_embed.append(norma_data['text'][:1000])
+                    doc_text_indices.append(i)
+                
+                # Embedding da ementa
+                if not norma_data.get('ementa_embedding') and norma_data.get('ementa'):
+                    ementas_para_embed.append(norma_data['ementa'][:500])
+                    doc_ementa_indices.append(i)
+                
+                # Embedding dos temas
+                temas_text = self.neo4j_writer._extract_temas(
+                    norma_data.get('ementa', '') + ' ' + norma_data.get('text', '')
+                )
+                for tema in temas_text:
+                    temas_para_embed.append(tema)
+                    doc_tema_indices.append(i)
+        
+        # =====================================================================
+        # Fase 2: Gerar todos os embeddings em um único batch
+        # =====================================================================
+        texto_embeddings = []
+        ementa_embeddings = []
+        tema_embeddings = []
+        
+        if self.embedder and textos_para_embed:
+            try:
+                texto_embeddings = self.embedder.encode(textos_para_embed)
+            except Exception as e:
+                logger.error(f'Erro ao gerar embeddings de texto: {e}')
+                texto_embeddings = [None] * len(textos_para_embed)
+        
+        if self.embedder and ementas_para_embed:
+            try:
+                ementa_embeddings = self.embedder.encode(ementas_para_embed)
+            except Exception as e:
+                logger.error(f'Erro ao gerar embeddings de ementa: {e}')
+                ementa_embeddings = [None] * len(ementas_para_embed)
+        
+        if self.embedder and temas_para_embed:
+            try:
+                tema_embeddings = self.embedder.encode(temas_para_embed)
+            except Exception as e:
+                logger.error(f'Erro ao gerar embeddings de temas: {e}')
+                tema_embeddings = [None] * len(temas_para_embed)
+        
+        # =====================================================================
+        # Fase 3: Distribuir embeddings de volta aos documentos
+        # =====================================================================
+        for idx, emb in zip(doc_text_indices, texto_embeddings):
+            if emb is not None:
+                batch[idx]['_source']['vector'] = emb
+        
+        for idx, emb in zip(doc_ementa_indices, ementa_embeddings):
+            if emb is not None:
+                batch[idx]['_source']['ementa_embedding'] = emb
+        
+        # Agrupa embeddings de temas por documento
+        tema_emb_by_doc: Dict[int, Dict[str, List[float]]] = {}
+        for idx, tema, emb in zip(doc_tema_indices, temas_para_embed, tema_embeddings):
+            if emb is not None:
+                if idx not in tema_emb_by_doc:
+                    tema_emb_by_doc[idx] = {}
+                tema_emb_by_doc[idx][tema] = emb
+        
+        # =====================================================================
+        # Fase 4: Escrever cada documento no Neo4j
+        # =====================================================================
+        tema_categorias = {
+            'pós-graduação': 'ensino', 'graduação': 'ensino', 'extensão': 'extensao',
+            'pesquisa': 'pesquisa', 'estágio': 'ensino', 'docência': 'ensino',
+            'administração': 'administrativo', 'orçamento': 'financeiro',
+            'licenciamento': 'administrativo', 'biblioteca': 'administrativo',
+            'transparência': 'administrativo', 'sustentabilidade': 'administrativo',
+            'saúde': 'administrativo', 'tecnologia': 'administrativo',
+            'inovação': 'administrativo', 'concurso': 'administrativo',
+            'bolsa': 'ensino', 'matrícula': 'ensino', 'trancamento': 'ensino',
+            'transferência': 'ensino', 'colação': 'ensino',
+        }
+        
+        for i, doc in enumerate(batch):
             norma_data = doc['_source']
             
-            # Se não tiver embedding do OpenSearch, gerar
-            if use_embeddings and not norma_data.get('vector'):
-                if self.embedder and norma_data.get('text'):
-                    # Gerar embedding do texto
-                    try:
-                        norma_data['vector'] = self.embedder.encode_single(norma_data['text'][:1000])
-                    except Exception as e:
-                        logger.debug(f'Erro ao gerar embedding: {e}')
-            
-            # Gerar embedding da ementa para busca vetorial
-            if use_embeddings and not norma_data.get('ementa_embedding'):
-                if self.embedder and norma_data.get('ementa'):
-                    try:
-                        norma_data['ementa_embedding'] = self.embedder.encode_single(norma_data['ementa'][:500])
-                    except Exception as e:
-                        logger.debug(f'Erro ao gerar embedding da ementa: {e}')
-            
-            # Preparar dados dos temas (descricao, categoria, embedding)
+            # Prepara dados dos temas com embeddings
             temas_text = self.neo4j_writer._extract_temas(
                 norma_data.get('ementa', '') + ' ' + norma_data.get('text', '')
             )
             temas_data = {}
-            tema_categorias = {
-                'pós-graduação': 'ensino',
-                'graduação': 'ensino',
-                'extensão': 'extensao',
-                'pesquisa': 'pesquisa',
-                'estágio': 'ensino',
-                'docência': 'ensino',
-                'administração': 'administrativo',
-                'orçamento': 'financeiro',
-                'licenciamento': 'administrativo',
-                'biblioteca': 'administrativo',
-                'transparência': 'administrativo',
-                'sustentabilidade': 'administrativo',
-                'saúde': 'administrativo',
-                'tecnologia': 'administrativo',
-                'inovação': 'administrativo',
-                'concurso': 'administrativo',
-                'bolsa': 'ensino',
-                'matrícula': 'ensino',
-                'trancamento': 'ensino',
-                'transferência': 'ensino',
-                'colação': 'ensino',
-            }
+            tema_embs = tema_emb_by_doc.get(i, {})
             for tema in temas_text:
-                tema_embedding = None
-                if use_embeddings and self.embedder:
+                tema_embedding = tema_embs.get(tema)
+                if not tema_embedding and use_embeddings and self.embedder:
                     try:
                         tema_embedding = self.embedder.encode_single(tema)
                     except Exception as e:
@@ -935,6 +1083,9 @@ class MigrationPipeline:
             self.neo4j_writer.write_norma(norma_data, self.stats)
         
         self.stats.batches_processed += 1
+        
+        # Métricas de throughput
+        self.throughput.update(len(batch))
     
     def _print_summary(self):
         '''Imprime resumo da migração'''
@@ -949,6 +1100,7 @@ class MigrationPipeline:
         logger.info(f'  Relacionamentos criados: {self.stats.relationships_created}')
         logger.info(f'  Lotes processados: {self.stats.batches_processed}')
         logger.info(f'  Erros: {self.stats.errors}')
+        logger.info(f'  Throughput: {self.throughput.summary()}')
         logger.info('=' * 60)
 
 
@@ -974,7 +1126,7 @@ def main():
     parser.add_argument(
         '--with-embeddings',
         action='store_true',
-        help='Incluir embeddings na migração (usa OpenSearch ou gera novos via embedder)'
+        help='Incluir embeddings na migração (usa OpenSearch ou gera novos via OllamaEmbedder)'
     )
     
     args = parser.parse_args()

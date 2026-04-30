@@ -22,7 +22,7 @@ from src.constants import require_env
 OPENROUTER_API_URL = "https://openrouter.ai/api/v1"
 
 # Configurações
-NEO4J_URI = os.getenv("NEO4J_URI", "neo4j+s://localhost:7687")
+NEO4J_URI = os.getenv("NEO4J_URI", "bolt://127.0.0.1:7687")
 NEO4J_USER = os.getenv("NEO4J_USER", "neo4j")
 NEO4J_PASSWORD = require_env("NEO4J_PASSWORD")
 OPENROUTER_API_KEY = require_env("OPENROUTER_API_KEY")
