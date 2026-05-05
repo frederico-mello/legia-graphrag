@@ -7,6 +7,8 @@ import numpy as np
 from neo4j import GraphDatabase
 from sklearn.feature_extraction.text import TfidfVectorizer
 
+from .progress import ProgressBar
+
 logger = logging.getLogger(__name__)
 
 # Stop words em português — lista explícita necessária porque
@@ -145,6 +147,12 @@ def enrich_keywords(driver):
 
         print(f"  🔑 {len(keywords)} keywords extraidas")
 
+        pbar = ProgressBar(
+            total=len(keywords),
+            description="Criando nos Keyword",
+            unit="keyword",
+        )
+
         created = 0
         for termo, freq in keywords:
             try:
@@ -155,6 +163,9 @@ def enrich_keywords(driver):
                 created += 1
             except Exception as e:
                 logger.debug("Erro ao criar Keyword: %s", e)
+                pbar.add_errors(1)
 
-        print(f"  ✅ {created} nos Keyword criados")
+            pbar.update(1)
+
+        pbar.close()
         return created

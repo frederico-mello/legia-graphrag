@@ -7,6 +7,7 @@ from neo4j import GraphDatabase
 
 from src.constants import RELATION_WEIGHTS
 from .patterns import extract_norma_references
+from .progress import ProgressBar
 
 logger = logging.getLogger(__name__)
 
@@ -54,6 +55,19 @@ def create_norma_norma_relationships(driver):
 
     batch_size = 50
     offset = 0
+
+    # Conta o total de normas para a barra de progresso
+    with driver.session() as session:
+        count_result = session.run(
+            "MATCH (n:Norma) WHERE n.id_norma IS NOT NULL RETURN count(n) AS total"
+        )
+        total_normas = list(count_result)[0]['total']
+
+    pbar = ProgressBar(
+        total=total_normas,
+        description="Criando rels Norma-Norma",
+        unit="norma",
+    )
 
     with driver.session() as session:
         while True:
@@ -152,8 +166,13 @@ def create_norma_norma_relationships(driver):
 
             offset += batch_size
 
-            if offset % 200 == 0:
-                print(f"  ⏳ Processadas {offset} normas...")
+            # Atualiza barra de progresso
+            pbar.update(
+                len(records),
+                status=f"ALTERA:{stats['altera']} REVOGA:{stats['revoga']} SUP:{stats['superseeds']}",
+            )
+
+    pbar.close()
 
     print(f"\n  📊 Estatisticas de referencias encontradas:")
     print(f"     - ALTERA: {stats['altera_refs_found']} referencias")
