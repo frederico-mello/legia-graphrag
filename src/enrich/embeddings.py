@@ -111,7 +111,7 @@ def generate_chunk_embeddings(driver, embedder: Optional[OllamaEmbedder] = None)
         print(f"  📊 {total_pending} chunks sem embedding para processar")
 
     batch_size = EMBED_BATCH_SIZE
-    offset = 0
+    last_id = ""
     processed = 0
     errors = 0
     start_time = time.time()
@@ -127,18 +127,19 @@ def generate_chunk_embeddings(driver, embedder: Optional[OllamaEmbedder] = None)
     """
 
     with driver.session() as session:
-        while offset < total_pending:
-            # Busca batch de chunks sem embedding
+        while True:
+            # Busca batch de chunks sem embedding via cursor-based pagination
             query = """
             MATCH (c:Chunk)
             WHERE c.content IS NOT NULL AND c.content <> ''
               AND c.embedding IS NULL
+              AND c.id > $last_id
             RETURN c.id AS chunk_id, c.content AS content
-            SKIP $offset
+            ORDER BY c.id
             LIMIT $batch_size
             """
 
-            result = session.run(query, offset=offset, batch_size=batch_size)
+            result = session.run(query, last_id=last_id, batch_size=batch_size)
             records = list(result)
 
             if not records:
@@ -183,7 +184,8 @@ def generate_chunk_embeddings(driver, embedder: Optional[OllamaEmbedder] = None)
                 logger.error("Erro ao gerar embeddings em batch: %s", e)
                 errors += len(records)
 
-            offset += batch_size
+            # Atualiza cursor para o ultimo id processado no batch
+            last_id = records[-1]['chunk_id']
 
             # Metricas de throughput
             throughput.update(processed)

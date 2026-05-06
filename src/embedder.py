@@ -56,7 +56,7 @@ logger = logging.getLogger(__name__)
 class _EmbeddingCache:
     """LRU cache thread-safe para embeddings, keyed by SHA256 hash do texto."""
 
-    def __init__(self, max_size: int = 10000):
+    def __init__(self, max_size: int = 50000):
         self._max_size = max_size
         self._cache: Dict[str, List[float]] = {}
         self._access_order: List[str] = []  # Lista ordenada por uso (MRU no final)
@@ -139,8 +139,8 @@ OPENROUTER_EMBED_MODEL = "baai/bge-m3"
 EMBED_TIMEOUT = 5
 
 # Configuração de paralelismo
-MAX_EMBED_WORKERS = int(os.getenv("EMBED_MAX_WORKERS", "10"))
-EMBED_SUB_BATCH_SIZE = int(os.getenv("EMBED_SUB_BATCH_SIZE", "500"))
+MAX_EMBED_WORKERS = int(os.getenv("EMBED_MAX_WORKERS", "20"))
+EMBED_SUB_BATCH_SIZE = int(os.getenv("EMBED_SUB_BATCH_SIZE", "100"))
 
 # Mapeamento de nomes de modelo OpenRouter -> Ollama para compatibilidade
 _MODEL_NAME_MAP = {
@@ -151,7 +151,8 @@ _MODEL_NAME_MAP = {
 }
 
 # Cache global compartilhado entre todas as instâncias de OllamaEmbedder
-_global_embedding_cache = _EmbeddingCache(max_size=10000)
+_EMBED_CACHE_MAX_SIZE = int(os.getenv("EMBED_CACHE_MAX_SIZE", "50000"))
+_global_embedding_cache = _EmbeddingCache(max_size=_EMBED_CACHE_MAX_SIZE)
 
 
 # =============================================================================

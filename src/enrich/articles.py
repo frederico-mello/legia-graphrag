@@ -3,20 +3,24 @@ Enriquecimento: Artigos - Extracao de artigos dos chunks.
 """
 
 import gc
+import logging
+
 from neo4j import GraphDatabase
 
 from .patterns import extract_artigos_from_text
 
+logger = logging.getLogger(__name__)
+
 
 def extract_articles_batch(driver):
     """
-    Extrai artigos de todos os chunks em batch (versao otimizada).
+    Extrai artigos de todos os chunks em batch (versao otimizada com UNWIND).
 
-    Usa batch_size=50 para processamento eficiente.
-    Corrigido para usar a propriedade 'c.content' (padrao do
-    migrate_opensearch_to_neo4j.py).
+    Usa batch_size=500 para processamento eficiente e executa apenas
+    UMA query Cypher por batch (MERGE de Artigos + MERGE de relacionamentos
+    HAS_ARTIGO combinados em um unico UNWIND).
     """
-    print("\n📝 Extraindo artigos dos chunks (versao otimizada, batch_size=50)...")
+    print("\n📝 Extraindo artigos dos chunks (versao otimizada, batch_size=500)...")
 
     # Verifica se ha chunks primeiro
     with driver.session() as session:
@@ -36,17 +40,19 @@ def extract_articles_batch(driver):
 
         print(f"  📊 Encontrados {chunk_count} chunks com conteudo.")
 
-    batch_size = 50
+    batch_size = 500
     offset = 0
     created_articles: set = set()
     created_rels = 0
 
     with driver.session() as session:
         while True:
+            # 1. Buscar batch de chunks
             query = """
             MATCH (c:Chunk)
             WHERE c.content IS NOT NULL AND c.content <> ''
             RETURN c.id AS chunk_id, c.content AS content
+            ORDER BY c.id
             SKIP $offset
             LIMIT $batch_size
             """
@@ -57,6 +63,9 @@ def extract_articles_batch(driver):
             if not records:
                 break
 
+            # 2. Coletar TODOS os artigos do batch (em memoria)
+            #    Lista de tuplas: (chunk_id, art_num)
+            batch_articles: list = []
             for record in records:
                 chunk_id = record['chunk_id']
                 content = record['content']
@@ -66,26 +75,25 @@ def extract_articles_batch(driver):
                     if artigos:
                         for art_num in artigos:
                             created_articles.add(art_num)
+                            batch_articles.append((chunk_id, art_num))
 
-                            # Cria Artigo (MERGE evita duplicatas)
-                            try:
-                                session.run(
-                                    'MERGE (a:Artigo {numero: $num})',
-                                    num=art_num
-                                )
-                            except Exception:
-                                pass
-
-                            # Cria relacionamento HAS_ARTIGO
-                            try:
-                                session.run("""
-                                    MATCH (a:Artigo {numero: $num})
-                                    MATCH (c:Chunk {id: $chunk_id})
-                                    MERGE (c)-[:HAS_ARTIGO]->(a)
-                                """, num=art_num, chunk_id=chunk_id)
-                                created_rels += 1
-                            except Exception:
-                                pass
+            # 3. Executar UMA unica query por batch com UNWIND combinado
+            #    MERGE de Artigos + MERGE de HAS_ARTIGO em uma so operacao
+            if batch_articles:
+                try:
+                    session.run("""
+                        UNWIND $pairs AS pair
+                        MERGE (a:Artigo {numero: pair.art_num})
+                        WITH a, pair
+                        MATCH (c:Chunk {id: pair.chunk_id})
+                        MERGE (c)-[:HAS_ARTIGO]->(a)
+                    """, pairs=[
+                        {'chunk_id': chunk_id, 'art_num': art_num}
+                        for chunk_id, art_num in batch_articles
+                    ])
+                    created_rels += len(batch_articles)
+                except Exception as e:
+                    logger.debug("Erro no batch UNWIND de artigos: %s", e)
 
             offset += batch_size
 

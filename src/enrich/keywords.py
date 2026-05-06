@@ -145,16 +145,24 @@ def enrich_keywords(driver):
 
         print(f"  🔑 {len(keywords)} keywords extraidas")
 
-        created = 0
-        for termo, freq in keywords:
+        # Batch insert com UNWIND - unica query para todas as keywords
+        if keywords:
+            keyword_data = [
+                {'termo': termo, 'freq': freq}
+                for termo, freq in keywords
+            ]
             try:
                 session.run("""
-                    MERGE (k:Keyword {termo: $termo})
-                    SET k.freq_normalizada = $freq
-                """, termo=termo, freq=freq)
-                created += 1
+                    UNWIND $keywords AS kw
+                    MERGE (k:Keyword {termo: kw.termo})
+                    SET k.freq_normalizada = kw.freq
+                """, keywords=keyword_data)
+                created = len(keyword_data)
             except Exception as e:
-                logger.debug("Erro ao criar Keyword: %s", e)
+                logger.debug("Erro no batch UNWIND de keywords: %s", e)
+                created = 0
+        else:
+            created = 0
 
         print(f"  ✅ {created} nos Keyword criados")
         return created

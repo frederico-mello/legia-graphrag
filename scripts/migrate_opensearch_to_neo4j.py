@@ -177,6 +177,10 @@ class OpenSearchClient:
             
             search_after = None
             
+            # Controle de renovação do PIT - só renova quando próximo de expirar
+            pit_created_at = time.time()
+            pit_ttl_seconds = 110  # 2min keep_alive, renova com ~10s de margem
+            
             while True:
                 query = {
                     'query': {'match_all': {}},
@@ -199,16 +203,19 @@ class OpenSearchClient:
                     yield hit
                     search_after = hit.get('sort')
                 
-                # Renovar PIT para manter alive
-                try:
-                    self.client.delete_pit(body={'pit_id': pit_id})
-                except Exception:
-                    pass
-                pit = self.client.create_pit(
-                    index=self.index,
-                    params={'keep_alive': scroll_timeout}
-                )
-                pit_id = pit['pit_id']
+                # Só renova PIT quando estiver próximo de expirar (evita 2 API calls/batch)
+                elapsed_since_pit = time.time() - pit_created_at
+                if elapsed_since_pit > pit_ttl_seconds:
+                    try:
+                        self.client.delete_pit(body={'pit_id': pit_id})
+                    except Exception:
+                        pass
+                    pit = self.client.create_pit(
+                        index=self.index,
+                        params={'keep_alive': scroll_timeout}
+                    )
+                    pit_id = pit['pit_id']
+                    pit_created_at = time.time()
             
             # Fechar PIT
             try:
@@ -513,29 +520,35 @@ class Neo4jWriter:
                 })
                 stats.normas_created += 1
                 
-                # Criar nós Artigo
+                # Criar nós Artigo via UNWIND (batch insert otimizado)
                 artigos = self._extract_artigos(texto)
-                for art_num, art_data in artigos.items():
+                if artigos:
+                    artigo_rows = []
+                    for art_num, art_data in artigos.items():
+                        artigo_rows.append({
+                            'numero': art_num,
+                            'texto': art_data.get('texto'),
+                            'titulo': art_data.get('titulo'),
+                            'incisos': art_data.get('incisos'),
+                            'alineas': art_data.get('alineas'),
+                        })
+                    
                     session.run('''
                         MATCH (n:Norma {id_norma: $norma_id})
-                        MERGE (a:Artigo {numero: $numero, norma_id: $norma_id})
-                        SET a.texto = $texto,
-                            a.titulo = $titulo,
-                            a.incisos = $incisos,
-                            a.alineas = $alineas
-                        WITH n, a
+                        UNWIND $rows AS row
+                        MERGE (a:Artigo {numero: row.numero, norma_id: $norma_id})
+                        SET a.texto = row.texto,
+                            a.titulo = row.titulo,
+                            a.incisos = row.incisos,
+                            a.alineas = row.alineas
                         MERGE (n)-[:HAS_ARTIGO]->(a)
                     ''', {
                         'norma_id': id_norma,
-                        'numero': art_num,
-                        'texto': art_data.get('texto'),
-                        'titulo': art_data.get('titulo'),
-                        'incisos': art_data.get('incisos'),
-                        'alineas': art_data.get('alineas')
+                        'rows': artigo_rows,
                     })
-                    stats.artigos_created += 1
+                    stats.artigos_created += len(artigos)
                 
-                # Criar chunks via UNWIND (batch insert otimizado)
+                # Criar chunks via UNWIND (batch insert otimizado) + NEXT_CHUNK no mesmo batch
                 chunks = self._split_into_chunks(texto, CHUNK_SIZE)
                 if chunks:
                     embedding = norma_data.get('vector')
@@ -567,6 +580,7 @@ class Neo4jWriter:
                     stats.chunks_created += len(chunks)
 
                     # Criar relacionamentos NEXT_CHUNK entre chunks consecutivos
+                    # (query separada porque MERGE + UNWIND não garante ordem dos nós)
                     if len(chunks) > 1:
                         result = session.run('''
                             MATCH (c:Chunk {norma_id: $norma_id})
@@ -582,27 +596,32 @@ class Neo4jWriter:
                         stats.relationships_created += next_chunk_count
                         logger.debug(f'Criados {next_chunk_count} relacionamentos NEXT_CHUNK para norma {id_norma}')
                 
-                # Criar relacionamentos REGULAMENTA com Temas
+                # Criar relacionamentos REGULAMENTA com Temas via UNWIND (batch insert otimizado)
                 temas = self._extract_temas(ementa + ' ' + texto)
-                for tema in temas:
-                    # Obter dados do tema passados via norma_data
-                    tema_data = norma_data.get('temas_data', {}).get(tema, {})
+                if temas:
+                    tema_rows = []
+                    for tema in temas:
+                        tema_data = norma_data.get('temas_data', {}).get(tema, {})
+                        tema_rows.append({
+                            'nome': tema,
+                            'descricao': tema_data.get('descricao', f'Normas relacionadas a {tema}'),
+                            'categoria': tema_data.get('categoria', 'administrativo'),
+                            'embedding': tema_data.get('embedding'),
+                        })
                     
                     session.run('''
                         MATCH (n:Norma {id_norma: $norma_id})
-                        MERGE (t:Tema {nome: $tema})
-                        SET t.descricao = $descricao,
-                            t.categoria = $categoria,
-                            t.embedding = $embedding
+                        UNWIND $rows AS row
+                        MERGE (t:Tema {nome: row.nome})
+                        SET t.descricao = row.descricao,
+                            t.categoria = row.categoria,
+                            t.embedding = row.embedding
                         MERGE (n)-[:REGULAMENTA]->(t)
                     ''', {
                         'norma_id': id_norma,
-                        'tema': tema,
-                        'descricao': tema_data.get('descricao', f'Normas relacionadas a {tema}'),
-                        'categoria': tema_data.get('categoria', 'administrativo'),
-                        'embedding': tema_data.get('embedding')
+                        'rows': tema_rows,
                     })
-                    stats.temas_created += 1
+                    stats.temas_created += len(temas)
                 
                 # Criar relacionamento APLICA_A com Órgão
                 # Extrair sigla do nome (primeiras letras maiúsculas)
@@ -972,6 +991,8 @@ class MigrationPipeline:
         doc_text_indices = []
         doc_ementa_indices = []
         doc_tema_indices = []
+        # Cache da extração de temas para evitar chamada duplicada (Fase 4)
+        doc_temas_cache: Dict[int, List[str]] = {}
         
         if use_embeddings and self.embedder:
             for i, doc in enumerate(batch):
@@ -987,10 +1008,11 @@ class MigrationPipeline:
                     ementas_para_embed.append(norma_data['ementa'][:500])
                     doc_ementa_indices.append(i)
                 
-                # Embedding dos temas
+                # Embedding dos temas - cache do resultado para reuso na Fase 4
                 temas_text = self.neo4j_writer._extract_temas(
                     norma_data.get('ementa', '') + ' ' + norma_data.get('text', '')
                 )
+                doc_temas_cache[i] = temas_text
                 for tema in temas_text:
                     temas_para_embed.append(tema)
                     doc_tema_indices.append(i)
@@ -1060,10 +1082,12 @@ class MigrationPipeline:
         for i, doc in enumerate(batch):
             norma_data = doc['_source']
             
-            # Prepara dados dos temas com embeddings
-            temas_text = self.neo4j_writer._extract_temas(
-                norma_data.get('ementa', '') + ' ' + norma_data.get('text', '')
-            )
+            # Prepara dados dos temas com embeddings (reusa cache da Fase 1)
+            temas_text = doc_temas_cache.get(i)
+            if temas_text is None:
+                temas_text = self.neo4j_writer._extract_temas(
+                    norma_data.get('ementa', '') + ' ' + norma_data.get('text', '')
+                )
             temas_data = {}
             tema_embs = tema_emb_by_doc.get(i, {})
             for tema in temas_text:
