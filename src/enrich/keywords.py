@@ -7,6 +7,8 @@ import numpy as np
 from neo4j import GraphDatabase
 from sklearn.feature_extraction.text import TfidfVectorizer
 
+from .progress import ProgressBar
+
 logger = logging.getLogger(__name__)
 
 # Stop words em português — lista explícita necessária porque
@@ -145,24 +147,25 @@ def enrich_keywords(driver):
 
         print(f"  🔑 {len(keywords)} keywords extraidas")
 
-        # Batch insert com UNWIND - unica query para todas as keywords
-        if keywords:
-            keyword_data = [
-                {'termo': termo, 'freq': freq}
-                for termo, freq in keywords
-            ]
+        pbar = ProgressBar(
+            total=len(keywords),
+            description="Criando nos Keyword",
+            unit="keyword",
+        )
+
+        created = 0
+        for termo, freq in keywords:
             try:
                 session.run("""
-                    UNWIND $keywords AS kw
-                    MERGE (k:Keyword {termo: kw.termo})
-                    SET k.freq_normalizada = kw.freq
-                """, keywords=keyword_data)
-                created = len(keyword_data)
+                    MERGE (k:Keyword {termo: $termo})
+                    SET k.freq_normalizada = $freq
+                """, termo=termo, freq=freq)
+                created += 1
             except Exception as e:
-                logger.debug("Erro no batch UNWIND de keywords: %s", e)
-                created = 0
-        else:
-            created = 0
+                logger.debug("Erro ao criar Keyword: %s", e)
+                pbar.add_errors(1)
 
-        print(f"  ✅ {created} nos Keyword criados")
+            pbar.update(1)
+
+        pbar.close()
         return created

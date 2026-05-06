@@ -41,5 +41,5 @@ EMBEDDING_DIMENSION = int(os.getenv('EMBEDDING_DIMENSION', '1024'))
 # Migracao
 # ============================================================================
 
-BATCH_SIZE = int(os.getenv('MIGRATION_BATCH_SIZE', '50'))
+BATCH_SIZE = int(os.getenv('MIGRATION_BATCH_SIZE', '500'))
 CHUNK_SIZE = int(os.getenv('CHUNK_SIZE', '500'))

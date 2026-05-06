@@ -8,6 +8,7 @@ import logging
 from neo4j import GraphDatabase
 
 from .patterns import extract_artigos_from_text
+from .progress import ProgressBar
 
 logger = logging.getLogger(__name__)
 
@@ -44,6 +45,12 @@ def extract_articles_batch(driver):
     offset = 0
     created_articles: set = set()
     created_rels = 0
+
+    pbar = ProgressBar(
+        total=chunk_count,
+        description="Extraindo artigos dos chunks",
+        unit="chunk",
+    )
 
     with driver.session() as session:
         while True:
@@ -97,12 +104,15 @@ def extract_articles_batch(driver):
 
             offset += batch_size
 
-            if offset % 500 == 0:
-                pct = min((offset / chunk_count) * 100, 100.0) if chunk_count > 0 else 0
-                print(f"  🔍 Progresso: {offset}/{chunk_count} ({pct:.1f}%) - "
-                      f"{len(created_articles)} artigos unicos, {created_rels} relacionamentos")
+            # Atualiza barra de progresso
+            pbar.update(
+                len(records),
+                status=f"Artigos: {len(created_articles)} | Rels: {created_rels}",
+            )
 
             gc.collect()
+
+    pbar.close()
 
     print(f"  📊 Artigos unicos criados: {len(created_articles)}")
     print(f"  ✅ {created_rels} relacionamentos HAS_ARTIGO criados")

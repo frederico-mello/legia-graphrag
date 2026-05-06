@@ -18,6 +18,7 @@ from src.embedder import (
     OllamaEmbedder,
     OLLAMA_EMBED_MODEL,
 )
+from .progress import ProgressBar
 
 logger = logging.getLogger(__name__)
 
@@ -117,6 +118,12 @@ def generate_chunk_embeddings(driver, embedder: Optional[OllamaEmbedder] = None)
     start_time = time.time()
     throughput = ThroughputTracker()
 
+    pbar = ProgressBar(
+        total=total_pending,
+        description="Gerando embeddings de Chunks",
+        unit="chunk",
+    )
+
     # Query de update com UNWIND para batch insert
     UNWIND_UPDATE_QUERY = """
         UNWIND $rows AS row
@@ -190,18 +197,16 @@ def generate_chunk_embeddings(driver, embedder: Optional[OllamaEmbedder] = None)
             # Metricas de throughput
             throughput.update(processed)
 
-            # Reporta progresso (sempre mostra, o ThroughputTracker cuida do throttling)
-            elapsed = time.time() - start_time
-            rate = processed / elapsed if elapsed > 0 else 0
-            pct = (processed / total_pending) * 100 if total_pending > 0 else 0
-            print(f"  🔍 Progresso: {processed}/{total_pending} ({pct:.1f}%) - "
-                  f"{rate:.1f} chunks/s - {errors} erros")
+            # Atualiza barra de progresso
+            pbar.update(processed - pbar.processed)  # delta desde a ultima atualizacao
+            if errors > 0:
+                pbar.add_errors(errors - pbar.errors)
 
             gc.collect()
 
+    pbar.close()
+
     elapsed = time.time() - start_time
-    print(f"\n  ✅ {processed} embeddings gerados em {elapsed:.1f}s "
-          f"({processed / elapsed:.1f} chunks/s)")
     print(f"  📊 Throughput final: {throughput.summary()}")
     if errors > 0:
         print(f"  ⚠️  {errors} erros encontrados durante o processo")
@@ -240,16 +245,25 @@ def generate_tema_embeddings(driver, embedder: Optional[OllamaEmbedder] = None):
             return 0
 
         temas = [r['nome'] for r in records]
-        print(f"  📊 {len(temas)} temas sem embedding para processar")
+        total_temas = len(temas)
+        print(f"  📊 {total_temas} temas sem embedding para processar")
+
+        pbar = ProgressBar(
+            total=total_temas,
+            description="Gerando embeddings de Temas",
+            unit="tema",
+        )
 
         # Gera embeddings em batch (via OllamaEmbedder.embed_batch que usa cache + paralelismo)
         processed = 0
         errors = 0
 
         try:
+            pbar.set_status("Chamando Ollama embed_batch...")
             embeddings = embedder.embed_batch(temas)
         except Exception as e:
             logger.error("Erro ao gerar embeddings dos temas: %s", e)
+            pbar.close()
             return 0
 
         # Prepara rows para UNWIND
@@ -263,6 +277,8 @@ def generate_tema_embeddings(driver, embedder: Optional[OllamaEmbedder] = None):
                 'embedding': embedding,
                 'model': OLLAMA_EMBED_MODEL,
             })
+
+        pbar.set_status("Atualizando Neo4j (UNWIND)...")
 
         # Atualiza via UNWIND
         if rows:
@@ -281,7 +297,9 @@ def generate_tema_embeddings(driver, embedder: Optional[OllamaEmbedder] = None):
                 logger.error("Erro no UNWIND batch update de temas: %s", e)
                 errors += len(rows)
 
-        print(f"  ✅ {processed} embeddings de temas gerados")
+        pbar.update(processed)
+        pbar.close()
+
         if errors > 0:
             print(f"  ⚠️  {errors} erros encontrados durante o processo")
         return processed

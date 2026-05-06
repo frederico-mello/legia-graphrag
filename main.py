@@ -207,14 +207,19 @@ def cmd_migrate(args):
     if args.create_indexes_only:
         print("Modo: Criar apenas índices")
         pipeline.neo4j_writer.create_indexes(EMBEDDING_DIMENSION)
+        pipeline.neo4j_writer.close()
+        print("\n✅ Índices criados com sucesso.")
     else:
-        pipeline.run(
+        stats = pipeline.run(
             create_indexes=not args.skip_indexes,
             use_embeddings=args.with_embeddings,
         )
 
-    pipeline.neo4j_writer.close()
-    print("\n✅ Migração concluída.")
+        pipeline.neo4j_writer.close()
+
+        # So exibe mensagem de conclusao se a migracao foi executada
+        if stats and (stats.normas_created > 0 or stats.batches_processed > 0):
+            print("\n✅ Migração concluída.")
 
 
 # =============================================================================
@@ -225,7 +230,7 @@ def cmd_repopulate(args):
     """
     Repopula ementa e full_text nas Normas do Neo4j a partir do OpenSearch.
 
-    Útil quando as Normas foram migradas sem os campos de texto completo.
+    Util quando as Normas foram migradas sem os campos de texto completo.
     Equivalente a: python repopulate_normas.py
     """
     print("\n" + "=" * 60)
@@ -233,8 +238,38 @@ def cmd_repopulate(args):
     print("=" * 60)
 
     from scripts.repopulate_normas import RepopulatePipeline
+    import logging
+    _log = logging.getLogger(__name__)
 
     pipeline = RepopulatePipeline(batch_size=args.batch_size)
+
+    # Verificacao previa (a menos que --skip-check)
+    if not args.skip_check:
+        check_result = pipeline.check(sample_size=args.sample_size)
+        print("\n" + check_result.display())
+
+        if args.check_only:
+            print("\n✅ Verificacao previa concluida (--check-only).")
+            return
+
+        if check_result.synced:
+            _log.info(
+                'Verificacao indica que os nos estao sincronizados. '
+                'Use --skip-check para forcar repopulacao.'
+            )
+            print(
+                '\nOs dados parecem estar sincronizados. '
+                'Deseja executar a repopulacao mesmo assim? [s/N] '
+            )
+            try:
+                resposta = input().strip().lower()
+            except (EOFError, KeyboardInterrupt):
+                resposta = 'n'
+            if resposta not in ('s', 'sim', 'y', 'yes'):
+                print('Repopulacao cancelada.')
+                return
+            _log.info('Forcando repopulacao apesar da verificacao...')
+
     pipeline.run(
         dry_run=args.dry_run,
         with_embeddings=not args.no_embeddings,
@@ -685,6 +720,22 @@ Exemplos:
         type=int,
         default=100,
         help="Tamanho do lote de processamento (default: 100)",
+    )
+    repopulate_parser.add_argument(
+        "--check-only",
+        action="store_true",
+        help="Executa apenas a verificacao previa, sem repopular",
+    )
+    repopulate_parser.add_argument(
+        "--sample-size",
+        type=int,
+        default=100,
+        help="Tamanho da amostra para verificacao por amostragem (default: 100)",
+    )
+    repopulate_parser.add_argument(
+        "--skip-check",
+        action="store_true",
+        help="Pula a verificacao previa e executa a repopulacao diretamente",
     )
     repopulate_parser.set_defaults(func=cmd_repopulate)
 
