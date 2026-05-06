@@ -55,7 +55,7 @@ import argparse
 import logging
 import time
 import threading
-from typing import List, Dict, Tuple, Optional, Any, LiteralString, cast
+from typing import List, Dict, Tuple, Optional, Any
 from dataclasses import dataclass, field
 from queue import Queue, Empty
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -205,7 +205,7 @@ class Neo4jWriter:
     '''Writer para inserção de dados no Neo4j'''
 
     # OTIMIZAÇÃO: Regex compilada a nível de classe para matching de temas
-    _THEME_REGEX_MAP: Dict[str, 're.Pattern'] = {}
+    _THEME_REGEX_MAP: dict[str, re.Pattern] = {}
 
     def __init__(self, uri: str, user: str, password: str):
         from neo4j import GraphDatabase
@@ -294,7 +294,7 @@ class Neo4jWriter:
 
             # Cria índice vetorial para chunks
             try:
-                _query = cast(LiteralString, f'''
+                session.run(f'''
                     CREATE VECTOR INDEX chunk_embedding_index IF NOT EXISTS
                     FOR (n:Chunk) ON (n.embedding)
                     OPTIONS {{
@@ -303,8 +303,7 @@ class Neo4jWriter:
                             `vector.similarity_function`: 'cosine'
                         }}
                     }}
-                ''')
-                session.run(_query)
+                ''')  # type: ignore
                 logger.info('  ✅ Índice vetorial chunk_embedding_index criado')
             except Exception as e:
                 if 'already exists' in str(e).lower():
@@ -314,7 +313,7 @@ class Neo4jWriter:
 
             # Cria índice vetorial para temas
             try:
-                _query = cast(LiteralString, f'''
+                session.run(f'''
                     CREATE VECTOR INDEX tema_embedding_index IF NOT EXISTS
                     FOR (n:Tema) ON (n.embedding)
                     OPTIONS {{
@@ -323,8 +322,7 @@ class Neo4jWriter:
                             `vector.similarity_function`: 'cosine'
                         }}
                     }}
-                ''')
-                session.run(_query)
+                ''')  # type: ignore
                 logger.info('  ✅ Índice vetorial tema_embedding_index criado')
             except Exception as e:
                 if 'already exists' in str(e).lower():
@@ -334,7 +332,7 @@ class Neo4jWriter:
 
             # Cria índice vetorial para ementa_embedding (Norma)
             try:
-                _query = cast(LiteralString, f'''
+                session.run(f'''
                     CREATE VECTOR INDEX norma_ementa_embedding_index IF NOT EXISTS
                     FOR (n:Norma) ON (n.ementa_embedding)
                     OPTIONS {{
@@ -343,8 +341,7 @@ class Neo4jWriter:
                             `vector.similarity_function`: 'cosine'
                         }}
                     }}
-                ''')
-                session.run(_query)
+                ''')  # type: ignore
                 logger.info('  ✅ Índice vetorial norma_ementa_embedding_index criado')
             except Exception as e:
                 if 'already exists' in str(e).lower():
@@ -354,7 +351,7 @@ class Neo4jWriter:
 
             # Cria índice vetorial para Conceito
             try:
-                _query = cast(LiteralString, f'''
+                session.run(f'''
                     CREATE VECTOR INDEX conceito_embedding_index IF NOT EXISTS
                     FOR (n:Conceito) ON (n.embedding)
                     OPTIONS {{
@@ -363,8 +360,7 @@ class Neo4jWriter:
                             `vector.similarity_function`: 'cosine'
                         }}
                     }}
-                ''')
-                session.run(_query)
+                ''')  # type: ignore
                 logger.info('  ✅ Índice vetorial conceito_embedding_index criado')
             except Exception as e:
                 if 'already exists' in str(e).lower():
@@ -734,7 +730,7 @@ class Neo4jWriter:
         return chunks if chunks else [texto[:chunk_size]]
 
     @classmethod
-    def _get_theme_regex_map(cls) -> Dict[str, 're.Pattern']:
+    def _get_theme_regex_map(cls) -> dict[str, re.Pattern]:
         """Compila (lazy) os padrões regex de temas uma única vez."""
         if not cls._THEME_REGEX_MAP:
             theme_mappings = {
