@@ -12,12 +12,11 @@ import logging
 import time
 from typing import Optional
 
-from neo4j import GraphDatabase
-
 from src.embedder import (
-    OllamaEmbedder,
     OLLAMA_EMBED_MODEL,
+    OllamaEmbedder,
 )
+
 from .progress import ProgressBar
 
 logger = logging.getLogger(__name__)
@@ -52,13 +51,20 @@ class ThroughputTracker:
         )
 
         if should_log and items_since_log > 0:
-            rate_recent = items_since_log / elapsed_since_log if elapsed_since_log > 0 else 0
-            rate_overall = self.total_processed / elapsed_total if elapsed_total > 0 else 0
+            rate_recent = (
+                items_since_log / elapsed_since_log if elapsed_since_log > 0 else 0
+            )
+            rate_overall = (
+                self.total_processed / elapsed_total if elapsed_total > 0 else 0
+            )
             logger.info(
-                '📊 Throughput: %d itens processados | '
-                '%.1f itens/s (recente) | %.1f itens/s (media geral) | '
-                '%.0fs decorridos',
-                self.total_processed, rate_recent, rate_overall, elapsed_total,
+                "📊 Throughput: %d itens processados | "
+                "%.1f itens/s (recente) | %.1f itens/s (media geral) | "
+                "%.0fs decorridos",
+                self.total_processed,
+                rate_recent,
+                rate_overall,
+                elapsed_total,
             )
             self.last_log_time = now
             self.last_log_count = self.total_processed
@@ -67,10 +73,7 @@ class ThroughputTracker:
         """Retorna resumo final do throughput."""
         elapsed = time.time() - self.start_time
         rate = self.total_processed / elapsed if elapsed > 0 else 0
-        return (
-            f'{self.total_processed} itens em {elapsed:.1f}s '
-            f'({rate:.1f} itens/s)'
-        )
+        return f"{self.total_processed} itens em {elapsed:.1f}s ({rate:.1f} itens/s)"
 
 
 def generate_chunk_embeddings(driver, embedder: Optional[OllamaEmbedder] = None):
@@ -103,7 +106,7 @@ def generate_chunk_embeddings(driver, embedder: Optional[OllamaEmbedder] = None)
         """
         result = session.run(count_query)
         record = list(result)
-        total_pending = record[0]['count'] if record else 0
+        total_pending = record[0]["count"] if record else 0
 
         if total_pending == 0:
             print("  ✅ Todos os chunks ja possuem embedding. Nada a fazer.")
@@ -115,7 +118,6 @@ def generate_chunk_embeddings(driver, embedder: Optional[OllamaEmbedder] = None)
     last_id = ""
     processed = 0
     errors = 0
-    start_time = time.time()
     throughput = ThroughputTracker()
 
     pbar = ProgressBar(
@@ -152,8 +154,8 @@ def generate_chunk_embeddings(driver, embedder: Optional[OllamaEmbedder] = None)
             if not records:
                 break
 
-            chunk_ids = [r['chunk_id'] for r in records]
-            contents = [r['content'] for r in records]
+            chunk_ids = [r["chunk_id"] for r in records]
+            contents = [r["content"] for r in records]
 
             try:
                 # Gera embeddings em batch via Ollama
@@ -165,23 +167,26 @@ def generate_chunk_embeddings(driver, embedder: Optional[OllamaEmbedder] = None)
                     if embedding is None:
                         errors += 1
                         continue
-                    rows.append({
-                        'chunk_id': chunk_id,
-                        'embedding': embedding,
-                        'model': OLLAMA_EMBED_MODEL,
-                    })
+                    rows.append(
+                        {
+                            "chunk_id": chunk_id,
+                            "embedding": embedding,
+                            "model": OLLAMA_EMBED_MODEL,
+                        }
+                    )
 
                 # Atualiza via UNWIND (unica transacao)
                 if rows:
                     try:
-                        result = session.run(UNWIND_UPDATE_QUERY, {'rows': rows})
+                        result = session.run(UNWIND_UPDATE_QUERY, {"rows": rows})
                         record = result.single()
-                        updated = record['updated'] if record else 0
+                        updated = record["updated"] if record else 0
                         processed += updated
                         if updated != len(rows):
                             logger.warning(
-                                '  ⚠️  UNWIND: esperado %d updates, '
-                                'realizado %d', len(rows), updated,
+                                "  ⚠️  UNWIND: esperado %d updates, realizado %d",
+                                len(rows),
+                                updated,
                             )
                     except Exception as e:
                         logger.error("Erro no UNWIND batch update: %s", e)
@@ -192,7 +197,7 @@ def generate_chunk_embeddings(driver, embedder: Optional[OllamaEmbedder] = None)
                 errors += len(records)
 
             # Atualiza cursor para o ultimo id processado no batch
-            last_id = records[-1]['chunk_id']
+            last_id = records[-1]["chunk_id"]
 
             # Metricas de throughput
             throughput.update(processed)
@@ -206,7 +211,6 @@ def generate_chunk_embeddings(driver, embedder: Optional[OllamaEmbedder] = None)
 
     pbar.close()
 
-    elapsed = time.time() - start_time
     print(f"  📊 Throughput final: {throughput.summary()}")
     if errors > 0:
         print(f"  ⚠️  {errors} erros encontrados durante o processo")
@@ -244,7 +248,7 @@ def generate_tema_embeddings(driver, embedder: Optional[OllamaEmbedder] = None):
             print("  ✅ Todos os Temas ja possuem embedding. Nada a fazer.")
             return 0
 
-        temas = [r['nome'] for r in records]
+        temas = [r["nome"] for r in records]
         total_temas = len(temas)
         print(f"  📊 {total_temas} temas sem embedding para processar")
 
@@ -272,11 +276,13 @@ def generate_tema_embeddings(driver, embedder: Optional[OllamaEmbedder] = None):
             if embedding is None:
                 errors += 1
                 continue
-            rows.append({
-                'nome': tema_nome,
-                'embedding': embedding,
-                'model': OLLAMA_EMBED_MODEL,
-            })
+            rows.append(
+                {
+                    "nome": tema_nome,
+                    "embedding": embedding,
+                    "model": OLLAMA_EMBED_MODEL,
+                }
+            )
 
         pbar.set_status("Atualizando Neo4j (UNWIND)...")
 
@@ -290,9 +296,9 @@ def generate_tema_embeddings(driver, embedder: Optional[OllamaEmbedder] = None):
                         t.embedding_model = row.model
                     RETURN count(t) AS updated
                 """
-                result = session.run(UNWIND_UPDATE, {'rows': rows})
+                result = session.run(UNWIND_UPDATE, {"rows": rows})
                 record = result.single()
-                processed = record['updated'] if record else 0
+                processed = record["updated"] if record else 0
             except Exception as e:
                 logger.error("Erro no UNWIND batch update de temas: %s", e)
                 errors += len(rows)

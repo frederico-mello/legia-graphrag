@@ -3,9 +3,9 @@ Enriquecimento: Normas e relacionamentos Norma-Norma (ALTERA, REVOGA, SUPERSEEDS
 """
 
 import logging
-from neo4j import GraphDatabase
 
 from src.constants import RELATION_WEIGHTS
+
 from .patterns import extract_norma_references
 from .progress import ProgressBar
 
@@ -28,7 +28,7 @@ def enrich_normas(driver):
         """
         result = session.run(query)
         records = list(result)
-        count = records[0]['total'] if records else 0
+        count = records[0]["total"] if records else 0
 
         print(f"  ✅ {count} normas encontradas no grafo")
         return count
@@ -51,23 +51,25 @@ def _batch_create_relationships(session, rel_type, pairs, weight):
         return 0
 
     # Deduplica pares para evitar operacoes redundantes
-    unique_pairs = list(set(pairs))
+    # dict.fromkeys() preserva ordem de insercao (Python 3.7+) e e mais rapido que list(set())
+    unique_pairs = list(dict.fromkeys(pairs))
 
     try:
-        result = session.run(f"""
+        result = session.run(
+            f"""
             UNWIND $pairs AS pair
             MATCH (n1:Norma {{id_norma: pair.norma_id}})
             MERGE (n2:Norma {{id_norma: pair.ref_id}})
             MERGE (n1)-[r:{rel_type}]->(n2)
             SET r.weight = $weight
             RETURN count(r) AS created
-        """, pairs=[
-            {'norma_id': nid, 'ref_id': rid}
-            for nid, rid in unique_pairs
-        ], weight=weight)
+        """,
+            pairs=[{"norma_id": nid, "ref_id": rid} for nid, rid in unique_pairs],
+            weight=weight,
+        )
 
         record = list(result)
-        return record[0]['created'] if record else len(unique_pairs)
+        return record[0]["created"] if record else len(unique_pairs)
     except Exception as e:
         logger.debug("Erro no batch UNWIND %s: %s", rel_type, e)
         return 0
@@ -85,12 +87,12 @@ def create_norma_norma_relationships(driver):
     print("\n🔗 Criando relacionamentos Norma-Norma (ALTERA, REVOGA, SUPERSEEDS)...")
 
     stats = {
-        'altera': 0,
-        'revoga': 0,
-        'superseeds': 0,
-        'altera_refs_found': 0,
-        'revoga_refs_found': 0,
-        'superseeds_refs_found': 0,
+        "altera": 0,
+        "revoga": 0,
+        "superseeds": 0,
+        "altera_refs_found": 0,
+        "revoga_refs_found": 0,
+        "superseeds_refs_found": 0,
     }
 
     batch_size = 50
@@ -101,7 +103,7 @@ def create_norma_norma_relationships(driver):
         count_result = session.run(
             "MATCH (n:Norma) WHERE n.id_norma IS NOT NULL RETURN count(n) AS total"
         )
-        total_normas = list(count_result)[0]['total']
+        total_normas = list(count_result)[0]["total"]
 
     pbar = ProgressBar(
         total=total_normas,
@@ -138,38 +140,44 @@ def create_norma_norma_relationships(driver):
             superseeds_pairs: list = []
 
             for record in records:
-                norma_id = record['norma_id']
-                ementa = record.get('ementa', '') or ''
-                full_text = record.get('full_text', '') or ''
-                contents = record.get('contents', []) or []
+                norma_id = record["norma_id"]
+                ementa = record.get("ementa", "") or ""
+                full_text = record.get("full_text", "") or ""
+                contents = record.get("contents", []) or []
 
                 # Combina ementa + full_text + conteudos dos chunks
                 all_text = (
-                    ementa + ' ' + full_text + ' ' +
-                    ' '.join([t for t in contents if t])
+                    ementa
+                    + " "
+                    + full_text
+                    + " "
+                    + " ".join([t for t in contents if t])
                 )
 
                 refs = extract_norma_references(all_text)
 
-                stats['altera_refs_found'] += len(refs['altera'])
-                stats['revoga_refs_found'] += len(refs['revoga'])
-                stats['superseeds_refs_found'] += len(refs['superseeds'])
+                stats["altera_refs_found"] += len(refs["altera"])
+                stats["revoga_refs_found"] += len(refs["revoga"])
+                stats["superseeds_refs_found"] += len(refs["superseeds"])
 
                 # Acumula pares para batch insert
-                for ref_id in refs['altera']:
+                for ref_id in refs["altera"]:
                     altera_pairs.append((norma_id, ref_id))
-                for ref_id in refs['revoga']:
+                for ref_id in refs["revoga"]:
                     revoga_pairs.append((norma_id, ref_id))
-                for ref_id in refs['superseeds']:
+                for ref_id in refs["superseeds"]:
                     superseeds_pairs.append((norma_id, ref_id))
 
             # 3. Criar TODOS os relacionamentos do batch com 3 queries UNWIND
-            stats['altera'] += _batch_create_relationships(
-                session, 'ALTERA', altera_pairs, RELATION_WEIGHTS['ALTERA'])
-            stats['revoga'] += _batch_create_relationships(
-                session, 'REVOGA', revoga_pairs, RELATION_WEIGHTS['REVOGA'])
-            stats['superseeds'] += _batch_create_relationships(
-                session, 'SUPERSEEDS', superseeds_pairs, RELATION_WEIGHTS['SUPERSEEDS'])
+            stats["altera"] += _batch_create_relationships(
+                session, "ALTERA", altera_pairs, RELATION_WEIGHTS["ALTERA"]
+            )
+            stats["revoga"] += _batch_create_relationships(
+                session, "REVOGA", revoga_pairs, RELATION_WEIGHTS["REVOGA"]
+            )
+            stats["superseeds"] += _batch_create_relationships(
+                session, "SUPERSEEDS", superseeds_pairs, RELATION_WEIGHTS["SUPERSEEDS"]
+            )
 
             offset += batch_size
 
@@ -181,11 +189,11 @@ def create_norma_norma_relationships(driver):
 
     pbar.close()
 
-    print(f"\n  📊 Estatisticas de referencias encontradas:")
+    print("\n  📊 Estatisticas de referencias encontradas:")
     print(f"     - ALTERA: {stats['altera_refs_found']} referencias")
     print(f"     - REVOGA: {stats['revoga_refs_found']} referencias")
     print(f"     - SUPERSEEDS: {stats['superseeds_refs_found']} referencias")
-    print(f"\n  ✅ Relacionamentos criados:")
+    print("\n  ✅ Relacionamentos criados:")
     print(f"     - ALTERA: {stats['altera']}")
     print(f"     - REVOGA: {stats['revoga']}")
     print(f"     - SUPERSEEDS: {stats['superseeds']}")

@@ -3,7 +3,6 @@ Criacao de constraints e indices no Neo4J.
 """
 
 import logging
-from neo4j import GraphDatabase
 
 from src.constants import validate_neo4j_label, validate_neo4j_property
 from src.embedder import OLLAMA_EMBED_DIMENSIONS
@@ -26,7 +25,7 @@ def create_constraints(driver):
         for constraint in constraints:
             try:
                 session.run(constraint)
-                print(f"  ✅ Constraint criada")
+                print("  ✅ Constraint criada")
             except Exception as e:
                 logger.debug("Erro ao criar constraint: %s", e)
 
@@ -46,7 +45,7 @@ def create_keyword_indexes(driver):
         for index_query in indexes:
             try:
                 session.run(index_query)
-                print(f"  ✅ Indice criado")
+                print("  ✅ Indice criado")
             except Exception as e:
                 logger.debug("Erro ao criar indice: %s", e)
 
@@ -80,25 +79,27 @@ def create_vector_indexes(driver):
 
     with driver.session() as session:
         for idx in vector_indexes:
-            safe_label = validate_neo4j_label(idx['label'])
-            safe_prop = validate_neo4j_property(idx['property'])
+            safe_label = validate_neo4j_label(idx["label"])
+            safe_prop = validate_neo4j_property(idx["property"])
             query = f"""
-            CREATE VECTOR INDEX {idx['name']} IF NOT EXISTS
+            CREATE VECTOR INDEX {idx["name"]} IF NOT EXISTS
             FOR (n:{safe_label})
             ON n.{safe_prop}
             OPTIONS {{
                 indexProvider: 'vector-1.0',
                 indexConfig: {{
-                    `vector.dimensions`: {idx['dimensions']},
+                    `vector.dimensions`: {idx["dimensions"]},
                     `vector.similarity_function`: 'cosine'
                 }}
             }}
             """
             try:
                 session.run(query)
-                print(f"  ✅ Indice vetorial '{idx['name']}' criado "
-                      f"({idx['label']}.{idx['property']}, {idx['dimensions']}d)")
+                print(
+                    f"  ✅ Indice vetorial '{idx['name']}' criado "
+                    f"({idx['label']}.{idx['property']}, {idx['dimensions']}d)"
+                )
             except Exception as e:
-                logger.debug("Erro ao criar indice vetorial '%s': %s", idx['name'], e)
+                logger.debug("Erro ao criar indice vetorial '%s': %s", idx["name"], e)
 
     print("  ✅ Indices vetoriais criados")

@@ -5,8 +5,6 @@ Enriquecimento: Artigos - Extracao de artigos dos chunks.
 import gc
 import logging
 
-from neo4j import GraphDatabase
-
 from .patterns import extract_artigos_from_text
 from .progress import ProgressBar
 
@@ -32,11 +30,13 @@ def extract_articles_batch(driver):
         """
         result = session.run(check_query)
         record = list(result)
-        chunk_count = record[0]['count'] if record else 0
+        chunk_count = record[0]["count"] if record else 0
 
         if chunk_count == 0:
             print("  ⚠️  Nenhum chunk encontrado no banco. Pulando extracao de artigos.")
-            print("  💡 Execute migrate_opensearch_to_neo4j.py primeiro para criar os chunks.")
+            print(
+                "  💡 Execute migrate_opensearch_to_neo4j.py primeiro para criar os chunks."
+            )
             return 0
 
         print(f"  📊 Encontrados {chunk_count} chunks com conteudo.")
@@ -74,8 +74,8 @@ def extract_articles_batch(driver):
             #    Lista de tuplas: (chunk_id, art_num)
             batch_articles: list = []
             for record in records:
-                chunk_id = record['chunk_id']
-                content = record['content']
+                chunk_id = record["chunk_id"]
+                content = record["content"]
 
                 if content:
                     artigos = extract_artigos_from_text(content)
@@ -88,16 +88,19 @@ def extract_articles_batch(driver):
             #    MERGE de Artigos + MERGE de HAS_ARTIGO em uma so operacao
             if batch_articles:
                 try:
-                    session.run("""
+                    session.run(
+                        """
                         UNWIND $pairs AS pair
                         MERGE (a:Artigo {numero: pair.art_num})
                         WITH a, pair
                         MATCH (c:Chunk {id: pair.chunk_id})
                         MERGE (c)-[:HAS_ARTIGO]->(a)
-                    """, pairs=[
-                        {'chunk_id': chunk_id, 'art_num': art_num}
-                        for chunk_id, art_num in batch_articles
-                    ])
+                    """,
+                        pairs=[
+                            {"chunk_id": chunk_id, "art_num": art_num}
+                            for chunk_id, art_num in batch_articles
+                        ],
+                    )
                     created_rels += len(batch_articles)
                 except Exception as e:
                     logger.debug("Erro no batch UNWIND de artigos: %s", e)

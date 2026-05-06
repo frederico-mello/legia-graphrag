@@ -2,12 +2,40 @@
 Extracao e identificacao de entidades a partir de consultas textuais.
 """
 
-import re
 import logging
+import re
 import unicodedata
 from typing import List, Optional
 
 logger = logging.getLogger(__name__)
+
+# =============================================================================
+# Padroes Regex compilados no nivel do modulo (compilados UMA vez, reusados)
+# =============================================================================
+
+# Padrao para artigos: artigo X, art. X, paragrafo X, par. X, alinea a, inciso I, § X
+_ARTICLE_RE = re.compile(
+    r"\b(?:artigo|art\.?|par[àa]grafo|par\.?|alínea|alinea|inciso|§)[s]?\s*(\d+|[a-df-z]|[ivxlcdm]+)\b",
+    re.IGNORECASE,
+)
+
+# Pattern principal para Lei nº X.Y/Z e similares
+_NORM_RE = re.compile(
+    r"(?:lei|decreto|portaria|resolu[cç]ao|instru[cç]ao|deliberaca[o])\s+(?:n[\u00ba\u00b0]\.?\s+)?([\d]+\.[\d]+(?:\.[\d]+)?(?:/[\d]+)?)",
+    re.IGNORECASE,
+)
+
+# Pattern alternativo para Portaria XYZ/2024
+_ALT_NORM_RE = re.compile(
+    r"(?:portaria|resolu[cç]ao|instru[cç]ao)\s+([A-Z]{2,4}/[\d]{4})",
+    re.IGNORECASE,
+)
+
+# Pattern para Resolucao X (numero simples) ou Resolucao nº X
+_RESOLVI_RE = re.compile(
+    r"\b(?:resolu[ção]ao|resolucao|resolução|resolucão)\s+(?:n[\u00ba\u00b0]\.?\s+|número\s+)?(\d+)\b",
+    re.IGNORECASE,
+)
 
 
 def extract_entities(query: str) -> List[str]:
@@ -25,58 +53,67 @@ def extract_entities(query: str) -> List[str]:
     entities = []
     query_lower = query.lower()
     # Normaliza removendo acentos para matching de temas
-    query_normalized = unicodedata.normalize('NFKD', query_lower).encode('ASCII', 'ignore').decode('utf-8')
+    query_normalized = (
+        unicodedata.normalize("NFKD", query_lower)
+        .encode("ASCII", "ignore")
+        .decode("utf-8")
+    )
 
     # Padrao para artigos: artigo X, art. X, paragrafo X, par. X, alinea a, inciso I, § X
-    # Suporta: artigo 12, art. 12, paragrafo 3, par. 3, alinea a, inciso I, § 3
-    # Tambem suporta plurais: artigos 10, paragrafos 3, etc.
-    # Pattern 1: singular/plural com numero direto - 'artigo 12', 'artigos 10', 'art. 12'
-    article_pattern1 = r'\b(?:artigo|art\.?|par[àa]grafo|par\.?|alínea|alinea|inciso|§)[s]?\s*(\d+|[a-df-z]|[ivxlcdm]+)\b'
-    for match in re.finditer(article_pattern1, query_lower):
+    for match in _ARTICLE_RE.finditer(query_lower):
         if match.group(1):
             entities.append(f"artigo:{match.group(1)}")
 
     # Padrao para numeros de normas: Lei X.Y/Z, Lei nº X.Y/Z, Decreto n. X.Y/Z
-    # Suporta formatos comuns do direito brasileiro:
-    # - Lei X.Y/Z
-    # - Lei nº X.Y/Z
-    # - Lei n. X.Y/Z
-    # - Decreto nº X.Y/Z
-
-    # Pattern principal para Lei nº X.Y/Z e similares
-    norm_pattern = r'(?:lei|decreto|portaria|resolu[cç]ao|instru[cç]ao|deliberaca[o])\s+(?:n[\u00ba\u00b0]\.?\s+)?([\d]+\.[\d]+(?:\.[\d]+)?(?:/[\d]+)?)'
-    for match in re.finditer(norm_pattern, query_lower):
+    for match in _NORM_RE.finditer(query_lower):
         if match.group(1):
             # Parse 10.261/1968 or 10.261
-            parts = match.group(1).split('/')
+            parts = match.group(1).split("/")
             if len(parts) == 2:
                 entities.append(f"norma:{parts[0]}/{parts[1]}")
             else:
                 entities.append(f"norma:{parts[0]}")
 
     # Pattern alternativo para Portaria XYZ/2024
-    alt_norm_pattern = r'(?:portaria|resolu[cç]ao|instru[cç]ao)\s+([A-Z]{2,4}/[\d]{4})'
-    for match in re.finditer(alt_norm_pattern, query_lower):
+    for match in _ALT_NORM_RE.finditer(query_lower):
         if match.group(1):
             entities.append(f"norma:{match.group(1)}")
 
     # Pattern para Resolucao X (numero simples) ou Resolucao nº X
-    # Inclui 'resolucao', 'resolucao', 'resolucao', 'resolucao'
-    resolvi_pattern = r'\b(?:resolu[ção]ao|resolucao|resolução|resolucão)\s+(?:n[\u00ba\u00b0]\.?\s+|número\s+)?(\d+)\b'
-    for match in re.finditer(resolvi_pattern, query_lower):
+    for match in _RESOLVI_RE.finditer(query_lower):
         if match.group(1):
             entities.append(f"norma:{match.group(1)}")
 
     # Padrao para temas comuns
     common_themes = [
-        "pos-graduacao", "graducao", "posgraduacao",
-        "extensao", "estagi", "estagio", "pesquisa", "iniciativa",
-        "ensino", "docencia", "diretoria", "centro",
-        "licenciamento", "credenciamento", "funcionamento",
-        "biblioteca", "acesso", "informacao",
-        "transparencia", "acessibilidade", "inclusao",
-        "sustentabilidade", "meio ambiente", "ambiental",
-        "saude", "educacao", "tecnologia", "inovacao"
+        "pos-graduacao",
+        "graducao",
+        "posgraduacao",
+        "extensao",
+        "estagi",
+        "estagio",
+        "pesquisa",
+        "iniciativa",
+        "ensino",
+        "docencia",
+        "diretoria",
+        "centro",
+        "licenciamento",
+        "credenciamento",
+        "funcionamento",
+        "biblioteca",
+        "acesso",
+        "informacao",
+        "transparencia",
+        "acessibilidade",
+        "inclusao",
+        "sustentabilidade",
+        "meio ambiente",
+        "ambiental",
+        "saude",
+        "educacao",
+        "tecnologia",
+        "inovacao",
     ]
 
     for theme in common_themes:
@@ -124,7 +161,7 @@ def identify_entity_type(driver, entity: str) -> Optional[str]:
             "artigo": "Artigo",
             "norma": "Norma",
             "tema": "Tema",
-            "orgao": "Orgao"
+            "orgao": "Orgao",
         }
         neo4j_type = type_mapping.get(suggested_type.lower())
 
@@ -143,7 +180,7 @@ def identify_entity_type(driver, entity: str) -> Optional[str]:
         ("Artigo", "numero"),
         ("Norma", "id_norma"),
         ("Tema", "nome"),
-        ("Orgao", "nome")
+        ("Orgao", "nome"),
     ]
 
     for node_type, prop_name in types_to_try:
@@ -154,7 +191,9 @@ def identify_entity_type(driver, entity: str) -> Optional[str]:
     return None
 
 
-def verify_entity_type(driver, node_type: str, prop_name: str, value: str) -> Optional[str]:
+def verify_entity_type(
+    driver, node_type: str, prop_name: str, value: str
+) -> Optional[str]:
     """Verifica se um no existe no grafo."""
     from src.constants import validate_neo4j_label, validate_neo4j_property
 
@@ -162,8 +201,6 @@ def verify_entity_type(driver, node_type: str, prop_name: str, value: str) -> Op
     safe_prop = validate_neo4j_property(prop_name)
 
     try:
-        from neo4j import GraphDatabase  # noqa: F811
-
         with driver.session() as session:
             query = f"""
             MATCH (n:{safe_label})
@@ -173,7 +210,9 @@ def verify_entity_type(driver, node_type: str, prop_name: str, value: str) -> Op
             result = session.run(query, value=value)
             record = result.single()
             if record:
-                logger.debug(f"Entidade '{prop_name}={value}' encontrada como {node_type}")
+                logger.debug(
+                    f"Entidade '{prop_name}={value}' encontrada como {node_type}"
+                )
                 return node_type
     except Exception as e:
         logger.debug(f"Erro ao verificar entidade {node_type}: {e}")

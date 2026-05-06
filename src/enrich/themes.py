@@ -6,8 +6,6 @@ Usa UNWIND para batch insert em vez de queries individuais por no.
 
 import logging
 
-from neo4j import GraphDatabase
-
 logger = logging.getLogger(__name__)
 
 
@@ -21,24 +19,48 @@ def enrich_themes(driver):
     print("\n🎯 Criando nos Tema...")
 
     themes = [
-        "pos-graduacao", "extensao", "pesquisa", "iniciacao_didactica",
-        "estudos_de_posgraduacao", "regimento_da_unesp", "regulamento_do_grace",
-        "regulamento_da_pgs", "programa_de_posgraduacao", "capacicao",
-        "pre_posu", "estudos", "atualizacao", "ensino", "bolsa",
-        "avaliacao", "diretrizes", "normas", "codestrovertido",
-        "licenciatura", "documentos", "atestado", "credenciamento",
-        "reconhecimento", "renovacao", "migracao", "adesao", "funcionamento",
+        "pos-graduacao",
+        "extensao",
+        "pesquisa",
+        "iniciacao_didactica",
+        "estudos_de_posgraduacao",
+        "regimento_da_unesp",
+        "regulamento_do_grace",
+        "regulamento_da_pgs",
+        "programa_de_posgraduacao",
+        "capacicao",
+        "pre_posu",
+        "estudos",
+        "atualizacao",
+        "ensino",
+        "bolsa",
+        "avaliacao",
+        "diretrizes",
+        "normas",
+        "codestrovertido",
+        "licenciatura",
+        "documentos",
+        "atestado",
+        "credenciamento",
+        "reconhecimento",
+        "renovacao",
+        "migracao",
+        "adesao",
+        "funcionamento",
     ]
 
     with driver.session() as session:
         try:
-            result = session.run("""
+            result = session.run(
+                """
                 UNWIND $nomes AS nome
                 MERGE (t:Tema {nome: nome})
                 RETURN count(t) AS created
-            """, nomes=themes)
+            """,
+                nomes=themes,
+            )
             record = list(result)
-            created = record[0]['created'] if record else 0
+            created = record[0]["created"] if record else 0
         except Exception as e:
             logger.debug("Erro no batch UNWIND de temas: %s", e)
             created = 0
@@ -57,23 +79,33 @@ def enrich_orgaos(driver):
     print("\n🏛️  Criando nos Orgao...")
 
     orgaos = [
-        "unesp", "faculdade de odontologia", "faculdade de ciencias",
-        "instituto de artes", "instituto de fisica", "instituto de geociencias",
+        "unesp",
+        "faculdade de odontologia",
+        "faculdade de ciencias",
+        "instituto de artes",
+        "instituto de fisica",
+        "instituto de geociencias",
         "instituto de matematica, estatistica e ciencia da computacao",
-        "instituto de psicologia", "instituto de quimica",
-        "faculdade de ciencias agrarias", "campus de araraquara",
-        "campus de marilia", "campus de guaratingueta",
+        "instituto de psicologia",
+        "instituto de quimica",
+        "faculdade de ciencias agrarias",
+        "campus de araraquara",
+        "campus de marilia",
+        "campus de guaratingueta",
     ]
 
     with driver.session() as session:
         try:
-            result = session.run("""
+            result = session.run(
+                """
                 UNWIND $nomes AS nome
                 MERGE (o:Orgao {nome: nome})
                 RETURN count(o) AS created
-            """, nomes=orgaos)
+            """,
+                nomes=orgaos,
+            )
             record = list(result)
-            created = record[0]['created'] if record else 0
+            created = record[0]["created"] if record else 0
         except Exception as e:
             logger.debug("Erro no batch UNWIND de orgaos: %s", e)
             created = 0

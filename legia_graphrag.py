@@ -8,6 +8,7 @@ Modo exclusivo:
 # Carrega variáveis de ambiente do arquivo .env
 try:
     from dotenv import load_dotenv
+
     load_dotenv()  # type: ignore[import-never]
     print("✅ .env carregado com sucesso")
 except ImportError:
@@ -15,7 +16,8 @@ except ImportError:
 
 import os
 import re
-from typing import List, Tuple, Dict
+from typing import Dict, List
+
 from src.constants import require_env
 
 # Constantes
@@ -43,20 +45,24 @@ print("🚀 Modo: Neo4J + OpenRouter (exclusivo)")
 # MODO NEO4J + OPENROUTER
 # ============================================================================
 
+
 def setup_neo4j_connection():
     """Conecta ao Neo4J"""
     try:
         from neo4j import GraphDatabase
+
         driver = GraphDatabase.driver(NEO4J_URI, auth=(NEO4J_USER, NEO4J_PASSWORD))
         print("✅ Conectado ao Neo4J")
         return driver
     except ImportError:
         raise ImportError("neo4j não instalado. Instale com: pip install neo4j")
-    except Exception as e:
-        raise RuntimeError(f"Erro ao conectar Neo4J: verifique NEO4J_URI e credenciais")
+    except Exception:
+        raise RuntimeError("Erro ao conectar Neo4J: verifique NEO4J_URI e credenciais")
 
 
-def create_openrouter_llm(model_name: str = "qwen/qwen3.6-plus", temperature: float = 0.0):
+def create_openrouter_llm(
+    model_name: str = "qwen/qwen3.6-plus", temperature: float = 0.0
+):
     """Cria um LLM configurado para OpenRouter SEM poluir os.environ.
 
     Substitui a antiga funcao setup_openrouter_env() que definia
@@ -70,25 +76,27 @@ def create_openrouter_llm(model_name: str = "qwen/qwen3.6-plus", temperature: fl
         Instancia de OpenAILLM configurada para OpenRouter.
     """
     from neo4j_graphrag.llm import OpenAILLM
+
     return OpenAILLM(
         model_name=model_name,
         model_params={"temperature": temperature},
         api_key=OPENROUTER_API_KEY,
-        base_url=OPENROUTER_API_URL
+        base_url=OPENROUTER_API_URL,
     )
 
 
 # Alias para compatibilidade com codigo que ainda referencia setup_openrouter_env
 def setup_openrouter_env():
     """DEPRECATED: Use create_openrouter_llm() em vez disso.
-    
+
     Mantido apenas para compatibilidade. Nao polui mais os.environ.
     """
     import warnings
+
     warnings.warn(
         "setup_openrouter_env() esta deprecated. Use create_openrouter_llm().",
         DeprecationWarning,
-        stacklevel=2
+        stacklevel=2,
     )
     if not OPENROUTER_API_KEY:
         raise RuntimeError(
@@ -99,81 +107,100 @@ def setup_openrouter_env():
 
 def setup_vector_index(driver, dimensions: int | None = None):
     """Cria ou verifica índice vetorial no Neo4J.
-    
+
     Args:
         driver: Driver do Neo4J
         dimensions: Dimensões do índice. Se None, usa EMBEDDING_DIMENSIONS (1536) por padrão.
     """
     from neo4j_graphrag.indexes import create_vector_index
-    
+
     if dimensions is None:
         try:
             with driver.session() as session:
-                result = session.run("SHOW INDEXES YIELD name, properties WHERE name = $index_name", index_name=VECTOR_INDEX_NAME)
+                result = session.run(
+                    "SHOW INDEXES YIELD name, properties WHERE name = $index_name",
+                    index_name=VECTOR_INDEX_NAME,
+                )
                 index_info = result.single()
                 if index_info:
-                    print(f"ℹ️ Índice '{VECTOR_INDEX_NAME}' já existe - verificando dimensões...")
+                    print(
+                        f"ℹ️ Índice '{VECTOR_INDEX_NAME}' já existe - verificando dimensões..."
+                    )
                 else:
                     dimensions = EMBEDDING_DIMENSIONS
         except Exception:
             dimensions = EMBEDDING_DIMENSIONS
-        
+
         if dimensions is None:
             dimensions = EMBEDDING_DIMENSIONS
-    
+
     try:
         with driver.session() as session:
-            result = session.run("SHOW INDEXES YIELD name WHERE name = $index_name", index_name=VECTOR_INDEX_NAME)
+            result = session.run(
+                "SHOW INDEXES YIELD name WHERE name = $index_name",
+                index_name=VECTOR_INDEX_NAME,
+            )
             existing = result.single()
-        
+
         if existing:
             print(f"ℹ️ Índice '{VECTOR_INDEX_NAME}' já existe - pulando criação")
         else:
             create_vector_index(
-                driver, 
-                VECTOR_INDEX_NAME, 
-                label="Chunk", 
-                embedding_property="embedding", 
+                driver,
+                VECTOR_INDEX_NAME,
+                label="Chunk",
+                embedding_property="embedding",
                 dimensions=dimensions,
-                similarity_fn="cosine"
+                similarity_fn="cosine",
             )
-            print(f"✅ Índice vetorial '{VECTOR_INDEX_NAME}' criado ({dimensions} dimensões)")
-    
+            print(
+                f"✅ Índice vetorial '{VECTOR_INDEX_NAME}' criado ({dimensions} dimensões)"
+            )
+
     except Exception as e:
         print(f"ℹ️ Índice '{VECTOR_INDEX_NAME}' pode já existir: {e}")
 
 
-async def ingest_legislacao(neo4j_driver, texto_normas: List[str], metadados: List[Dict]):
+async def ingest_legislacao(
+    neo4j_driver, texto_normas: List[str], metadados: List[Dict]
+):
     """Ingestão de normas no Neo4J + OpenRouter"""
     from neo4j_graphrag.experimental.pipeline.kg_builder import SimpleKGPipeline
+
     from src.embedder import OpenRouterEmbedder
-    
+
     SCHEMA = {
         "node_types": ["Norma", "Artigo", "Tema", "Orgao"],
-        "relationship_types": ["HAS_ARTIGO", "REGULAMENTA", "ALTERA", "REVOGA", "APLICA_A"],
+        "relationship_types": [
+            "HAS_ARTIGO",
+            "REGULAMENTA",
+            "ALTERA",
+            "REVOGA",
+            "APLICA_A",
+        ],
         "patterns": [
             ("Tema", "REGULAMENTA", "Norma"),
             ("Norma", "HAS_ARTIGO", "Artigo"),
             ("Norma", "ALTERA", "Norma"),
-            ("Norma", "REVOGA", "Norma")
-        ]
+            ("Norma", "REVOGA", "Norma"),
+        ],
     }
-    
+
     llm = create_openrouter_llm(model_name="qwen/qwen3.6-plus", temperature=0.1)
     embedder = OpenRouterEmbedder(model_name=EMBEDDING_MODEL)
-    
+
     kg_builder = SimpleKGPipeline(
         llm=llm, driver=neo4j_driver, embedder=embedder, schema=SCHEMA
     )
-    
+
     for i, texto in enumerate(texto_normas):
         norma_id = metadados[i]["id_norma"]
         print(f"📄 Processando norma {norma_id}")
         texto_completo = f"""
         ID: {norma_id}
-        Tipo: {metadados[i]['tipo']}
-        Data: {metadados[i]['data']}
-        Órgão: {metadados[i]['orgao']}
+        Tipo: {metadados[i]["tipo"]}
+        Data: {metadados[i]["data"]}
+        Órgão: {metadados[i]["orgao"]}
         Texto: {texto}
         """
         await kg_builder.run_async(text=texto_completo)
@@ -183,19 +210,20 @@ async def ingest_legislacao(neo4j_driver, texto_normas: List[str], metadados: Li
 # Funções auxiliares para query_neo4j_graphrag (redução de complexidade)
 # ============================================================================
 
+
 def get_node_properties_dict(node):
     """Converte um node para um dict de propriedades.
-    
+
     Args:
         node: Node do Neo4J (pode ser dict, objeto com items/keys, etc.)
-        
+
     Returns:
         Dict com as propriedades do node, ou dict vazio em caso de erro.
     """
     try:
-        if hasattr(node, 'items'):
+        if hasattr(node, "items"):
             return dict(node.items())
-        elif hasattr(node, 'keys'):
+        elif hasattr(node, "keys"):
             return {k: node[k] for k in node.keys()}
         else:
             return {k: node[k] for k in node}
@@ -205,26 +233,34 @@ def get_node_properties_dict(node):
 
 def extract_text_from_node(node):
     """Extrai texto de um node, tentando múltiplos campos e fallbacks.
-    
+
     Args:
         node: Node do Neo4J para extrair texto.
-        
+
     Returns:
         String com o texto extraído, ou None se não conseguir extrair.
     """
-    text_fields = ['text', 'content', 'body', 'chunk', 'full_text', 'paragraph', 'page_content']
-    ignore_fields = {'embedding', 'id_norma', 'tipo', 'data', 'orgao', 'label'}
-    
+    text_fields = [
+        "text",
+        "content",
+        "body",
+        "chunk",
+        "full_text",
+        "paragraph",
+        "page_content",
+    ]
+    ignore_fields = {"embedding", "id_norma", "tipo", "data", "orgao", "label"}
+
     # Tenta campos conhecidos em ordem de prioridade
     result = try_field_priority(node, text_fields)
     if result:
         return result
-    
+
     # Tenta getattr para objetos
     result = try_object_attr(node, text_fields)
     if result:
         return result
-    
+
     # Itera sobre todas as propriedades do node
     return try_any_property(node, ignore_fields)
 
@@ -250,7 +286,9 @@ def try_object_attr(node, fields):
 def extract_single_field(node, attr):
     """Extrai um único campo de um node (dict ou objeto)."""
     try:
-        if isinstance(node, dict) or (hasattr(node, 'keys') and not isinstance(node, str)):
+        if isinstance(node, dict) or (
+            hasattr(node, "keys") and not isinstance(node, str)
+        ):
             return node[attr] if isinstance(node, dict) else node.get(attr)
     except Exception:
         pass
@@ -277,28 +315,30 @@ def try_any_property(node, ignore_fields):
 
 def format_context_items(retriever_result):
     """Formata os itens do retriever_result para exibição.
-    
+
     Args:
         retriever_result: Iterable de resultados do retriever.
-        
+
     Returns:
         Tuple de (lista de strings formatadas, lista de debug).
     """
     formatted_chunks = []
     debug_info = []
-    
+
     for i, r_item in enumerate(retriever_result, 1):
         node = _extract_node_from_item(r_item)
         texto = _process_node_text(node)
-        
+
         if texto:
             formatted_chunks.append(f"{i}. {texto}")
         else:
             formatted_chunks.append(f"{i}. [Não foi possível extrair texto do chunk]")
             if node:
                 props = get_node_properties_dict(node)
-                debug_info.append(f"[DEBUG] Propriedades do chunk {i}: {list(props.keys())}")
-    
+                debug_info.append(
+                    f"[DEBUG] Propriedades do chunk {i}: {list(props.keys())}"
+                )
+
     return formatted_chunks, debug_info
 
 
@@ -306,7 +346,7 @@ def _extract_node_from_item(r_item):
     """Extrai o node de um item do retriever_result."""
     if isinstance(r_item, (tuple, list)) and len(r_item) > 0:
         return r_item[0]
-    elif not isinstance(r_item, (tuple, list)) and hasattr(r_item, 'node'):
+    elif not isinstance(r_item, (tuple, list)) and hasattr(r_item, "node"):
         return r_item.node
     return None
 
@@ -314,24 +354,28 @@ def _extract_node_from_item(r_item):
 # Constantes de validacao de input
 MAX_QUERY_LENGTH = int(os.getenv("MAX_QUERY_LENGTH", "500"))
 FORBIDDEN_PATTERNS = [
-    r'DROP\s+', r'DELETE\s+', r'REMOVE\s+', r'DETACH\s+',
-    r'\\x[0-9a-fA-F]{2}', r'\\u[0-9a-fA-F]{4}',
+    r"DROP\s+",
+    r"DELETE\s+",
+    r"REMOVE\s+",
+    r"DETACH\s+",
+    r"\\x[0-9a-fA-F]{2}",
+    r"\\u[0-9a-fA-F]{4}",
 ]
 
 # Padroes comuns de prompt injection (LLM01 OWASP)
 # Bloqueia instrucoes que tentam manipular o comportamento do LLM
 PROMPT_INJECTION_PATTERNS = [
-    r'(?i)\bignore\s+(all\s+)?(previous|prior|above)\s+instructions?\b',
-    r'(?i)\bdisregard\s+(all\s+)?(previous|prior|above)\s+instructions?\b',
-    r'(?i)\bforget\s+(all\s+)?(previous|prior|above)\s+(instructions?|prompts?)\b',
-    r'(?i)\byou\s+are\s+now\s+(a\s+)?\w+\s*(bot|assistant|model|system)',
-    r'(?i)\bact\s+as\s+(if\s+you\s+(are|were)\s+)?(a\s+|an\s+)?\w+\s*(bot|assistant|model|system)',
-    r'(?i)\bpretend\s+(to\s+be|you\s+are)\s+',
-    r'(?i)\byou\s+(must|should|have\s+to)\s+(ignore|disregard|forget)\b',
-    r'(?i)\bdo\s+not\s+follow\s+(your\s+)?(instructions?|guidelines?|rules?)\b',
-    r'(?i)\b(?:system|user|assistant)\s*:\s*',  # Role impersonation em texto
-    r'<\s*(?:system|instruction|prompt)\s*>',     # XML tags de sistema
-    r'\[system\]|\[/system\]|\[instruction\]|\[/instruction\]',  # Brackets de sistema
+    r"(?i)\bignore\s+(all\s+)?(previous|prior|above)\s+instructions?\b",
+    r"(?i)\bdisregard\s+(all\s+)?(previous|prior|above)\s+instructions?\b",
+    r"(?i)\bforget\s+(all\s+)?(previous|prior|above)\s+(instructions?|prompts?)\b",
+    r"(?i)\byou\s+are\s+now\s+(a\s+)?\w+\s*(bot|assistant|model|system)",
+    r"(?i)\bact\s+as\s+(if\s+you\s+(are|were)\s+)?(a\s+|an\s+)?\w+\s*(bot|assistant|model|system)",
+    r"(?i)\bpretend\s+(to\s+be|you\s+are)\s+",
+    r"(?i)\byou\s+(must|should|have\s+to)\s+(ignore|disregard|forget)\b",
+    r"(?i)\bdo\s+not\s+follow\s+(your\s+)?(instructions?|guidelines?|rules?)\b",
+    r"(?i)\b(?:system|user|assistant)\s*:\s*",  # Role impersonation em texto
+    r"<\s*(?:system|instruction|prompt)\s*>",  # XML tags de sistema
+    r"\[system\]|\[/system\]|\[instruction\]|\[/instruction\]",  # Brackets de sistema
 ]
 
 
@@ -391,9 +435,10 @@ def sanitize_query(query: str) -> str:
             raise ValueError("Consulta contem padroes nao permitidos")
 
     # Remove caracteres de controle Unicode, mantendo quebras de linha e tabs
-    sanitized = ''.join(
-        ch for ch in query
-        if unicodedata.category(ch)[0] != 'C' or ch in ('\n', '\t', '\r')
+    sanitized = "".join(
+        ch
+        for ch in query
+        if unicodedata.category(ch)[0] != "C" or ch in ("\n", "\t", "\r")
     )
     return sanitized.strip()
 
@@ -402,51 +447,56 @@ def _process_node_text(node):
     """Processa o texto de um node, com limitação de tamanho."""
     if not node:
         return None
-    
+
     texto = extract_text_from_node(node)
-    
+
     # Último fallback: tenta converter o node para string
     if not texto or not texto.strip():
         texto = str(node)
-    
+
     # Limita o tamanho do texto
     if texto and len(texto) > 2000:
         texto = texto[:2000] + "..."
-    
+
     return texto
 
 
 def query_neo4j_graphrag(pergunta: str, top_k: int = 5):
     """Query no Neo4J + OpenRouter
-    
+
     Args:
         pergunta: O problema para buscar no GraphRAG.
         top_k: Número de resultados a retornar.
-        
+
     Returns:
         String com a resposta formatada.
     """
-    from neo4j_graphrag.retrievers import VectorRetriever
     from neo4j_graphrag.generation import GraphRAG
+    from neo4j_graphrag.retrievers import VectorRetriever
+
     from src.embedder import OpenRouterEmbedder
-    
+
     # Sanitiza a query do usuario
     pergunta = sanitize_query(pergunta)
     # Envolve com delimitadores anti-prompt-injection
     pergunta_segura = _wrap_query_with_boundaries(pergunta)
-    
+
     llm = create_openrouter_llm()
     embedder = OpenRouterEmbedder(model_name=EMBEDDING_MODEL)
-    
+
     driver = setup_neo4j_connection()
     retriever = VectorRetriever(driver, VECTOR_INDEX_NAME, embedder)
     rag = GraphRAG(retriever=retriever, llm=llm)
-    
-    result = rag.search(query_text=pergunta_segura, retriever_config={"top_k": top_k}, return_context=True)
-    
+
+    result = rag.search(
+        query_text=pergunta_segura,
+        retriever_config={"top_k": top_k},
+        return_context=True,
+    )
+
     resposta_completa = result.answer
-    
-    if hasattr(result, 'retriever_result') and result.retriever_result:
+
+    if hasattr(result, "retriever_result") and result.retriever_result:
         resposta_completa += "\n\n📋 **Contexto recuperado:**\n"
         chunks, debug_info = format_context_items(result.retriever_result)
         resposta_completa += "\n".join(chunks)
@@ -454,7 +504,7 @@ def query_neo4j_graphrag(pergunta: str, top_k: int = 5):
             resposta_completa += "\n" + "\n".join(debug_info)
     else:
         resposta_completa += "\n\n⚠️ [DEBUG] Contexto não disponível no resultado."
-    
+
     return resposta_completa
 
 
@@ -462,38 +512,46 @@ def query_neo4j_graphrag(pergunta: str, top_k: int = 5):
 # HYBRID GRAPH RAG - Função principal para busca híbrida (Vector + Graph)
 # ============================================================================
 
-def query_hybrid_graphrag(pergunta: str, top_k: int = 5, alpha: float = 0.6, beta: float = 0.4, include_graph_context: bool = True) -> str:
+
+def query_hybrid_graphrag(
+    pergunta: str,
+    top_k: int = 5,
+    alpha: float = 0.6,
+    beta: float = 0.4,
+    include_graph_context: bool = True,
+) -> str:
     """Query híbrido no Neo4J + OpenRouter combinando Vector e Graph (Cypher) retrieval.
-    
+
     Esta função executa tanto busca vetorial quanto queries Cypher no grafo,
     combina os resultados com pesos ajustáveis e envia o contexto enriquecido
     para o LLM gerar uma resposta.
-    
+
     Args:
         pergunta: O problema para buscar no Hybrid GraphRAG.
         top_k: Número de resultados a retornar.
         alpha: Peso da busca vetorial (0.0 a 1.0). Padrão: 0.6
         beta: Peso da busca graph (0.0 a 1.0). Padrão: 0.4
         include_graph_context: Se True, inclui contexto do grafo na resposta.
-        
+
     Returns:
         String com a resposta formatada.
     """
-    from neo4j_graphrag.retrievers import VectorRetriever
     from neo4j_graphrag.generation import GraphRAG
+    from neo4j_graphrag.retrievers import VectorRetriever
+
     from src.embedder import OpenRouterEmbedder
     from src.retrieval.hybrid import hybrid_retrieve
-    
+
     # Sanitiza a query do usuario
     pergunta = sanitize_query(pergunta)
     # Envolve com delimitadores anti-prompt-injection
     pergunta_segura = _wrap_query_with_boundaries(pergunta)
-    
+
     llm = create_openrouter_llm()
     embedder = OpenRouterEmbedder(model_name=EMBEDDING_MODEL)
-    
+
     driver = setup_neo4j_connection()
-    
+
     # Executa busca híbrida
     hybrid_results, graph_metadata = hybrid_retrieve(
         driver=driver,
@@ -502,9 +560,9 @@ def query_hybrid_graphrag(pergunta: str, top_k: int = 5, alpha: float = 0.6, bet
         query_text=pergunta,
         top_k=top_k,
         alpha=alpha,
-        beta=beta
+        beta=beta,
     )
-    
+
     # Formata o contexto para o LLM
     contexto = ""
     if include_graph_context:
@@ -512,46 +570,56 @@ def query_hybrid_graphrag(pergunta: str, top_k: int = 5, alpha: float = 0.6, bet
         for i, result in enumerate(hybrid_results, 1):
             contexto += f"{i}. [{result['source']}] {result.get('text', 'Sem texto')}\n"
             contexto += f"   Score: {result['hybrid_score']:.4f} (Vet: {result['vector_score']:.4f}, Graf: {result['graph_score']:.4f})\n\n"
-    
+
     # Cria retriever vetorial para o GraphRAG
     retriever = VectorRetriever(driver, VECTOR_INDEX_NAME, embedder)
     rag = GraphRAG(retriever=retriever, llm=llm)
-    
+
     # Envia o contexto híbrido para o LLM
-    contexto_completo = f"{pergunta_segura}\n\n{contexto}" if include_graph_context else pergunta_segura
-    result = rag.search(query_text=contexto_completo, retriever_config={"top_k": top_k}, return_context=True)
-    
+    contexto_completo = (
+        f"{pergunta_segura}\n\n{contexto}" if include_graph_context else pergunta_segura
+    )
+    result = rag.search(
+        query_text=contexto_completo,
+        retriever_config={"top_k": top_k},
+        return_context=True,
+    )
+
     resposta_completa = result.answer
-    
+
     # Adiciona contexto vetorial se disponível
-    if hasattr(result, 'retriever_result') and result.retriever_result:
+    if hasattr(result, "retriever_result") and result.retriever_result:
         resposta_completa += "\n\n📋 **Contexto Vetorial:**\n"
         chunks, debug_info = format_context_items(result.retriever_result)
         resposta_completa += "\n".join(chunks)
         if debug_info:
             resposta_completa += "\n" + "\n".join(debug_info)
-    
+
     # Adiciona metadados do grafo
     resposta_completa += "\n\n🔍 **Metadados do Grafo:**\n"
-    resposta_completa += f"   Entidades extraídas: {graph_metadata.get('entities', [])}\n"
-    resposta_completa += f"   Queries executadas: {len(graph_metadata.get('cypher_results', {}))}\n"
-    
+    resposta_completa += (
+        f"   Entidades extraídas: {graph_metadata.get('entities', [])}\n"
+    )
+    resposta_completa += (
+        f"   Queries executadas: {len(graph_metadata.get('cypher_results', {}))}\n"
+    )
+
     return resposta_completa
 
 
 def main_hybrid():
     """Main para modo Hybrid GraphRAG (Vector + Graph)"""
     print("\n🚀 Executando Hybrid GraphRAG...")
-    
+
     # Query de teste
     resposta = query_hybrid_graphrag(
         pergunta="Quais normas regulamentam estágio na UNESP?",
         top_k=5,
         alpha=0.6,
         beta=0.4,
-        include_graph_context=True
+        include_graph_context=True,
     )
-    
+
     print("💬 Resposta Hybrid GraphRAG:")
     print(resposta)
 
@@ -562,7 +630,7 @@ if __name__ == "__main__":
     resposta_vector = query_neo4j_graphrag("Normas sobre estágio UNESP")
     print("💬 Resposta Vector GraphRAG:")
     print(resposta_vector)
-    
+
     # Executa modo Hybrid GraphRAG
     print("\n📌 Executando modo Hybrid GraphRAG...")
     main_hybrid()

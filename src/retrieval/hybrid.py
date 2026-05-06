@@ -4,15 +4,62 @@ Coordena extracoes, queries Cypher e reranking.
 """
 
 import logging
-from typing import List, Dict, Tuple
+from typing import Dict, List, Tuple
 
-from .constants import DEFAULT_ALPHA, DEFAULT_BETA
-from .entities import extract_entities
-from .cypher import execute_cypher_queries
 from .chunks import extract_chunks_from_graph
+from .constants import DEFAULT_ALPHA, DEFAULT_BETA
+from .cypher import execute_cypher_queries
+from .entities import extract_entities
 from .ranking import rerank_hybrid
 
 logger = logging.getLogger(__name__)
+
+
+def _vector_search(
+    driver, vector_index_name: str, query_embedding: List[float], top_k: int
+) -> List[Dict]:
+    """
+    Executa busca vetorial no indice do Neo4j.
+
+    Args:
+        driver: Driver do Neo4J.
+        vector_index_name: Nome do indice vetorial.
+        query_embedding: Embedding da consulta (lista de floats).
+        top_k: Numero de resultados a retornar.
+
+    Returns:
+        Lista de dicts com 'id', 'texto', 'score' de cada chunk encontrado.
+    """
+    try:
+        with driver.session() as session:
+            result = session.run(
+                """
+                CALL db.index.vector.queryNodes($index_name, $k, $embedding)
+                YIELD node, score
+                RETURN node.id AS id,
+                       node.content AS text,
+                       score
+                ORDER BY score DESC
+                """,
+                index_name=vector_index_name,
+                k=top_k * 2,  # Busca mais para combinar com grafo depois
+                embedding=query_embedding,
+            )
+            records = result.data()
+            chunks = [
+                {
+                    "id": r.get("id", ""),
+                    "texto": r.get("text", ""),
+                    "score": r.get("score", 0.0),
+                    "source": "vector",
+                }
+                for r in records
+            ]
+            logger.info("Vector search: %d resultados", len(chunks))
+            return chunks
+    except Exception as e:
+        logger.error("Erro na busca vetorial: %s", e)
+        return []
 
 
 def hybrid_retrieve(
@@ -22,10 +69,16 @@ def hybrid_retrieve(
     query_text: str,
     top_k: int = 5,
     alpha: float = DEFAULT_ALPHA,
-    beta: float = DEFAULT_BETA
+    beta: float = DEFAULT_BETA,
 ) -> Tuple[List[Dict], Dict]:
     """
     Realiza recuperacao hibrida (vector + graph) para uma consulta.
+
+    Fluxo completo:
+        1. Extrai entidades da consulta.
+        2. Gera embedding da consulta e executa busca vetorial no Neo4j.
+        3. Executa queries Cypher no grafo com base nas entidades.
+        4. Combina resultados vetoriais + grafo via rerank_hybrid.
 
     Args:
         driver: Driver do Neo4J
@@ -39,23 +92,50 @@ def hybrid_retrieve(
     Returns:
         Tuple de (chunks_rerankados, graph_results)
     """
-    logger.info(f"Hybrid retrieve: query='{query_text[:50]}...', top_k={top_k}, alpha={alpha}, beta={beta}")
+    logger.info(
+        "Hybrid retrieve: query='%s...', top_k=%d, alpha=%.2f, beta=%.2f",
+        query_text[:50],
+        top_k,
+        alpha,
+        beta,
+    )
 
     # 1. Extracao de entidades
     entities = extract_entities(query_text)
-    logger.info(f"Entidades extraidas: {entities}")
+    logger.info("Entidades extraidas: %s", entities)
 
-    # 2. Busca por grafo
-    graph_results = execute_cypher_queries(driver, query_text, entities)
-    graph_chunks = extract_chunks_from_graph(graph_results)
-    logger.info(f"Chunks do grafo: {len(graph_chunks)}")
+    # 2. Busca vetorial: gera embedding da query e consulta indice
+    vector_chunks: List[Dict] = []
+    try:
+        query_embedding = embedder.embed_query(query_text)
+        if query_embedding:
+            vector_chunks = _vector_search(
+                driver,
+                vector_index_name,
+                query_embedding,
+                top_k,
+            )
+        else:
+            logger.warning("Embedding da query vazio, pulando busca vetorial")
+    except Exception as e:
+        logger.error("Falha ao gerar embedding da query: %s", e)
 
-    # 3. Se nao ha chunks do grafo, retorna apenas vetorial
-    if not graph_chunks and not entities:
-        logger.warning("Nenhuma entidade encontrada, retornando apenas vetorial")
+    logger.info("Chunks vetoriais: %d", len(vector_chunks))
+
+    # 3. Busca por grafo
+    graph_results: Dict = {}
+    graph_chunks: List[Dict] = []
+    if entities:
+        graph_results = execute_cypher_queries(driver, query_text, entities)
+        graph_chunks = extract_chunks_from_graph(graph_results)
+    logger.info("Chunks do grafo: %d", len(graph_chunks))
+
+    # 4. Se nao ha resultados de nenhuma fonte, retorna vazio
+    if not vector_chunks and not graph_chunks:
+        logger.warning("Nenhum resultado (vetorial ou grafo) encontrado")
         return [], {}
 
-    # 4. Reranking hibrido
-    reranked = rerank_hybrid([], graph_chunks, alpha, beta, top_k)
+    # 5. Reranking hibrido: combina scores vetoriais + grafo com pesos alpha/beta
+    reranked = rerank_hybrid(vector_chunks, graph_chunks, alpha, beta, top_k)
 
     return reranked, graph_results

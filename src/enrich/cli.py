@@ -10,27 +10,29 @@ Uso:
 import argparse
 import logging
 import os
-import sys
 
 from dotenv import load_dotenv
 from neo4j import GraphDatabase
 
 from src.constants import require_env
 from src.embedder import (
-    OllamaEmbedder,
-    OLLAMA_BASE_URL,
     OLLAMA_EMBED_MODEL,
+    OllamaEmbedder,
 )
-from .constraints import create_constraints, create_keyword_indexes, create_vector_indexes
+
 from .articles import extract_articles_batch
-from .themes import enrich_themes, enrich_orgaos
-from .keywords import enrich_keywords
-from .norms import enrich_normas, create_norma_norma_relationships
+from .constraints import (
+    create_constraints,
+    create_keyword_indexes,
+    create_vector_indexes,
+)
 from .embeddings import generate_chunk_embeddings, generate_tema_embeddings
+from .keywords import enrich_keywords
+from .norms import create_norma_norma_relationships, enrich_normas
+from .themes import enrich_orgaos, enrich_themes
 
 logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s'
+    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
 )
 logger = logging.getLogger(__name__)
 
@@ -41,8 +43,8 @@ load_dotenv()
 # Configuracoes
 # =============================================================================
 
-NEO4J_URI = os.getenv('NEO4J_URI', 'bolt://127.0.0.1:7687')
-NEO4J_USER = os.getenv('NEO4J_USER', 'neo4j')
+NEO4J_URI = os.getenv("NEO4J_URI", "bolt://127.0.0.1:7687")
+NEO4J_USER = os.getenv("NEO4J_USER", "neo4j")
 NEO4J_PASSWORD = require_env("NEO4J_PASSWORD")
 
 
@@ -64,12 +66,10 @@ def verify_enrichment(driver):
         "REVOGA": "MATCH (:Norma)-[:REVOGA]->(:Norma) RETURN count(*) AS count",
         "SUPERSEEDS": "MATCH (:Norma)-[:SUPERSEEDS]->(:Norma) RETURN count(*) AS count",
         "Chunks c/ embedding": (
-            "MATCH (c:Chunk) WHERE c.embedding IS NOT NULL "
-            "RETURN count(c) AS count"
+            "MATCH (c:Chunk) WHERE c.embedding IS NOT NULL RETURN count(c) AS count"
         ),
         "Temas c/ embedding": (
-            "MATCH (t:Tema) WHERE t.embedding IS NOT NULL "
-            "RETURN count(t) AS count"
+            "MATCH (t:Tema) WHERE t.embedding IS NOT NULL RETURN count(t) AS count"
         ),
     }
 
@@ -77,7 +77,7 @@ def verify_enrichment(driver):
         for label, query in queries.items():
             result = session.run(query)
             record = list(result)
-            count = record[0]['count'] if record else 0
+            count = record[0]["count"] if record else 0
             print(f"  📌 {label}: {count}")
 
 
@@ -109,7 +109,7 @@ def main():
 
     args = parser.parse_args()
 
-    print(f"\n🚀 Iniciando enriquecimento do grafo Neo4J (versao unificada)...")
+    print("\n🚀 Iniciando enriquecimento do grafo Neo4J (versao unificada)...")
     print(f"   Embedder: Ollama ({OLLAMA_EMBED_MODEL})")
 
     driver = None
