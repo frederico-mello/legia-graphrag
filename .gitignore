@@ -45,3 +45,4 @@ opensearch.json
 #Context7
 node_modules
 package*
+pyproject.toml

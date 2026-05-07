@@ -35,7 +35,8 @@ def extract_articles_batch(driver):
         if chunk_count == 0:
             print("  ⚠️  Nenhum chunk encontrado no banco. Pulando extracao de artigos.")
             print(
-                "  💡 Execute migrate_opensearch_to_neo4j.py primeiro para criar os chunks."
+                "  💡 Execute migrate_opensearch_to_neo4j.py primeiro para criar "
+                "os chunks."
             )
             return 0
 
