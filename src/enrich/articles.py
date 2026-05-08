@@ -66,7 +66,9 @@ def extract_articles_batch(driver):
             """
 
             result = session.run(query, offset=offset, batch_size=batch_size)
-            records = list(result)
+            records = []
+            for record in result:
+                records.append(record)
 
             if not records:
                 break
