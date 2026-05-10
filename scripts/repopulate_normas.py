@@ -31,6 +31,7 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
+from src.checkpoint import CheckpointManager
 from src.constants import require_env
 
 # Setup logging
@@ -475,8 +476,11 @@ def _format_exception(exc: Exception) -> str:
 class RepopulatePipeline:
     """Pipeline para repopular ementa e full_text nas Normas."""
 
-    def __init__(self, batch_size: int = 100):
+    def __init__(
+        self, batch_size: int = 100, checkpoint: CheckpointManager | None = None
+    ):
         self.batch_size = batch_size
+        self.checkpoint = checkpoint
         self.os_reader = OpenSearchChunkReader(
             OPENSEARCH_URI, OPENSEARCH_USER, OPENSEARCH_PASSWORD, OPENSEARCH_INDEX
         )
@@ -1038,13 +1042,19 @@ class RepopulatePipeline:
     # Execução Principal
     # ------------------------------------------------------------------
 
-    def run(self, dry_run: bool = False, with_embeddings: bool = True):
+    def run(
+        self,
+        dry_run: bool = False,
+        with_embeddings: bool = True,
+        checkpoint: CheckpointManager | None = None,
+    ) -> dict:
         """
         Executa a repopulação completa.
 
         Args:
             dry_run: Se True, apenas simula, sem escrever no Neo4j
             with_embeddings: Se True, gera embeddings de ementa
+            checkpoint: CheckpointManager opcional para resume incremental
         """
         logger.info("=" * 60)
         logger.info("INICIANDO REPOPULAÇÃO: OpenSearch -> Neo4j (ementa + full_text)")
@@ -1103,6 +1113,17 @@ class RepopulatePipeline:
             "retries_recovered": 0,
         }
 
+        # Resume: calcular quantos docs ja foram processados
+        skip_count = 0
+        effective_checkpoint = checkpoint if checkpoint is not None else self.checkpoint
+        if effective_checkpoint:
+            last_doc = effective_checkpoint.load_last_doc_id()
+            if last_doc:
+                skip_count = effective_checkpoint.count_docs_before(last_doc)
+                logger.info(
+                    f"  ⏭️  Retomando de doc_id: {last_doc} ({skip_count} docs já processados)"
+                )
+
         batch_ementas: list[tuple[str, str]] = []  # (idDocumento, ementa)
         EMBEDDING_BATCH_SIZE = 500
         batch_counter = 0
@@ -1110,6 +1131,13 @@ class RepopulatePipeline:
         try:
             with driver.session() as session:
                 for doc_id, chunks in doc_chunks.items():
+                    # Verificar se este doc_id ja foi processado (resume)
+                    if effective_checkpoint and effective_checkpoint.is_doc_processed(
+                        doc_id
+                    ):
+                        logger.debug(f"  ⏭️  Doc {doc_id} já processado - pulando...")
+                        stats["docs_processed"] += 1
+                        continue
                     try:
                         # Extrai ementa e full_text
                         ementa, full_text = build_document_texts(chunks)
@@ -1141,6 +1169,10 @@ class RepopulatePipeline:
                             stats["neo4j_updated"] += 1
                             stats["docs_succeeded"] += 1
 
+                            # Salvar progresso para resume
+                            if effective_checkpoint:
+                                effective_checkpoint.save_doc_progress(doc_id)
+
                             # Acumula para batch de embeddings (SÓ se Neo4j foi atualizado)
                             if with_embeddings and ementa:
                                 batch_ementas.append((doc_id, ementa))
@@ -1163,6 +1195,8 @@ class RepopulatePipeline:
                             emb_success = self._process_embedding_batch(
                                 session, batch_counter, batch_ementas, stats
                             )
+                            if not emb_success:
+                                stats["embed_errors"] = stats.get("embed_errors", 0) + 1
                             batch_ementas = []
 
                         stats["docs_processed"] += 1
@@ -1404,6 +1438,8 @@ class RepopulatePipeline:
             logger.info(
                 f"  Taxa de sucesso: {success_rate:.2f}% ({total_ok}/{total_docs})"
             )
+        if total_failed > 0:
+            logger.warning(f"  ⚠️  {total_failed} documentos falharam")
         if definitive_doc_failures:
             logger.warning(
                 f"  ⚠️  {len(definitive_doc_failures)} documentos NÃO foram processados "

@@ -53,14 +53,16 @@ import argparse
 import logging
 import os
 import re
-import sys
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from queue import Empty, Queue
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Dict, List, LiteralString, Optional, Tuple, cast
 
+from neo4j import Query
+
+from src.checkpoint import CheckpointManager
 from src.constants import RELATION_WEIGHTS, require_env
 from src.migrate_opensearch.config import (
     BATCH_SIZE as _MODULE_BATCH_SIZE,
@@ -75,9 +77,6 @@ from src.migrate_opensearch.config import (
     EMBEDDING_MODEL as _MODULE_EMBEDDING_MODEL,
 )
 from src.migrate_opensearch.config import (
-    NEO4J_PASSWORD as _MODULE_NEO4J_PASSWORD,
-)
-from src.migrate_opensearch.config import (
     NEO4J_URI as _MODULE_NEO4J_URI,
 )
 from src.migrate_opensearch.config import (
@@ -85,9 +84,6 @@ from src.migrate_opensearch.config import (
 )
 from src.migrate_opensearch.config import (
     OPENSEARCH_INDEX as _MODULE_OPENSEARCH_INDEX,
-)
-from src.migrate_opensearch.config import (
-    OPENSEARCH_PASSWORD as _MODULE_OPENSEARCH_PASSWORD,
 )
 from src.migrate_opensearch.config import (
     OPENSEARCH_URI as _MODULE_OPENSEARCH_URI,
@@ -298,17 +294,19 @@ class Neo4jWriter:
         with self.driver.session() as session:
             # Remove constraint antiga de Artigo (apenas numero)
             try:
-                session.run("DROP CONSTRAINT artigo_numero_unique IF EXISTS")
+                session.run(Query("DROP CONSTRAINT artigo_numero_unique IF EXISTS"))
                 logger.info("  🔄 Constraint antigo artigo_numero_unique removido")
             except Exception:
                 pass
 
             # Cria constraint composto: Artigo único por (numero, norma_id)
             try:
-                session.run("""
+                session.run(
+                    Query("""
                     CREATE CONSTRAINT artigo_numero_norma_unique IF NOT EXISTS
                     FOR (n:Artigo) REQUIRE (n.numero, n.norma_id) IS UNIQUE
                 """)
+                )
                 logger.info("  ✅ Constraint composto: artigo_numero_norma_unique")
             except Exception as e:
                 if "already exists" in str(e).lower():
@@ -321,9 +319,11 @@ class Neo4jWriter:
             # Cria índices de propriedade
             for idx_name, label, prop in indexes:
                 try:
-                    session.run(
-                        f"CREATE INDEX {idx_name} FOR (n:{label}) ON (n.{prop})"
-                    )  # type: ignore
+                    query = cast(
+                        LiteralString,
+                        f"CREATE INDEX {idx_name} FOR (n:{label}) ON (n.{prop})",
+                    )
+                    session.run(Query(query))
                     logger.info(f"  ✅ Índice criado: {idx_name}")
                 except Exception as e:
                     if "already exists" in str(e).lower():
@@ -333,7 +333,9 @@ class Neo4jWriter:
 
             # Cria índice vetorial para chunks
             try:
-                session.run(f"""
+                query_chunk = cast(
+                    LiteralString,
+                    f"""
                     CREATE VECTOR INDEX chunk_embedding_index IF NOT EXISTS
                     FOR (n:Chunk) ON (n.embedding)
                     OPTIONS {{
@@ -342,7 +344,9 @@ class Neo4jWriter:
                             `vector.similarity_function`: 'cosine'
                         }}
                     }}
-                """)  # type: ignore
+                """,
+                )
+                session.run(Query(query_chunk))
                 logger.info("  ✅ Índice vetorial chunk_embedding_index criado")
             except Exception as e:
                 if "already exists" in str(e).lower():
@@ -352,7 +356,9 @@ class Neo4jWriter:
 
             # Cria índice vetorial para temas
             try:
-                session.run(f"""
+                query_tema = cast(
+                    LiteralString,
+                    f"""
                     CREATE VECTOR INDEX tema_embedding_index IF NOT EXISTS
                     FOR (n:Tema) ON (n.embedding)
                     OPTIONS {{
@@ -361,7 +367,9 @@ class Neo4jWriter:
                             `vector.similarity_function`: 'cosine'
                         }}
                     }}
-                """)  # type: ignore
+                """,
+                )
+                session.run(Query(query_tema))
                 logger.info("  ✅ Índice vetorial tema_embedding_index criado")
             except Exception as e:
                 if "already exists" in str(e).lower():
@@ -371,7 +379,9 @@ class Neo4jWriter:
 
             # Cria índice vetorial para ementa_embedding (Norma)
             try:
-                session.run(f"""
+                query_norma_ementa = cast(
+                    LiteralString,
+                    f"""
                     CREATE VECTOR INDEX norma_ementa_embedding_index IF NOT EXISTS
                     FOR (n:Norma) ON (n.ementa_embedding)
                     OPTIONS {{
@@ -380,7 +390,9 @@ class Neo4jWriter:
                             `vector.similarity_function`: 'cosine'
                         }}
                     }}
-                """)  # type: ignore
+                """,
+                )
+                session.run(Query(query_norma_ementa))
                 logger.info("  ✅ Índice vetorial norma_ementa_embedding_index criado")
             except Exception as e:
                 if "already exists" in str(e).lower():
@@ -394,7 +406,9 @@ class Neo4jWriter:
 
             # Cria índice vetorial para Conceito
             try:
-                session.run(f"""
+                query_conceito = cast(
+                    LiteralString,
+                    f"""
                     CREATE VECTOR INDEX conceito_embedding_index IF NOT EXISTS
                     FOR (n:Conceito) ON (n.embedding)
                     OPTIONS {{
@@ -403,7 +417,9 @@ class Neo4jWriter:
                             `vector.similarity_function`: 'cosine'
                         }}
                     }}
-                """)  # type: ignore
+                """,
+                )
+                session.run(Query(query_conceito))
                 logger.info("  ✅ Índice vetorial conceito_embedding_index criado")
             except Exception as e:
                 if "already exists" in str(e).lower():
@@ -427,9 +443,14 @@ class Neo4jWriter:
                 try:
                     props_str = ", ".join(props)
                     session.run(
-                        f"CREATE FULLTEXT INDEX {idx_name} IF NOT EXISTS "
-                        f"FOR (n:{label}) ON EACH [{props_str}]"
-                    )  # type: ignore
+                        Query(
+                            cast(
+                                LiteralString,
+                                f"CREATE FULLTEXT INDEX {idx_name} IF NOT EXISTS "
+                                f"FOR (n:{label}) ON EACH [{props_str}]",
+                            )
+                        )
+                    )
                     logger.info(f"  ✅ Índice full-text criado: {idx_name}")
                 except Exception as e:
                     if "already exists" in str(e).lower():
@@ -487,19 +508,20 @@ class Neo4jWriter:
 
             # Criar nó Norma
             session.run(
-                """
-                MERGE (n:Norma {id_norma: $id_norma})
-                SET n.tipo = $tipo,
-                    n.data = CASE WHEN $data IS NOT NULL THEN "
-                    "datetime($data) ELSE NULL END,
-                    n.orgao = $orgao,
-                    n.ementa = $ementa,
-                    n.full_text = $texto,
-                    n.numero = $numero,
-                    n.ano = $ano,
-                    n.ementa_embedding = $ementa_embedding,
-                    n.created_at = datetime()
-            """,
+                Query(
+                    """
+                    MERGE (n:Norma {id_norma: $id_norma})
+                    SET n.tipo = $tipo,
+                        n.data = coalesce($data, datetime()),
+                        n.orgao = $orgao,
+                        n.ementa = $ementa,
+                        n.full_text = $texto,
+                        n.numero = $numero,
+                        n.ano = $ano,
+                        n.ementa_embedding = $ementa_embedding,
+                        n.created_at = datetime()
+                    """
+                ),
                 {
                     "id_norma": id_norma,
                     "tipo": tipo,
@@ -533,7 +555,7 @@ class Neo4jWriter:
                         }
                     )
                 session.run(
-                    """
+                    Query("""
                     MATCH (n:Norma {id_norma: $norma_id})
                     UNWIND $rows AS row
                     MERGE (a:Artigo {numero: row.numero, norma_id: $norma_id})
@@ -542,7 +564,7 @@ class Neo4jWriter:
                         a.incisos = row.incisos,
                         a.alineas = row.alineas
                     MERGE (n)-[:HAS_ARTIGO]->(a)
-                """,
+                """),
                     {
                         "norma_id": id_norma,
                         "rows": artigo_rows,
@@ -572,7 +594,7 @@ class Neo4jWriter:
                     )
 
                 session.run(
-                    """
+                    Query("""
                     MATCH (n:Norma {id_norma: $norma_id})
                     UNWIND $rows AS row
                     MERGE (c:Chunk {id: row.chunk_id})
@@ -582,7 +604,7 @@ class Neo4jWriter:
                         c.chunk_type = row.chunk_type,
                         c.norma_id = row.norma_id
                     MERGE (c)-[:BELONGS_TO]->(n)
-                """,
+                """),
                     {
                         "norma_id": id_norma,
                         "rows": chunk_rows,
@@ -597,7 +619,7 @@ class Neo4jWriter:
                 # Criar relacionamentos NEXT_CHUNK entre chunks consecutivos
                 if len(chunks) > 1:
                     result = session.run(
-                        """
+                        Query("""
                         MATCH (c:Chunk {norma_id: $norma_id})
                         WITH c ORDER BY c.split
                         WITH collect(c) AS chunks
@@ -605,7 +627,7 @@ class Neo4jWriter:
                         WITH chunks[i] AS a, chunks[i+1] AS b
                         CREATE (a)-[:NEXT_CHUNK {weight: $weight}]->(b)
                         RETURN count(*) AS relationships_created
-                    """,
+                    """),
                         {
                             "norma_id": id_norma,
                             "weight": RELATION_WEIGHTS["NEXT_CHUNK"],
@@ -637,7 +659,7 @@ class Neo4jWriter:
                     )
 
                 session.run(
-                    """
+                    Query("""
                     MATCH (n:Norma {id_norma: $norma_id})
                     UNWIND $rows AS row
                     MERGE (t:Tema {nome: row.nome})
@@ -645,7 +667,7 @@ class Neo4jWriter:
                         t.categoria = row.categoria,
                         t.embedding = row.embedding
                     MERGE (n)-[:REGULAMENTA]->(t)
-                """,
+                """),
                     {
                         "norma_id": id_norma,
                         "rows": tema_rows,
@@ -665,14 +687,14 @@ class Neo4jWriter:
             )
 
             session.run(
-                """
+                Query("""
                 MATCH (n:Norma {id_norma: $norma_id})
                 MERGE (o:Orgao {nome: $orgao})
                 SET o.sigla = $sigla,
                     o.tipo = $tipo,
                     o.nivel = $nivel
                 MERGE (n)-[:APLICA_A]->(o)
-            """,
+            """),
                 {
                     "norma_id": id_norma,
                     "orgao": orgao,
@@ -993,6 +1015,7 @@ class MigrationPipeline:
         neo4j_user: str,
         neo4j_password: str,
         batch_size: int = BATCH_SIZE,
+        checkpoint: CheckpointManager | None = None,
     ):
         self.os_client = OpenSearchClient(os_uri, os_user, os_password, os_index)
         self.neo4j_writer = Neo4jWriter(neo4j_uri, neo4j_user, neo4j_password)
@@ -1000,6 +1023,7 @@ class MigrationPipeline:
         self.stats = MigrationStats()
         self.embedder = None  # Lazy loading
         self.throughput = ThroughputTracker()
+        self.checkpoint = checkpoint
 
         # === Otimização 2: Batch Size Adaptativo ===
         self.adaptive_batch_size = batch_size
@@ -1044,7 +1068,9 @@ class MigrationPipeline:
         neo4j_count = 0
         try:
             with self.neo4j_writer.driver.session() as session:
-                result = session.run("MATCH (n:Norma) RETURN count(n) as total")
+                result = session.run(
+                    cast(Query, "MATCH (n:Norma) RETURN count(n) as total")
+                )
                 record = result.single()
                 neo4j_count = record["total"] if record else 0
         except Exception as e:
@@ -1117,8 +1143,11 @@ class MigrationPipeline:
                 id_norma = source.get("id_norma") or doc.get("_id")
 
                 result = session.run(
-                    "MATCH (n:Norma {id_norma: $id_norma}) "
-                    "RETURN n.ementa AS ementa, n.tipo AS tipo, n.orgao AS orgao",
+                    cast(
+                        Query,
+                        "MATCH (n:Norma {id_norma: $id_norma}) "
+                        "RETURN n.ementa AS ementa, n.tipo AS tipo, n.orgao AS orgao",
+                    ),
                     {"id_norma": id_norma},
                 )
                 record = result.single()
@@ -1208,7 +1237,7 @@ class MigrationPipeline:
             f'"{self.os_client.index}"): {os_count}'
         )
         print(f"   • Normas no Neo4j (label :Norma): {neo4j_count}")
-        print(f"   • Contagens: IGUAIS ✅")
+        print("   • Contagens: IGUAIS ✅")
         print()
         print(f"🔎 Verificacao de Integridade (Amostragem de {sample_total} normas):")
         print(f"   • Normas verificadas: {sample_total}")
@@ -1297,7 +1326,12 @@ class MigrationPipeline:
     # Pipeline Principal com Producer-Consumer
     # ------------------------------------------------------------------
 
-    def run(self, create_indexes: bool = True, use_embeddings: bool = False):
+    def run(
+        self,
+        create_indexes: bool = True,
+        use_embeddings: bool = False,
+        checkpoint: CheckpointManager | None = None,
+    ) -> MigrationStats:
         """
         Executa a migração completa usando pipeline producer-consumer.
 
@@ -1309,6 +1343,7 @@ class MigrationPipeline:
         Args:
             create_indexes: Se True, cria os índices no Neo4j antes da migração
             use_embeddings: Se True, gera embeddings via OllamaEmbedder
+            checkpoint: CheckpointManager opcional para resume incremental
         """
         logger.info("=" * 60)
         logger.info("INICIANDO MIGRAÇÃO: OpenSearch → Neo4j")
@@ -1316,17 +1351,28 @@ class MigrationPipeline:
             f"  Batch size inicial: {self.adaptive_batch_size} | "
             f"Embeddings: {use_embeddings}"
         )
-        logger.info(f"  Pipeline: Producer-Consumer (threading.Queue)")
+
+        logger.info("  Pipeline: Producer-Consumer (threading.Queue)")
         logger.info(f"  Batch Adaptativo: {ADAPTIVE_BATCH_MIN}-{ADAPTIVE_BATCH_MAX}")
         logger.info(f"  Paralelismo Neo4j: até {NEO4J_PARALLEL_MAX_WORKERS} workers")
         logger.info("=" * 60)
+
+        # checkpoint tem prioridade sobre o do __init__
+        effective_checkpoint = checkpoint if checkpoint is not None else self.checkpoint
+
+        # Carregar resume_sort do checkpoint se existir
+        resume_sort = None
+        if effective_checkpoint:
+            resume_sort = effective_checkpoint.load_progress()
+            if resume_sort:
+                logger.info(f"  ⏭️  Retomando de sort: {resume_sort}")
 
         # ----------------------------------------------------------------
         # Verificacao de sincronizacao antes da migracao
         # ----------------------------------------------------------------
         is_synced, sync_details = self.check_sync()
 
-        if is_synced:
+        if is_synced and not resume_sort:
             self._print_sync_info(sync_details)
             return MigrationStats()  # retorna stats vazio, sem migrar
 
@@ -1352,7 +1398,9 @@ class MigrationPipeline:
         def producer_thread():
             """Thread Produtor: faz fetch do OpenSearch e coloca docs na fila."""
             try:
-                for doc in self.os_client.scroll_all(self.initial_batch_size):
+                for doc in self.os_client.scroll_all(
+                    self.initial_batch_size, resume_sort=resume_sort
+                ):
                     doc_queue.put(doc)
                 logger.info("✅ Producer: fetch do OpenSearch concluído")
             except Exception as e:
@@ -1383,7 +1431,11 @@ class MigrationPipeline:
                 continue
 
             # Prepara dados do documento
-            doc_data = {"_id": doc["_id"], "_source": doc.get("_source", {})}
+            doc_data = {
+                "_id": doc["_id"],
+                "_source": doc.get("_source", {}),
+                "sort": doc.get("sort"),
+            }
 
             # Se não tem id_norma, usar _id
             if not doc_data["_source"].get("id_norma"):
@@ -1394,8 +1446,16 @@ class MigrationPipeline:
             # Verifica se o batch atingiu o tamanho adaptativo
             current_batch_size = self._get_adaptive_batch_size()
             if len(batch) >= current_batch_size:
-                self._process_batch_adaptive(batch, use_embeddings)
+                batch_ok = self._process_batch_adaptive(batch, use_embeddings)
                 total_processed += len(batch)
+
+                # Após processamento bem-sucedido, salvar checkpoint de progresso
+                if batch_ok and effective_checkpoint and batch:
+                    last_doc = batch[-1]
+                    last_sort = last_doc.get("sort")
+                    if last_sort:
+                        effective_checkpoint.save_progress(last_sort)
+
                 batch = []
 
                 # Log de progresso
@@ -1408,8 +1468,15 @@ class MigrationPipeline:
 
         # Processar lote final (restante)
         if batch:
-            self._process_batch_adaptive(batch, use_embeddings)
+            batch_ok = self._process_batch_adaptive(batch, use_embeddings)
             total_processed += len(batch)
+
+            # Após processamento bem-sucedido, salvar checkpoint de progresso
+            if batch_ok and effective_checkpoint:
+                last_doc = batch[-1]
+                last_sort = last_doc.get("sort")
+                if last_sort:
+                    effective_checkpoint.save_progress(last_sort)
 
         # Aguarda thread produtora finalizar
         producer.join(timeout=10)
@@ -1438,7 +1505,7 @@ class MigrationPipeline:
     # Processamento de Batch com todas as otimizações
     # ------------------------------------------------------------------
 
-    def _process_batch_adaptive(self, batch: List[Dict], use_embeddings: bool):
+    def _process_batch_adaptive(self, batch: List[Dict], use_embeddings: bool) -> bool:
         """
         Processa um lote de documentos com:
         - Geração de embeddings em batch (Fases 1-3)
@@ -1556,6 +1623,8 @@ class MigrationPipeline:
         # OTIMIZAÇÃO 2: Ajuste adaptativo do batch size
         batch_time = time.time() - batch_start
         self._adjust_batch_size(batch_time, batch_success)
+
+        return batch_success
 
     # ------------------------------------------------------------------
     # OTIMIZAÇÃO 3: Paralelização de Writes Neo4j com ThreadPoolExecutor

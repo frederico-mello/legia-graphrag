@@ -28,6 +28,7 @@ import hashlib
 import json
 import logging
 import os
+import threading
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -63,6 +64,7 @@ class _EmbeddingCache:
         self._access_order: List[str] = []  # Lista ordenada por uso (MRU no final)
         self._hits = 0
         self._misses = 0
+        self._lock = threading.Lock()
 
     def _make_key(self, text: str) -> str:
         """Gera uma chave de cache baseada no hash SHA256 do texto."""
@@ -71,43 +73,47 @@ class _EmbeddingCache:
     def get(self, text: str) -> Optional[List[float]]:
         """Retorna embedding do cache se existir, None caso contrário."""
         key = self._make_key(text)
-        if key in self._cache:
-            # Move para o final (MRU)
-            self._access_order.remove(key)
-            self._access_order.append(key)
-            self._hits += 1
-            return self._cache[key]
-        self._misses += 1
-        return None
+        with self._lock:
+            if key in self._cache:
+                # Move para o final (MRU)
+                self._access_order.remove(key)
+                self._access_order.append(key)
+                self._hits += 1
+                return self._cache[key]
+            self._misses += 1
+            return None
 
     def put(self, text: str, embedding: List[float]) -> None:
         """Armazena um embedding no cache. Evicta o LRU se necessário."""
         key = self._make_key(text)
-        if key in self._cache:
-            self._access_order.remove(key)
-        elif len(self._cache) >= self._max_size:
-            # Evicta o menos recentemente usado (primeiro da lista)
-            oldest_key = self._access_order.pop(0)
-            del self._cache[oldest_key]
-        self._cache[key] = embedding
-        self._access_order.append(key)
+        with self._lock:
+            if key in self._cache:
+                self._access_order.remove(key)
+            elif len(self._cache) >= self._max_size:
+                # Evicta o menos recentemente usado (primeiro da lista)
+                oldest_key = self._access_order.pop(0)
+                del self._cache[oldest_key]
+            self._cache[key] = embedding
+            self._access_order.append(key)
 
     @property
     def stats(self) -> Dict[str, int]:
         """Retorna estatísticas do cache."""
-        return {
-            "size": len(self._cache),
-            "max_size": self._max_size,
-            "hits": self._hits,
-            "misses": self._misses,
-        }
+        with self._lock:
+            return {
+                "size": len(self._cache),
+                "max_size": self._max_size,
+                "hits": self._hits,
+                "misses": self._misses,
+            }
 
     def clear(self) -> None:
         """Limpa o cache."""
-        self._cache.clear()
-        self._access_order.clear()
-        self._hits = 0
-        self._misses = 0
+        with self._lock:
+            self._cache.clear()
+            self._access_order.clear()
+            self._hits = 0
+            self._misses = 0
 
 
 # =============================================================================
@@ -123,7 +129,10 @@ if not _OLLAMA_URL:
 OLLAMA_BASE_URL = _OLLAMA_URL
 OLLAMA_EMBED_MODEL = os.getenv("OLLAMA_EMBED_MODEL", "bge-m3:latest")
 OLLAMA_EMBED_DIMENSIONS = 1024  # bge-m3 produz embeddings de 1024 dimensões
-EMBED_MAX_CHARS = 8000  # Limite seguro de caracteres por chunk
+# Limite de caracteres por chunk. O truncate=True da API ja protege contra
+# overflow de tokens; este limite serve para cache key e reducao de payload.
+# 7000 chars deixa margem para idiomas densos (ex.: CJK com ~1 token/char).
+EMBED_MAX_CHARS = 7000
 
 # =============================================================================
 # Configuração do OpenRouter (fallback)
@@ -305,9 +314,16 @@ class OllamaEmbedder(_EmbedderBase):  # type: ignore[misc]
 
         Returns:
             Lista de floats representando o embedding.
+
+        Raises:
+            RuntimeError: Se o provider falhar ou não conseguir gerar embedding.
         """
         embeddings = self.embed_batch([text])
-        return embeddings[0] if embeddings else []
+        if not embeddings or embeddings[0] is None:
+            raise RuntimeError(
+                f"embed_single falhou para texto: provider={self._locked_provider}"
+            )
+        return embeddings[0]
 
     def embed_batch(self, texts: List[str]) -> List[List[float]]:
         """
@@ -498,9 +514,13 @@ class OllamaEmbedder(_EmbedderBase):  # type: ignore[misc]
             self.model_name,
         )
 
-        with urllib.request.urlopen(req, timeout=EMBED_TIMEOUT) as response:
+        with urllib.request.urlopen(req, timeout=max(EMBED_TIMEOUT, len(texts) * 0.5)) as response:
             data = json.loads(response.read().decode("utf-8"))
             embeddings = data.get("embeddings", [])
+            if len(embeddings) != len(texts):
+                raise RuntimeError(
+                    f"Ollama retornou {len(embeddings)} embeddings para {len(texts)} textos"
+                )
             logger.debug("✅ Ollama: %d embedding(s) gerados", len(embeddings))
             return embeddings
 
@@ -544,11 +564,15 @@ class OllamaEmbedder(_EmbedderBase):  # type: ignore[misc]
             self._openrouter_model,
         )
 
-        with urllib.request.urlopen(req, timeout=EMBED_TIMEOUT) as response:
+        with urllib.request.urlopen(req, timeout=max(EMBED_TIMEOUT, len(texts) * 0.5)) as response:
             data = json.loads(response.read().decode("utf-8"))
             raw_embeddings = data.get("data", [])
             raw_embeddings.sort(key=lambda x: x.get("index", 0))
             embeddings = [item["embedding"] for item in raw_embeddings]
+            if len(embeddings) != len(texts):
+                raise RuntimeError(
+                    f"OpenRouter retornou {len(embeddings)} embeddings para {len(texts)} textos"
+                )
             logger.debug("✅ OpenRouter: %d embedding(s) gerados", len(embeddings))
             return embeddings
 

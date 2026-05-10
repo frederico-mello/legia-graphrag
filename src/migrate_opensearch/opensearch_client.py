@@ -9,6 +9,7 @@ Otimizacoes aplicadas:
 """
 
 import logging
+
 from .config import OPENSEARCH_VERIFY_CERTS
 
 logger = logging.getLogger(__name__)
@@ -17,8 +18,14 @@ logger = logging.getLogger(__name__)
 class OpenSearchClient:
     """Cliente OpenSearch para extracao de dados."""
 
-    def __init__(self, uri: str, user: str, password: str, index: str,
-                 source_fields: list | None = None):
+    def __init__(
+        self,
+        uri: str,
+        user: str,
+        password: str,
+        index: str,
+        source_fields: list | None = None,
+    ):
         """
         Inicializa o cliente OpenSearch.
 
@@ -37,20 +44,27 @@ class OpenSearchClient:
             [uri],
             http_auth=(user, password),
             verify_certs=OPENSEARCH_VERIFY_CERTS,
-            timeout=60
+            timeout=60,
         )
         # _source filtering: reduz payload em ~70-90% excluindo full_text
         self.source_fields = source_fields or [
-            'id_norma', 'tipo', 'data', 'orgao', 'ementa',
-            'text', 'numero', 'ano', 'ementa_embedding',
-            'vector'  # embedding do texto (se existir)
+            "id_norma",
+            "tipo",
+            "data",
+            "orgao",
+            "ementa",
+            "text",
+            "numero",
+            "ano",
+            "ementa_embedding",
+            "vector",  # embedding do texto (se existir)
         ]
-        logger.info(f'Conectado ao OpenSearch: {uri}/{index}')
+        logger.info(f"Conectado ao OpenSearch: {uri}/{index}")
 
     def get_total_docs(self) -> int:
         """Retorna o total de documentos no indice."""
         result = self.client.count(index=self.index)
-        return result['count']
+        return result["count"]
 
     def get_random_docs(self, size: int = 10) -> list:
         """
@@ -67,19 +81,21 @@ class OpenSearchClient:
             Lista de hits do OpenSearch (dict com _id, _source, _score)
         """
         query = {
-            'query': {
-                'function_score': {
-                    'query': {'match_all': {}},
-                    'random_score': {}
-                }
+            "query": {
+                "function_score": {"query": {"match_all": {}}, "random_score": {}}
             },
-            'size': size,
-            '_source': self.source_fields
+            "size": size,
+            "_source": self.source_fields,
         }
         result = self.client.search(index=self.index, body=query)
-        return result['hits']['hits']
+        return result["hits"]["hits"]
 
-    def scroll_all(self, batch_size: int = 100, scroll_timeout: str = '2m'):
+    def scroll_all(
+        self,
+        batch_size: int = 100,
+        scroll_timeout: str = "2m",
+        resume_sort: list | None = None,
+    ):
         """
         Itera sobre todos os documentos usando Point-In-Time (PIT) API ou search_after.
 
@@ -99,27 +115,26 @@ class OpenSearchClient:
         # Tenta usar Point-In-Time (PIT) API - forma moderna do OpenSearch
         try:
             pit = self.client.create_pit(
-                index=self.index,
-                params={'keep_alive': scroll_timeout}
+                index=self.index, params={"keep_alive": scroll_timeout}
             )
-            pit_id = pit['pit_id']
+            pit_id = pit["pit_id"]
 
-            search_after = None
+            search_after = resume_sort if resume_sort else None
 
             while True:
                 query = {
-                    'query': {'match_all': {}},
-                    'size': batch_size,
-                    'pit': {'id': pit_id, 'keep_alive': scroll_timeout},
-                    'sort': [{'_doc': 'asc'}],
-                    '_source': self.source_fields
+                    "query": {"match_all": {}},
+                    "size": batch_size,
+                    "pit": {"id": pit_id, "keep_alive": scroll_timeout},
+                    "sort": [{"_doc": "asc"}],
+                    "_source": self.source_fields,
                 }
 
                 if search_after:
-                    query['search_after'] = search_after
+                    query["search_after"] = search_after
 
                 result = self.client.search(body=query)
-                hits = result['hits']['hits']
+                hits = result["hits"]["hits"]
 
                 if not hits:
                     break
@@ -127,7 +142,7 @@ class OpenSearchClient:
                 for hit in hits:
                     total_fetched += 1
                     yield hit
-                    search_after = hit.get('sort')
+                    search_after = hit.get("sort")
 
                 # OTIMIZACAO: PIT mantido vivo via keep_alive em cada search request.
                 # NAO recriamos o PIT — o keep_alive no pit object de cada query
@@ -135,66 +150,78 @@ class OpenSearchClient:
 
             # Fechar PIT
             try:
-                self.client.delete_pit(body={'pit_id': pit_id})
+                self.client.delete_pit(body={"pit_id": pit_id})
             except Exception:
                 pass
 
-            logger.info(f'Scroll concluido - total de {total_fetched} documentos processados')
+            logger.info(
+                f"Scroll concluido - total de {total_fetched} documentos processados"
+            )
             return
 
         except Exception as e:
-            logger.warning(f'PIT API nao disponivel: {e}. Tentando search_after...')
+            logger.warning(f"PIT API nao disponivel: {e}. Tentando search_after...")
 
         # Fallback: search_after com sort
+        sort_values = resume_sort if resume_sort else None
+
         query = {
-            'query': {'match_all': {}},
-            'size': batch_size,
-            'sort': [{'_doc': 'asc'}],
-            '_source': self.source_fields
+            "query": {"match_all": {}},
+            "size": batch_size,
+            "sort": [{"_doc": "asc"}],
+            "_source": self.source_fields,
         }
+        if sort_values:
+            query["search_after"] = sort_values
 
         result = self.client.search(index=self.index, body=query)
-        hits = result['hits']['hits']
+        hits = result["hits"]["hits"]
 
         if not hits:
-            logger.info('Nenhum documento encontrado')
+            logger.info("Nenhum documento encontrado")
             return
 
         # Verifica se _scroll_id existe
-        if '_scroll_id' in result:
-            scroll_id = result['_scroll_id']
+        if "_scroll_id" in result:
+            # Nota: scroll API nao suporta resume_sort nativamente.
+            # Se resume_sort foi fornecido e caimos aqui, o resume pode
+            # refazer trabalho (mas MERGE garante idempotencia).
+            scroll_id = result["_scroll_id"]
             while hits:
                 for hit in hits:
                     total_fetched += 1
                     yield hit
 
-                result = self.client.scroll(body={'scroll_id': scroll_id, 'scroll': scroll_timeout})
-                if '_scroll_id' not in result:
+                result = self.client.scroll(
+                    body={"scroll_id": scroll_id, "scroll": scroll_timeout}
+                )
+                if "_scroll_id" not in result:
                     break
-                scroll_id = result['_scroll_id']
-                hits = result['hits']['hits']
+                scroll_id = result["_scroll_id"]
+                hits = result["hits"]["hits"]
 
             try:
                 self.client.clear_scroll(scroll_id=scroll_id)
             except Exception:
                 pass
         else:
-            # search_after sem scroll_id
-            sort_values = None
+            # search_after sem scroll_id (suporta resume)
             while hits:
                 for hit in hits:
                     total_fetched += 1
                     yield hit
-                    sort_values = hit.get('sort')
+                    sort_values = hit.get("sort")
 
                 query = {
-                    'query': {'match_all': {}},
-                    'size': batch_size,
-                    'search_after': sort_values,
-                    'sort': [{'_doc': 'asc'}],
-                    '_source': self.source_fields
+                    "query": {"match_all": {}},
+                    "size": batch_size,
+                    "search_after": sort_values,
+                    "sort": [{"_doc": "asc"}],
+                    "_source": self.source_fields,
                 }
                 result = self.client.search(index=self.index, body=query)
-                hits = result['hits']['hits']
+                hits = result["hits"]["hits"]
 
-        logger.info(f'Scroll concluido - total de {total_fetched} documentos processados')
+        logger.info(
+            f"Scroll concluido - total de {total_fetched} documentos processados"
+        )

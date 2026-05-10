@@ -274,6 +274,7 @@ def cmd_migrate(args):
             stats = pipeline.run(
                 create_indexes=not args.skip_indexes,
                 use_embeddings=args.with_embeddings,
+                checkpoint=checkpoint,
             )
 
             pipeline.neo4j_writer.close()
@@ -391,6 +392,7 @@ def cmd_repopulate(args):
         pipeline.run(
             dry_run=args.dry_run,
             with_embeddings=not args.no_embeddings,
+            checkpoint=checkpoint,
         )
 
         # Marcar etapas como concluídas

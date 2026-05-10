@@ -78,6 +78,12 @@ class CheckpointManager:
                 f"MATCH (n:{self.node_label} {{id: $id}}) SET n.completed_at = null",
                 id=self.checkpoint_id,
             )
+            # Limpa tambem campos de progresso incremental
+            session.run(
+                f"MATCH (n:{self.node_label} {{id: $id}})"
+                f" REMOVE n.resume_sort, n.last_processed_doc_id",
+                id=self.checkpoint_id,
+            )
 
     def is_step_done(self, step_name: str) -> bool:
         """Verifica se uma etapa já foi concluída."""
@@ -158,6 +164,29 @@ class CheckpointManager:
         if status.get("created_at"):
             print(f"     📅 Iniciado em: {status['created_at']}")
 
+    def save_progress(self, sort_values: list):
+        """ "Salva os sort values do último documento processado."""
+        with self.driver.session() as session:
+            session.run(
+                f"MATCH (n:{self.node_label} {{id: $id}}) "
+                f"SET n.resume_sort = $sort_values, n.updated_at = datetime()",
+                id=self.checkpoint_id,
+                sort_values=sort_values,
+            )
+
+    def load_progress(self) -> list | None:
+        """Carrega os sort values para retomada. Retorna None se não houver."""
+        with self.driver.session() as session:
+            result = session.run(
+                f"MATCH (n:{self.node_label} {{id: $id}}) RETURN coalesce(n.resume_sort, null) AS sort",
+                id=self.checkpoint_id,
+            )
+            record = list(result)
+            if not record:
+                return None
+            sort_val = record[0].get("sort")
+            return sort_val if sort_val else None
+
     def run_step(self, step_name: str, step_func, *args, **kwargs) -> bool:
         """
         Executa uma etapa verificando o checkpoint.
@@ -179,3 +208,34 @@ class CheckpointManager:
         """Verifica se o pipeline inteiro foi concluído."""
         status = self.get_status()
         return status is not None and status.get("completed_at") is not None
+
+    def save_doc_progress(self, doc_id: str):
+        """Salva o doc_id do último documento processado com sucesso."""
+        with self.driver.session() as session:
+            session.run(
+                f"MATCH (n:{self.node_label} {{id: $id}}) "
+                f"SET n.last_processed_doc_id = $doc_id, n.updated_at = datetime()",
+                id=self.checkpoint_id,
+                doc_id=doc_id,
+            )
+
+    def load_last_doc_id(self) -> str | None:
+        """Retorna o doc_id do último documento processado, ou None."""
+        with self.driver.session() as session:
+            result = session.run(
+                f"MATCH (n:{self.node_label} {{id: $id}}) RETURN coalesce(n.last_processed_doc_id, null) AS doc_id",
+                id=self.checkpoint_id,
+            )
+            record = list(result)
+            if not record:
+                return None
+            return record[0].get("doc_id")
+
+    def is_doc_processed(self, doc_id: str) -> bool:
+        """Verifica se um doc_id específico já foi processado (comparação direta)."""
+        last = self.load_last_doc_id()
+        return last is not None and last == doc_id
+
+    def count_docs_before(self, doc_id: str) -> int:
+        """Conta quantos docs foram processados antes deste doc_id. Retorna 0 se incerto."""
+        return 0

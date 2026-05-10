@@ -86,7 +86,7 @@ class OllamaEmbedderWrapper:
             embeddings = self.embedder.embed_batch(valid_texts)
         except Exception as e:
             logger.error(f"Erro ao gerar embeddings: {e}")
-            return [None] * len(texts)
+            raise
 
         result: list[list[float] | None] = [None] * len(texts)
         for idx, emb in zip(valid_indices, embeddings, strict=True):
