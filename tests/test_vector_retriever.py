@@ -1,13 +1,12 @@
 """Teste correto do VectorRetriever com neo4j-graphrag"""
 
-import os
-import asyncio
-from typing import Any
 from dotenv import load_dotenv
-load_dotenv()
-from legia_graphrag import setup_neo4j_connection, OPENROUTER_API_KEY, OPENROUTER_API_URL
-from neo4j_graphrag.retrievers import VectorRetriever
 from neo4j_graphrag.embeddings import OpenAIEmbeddings
+from neo4j_graphrag.retrievers import VectorRetriever
+
+from legia_graphrag import OPENROUTER_API_KEY, OPENROUTER_API_URL, get_neo4j_driver
+
+load_dotenv()
 
 if not OPENROUTER_API_KEY:
     raise RuntimeError(
@@ -16,38 +15,37 @@ if not OPENROUTER_API_KEY:
     )
 
 embedder = OpenAIEmbeddings(
-    model='openai/text-embedding-3-small',
+    model="openai/text-embedding-3-small",
     api_key=OPENROUTER_API_KEY,
-    base_url=OPENROUTER_API_URL
+    base_url=OPENROUTER_API_URL,
 )
 
-# Conecta ao Neo4J
-driver = setup_neo4j_connection()
+# Conecta ao Neo4J (usa singleton com pool gerenciado pela aplicação)
+driver = get_neo4j_driver()
 
 # Inicializa o retriever com o índice correto
-retriever = VectorRetriever(driver, 'legia', embedder)
+retriever = VectorRetriever(driver, "legia", embedder)
 
 # Teste: busca vetorial usando query_text (síncrono, não async)
 print("\n=== Teste VectorRetriever.search ===")
-result = retriever.search(query_text='O que é legia', top_k=5)
+result = retriever.search(query_text="O que é legia", top_k=5)
 
-print(f'Type result: {type(result)}')
-print(f'Result: {result}')
+print(f"Type result: {type(result)}")
+print(f"Result: {result}")
 print()
 
 for i, r in enumerate(result):
-    print(f'Result {i}:')
+    print(f"Result {i}:")
     # Use getattr to avoid Pylance type inference issues with tuple[str, Any]
-    node = getattr(r, 'node', None)
-    print(f'  Node: {node}')
-    distance = getattr(r, 'distance', None)
+    node = getattr(r, "node", None)
+    print(f"  Node: {node}")
+    distance = getattr(r, "distance", None)
     if distance is not None:
-        print(f'  Distance: {distance}')
-    score = getattr(r, 'score', None)
+        print(f"  Distance: {distance}")
+    score = getattr(r, "score", None)
     if score is not None:
-        print(f'  Score: {score}')
+        print(f"  Score: {score}")
     print()
 
-# Fecha a conexão
-driver.close()
+# Driver é singleton gerenciado pela aplicação — não fechar manualmente
 print("✅ Teste concluído com sucesso!")

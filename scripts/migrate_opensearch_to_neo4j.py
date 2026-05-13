@@ -58,7 +58,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from queue import Empty, Queue
-from typing import Dict, List, LiteralString, Optional, Tuple, cast
+from typing import LiteralString, cast
 
 from neo4j import Query
 
@@ -232,7 +232,20 @@ class Neo4jWriter:
     """Writer para inserção de dados no Neo4j"""
 
     # OTIMIZAÇÃO: Regex compilada a nível de classe para matching de temas
-    _THEME_REGEX_MAP: dict[str, re.Pattern] = {}
+    _THEME_REGEX_MAP: dict[str, re.Pattern] | None = None
+
+    # OTIMIZAÇÃO: Regex compilada a nível de classe para extração de artigos
+    _ARTIGO_REGEX: re.Pattern = re.compile(
+        r"Art(?:\.?|igo)\s+(\d+|[IVXLC]+)[º]?(?:\.\s+|-?\s*)(.*)",
+        re.IGNORECASE,
+    )
+    _PARAGRAFO_REGEX: re.Pattern = re.compile(r"§\s*(\d+|[IVXLC]+)[º]?")
+    _INCISO_REGEX: re.Pattern = re.compile(
+        r"^(I{1,3}|IV|V|VI|[1-9])[º]?\s+[\-" + "\u2013" + r"]\s+(.+)"
+    )
+    _ALINEA_REGEX: re.Pattern = re.compile(r"^[a-z][\.\)]\s+(.+)")
+    _ANO_REGEX: re.Pattern = re.compile(r"/(\d{4})$")
+    _NUMERO_REGEX: re.Pattern = re.compile(r"^([\d]+)/")
 
     def __init__(self, uri: str, user: str, password: str):
         from urllib.parse import urlparse
@@ -462,13 +475,19 @@ class Neo4jWriter:
 
     def write_norma(
         self,
-        norma_data: Dict,
+        norma_data: dict,
         stats: MigrationStats,
         session=None,
-        stats_lock: Optional[threading.Lock] = None,
+        stats_lock: threading.Lock | None = None,
     ):
         """
         Escreve uma norma e seus componentes derivados no grafo.
+
+        OTIMIZAÇÃO: Usa uma única query Cypher com CALL {} subqueries
+        para reduzir round-trips ao Neo4j (6→1).
+
+        OTIMIZAÇÃO: Usa temas_data pré-computado de _prepare_and_write_norma
+        em vez de re-extrair temas com _extract_temas.
 
         Args:
             norma_data: Dados da norma (id_norma, tipo, data, orgao,
@@ -492,58 +511,28 @@ class Neo4jWriter:
             ementa = norma_data.get("ementa", "")
             texto = norma_data.get("text", "")
 
-            # Extrair ano do ID ou da data
+            # Extrair ano do ID ou da data (usa regex compilada)
             ano = norma_data.get("ano")
             if not ano and id_norma:
-                match = re.search(r"/(\d{4})$", id_norma)
+                match = self._ANO_REGEX.search(id_norma)
                 if match:
                     ano = int(match.group(1))
 
-            # Extrair número
+            # Extrair número (usa regex compilada)
             numero = norma_data.get("numero")
             if not numero and id_norma:
-                match = re.search(r"^([\d]+)/", id_norma)
+                match = self._NUMERO_REGEX.search(id_norma)
                 if match:
                     numero = match.group(1)
 
-            # Criar nó Norma
-            session.run(
-                Query(
-                    """
-                    MERGE (n:Norma {id_norma: $id_norma})
-                    SET n.tipo = $tipo,
-                        n.data = coalesce($data, datetime()),
-                        n.orgao = $orgao,
-                        n.ementa = $ementa,
-                        n.full_text = $texto,
-                        n.numero = $numero,
-                        n.ano = $ano,
-                        n.ementa_embedding = $ementa_embedding,
-                        n.created_at = datetime()
-                    """
-                ),
-                {
-                    "id_norma": id_norma,
-                    "tipo": tipo,
-                    "data": data,
-                    "orgao": orgao,
-                    "ementa": ementa,
-                    "texto": texto,
-                    "numero": numero,
-                    "ano": ano,
-                    "ementa_embedding": norma_data.get("ementa_embedding"),
-                },
-            )
-            if stats_lock:
-                with stats_lock:
-                    stats.normas_created += 1
-            else:
-                stats.normas_created += 1
-
-            # Criar Artigos via UNWIND (batch)
+            # Extrair artigos e chunks uma única vez
             artigos = self._extract_artigos(texto)
+            chunks = self._split_into_chunks(texto, CHUNK_SIZE)
+            chunk_embedding = norma_data.get("vector")
+
+            # Construir artigo_rows
+            artigo_rows = []
             if artigos:
-                artigo_rows = []
                 for art_num, art_data in artigos.items():
                     artigo_rows.append(
                         {
@@ -554,49 +543,82 @@ class Neo4jWriter:
                             "alineas": art_data.get("alineas"),
                         }
                     )
-                session.run(
-                    Query("""
-                    MATCH (n:Norma {id_norma: $norma_id})
-                    UNWIND $rows AS row
-                    MERGE (a:Artigo {numero: row.numero, norma_id: $norma_id})
-                    SET a.texto = row.texto,
-                        a.titulo = row.titulo,
-                        a.incisos = row.incisos,
-                        a.alineas = row.alineas
-                    MERGE (n)-[:HAS_ARTIGO]->(a)
-                """),
-                    {
-                        "norma_id": id_norma,
-                        "rows": artigo_rows,
-                    },
-                )
-                if stats_lock:
-                    with stats_lock:
-                        stats.artigos_created += len(artigos)
-                else:
-                    stats.artigos_created += len(artigos)
 
-            # Criar chunks via UNWIND (batch insert otimizado)
-            chunks = self._split_into_chunks(texto, CHUNK_SIZE)
+            # Construir chunk_rows
+            chunk_rows = []
             if chunks:
-                embedding = norma_data.get("vector")
-                chunk_rows = []
                 for i, chunk_text in enumerate(chunks):
                     chunk_rows.append(
                         {
                             "chunk_id": f"{id_norma}-chunk-{i:04d}",
                             "content": chunk_text,
-                            "embedding": embedding if embedding else None,
+                            "embedding": chunk_embedding if chunk_embedding else None,
                             "split": i,
                             "chunk_type": "paragraph",
                             "norma_id": id_norma,
                         }
                     )
 
-                session.run(
-                    Query("""
-                    MATCH (n:Norma {id_norma: $norma_id})
-                    UNWIND $rows AS row
+            # OTIMIZAÇÃO: Usa temas_data pré-computado (evita re-extração)
+            temas_data = norma_data.get("temas_data", {})
+            tema_rows = []
+            if temas_data:
+                for tema_nome, tema_info in temas_data.items():
+                    tema_rows.append(
+                        {
+                            "nome": tema_nome,
+                            "descricao": tema_info.get(
+                                "descricao", f"Normas relacionadas a {tema_nome}"
+                            ),
+                            "categoria": tema_info.get("categoria", "administrativo"),
+                            "embedding": tema_info.get("embedding"),
+                        }
+                    )
+
+            # Sigla do órgão
+            sigla = (
+                "".join([w[0] for w in orgao.split() if w and w[0].isupper()])
+                if orgao
+                else None
+            )
+
+            weight_next_chunk = RELATION_WEIGHTS["NEXT_CHUNK"]
+
+            # =============================================================
+            # OTIMIZAÇÃO: Query Cypher ÚNICA com CALL {} subqueries
+            # Reduz 6 round-trips para 1 por documento (~5x mais rápido)
+            # =============================================================
+            result = session.run(
+                Query("""
+                // 1. Criar/atualizar Norma
+                MERGE (n:Norma {id_norma: $id_norma})
+                SET n.tipo = $tipo,
+                    n.data = coalesce($data, datetime()),
+                    n.orgao = $orgao,
+                    n.ementa = $ementa,
+                    n.full_text = $texto,
+                    n.numero = $numero,
+                    n.ano = $ano,
+                    n.ementa_embedding = $ementa_embedding,
+                    n.created_at = datetime()
+                WITH n
+                // 2. Criar Artigos
+                CALL {
+                    WITH n
+                    UNWIND $artigo_rows AS row
+                    MERGE (a:Artigo {numero: row.numero, norma_id: $norma_id})
+                    SET a.texto = row.texto,
+                        a.titulo = row.titulo,
+                        a.incisos = row.incisos,
+                        a.alineas = row.alineas
+                    MERGE (n)-[:HAS_ARTIGO]->(a)
+                    RETURN count(a) AS artigos_count
+                }
+                WITH n, artigos_count
+                // 3. Criar Chunks
+                CALL {
+                    WITH n
+                    UNWIND $chunk_rows AS row
                     MERGE (c:Chunk {id: row.chunk_id})
                     SET c.content = row.content,
                         c.embedding = row.embedding,
@@ -604,112 +626,106 @@ class Neo4jWriter:
                         c.chunk_type = row.chunk_type,
                         c.norma_id = row.norma_id
                     MERGE (c)-[:BELONGS_TO]->(n)
-                """),
-                    {
-                        "norma_id": id_norma,
-                        "rows": chunk_rows,
-                    },
-                )
-                if stats_lock:
-                    with stats_lock:
-                        stats.chunks_created += len(chunks)
-                else:
-                    stats.chunks_created += len(chunks)
-
-                # Criar relacionamentos NEXT_CHUNK entre chunks consecutivos
-                if len(chunks) > 1:
-                    result = session.run(
-                        Query("""
-                        MATCH (c:Chunk {norma_id: $norma_id})
-                        WITH c ORDER BY c.split
-                        WITH collect(c) AS chunks
-                        UNWIND range(0, size(chunks)-2) AS i
-                        WITH chunks[i] AS a, chunks[i+1] AS b
-                        CREATE (a)-[:NEXT_CHUNK {weight: $weight}]->(b)
-                        RETURN count(*) AS relationships_created
-                    """),
-                        {
-                            "norma_id": id_norma,
-                            "weight": RELATION_WEIGHTS["NEXT_CHUNK"],
-                        },
-                    )
-                    record = result.single()
-                    next_chunk_count = record["relationships_created"] if record else 0
-                    if stats_lock:
-                        with stats_lock:
-                            stats.relationships_created += next_chunk_count
-                    else:
-                        stats.relationships_created += next_chunk_count
-
-            # Criar Temas via UNWIND (batch)
-            temas = self._extract_temas(ementa + " " + texto)
-            if temas:
-                tema_rows = []
-                for tema in temas:
-                    tema_data = norma_data.get("temas_data", {}).get(tema, {})
-                    tema_rows.append(
-                        {
-                            "nome": tema,
-                            "descricao": tema_data.get(
-                                "descricao", f"Normas relacionadas a {tema}"
-                            ),
-                            "categoria": tema_data.get("categoria", "administrativo"),
-                            "embedding": tema_data.get("embedding"),
-                        }
-                    )
-
-                session.run(
-                    Query("""
-                    MATCH (n:Norma {id_norma: $norma_id})
-                    UNWIND $rows AS row
+                    RETURN count(c) AS chunks_count
+                }
+                WITH n, artigos_count, chunks_count
+                // 4. Criar NEXT_CHUNK (se chunks > 1)
+                CALL {
+                    WITH n, $norma_id AS norma_id
+                    MATCH (c:Chunk {norma_id: norma_id})
+                    WITH c ORDER BY c.split
+                    WITH collect(c) AS chunk_list
+                    UNWIND range(0, size(chunk_list)-2) AS i
+                    WITH chunk_list[i] AS a, chunk_list[i+1] AS b
+                    CREATE (a)-[:NEXT_CHUNK {weight: $weight}]->(b)
+                    RETURN count(*) AS next_chunk_count
+                }
+                WITH n, artigos_count, chunks_count, next_chunk_count
+                // 5. Criar Temas
+                CALL {
+                    WITH n
+                    UNWIND $tema_rows AS row
                     MERGE (t:Tema {nome: row.nome})
                     SET t.descricao = row.descricao,
                         t.categoria = row.categoria,
                         t.embedding = row.embedding
                     MERGE (n)-[:REGULAMENTA]->(t)
-                """),
-                    {
-                        "norma_id": id_norma,
-                        "rows": tema_rows,
-                    },
-                )
-                if stats_lock:
-                    with stats_lock:
-                        stats.temas_created += len(temas)
-                else:
-                    stats.temas_created += len(temas)
-
-            # Criar relacionamento APLICA_A com Órgão
-            sigla = (
-                "".join([w[0] for w in orgao.split() if w and w[0].isupper()])
-                if orgao
-                else None
-            )
-
-            session.run(
-                Query("""
-                MATCH (n:Norma {id_norma: $norma_id})
-                MERGE (o:Orgao {nome: $orgao})
-                SET o.sigla = $sigla,
-                    o.tipo = $tipo,
-                    o.nivel = $nivel
-                MERGE (n)-[:APLICA_A]->(o)
+                    RETURN count(t) AS temas_count
+                }
+                WITH n, artigos_count, chunks_count, next_chunk_count, temas_count
+                // 6. Criar Órgão
+                CALL {
+                    WITH n
+                    MERGE (o:Orgao {nome: $orgao})
+                    SET o.sigla = $sigla,
+                        o.tipo = $orgao_tipo,
+                        o.nivel = $nivel
+                    MERGE (n)-[:APLICA_A]->(o)
+                    RETURN count(o) AS orgao_count
+                }
+                RETURN artigos_count, chunks_count, next_chunk_count,
+                       temas_count, orgao_count
             """),
                 {
+                    "id_norma": id_norma,
                     "norma_id": id_norma,
+                    "tipo": tipo,
+                    "data": data,
                     "orgao": orgao,
+                    "ementa": ementa,
+                    "texto": texto,
+                    "numero": numero,
+                    "ano": ano,
+                    "ementa_embedding": norma_data.get("ementa_embedding"),
+                    "artigo_rows": artigo_rows,
+                    "chunk_rows": chunk_rows,
+                    "tema_rows": tema_rows,
                     "sigla": sigla,
-                    "tipo": None,
+                    "orgao_tipo": None,
                     "nivel": None,
+                    "weight": weight_next_chunk,
                 },
             )
+
+            # Coletar estatísticas do resultado
+            record = result.single()
+            if record:
+                artigos_count = record["artigos_count"] or 0
+                chunks_count = record["chunks_count"] or 0
+                next_chunk_count = record["next_chunk_count"] or 0
+                temas_count = record["temas_count"] or 0
+                orgao_count = record["orgao_count"] or 0
+            else:
+                artigos_count = len(artigos) if artigos else 0
+                chunks_count = len(chunks) if chunks else 0
+                next_chunk_count = 0
+                temas_count = len(temas_data) if temas_data else 0
+                orgao_count = 1
+
+            # Atualizar estatísticas (thread-safe)
+            # NOTA: Na versão anterior, apenas NEXT_CHUNK e APLICA_A eram
+            # contabilizados em relationships_created. Agora contabilizamos
+            # todos os relacionamentos criados (HAS_ARTIGO, BELONGS_TO,
+            # NEXT_CHUNK, REGULAMENTA, APLICA_A).
+            def _inc_stats():
+                stats.normas_created += 1
+                stats.artigos_created += artigos_count
+                stats.chunks_created += chunks_count
+                stats.temas_created += temas_count
+                stats.orgaos_created += orgao_count
+                stats.relationships_created += (
+                    next_chunk_count  # NEXT_CHUNK
+                    + artigos_count  # HAS_ARTIGO
+                    + chunks_count  # BELONGS_TO
+                    + temas_count  # REGULAMENTA
+                    + orgao_count  # APLICA_A
+                )
+
             if stats_lock:
                 with stats_lock:
-                    stats.orgaos_created += 1
-                    stats.relationships_created += 1
+                    _inc_stats()
             else:
-                stats.orgaos_created += 1
-                stats.relationships_created += 1
+                _inc_stats()
 
         except Exception as e:
             logger.error(
@@ -724,10 +740,13 @@ class Neo4jWriter:
             if close_session:
                 session.close()
 
-    @staticmethod
-    def _extract_artigos(texto: str) -> Dict[str, Dict]:
+    @classmethod
+    def _extract_artigos(cls, texto: str) -> dict[str, dict]:
         """
         Extrai artigos do texto da norma.
+
+        OTIMIZAÇÃO: Usa regex compiladas a nível de classe em vez de
+        re.compilar a cada chamada.
 
         Args:
             texto: Texto completo da norma
@@ -748,12 +767,8 @@ class Neo4jWriter:
             if not line:
                 continue
 
-            art_match = re.match(
-                r"Art(?:\\.?|igo)\s+(\d+|[IVXLC]+)[º]?(?:\.\s+|-?\s*)(.*)",
-                line,
-                re.IGNORECASE,
-            )
-            par_match = re.match(r"§\s*(\d+|[IVXLC]+)[º]?", line)
+            art_match = cls._ARTIGO_REGEX.match(line)
+            par_match = cls._PARAGRAFO_REGEX.match(line)
 
             if art_match or par_match:
                 if current_article is not None:
@@ -784,10 +799,8 @@ class Neo4jWriter:
                     else:
                         current_text.append(full_content)
             elif current_article is not None:
-                inciso_match = re.match(
-                    r"^(I{1,3}|IV|V|VI|[1-9])[º]?\s+[–\-–]\s+(.+)", line
-                )
-                alinea_match = re.match(r"^[a-z][\.\)]\s+(.+)", line)
+                inciso_match = cls._INCISO_REGEX.match(line)
+                alinea_match = cls._ALINEA_REGEX.match(line)
 
                 if inciso_match:
                     current_incisos.append(inciso_match.group(2))
@@ -807,7 +820,7 @@ class Neo4jWriter:
         return artigos
 
     @staticmethod
-    def _split_into_chunks(texto: str, chunk_size: int = 500) -> List[str]:
+    def _split_into_chunks(texto: str, chunk_size: int = 500) -> list[str]:
         """
         Divide texto em chunks de tamanho fixo.
 
@@ -854,7 +867,8 @@ class Neo4jWriter:
     @classmethod
     def _get_theme_regex_map(cls) -> dict[str, re.Pattern]:
         """Compila (lazy) os padrões regex de temas uma única vez."""
-        if not cls._THEME_REGEX_MAP:
+        if cls._THEME_REGEX_MAP is None:
+            cls._THEME_REGEX_MAP = {}
             theme_mappings = {
                 "pós-graduação": [
                     "pós-graduação",
@@ -894,7 +908,7 @@ class Neo4jWriter:
         return cls._THEME_REGEX_MAP
 
     @classmethod
-    def _extract_temas(cls, texto: str) -> List[str]:
+    def _extract_temas(cls, texto: str) -> list[str]:
         """
         Extrai temas do texto usando palavras-chave comuns.
         Usa regex compilada com alternação em vez de substring matching O(n×m).
@@ -934,7 +948,7 @@ class Embedder:
             logger.error(f"Erro ao carregar OllamaEmbedder: {e}")
             self.model = None
 
-    def encode(self, texts: List[str], batch_size: int = 32) -> List[List[float]]:
+    def encode(self, texts: list[str], batch_size: int = 32) -> list[list[float]]:
         """
         Gera embeddings para uma lista de textos.
         Usa OllamaEmbedder.embed_batch que tem cache LRU + paralelismo.
@@ -957,7 +971,7 @@ class Embedder:
             logger.error(f"Erro ao gerar embeddings: {e}")
             return [[0.0] * self.dimension for _ in texts]
 
-    def encode_single(self, text: str) -> List[float]:
+    def encode_single(self, text: str) -> list[float]:
         """Gera embedding para um único texto"""
         return self.encode([text])[0]
 
@@ -1027,14 +1041,14 @@ class MigrationPipeline:
 
         # === Otimização 2: Batch Size Adaptativo ===
         self.adaptive_batch_size = batch_size
-        self._batch_timings: List[Tuple[float, bool]] = []  # (tempo_s, sucesso)
+        self._batch_timings: list[tuple[float, bool]] = []  # (tempo_s, sucesso)
         self._adaptive_lock = threading.Lock()
 
     # ------------------------------------------------------------------
     # Verificacao de Sincronizacao OpenSearch <-> Neo4j
     # ------------------------------------------------------------------
 
-    def check_sync(self) -> Tuple[bool, dict]:
+    def check_sync(self) -> tuple[bool, dict]:
         """
         Verifica a sincronizacao entre os dados do OpenSearch e Neo4j.
 
@@ -1393,7 +1407,7 @@ class MigrationPipeline:
         # =====================================================================
         doc_queue: Queue = Queue(maxsize=QUEUE_MAX_SIZE)
         producer_done = threading.Event()
-        producer_error: List[Exception] = []
+        producer_error: list[Exception] = []
 
         def producer_thread():
             """Thread Produtor: faz fetch do OpenSearch e coloca docs na fila."""
@@ -1419,7 +1433,7 @@ class MigrationPipeline:
         # =====================================================================
         # Consumer Loop (thread principal)
         # =====================================================================
-        batch: List[Dict] = []
+        batch: list[dict] = []
         total_processed = 0
 
         while not producer_done.is_set() or not doc_queue.empty():
@@ -1505,7 +1519,7 @@ class MigrationPipeline:
     # Processamento de Batch com todas as otimizações
     # ------------------------------------------------------------------
 
-    def _process_batch_adaptive(self, batch: List[Dict], use_embeddings: bool) -> bool:
+    def _process_batch_adaptive(self, batch: list[dict], use_embeddings: bool) -> bool:
         """
         Processa um lote de documentos com:
         - Geração de embeddings em batch (Fases 1-3)
@@ -1528,7 +1542,7 @@ class MigrationPipeline:
             doc_text_indices = []
             doc_ementa_indices = []
             doc_tema_indices = []
-            cached_temas: Dict[int, List[str]] = {}
+            cached_temas: dict[int, list[str]] = {}
 
             if use_embeddings and self.embedder:
                 for i, doc in enumerate(batch):
@@ -1595,7 +1609,7 @@ class MigrationPipeline:
                     batch[idx]["_source"]["ementa_embedding"] = emb
 
             # Agrupa embeddings de temas por documento
-            tema_emb_by_doc: Dict[int, Dict[str, List[float]]] = {}
+            tema_emb_by_doc: dict[int, dict[str, list[float]]] = {}
             for idx, tema, emb in zip(
                 doc_tema_indices, temas_para_embed, tema_embeddings
             ):
@@ -1632,9 +1646,9 @@ class MigrationPipeline:
 
     def _write_batch_parallel(
         self,
-        batch: List[Dict],
-        cached_temas: Dict[int, List[str]],
-        tema_emb_by_doc: Dict[int, Dict[str, List[float]]],
+        batch: list[dict],
+        cached_temas: dict[int, list[str]],
+        tema_emb_by_doc: dict[int, dict[str, list[float]]],
         use_embeddings: bool,
     ):
         """
@@ -1690,7 +1704,7 @@ class MigrationPipeline:
         # Processamento paralelo
         stats_lock = threading.Lock()
 
-        def write_chunk_worker(start_idx: int, sub_batch: List[Dict]) -> MigrationStats:
+        def write_chunk_worker(start_idx: int, sub_batch: list[dict]) -> MigrationStats:
             """
             Worker: escreve um sub-conjunto de normas em sessão Neo4j dedicada.
 
@@ -1749,18 +1763,21 @@ class MigrationPipeline:
     def _prepare_and_write_norma(
         self,
         idx: int,
-        doc: Dict,
-        cached_temas: Dict[int, List[str]],
-        tema_emb_by_doc: Dict[int, Dict[str, List[float]]],
+        doc: dict,
+        cached_temas: dict[int, list[str]],
+        tema_emb_by_doc: dict[int, dict[str, list[float]]],
         use_embeddings: bool,
         session=None,
-        stats: Optional[MigrationStats] = None,
+        stats: MigrationStats | None = None,
     ):
         """
         Prepara os dados de uma norma e chama write_norma.
 
         Centraliza a lógica de preparação de temas_data que estava duplicada.
         Usa o cache de _extract_temas da Fase 1 para evitar re-extração.
+
+        OTIMIZAÇÃO: Fallback de embeddings de temas usa batch encoding
+        em vez de encode_single (uma requisição HTTP para múltiplos temas).
 
         Args:
             idx: Índice do documento no batch
@@ -1786,17 +1803,39 @@ class MigrationPipeline:
 
         temas_data = {}
         tema_embs = tema_emb_by_doc.get(idx, {})
+
+        # OTIMIZAÇÃO: Coletar temas sem embedding e batch-encodar de uma vez
+        # em vez de chamar encode_single para cada tema (N requisições → 1)
+        missing_temas: list[str] = []
         for tema in temas_text:
-            tema_embedding = tema_embs.get(tema)
-            if not tema_embedding and use_embeddings and self.embedder:
+            if not tema_embs.get(tema) and use_embeddings and self.embedder:
+                missing_temas.append(tema)
+
+        if missing_temas:
+            embedder = self.embedder
+            if embedder is None:
+                logger.warning(
+                    f"⚠️  {len(missing_temas)} tema(s) sem embedding, "
+                    f"mas embedder indisponível — pulando"
+                )
+            else:
+                logger.warning(
+                    f"⚠️  {len(missing_temas)} tema(s) sem embedding no batch "
+                    f"para doc {idx} — gerando em lote (fallback)"
+                )
                 try:
-                    tema_embedding = self.embedder.encode_single(tema)
+                    missing_embs = embedder.encode(missing_temas)
+                    for tema, emb in zip(missing_temas, missing_embs):
+                        if emb is not None:
+                            tema_embs[tema] = emb
                 except Exception as e:
-                    logger.debug(f"Erro ao gerar embedding do tema: {e}")
+                    logger.debug(f"Erro ao gerar embeddings de temas faltantes: {e}")
+
+        for tema in temas_text:
             temas_data[tema] = {
                 "descricao": f"Normas relacionadas a {tema}",
                 "categoria": self._TEMA_CATEGORIAS.get(tema, "administrativo"),
-                "embedding": tema_embedding,
+                "embedding": tema_embs.get(tema),
             }
         norma_data["temas_data"] = temas_data
 

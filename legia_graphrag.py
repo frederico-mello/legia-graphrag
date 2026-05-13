@@ -14,9 +14,10 @@ try:
 except ImportError:
     print("⚠️  python-dotenv não instalado - variáveis devem ser carregadas manualmente")
 
+import atexit
 import os
 import re
-from typing import Dict, List
+import threading
 
 from src.constants import require_env
 
@@ -46,18 +47,83 @@ print("🚀 Modo: Neo4J + OpenRouter (exclusivo)")
 # ============================================================================
 
 
-def setup_neo4j_connection():
-    """Conecta ao Neo4J"""
-    try:
-        from neo4j import GraphDatabase
+# Driver singleton para reutilização de conexões
+_driver = None
+_lock = threading.Lock()
 
-        driver = GraphDatabase.driver(NEO4J_URI, auth=(NEO4J_USER, NEO4J_PASSWORD))
-        print("✅ Conectado ao Neo4J")
-        return driver
-    except ImportError:
-        raise ImportError("neo4j não instalado. Instale com: pip install neo4j")
-    except Exception:
-        raise RuntimeError("Erro ao conectar Neo4J: verifique NEO4J_URI e credenciais")
+
+def setup_neo4j_connection():
+    """DEPRECATED: Use get_neo4j_driver() em vez disso.
+
+    Mantido para compatibilidade com código existente.
+    """
+    import warnings
+
+    warnings.warn(
+        "setup_neo4j_connection() está deprecated. Use get_neo4j_driver().",
+        DeprecationWarning,
+        stacklevel=2,
+    )
+    return get_neo4j_driver()
+
+
+def get_neo4j_driver():
+    """Retorna driver singleton com pool de conexões configurado.
+
+    Thread-safe (double-checked locking). O pool é reutilizado
+    entre chamadas, eliminando o overhead de criar nova conexão
+    a cada query.
+
+    Returns:
+        Neo4j Driver configurado com pool.
+
+    Raises:
+        ImportError: Se neo4j não estiver instalado.
+        RuntimeError: Se falhar ao conectar no Neo4j.
+    """
+    global _driver
+    if _driver is None:
+        with _lock:
+            if _driver is None:  # double-checked locking
+                try:
+                    from neo4j import GraphDatabase
+                except ImportError as e:
+                    raise ImportError(
+                        "neo4j não instalado. Instale com: pip install neo4j"
+                    ) from e
+                try:
+                    _driver = GraphDatabase.driver(
+                        NEO4J_URI,
+                        auth=(NEO4J_USER, NEO4J_PASSWORD),
+                        max_connection_pool_size=50,
+                        connection_acquisition_timeout=30,
+                        max_connection_lifetime=3600,
+                    )
+                    _driver.verify_connectivity()
+                    print("✅ Neo4J driver criado com pool de conexões")
+                except Exception as e:
+                    raise RuntimeError(
+                        f"Erro ao conectar Neo4J ({NEO4J_URI}): {e}"
+                    ) from e
+    return _driver
+
+
+def close_neo4j_driver():
+    """Fecha o driver singleton quando não precisar mais.
+
+    Thread-safe. Deve ser chamado ao encerrar a aplicação
+    para liberar conexões corretamente.
+    """
+    global _driver
+    with _lock:
+        if _driver:
+            _driver.close()
+            _driver = None
+            print("🔌 Neo4J driver fechado")
+
+
+# Garante que o driver seja fechado ao encerrar o processo
+atexit.register(close_neo4j_driver)
 
 
 def create_openrouter_llm(
@@ -162,7 +228,7 @@ def setup_vector_index(driver, dimensions: int | None = None):
 
 
 async def ingest_legislacao(
-    neo4j_driver, texto_normas: List[str], metadados: List[Dict]
+    neo4j_driver, texto_normas: list[str], metadados: list[dict]
 ):
     """Ingestão de normas no Neo4J + OpenRouter"""
     from neo4j_graphrag.experimental.pipeline.kg_builder import SimpleKGPipeline
@@ -223,10 +289,9 @@ def get_node_properties_dict(node):
     try:
         if hasattr(node, "items"):
             return dict(node.items())
-        elif hasattr(node, "keys"):
+        if hasattr(node, "keys"):
             return {k: node[k] for k in node.keys()}
-        else:
-            return {k: node[k] for k in node}
+        return {k: node[k] for k in node}
     except Exception:
         return {}
 
@@ -346,7 +411,7 @@ def _extract_node_from_item(r_item):
     """Extrai o node de um item do retriever_result."""
     if isinstance(r_item, (tuple, list)) and len(r_item) > 0:
         return r_item[0]
-    elif not isinstance(r_item, (tuple, list)) and hasattr(r_item, "node"):
+    if not isinstance(r_item, (tuple, list)) and hasattr(r_item, "node"):
         return r_item.node
     return None
 
@@ -484,7 +549,7 @@ def query_neo4j_graphrag(pergunta: str, top_k: int = 5):
     llm = create_openrouter_llm()
     embedder = OpenRouterEmbedder(model_name=EMBEDDING_MODEL)
 
-    driver = setup_neo4j_connection()
+    driver = get_neo4j_driver()
     retriever = VectorRetriever(driver, VECTOR_INDEX_NAME, embedder)
     rag = GraphRAG(retriever=retriever, llm=llm)
 
@@ -550,7 +615,7 @@ def query_hybrid_graphrag(
     llm = create_openrouter_llm()
     embedder = OpenRouterEmbedder(model_name=EMBEDDING_MODEL)
 
-    driver = setup_neo4j_connection()
+    driver = get_neo4j_driver()
 
     # Executa busca híbrida
     hybrid_results, graph_metadata = hybrid_retrieve(
