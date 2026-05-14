@@ -49,6 +49,8 @@ Configuração (.env):
     - EMBEDDING_MODEL, EMBEDDING_DIMENSION (1024 para BAAI/bge-m3)
 """
 
+from __future__ import annotations
+
 import argparse
 import logging
 import os
@@ -58,7 +60,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from queue import Empty, Queue
-from typing import LiteralString, cast
+from typing import ClassVar, LiteralString, cast
 
 from neo4j import Query
 
@@ -93,10 +95,13 @@ from src.migrate_opensearch.config import (
 )
 from src.migrate_opensearch.opensearch_client import OpenSearchClient
 
-# Setup logging
+# Setup logging - only show WARNINGS and above from neo4j to avoid deprecation spam
 logging.basicConfig(
-    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
+    level=logging.INFO,
+    format="%(message)s",
 )
+# Suppress neo4j deprecation warnings that flood the output
+logging.getLogger("neo4j").setLevel(logging.ERROR)
 logger = logging.getLogger(__name__)
 
 # Carrega .env
@@ -309,8 +314,10 @@ class Neo4jWriter:
             try:
                 session.run(Query("DROP CONSTRAINT artigo_numero_unique IF EXISTS"))
                 logger.info("  🔄 Constraint antigo artigo_numero_unique removido")
-            except Exception:
-                pass
+            except Exception as e:
+                logger.warning(
+                    f"  ⚠️  Falha ao remover constraint antigo artigo_numero_unique: {e}"
+                )
 
             # Cria constraint composto: Artigo único por (numero, norma_id)
             try:
@@ -324,7 +331,8 @@ class Neo4jWriter:
             except Exception as e:
                 if "already exists" in str(e).lower():
                     logger.info(
-                        "  ℹ️  Constraint composto artigo_numero_norma_unique já existe"
+                        "  [INFO] Constraint composto "
+                        "artigo_numero_norma_unique já existe"
                     )
                 else:
                     logger.error(f"  ❌ Erro constraint composto: {e}")
@@ -340,7 +348,7 @@ class Neo4jWriter:
                     logger.info(f"  ✅ Índice criado: {idx_name}")
                 except Exception as e:
                     if "already exists" in str(e).lower():
-                        logger.info(f"  ℹ️  Índice já existe: {idx_name}")
+                        logger.info(f"  [INFO] Índice já existe: {idx_name}")
                     else:
                         logger.error(f"  ❌ Erro ao criar {idx_name}: {e}")
 
@@ -363,7 +371,9 @@ class Neo4jWriter:
                 logger.info("  ✅ Índice vetorial chunk_embedding_index criado")
             except Exception as e:
                 if "already exists" in str(e).lower():
-                    logger.info("  ℹ️  Índice vetorial chunk_embedding_index já existe")
+                    logger.info(
+                        "  [INFO] Índice vetorial chunk_embedding_index já existe"
+                    )
                 else:
                     logger.error(f"  ❌ Erro ao criar índice vetorial: {e}")
 
@@ -386,7 +396,9 @@ class Neo4jWriter:
                 logger.info("  ✅ Índice vetorial tema_embedding_index criado")
             except Exception as e:
                 if "already exists" in str(e).lower():
-                    logger.info("  ℹ️  Índice vetorial tema_embedding_index já existe")
+                    logger.info(
+                        "  [INFO] Índice vetorial tema_embedding_index já existe"
+                    )
                 else:
                     logger.error(f"  ❌ Erro ao criar índice vetorial para temas: {e}")
 
@@ -410,7 +422,8 @@ class Neo4jWriter:
             except Exception as e:
                 if "already exists" in str(e).lower():
                     logger.info(
-                        "  ℹ️  Índice vetorial norma_ementa_embedding_index já existe"
+                        "  [INFO] Índice vetorial "
+                        "norma_ementa_embedding_index já existe"
                     )
                 else:
                     logger.error(
@@ -437,7 +450,7 @@ class Neo4jWriter:
             except Exception as e:
                 if "already exists" in str(e).lower():
                     logger.info(
-                        "  ℹ️  Índice vetorial conceito_embedding_index já existe"
+                        "  [INFO] Índice vetorial conceito_embedding_index já existe"
                     )
                 else:
                     logger.error(
@@ -467,7 +480,7 @@ class Neo4jWriter:
                     logger.info(f"  ✅ Índice full-text criado: {idx_name}")
                 except Exception as e:
                     if "already exists" in str(e).lower():
-                        logger.info(f"  ℹ️  Índice full-text já existe: {idx_name}")
+                        logger.info(f"  [INFO] Índice full-text já existe: {idx_name}")
                     else:
                         logger.error(f"  ❌ Erro ao criar {idx_name}: {e}")
 
@@ -483,7 +496,7 @@ class Neo4jWriter:
         """
         Escreve uma norma e seus componentes derivados no grafo.
 
-        OTIMIZAÇÃO: Usa uma única query Cypher com CALL {} subqueries
+        OTIMIZAÇÃO: Usa uma única query Cypher com CALL (n) {} subqueries
         para reduzir round-trips ao Neo4j (6→1).
 
         OTIMIZAÇÃO: Usa temas_data pré-computado de _prepare_and_write_norma
@@ -585,87 +598,84 @@ class Neo4jWriter:
             weight_next_chunk = RELATION_WEIGHTS["NEXT_CHUNK"]
 
             # =============================================================
-            # OTIMIZAÇÃO: Query Cypher ÚNICA com CALL {} subqueries
+            # OTIMIZAÇÃO: Query Cypher ÚNICA com CALL (n) {} subqueries
             # Reduz 6 round-trips para 1 por documento (~5x mais rápido)
             # =============================================================
             result = session.run(
                 Query("""
-                // 1. Criar/atualizar Norma
-                MERGE (n:Norma {id_norma: $id_norma})
-                SET n.tipo = $tipo,
-                    n.data = coalesce($data, datetime()),
-                    n.orgao = $orgao,
-                    n.ementa = $ementa,
-                    n.full_text = $texto,
-                    n.numero = $numero,
-                    n.ano = $ano,
-                    n.ementa_embedding = $ementa_embedding,
-                    n.created_at = datetime()
-                WITH n
-                // 2. Criar Artigos
-                CALL {
-                    WITH n
-                    UNWIND $artigo_rows AS row
-                    MERGE (a:Artigo {numero: row.numero, norma_id: $norma_id})
-                    SET a.texto = row.texto,
-                        a.titulo = row.titulo,
-                        a.incisos = row.incisos,
-                        a.alineas = row.alineas
-                    MERGE (n)-[:HAS_ARTIGO]->(a)
-                    RETURN count(a) AS artigos_count
-                }
-                WITH n, artigos_count
-                // 3. Criar Chunks
-                CALL {
-                    WITH n
-                    UNWIND $chunk_rows AS row
-                    MERGE (c:Chunk {id: row.chunk_id})
-                    SET c.content = row.content,
-                        c.embedding = row.embedding,
-                        c.split = row.split,
-                        c.chunk_type = row.chunk_type,
-                        c.norma_id = row.norma_id
-                    MERGE (c)-[:BELONGS_TO]->(n)
-                    RETURN count(c) AS chunks_count
-                }
-                WITH n, artigos_count, chunks_count
-                // 4. Criar NEXT_CHUNK (se chunks > 1)
-                CALL {
-                    WITH n, $norma_id AS norma_id
-                    MATCH (c:Chunk {norma_id: norma_id})
-                    WITH c ORDER BY c.split
-                    WITH collect(c) AS chunk_list
-                    UNWIND range(0, size(chunk_list)-2) AS i
-                    WITH chunk_list[i] AS a, chunk_list[i+1] AS b
-                    CREATE (a)-[:NEXT_CHUNK {weight: $weight}]->(b)
-                    RETURN count(*) AS next_chunk_count
-                }
-                WITH n, artigos_count, chunks_count, next_chunk_count
-                // 5. Criar Temas
-                CALL {
-                    WITH n
-                    UNWIND $tema_rows AS row
-                    MERGE (t:Tema {nome: row.nome})
-                    SET t.descricao = row.descricao,
-                        t.categoria = row.categoria,
-                        t.embedding = row.embedding
-                    MERGE (n)-[:REGULAMENTA]->(t)
-                    RETURN count(t) AS temas_count
-                }
-                WITH n, artigos_count, chunks_count, next_chunk_count, temas_count
-                // 6. Criar Órgão
-                CALL {
-                    WITH n
-                    MERGE (o:Orgao {nome: $orgao})
-                    SET o.sigla = $sigla,
-                        o.tipo = $orgao_tipo,
-                        o.nivel = $nivel
-                    MERGE (n)-[:APLICA_A]->(o)
-                    RETURN count(o) AS orgao_count
-                }
-                RETURN artigos_count, chunks_count, next_chunk_count,
-                       temas_count, orgao_count
-            """),
+                                // 1. Criar/atualizar Norma
+                                MERGE (n:Norma {id_norma: $id_norma})
+                                SET n.tipo = $tipo,
+                                    n.data = coalesce($data, datetime()),
+                                    n.orgao = $orgao,
+                                    n.ementa = $ementa,
+                                    n.full_text = $texto,
+                                    n.numero = $numero,
+                                    n.ano = $ano,
+                                    n.ementa_embedding = $ementa_embedding,
+                                    n.created_at = datetime()
+                                WITH n
+                                // 2. Criar Artigos
+                                CALL (n) {
+                                    UNWIND $artigo_rows AS row
+                                    MERGE (a:Artigo {numero: row.numero,
+                                                     norma_id: $norma_id})
+                                    SET a.texto = row.texto,
+                                        a.titulo = row.titulo,
+                                        a.incisos = row.incisos,
+                                        a.alineas = row.alineas
+                                    MERGE (n)-[:HAS_ARTIGO]->(a)
+                                    RETURN count(a) AS artigos_count
+                                }
+                                WITH n, artigos_count
+                                // 3. Criar Chunks
+                                CALL (n) {
+                                    UNWIND $chunk_rows AS row
+                                    MERGE (c:Chunk {id: row.chunk_id})
+                                    SET c.content = row.content,
+                                        c.embedding = row.embedding,
+                                        c.split = row.split,
+                                        c.chunk_type = row.chunk_type,
+                                        c.norma_id = row.norma_id
+                                    MERGE (c)-[:BELONGS_TO]->(n)
+                                    RETURN count(c) AS chunks_count
+                                }
+                                WITH n, artigos_count, chunks_count
+                                // 4. Criar NEXT_CHUNK (se chunks > 1)
+                                CALL (n) {
+                                    MATCH (c:Chunk {norma_id: $norma_id})
+                                    WITH c ORDER BY c.split
+                                    WITH collect(c) AS chunk_list
+                                    UNWIND range(0, size(chunk_list)-2) AS i
+                                    WITH chunk_list[i] AS a, chunk_list[i+1] AS b
+                                    CREATE (a)-[:NEXT_CHUNK {weight: $weight}]->(b)
+                                    RETURN count(*) AS next_chunk_count
+                                }
+                                WITH n, artigos_count, chunks_count, next_chunk_count
+                                // 5. Criar Temas
+                                CALL (n) {
+                                    UNWIND $tema_rows AS row
+                                    MERGE (t:Tema {nome: row.nome})
+                                    SET t.descricao = row.descricao,
+                                        t.categoria = row.categoria,
+                                        t.embedding = row.embedding
+                                    MERGE (n)-[:REGULAMENTA]->(t)
+                                    RETURN count(t) AS temas_count
+                                }
+                                WITH n, artigos_count, chunks_count,
+                                     next_chunk_count, temas_count
+                                // 6. Criar Órgão
+                                CALL (n) {
+                                    MERGE (o:Orgao {nome: $orgao})
+                                    SET o.sigla = $sigla,
+                                        o.tipo = $orgao_tipo,
+                                        o.nivel = $nivel
+                                    MERGE (n)-[:APLICA_A]->(o)
+                                    RETURN count(o) AS orgao_count
+                                }
+                                RETURN artigos_count, chunks_count, next_chunk_count,
+                                       temas_count, orgao_count
+                            """),
                 {
                     "id_norma": id_norma,
                     "norma_id": id_norma,
@@ -911,7 +921,7 @@ class Neo4jWriter:
     def _extract_temas(cls, texto: str) -> list[str]:
         """
         Extrai temas do texto usando palavras-chave comuns.
-        Usa regex compilada com alternação em vez de substring matching O(n×m).
+        Usa regex compilada com alternação em vez de substring matching O(n*m).
 
         Args:
             texto: Texto para extrair temas
@@ -948,14 +958,14 @@ class Embedder:
             logger.error(f"Erro ao carregar OllamaEmbedder: {e}")
             self.model = None
 
-    def encode(self, texts: list[str], batch_size: int = 32) -> list[list[float]]:
+    def encode(self, texts: list[str], _batch_size: int = 32) -> list[list[float]]:
         """
         Gera embeddings para uma lista de textos.
         Usa OllamaEmbedder.embed_batch que tem cache LRU + paralelismo.
 
         Args:
             texts: Lista de textos
-            batch_size: Ignorado (OllamaEmbedder gerencia internamente)
+            _batch_size: Ignorado (OllamaEmbedder gerencia internamente)
 
         Returns:
             Lista de vetores de embedding
@@ -965,8 +975,7 @@ class Embedder:
             return [[0.0] * self.dimension for _ in texts]
 
         try:
-            embeddings = self.model.embed(texts)
-            return embeddings
+            return self.model.embed(texts)
         except Exception as e:
             logger.error(f"Erro ao gerar embeddings: {e}")
             return [[0.0] * self.dimension for _ in texts]
@@ -995,7 +1004,7 @@ class MigrationPipeline:
     """
 
     # Mapeamento fixo de categorias de temas
-    _TEMA_CATEGORIAS = {
+    _TEMA_CATEGORIAS: ClassVar[dict[str, str]] = {
         "pós-graduação": "ensino",
         "graduação": "ensino",
         "extensão": "extensao",
@@ -1123,7 +1132,7 @@ class MigrationPipeline:
 
         # Se ambos vazios, considera sincronizado
         if os_count == 0 and neo4j_count == 0:
-            logger.info("  ℹ️  Ambos os repositorios estao vazios.")
+            logger.info("  [INFO] Ambos os repositorios estao vazios.")
             details["sync_percentage"] = 100.0
             return (True, details)
 
@@ -1269,7 +1278,7 @@ class MigrationPipeline:
 
         print()
         print("━" * 60)
-        print("ℹ️  NAO HA NECESSIDADE DE MIGRACAO")
+        print("[INFO]  NAO HA NECESSIDADE DE MIGRACAO")
         print("   Os dados no OpenSearch e Neo4j estao sincronizados.")
         print("━" * 60)
         print()
@@ -1600,18 +1609,18 @@ class MigrationPipeline:
             # =================================================================
             # Fase 3: Distribuir embeddings de volta aos documentos
             # =================================================================
-            for idx, emb in zip(doc_text_indices, texto_embeddings):
+            for idx, emb in zip(doc_text_indices, texto_embeddings, strict=True):
                 if emb is not None:
                     batch[idx]["_source"]["vector"] = emb
 
-            for idx, emb in zip(doc_ementa_indices, ementa_embeddings):
+            for idx, emb in zip(doc_ementa_indices, ementa_embeddings, strict=True):
                 if emb is not None:
                     batch[idx]["_source"]["ementa_embedding"] = emb
 
             # Agrupa embeddings de temas por documento
             tema_emb_by_doc: dict[int, dict[str, list[float]]] = {}
             for idx, tema, emb in zip(
-                doc_tema_indices, temas_para_embed, tema_embeddings
+                doc_tema_indices, temas_para_embed, tema_embeddings, strict=True
             ):
                 if emb is not None:
                     if idx not in tema_emb_by_doc:
@@ -1825,7 +1834,7 @@ class MigrationPipeline:
                 )
                 try:
                     missing_embs = embedder.encode(missing_temas)
-                    for tema, emb in zip(missing_temas, missing_embs):
+                    for tema, emb in zip(missing_temas, missing_embs, strict=True):
                         if emb is not None:
                             tema_embs[tema] = emb
                 except Exception as e:
