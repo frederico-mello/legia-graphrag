@@ -15,11 +15,11 @@ def extract_articles_batch(driver):
     """
     Extrai artigos de todos os chunks em batch (versao otimizada com UNWIND).
 
-    Usa batch_size=500 para processamento eficiente e executa apenas
+    Usa batch_size=5000 para processamento eficiente e executa apenas
     UMA query Cypher por batch (MERGE de Artigos + MERGE de relacionamentos
     HAS_ARTIGO combinados em um unico UNWIND).
     """
-    print("\n📝 Extraindo artigos dos chunks (versao otimizada, batch_size=500)...")
+    print("\n📝 Extraindo artigos dos chunks (versao otimizada, batch_size=5000)...")
 
     # Verifica se ha chunks primeiro
     with driver.session() as session:
@@ -42,7 +42,7 @@ def extract_articles_batch(driver):
 
         print(f"  📊 Encontrados {chunk_count} chunks com conteudo.")
 
-    batch_size = 500
+    batch_size = 5000  # Aumentado para reduzir overhead de comunicação com Neo4j
     offset = 0
     created_articles: set = set()
     created_rels = 0
@@ -55,12 +55,11 @@ def extract_articles_batch(driver):
 
     with driver.session() as session:
         while True:
-            # 1. Buscar batch de chunks
+            # 1. Buscar batch de chunks (sem ORDER BY - sem indice)
             query = """
             MATCH (c:Chunk)
             WHERE c.content IS NOT NULL AND c.content <> ''
             RETURN c.id AS chunk_id, c.content AS content
-            ORDER BY c.id
             SKIP $offset
             LIMIT $batch_size
             """
@@ -75,11 +74,12 @@ def extract_articles_batch(driver):
 
             # 2. Coletar TODOS os artigos do batch (em memoria)
             #    Lista de tuplas: (chunk_id, art_num)
-            batch_articles: list = []
-            for record in records:
-                chunk_id = record["chunk_id"]
-                content = record["content"]
+            chunk_ids = [r["chunk_id"] for r in records]
+            contents = {r["chunk_id"]: r["content"] for r in records}
 
+            batch_articles: list = []
+            for chunk_id in chunk_ids:
+                content = contents.get(chunk_id)
                 if content:
                     artigos = extract_artigos_from_text(content)
                     if artigos:
@@ -87,8 +87,8 @@ def extract_articles_batch(driver):
                             created_articles.add(art_num)
                             batch_articles.append((chunk_id, art_num))
 
-            # 3. Executar UMA unica query por batch com UNWIND combinado
-            #    MERGE de Artigos + MERGE de HAS_ARTIGO em uma so operacao
+            # 3. Executar UMA unica query por batch com UNWIND
+            #    MERGE de Artigos + MATCH indexado no Chunk + MERGE HAS_ARTIGO
             if batch_articles:
                 try:
                     session.run(
