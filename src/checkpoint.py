@@ -56,7 +56,11 @@ class CheckpointManager:
         with self.driver.session() as session:
             session.run(
                 f"MERGE (n:{self.node_label} {{id: $id}}) "
-                "ON CREATE SET n.created_at = datetime()",
+                "ON CREATE SET n.created_at = datetime(), "
+                "n.last_processed_doc_id = null, n.resume_sort = null "
+                "ON MATCH SET n.last_processed_doc_id = "
+                "coalesce(n.last_processed_doc_id, null), "
+                "n.resume_sort = coalesce(n.resume_sort, null)",
                 id=self.checkpoint_id,
             )
 
@@ -75,13 +79,8 @@ class CheckpointManager:
                     id=self.checkpoint_id,
                 )
             session.run(
-                f"MATCH (n:{self.node_label} {{id: $id}}) SET n.completed_at = null",
-                id=self.checkpoint_id,
-            )
-            # Limpa tambem campos de progresso incremental
-            session.run(
-                f"MATCH (n:{self.node_label} {{id: $id}})"
-                f" REMOVE n.resume_sort, n.last_processed_doc_id",
+                f"MATCH (n:{self.node_label} {{id: $id}}) SET n.completed_at = null, "
+                f"n.last_processed_doc_id = null, n.resume_sort = null",
                 id=self.checkpoint_id,
             )
 
@@ -89,7 +88,8 @@ class CheckpointManager:
         """Verifica se uma etapa já foi concluída."""
         with self.driver.session() as session:
             result = session.run(
-                f"MATCH (n:{self.node_label} {{id: $id}}) RETURN n.{step_name} AS done",
+                f"MATCH (n:{self.node_label} {{id: $id}}) "
+                f"RETURN coalesce(n.{step_name}, false) AS done",
                 id=self.checkpoint_id,
             )
             record = list(result)
@@ -165,7 +165,7 @@ class CheckpointManager:
             print(f"     📅 Iniciado em: {status['created_at']}")
 
     def save_progress(self, sort_values: list):
-        """ "Salva os sort values do último documento processado."""
+        """Salva os sort values do último documento processado."""
         with self.driver.session() as session:
             session.run(
                 f"MATCH (n:{self.node_label} {{id: $id}}) "
@@ -178,7 +178,8 @@ class CheckpointManager:
         """Carrega os sort values para retomada. Retorna None se não houver."""
         with self.driver.session() as session:
             result = session.run(
-                f"MATCH (n:{self.node_label} {{id: $id}}) RETURN coalesce(n.resume_sort, null) AS sort",
+                f"MATCH (n:{self.node_label} {{id: $id}})"
+                " RETURN coalesce(n.resume_sort, null) AS sort",
                 id=self.checkpoint_id,
             )
             record = list(result)
@@ -223,7 +224,8 @@ class CheckpointManager:
         """Retorna o doc_id do último documento processado, ou None."""
         with self.driver.session() as session:
             result = session.run(
-                f"MATCH (n:{self.node_label} {{id: $id}}) RETURN coalesce(n.last_processed_doc_id, null) AS doc_id",
+                f"MATCH (n:{self.node_label} {{id: $id}})"
+                " RETURN coalesce(n.last_processed_doc_id, null) AS doc_id",
                 id=self.checkpoint_id,
             )
             record = list(result)
@@ -236,6 +238,10 @@ class CheckpointManager:
         last = self.load_last_doc_id()
         return last is not None and last == doc_id
 
-    def count_docs_before(self, doc_id: str) -> int:
-        """Conta quantos docs foram processados antes deste doc_id. Retorna 0 se incerto."""
+    def count_docs_before(self, _doc_id: str) -> int:
+        """
+        Conta quantos docs foram processados antes deste doc_id.
+        Retorna 0 se incerto.
+        """
+        # TODO: Implementar contagem real se necessário
         return 0

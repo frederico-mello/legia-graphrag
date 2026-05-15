@@ -31,10 +31,14 @@ def create_discute_sobre_relationships(driver) -> int:
     with driver.session() as session:
         # Verifica relacionamentos existentes
         try:
-            result = session.run("MATCH ()-[r:DISCUTE_SOBRE]->() RETURN count(r) AS count")
+            result = session.run(
+                "MATCH ()-[r:DISCUTE_SOBRE]->() RETURN count(r) AS count"
+            )
             existing = list(result)
             existing_count = existing[0]["count"] if existing else 0
-            print(f"  ℹ️  Relacionamentos DISCUTE_SOBRE existentes: {existing_count}")
+            print(
+                f"  [INFO]  Relacionamentos DISCUTE_SOBRE existentes: {existing_count}"
+            )
         except Exception:
             existing_count = 0
 

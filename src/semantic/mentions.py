@@ -34,7 +34,7 @@ def create_mentions_relationships(driver) -> int:
             result = session.run("MATCH ()-[r:MENTIONS]->() RETURN count(r) AS count")
             existing = list(result)
             existing_count = existing[0]["count"] if existing else 0
-            print(f"  ℹ️  Relacionamentos MENTIONS existentes: {existing_count}")
+            print(f"  [INFO]  Relacionamentos MENTIONS existentes: {existing_count}")
         except Exception:
             existing_count = 0
 
@@ -45,11 +45,15 @@ def create_mentions_relationships(driver) -> int:
         print(f"  🔍 Encontrados {len(conceitos)} conceitos")
 
         if not conceitos:
-            print("  ⚠️ Nenhum conceito encontrado. Execute create_conceitos.py primeiro.")
+            print(
+                "  ⚠️ Nenhum conceito encontrado. Execute create_conceitos.py primeiro."
+            )
             return 0
 
         # Busca todas as normas
-        normas_query = "MATCH (n:Norma) RETURN n.id_norma AS norma_id, n.ementa AS ementa"
+        normas_query = (
+            "MATCH (n:Norma) RETURN n.id_norma AS norma_id, n.ementa AS ementa"
+        )
         result = session.run(normas_query)
         normas = [(r["norma_id"], r["ementa"]) for r in result]
         print(f"  🔍 Processando {len(normas)} normas...")
@@ -72,7 +76,9 @@ def create_mentions_relationships(driver) -> int:
                         chunks_texts.extend([t for t in texts if t])
 
                 # Combina ementa + textos
-                combined_text = (ementa or "") + " " + " ".join([t for t in chunks_texts if t])
+                combined_text = (
+                    (ementa or "") + " " + " ".join([t for t in chunks_texts if t])
+                )
                 combined_text_lower = combined_text.lower()
 
                 # Verifica quais conceitos aparecem no texto

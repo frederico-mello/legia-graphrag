@@ -176,7 +176,8 @@ def setup_vector_index(driver, dimensions: int | None = None):
 
     Args:
         driver: Driver do Neo4J
-        dimensions: Dimensões do índice. Se None, usa EMBEDDING_DIMENSIONS (1536) por padrão.
+        dimensions: Dimensões do índice. Se None,
+            usa EMBEDDING_DIMENSIONS (1536) por padrão.
     """
     from neo4j_graphrag.indexes import create_vector_index
 
@@ -190,7 +191,8 @@ def setup_vector_index(driver, dimensions: int | None = None):
                 index_info = result.single()
                 if index_info:
                     print(
-                        f"ℹ️ Índice '{VECTOR_INDEX_NAME}' já existe - verificando dimensões..."
+                        f"[INFO] Índice '{VECTOR_INDEX_NAME}' "
+                        "já existe - verificando dimensões..."
                     )
                 else:
                     dimensions = EMBEDDING_DIMENSIONS
@@ -209,7 +211,7 @@ def setup_vector_index(driver, dimensions: int | None = None):
             existing = result.single()
 
         if existing:
-            print(f"ℹ️ Índice '{VECTOR_INDEX_NAME}' já existe - pulando criação")
+            print(f"[INFO] Índice '{VECTOR_INDEX_NAME}' já existe - pulando criação")
         else:
             create_vector_index(
                 driver,
@@ -219,12 +221,12 @@ def setup_vector_index(driver, dimensions: int | None = None):
                 dimensions=dimensions,
                 similarity_fn="cosine",
             )
-            print(
-                f"✅ Índice vetorial '{VECTOR_INDEX_NAME}' criado ({dimensions} dimensões)"
-            )
+        print(
+            f"✅ Índice vetorial '{VECTOR_INDEX_NAME}' criado ({dimensions} dimensões)"
+        )
 
     except Exception as e:
-        print(f"ℹ️ Índice '{VECTOR_INDEX_NAME}' pode já existir: {e}")
+        print(f"[INFO] Índice '{VECTOR_INDEX_NAME}' pode já existir: {e}")
 
 
 async def ingest_legislacao(
@@ -290,7 +292,7 @@ def get_node_properties_dict(node):
         if hasattr(node, "items"):
             return dict(node.items())
         if hasattr(node, "keys"):
-            return {k: node[k] for k in node.keys()}
+            return {k: node[k] for k in node}
         return {k: node[k] for k in node}
     except Exception:
         return {}
@@ -355,8 +357,10 @@ def extract_single_field(node, attr):
             hasattr(node, "keys") and not isinstance(node, str)
         ):
             return node[attr] if isinstance(node, dict) else node.get(attr)
-    except Exception:
-        pass
+    except Exception as e:
+        import logging
+
+        logging.debug(f"Falha ao extrair campo '{attr}': {e}")
     return None
 
 
@@ -634,7 +638,12 @@ def query_hybrid_graphrag(
         contexto = "\n\n📊 **Contexto do Grafo:**\n"
         for i, result in enumerate(hybrid_results, 1):
             contexto += f"{i}. [{result['source']}] {result.get('text', 'Sem texto')}\n"
-            contexto += f"   Score: {result['hybrid_score']:.4f} (Vet: {result['vector_score']:.4f}, Graf: {result['graph_score']:.4f})\n\n"
+            score_info = (
+                f"   Score: {result['hybrid_score']:.4f} "
+                f"(Vet: {result['vector_score']:.4f}, "
+                f"Graf: {result['graph_score']:.4f})\n\n"
+            )
+            contexto += score_info
 
     # Cria retriever vetorial para o GraphRAG
     retriever = VectorRetriever(driver, VECTOR_INDEX_NAME, embedder)

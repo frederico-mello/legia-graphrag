@@ -8,9 +8,6 @@ similaridade >= threshold sao criados.
 """
 
 import logging
-from typing import Optional
-
-from typing import List
 
 from src.constants import RELATION_WEIGHTS
 
@@ -19,7 +16,7 @@ logger = logging.getLogger(__name__)
 WEIGHT_SIMILAR_TO = RELATION_WEIGHTS.get("SIMILAR_TO", 0.6)
 
 
-def cosine_similarity(a: List[float], b: List[float]) -> float:
+def cosine_similarity(a: list[float], b: list[float]) -> float:
     """
     Calcula similaridade de cosseno entre dois vetores.
 
@@ -37,7 +34,7 @@ def cosine_similarity(a: List[float], b: List[float]) -> float:
     if not a or not b or len(a) != len(b):
         return 0.0
 
-    dot_product = sum(x * y for x, y in zip(a, b))
+    dot_product = sum(x * y for x, y in zip(a, b, strict=True))
     norm_a = sum(x * x for x in a) ** 0.5
     norm_b = sum(y * y for y in b) ** 0.5
 
@@ -45,6 +42,7 @@ def cosine_similarity(a: List[float], b: List[float]) -> float:
         return 0.0
 
     return dot_product / (norm_a * norm_b)
+
 
 # Configuracoes padrao para SIMILAR_TO
 DEFAULT_SIMILARITY_THRESHOLD = 0.8
@@ -91,7 +89,9 @@ def create_similar_to_relationships(
     # Ignora embedder passado - usamos o indice vetorial do Neo4j
     _ = embedder
 
-    print(f"\n🔄 Criando relacionamentos SIMILAR_TO (Chunk → Chunk) via indice vetorial...")
+    print(
+        "\n🔄 Criando relacionamentos SIMILAR_TO (Chunk → Chunk) via indice vetorial..."
+    )
     print(f"  📊 Threshold de similaridade: {threshold}")
     print(f"  🔍 Vizinhos por chunk: {neighbors_k}")
     print(f"  📦 Batch size: {batch_size}")
@@ -106,7 +106,7 @@ def create_similar_to_relationships(
             result = session.run("MATCH ()-[r:SIMILAR_TO]->() RETURN count(r) AS count")
             existing = list(result)
             existing_count = existing[0]["count"] if existing else 0
-            print(f"  ℹ️  Relacionamentos SIMILAR_TO existentes: {existing_count}")
+            print(f"  [INFO]  Relacionamentos SIMILAR_TO existentes: {existing_count}")
         except Exception:
             existing_count = 0
 
@@ -174,7 +174,7 @@ def create_similar_to_relationships(
                         query_vector=embedding,
                         chunk_id=chunk_id,
                         threshold=threshold,
-                        database_='neo4j',
+                        database_="neo4j",
                     )
 
                     for neighbor in neighbors_result:
@@ -204,13 +204,16 @@ def create_similar_to_relationships(
                         except Exception as e:
                             logger.debug(
                                 "Erro ao criar SIMILAR_TO entre %s e %s: %s",
-                                chunk_id, neighbor_id, e,
+                                chunk_id,
+                                neighbor_id,
+                                e,
                             )
 
                 except Exception as e:
                     logger.debug(
                         "Erro ao consultar indice vetorial para chunk %s: %s",
-                        chunk_id, e,
+                        chunk_id,
+                        e,
                     )
 
                 processed_chunks += 1

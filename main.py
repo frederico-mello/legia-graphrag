@@ -123,6 +123,10 @@ logging.basicConfig(
 )
 logger = logging.getLogger("legia.main")
 
+# Suprime warnings de notificações do Neo4j (ex.: propriedade inexistente)
+# que já são tratados via coalesce() nas queries de checkpoint
+logging.getLogger("neo4j").setLevel(logging.ERROR)
+
 
 # =============================================================================
 # Helpers
