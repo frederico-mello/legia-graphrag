@@ -2,9 +2,10 @@
 Reranking hibrido: normalizacao, score de grafo e combinacao ponderada.
 """
 
-from typing import List, Dict
+from typing import Dict, List
 
 from src.constants import RELATION_WEIGHTS
+
 from .constants import DEFAULT_ALPHA, DEFAULT_BETA
 
 
@@ -47,7 +48,11 @@ def calculate_graph_score(node_id: str, graph_chunks: List[Dict]) -> float:
         return 0.0
 
     # Soma dos scores das relacoes
-    total_score = sum(chunk.get("graph_score", 0.0) for chunk in graph_chunks if chunk.get("id") == node_id)
+    total_score = sum(
+        chunk.get("graph_score", 0.0)
+        for chunk in graph_chunks
+        if chunk.get("id") == node_id
+    )
 
     # Normaliza pelo numero maximo de relacoes possiveis
     max_possible = sum(RELATION_WEIGHTS.values())
@@ -59,7 +64,7 @@ def rerank_hybrid(
     graph_chunks: List[Dict],
     alpha: float = DEFAULT_ALPHA,
     beta: float = DEFAULT_BETA,
-    top_k: int = 5
+    top_k: int = 5,
 ) -> List[Dict]:
     """
     Combina e reranking resultados vetoriais e do grafo.
@@ -75,7 +80,9 @@ def rerank_hybrid(
         Lista de dicts ordenados por score hibrido
     """
     # Constroi dicts de scores
-    vector_scores = {chunk["id"]: chunk["score"] for chunk in vector_chunks if "score" in chunk}
+    vector_scores = {
+        chunk["id"]: chunk["score"] for chunk in vector_chunks if "score" in chunk
+    }
     graph_scores = {}
 
     for chunk in graph_chunks:
@@ -104,7 +111,7 @@ def rerank_hybrid(
             "item": chunk,
             "vector_score": v_normalized.get(chunk_id, 0.0),
             "graph_score": g_normalized.get(chunk_id, 0.0),
-            "source": "vector"
+            "source": "vector",
         }
 
     # Processa resultados do grafo
@@ -112,8 +119,7 @@ def rerank_hybrid(
         chunk_id = chunk.get("id", "")
         if chunk_id in combined:
             combined[chunk_id]["graph_score"] = max(
-                combined[chunk_id]["graph_score"],
-                g_normalized.get(chunk_id, 0.0)
+                combined[chunk_id]["graph_score"], g_normalized.get(chunk_id, 0.0)
             )
             combined[chunk_id]["source"] = "both"
         else:
@@ -121,7 +127,7 @@ def rerank_hybrid(
                 "item": chunk,
                 "vector_score": v_normalized.get(chunk_id, 0.0),
                 "graph_score": g_normalized.get(chunk_id, 0.0),
-                "source": "graph"
+                "source": "graph",
             }
 
     # Calcula score hibrido
@@ -129,13 +135,17 @@ def rerank_hybrid(
         data["hybrid_score"] = alpha * data["vector_score"] + beta * data["graph_score"]
 
     # Ordena e retorna top_k
-    sorted_items = sorted(combined.values(), key=lambda x: x["hybrid_score"], reverse=True)
+    sorted_items = sorted(
+        combined.values(), key=lambda x: x["hybrid_score"], reverse=True
+    )
 
-    # Retorna apenas os itens (sem scores)
+    # Retorna os itens com scores completos
     result = []
     for item in sorted_items[:top_k]:
         item_data = item["item"].copy()
         item_data["hybrid_score"] = round(item["hybrid_score"], 4)
+        item_data["vector_score"] = round(item["vector_score"], 4)
+        item_data["graph_score"] = round(item["graph_score"], 4)
         item_data["source"] = item["source"]
         result.append(item_data)
 

@@ -9,7 +9,7 @@ Modo exclusivo:
 try:
     from dotenv import load_dotenv
 
-    load_dotenv()  # type: ignore[import-never]
+    _ = load_dotenv()
     print("✅ .env carregado com sucesso")
 except ImportError:
     print("⚠️  python-dotenv não instalado - variáveis devem ser carregadas manualmente")
@@ -182,6 +182,7 @@ def setup_vector_index(driver, dimensions: int | None = None):
     from neo4j_graphrag.indexes import create_vector_index
 
     if dimensions is None:
+        dimensions = EMBEDDING_DIMENSIONS
         try:
             with driver.session() as session:
                 result = session.run(
@@ -194,13 +195,8 @@ def setup_vector_index(driver, dimensions: int | None = None):
                         f"[INFO] Índice '{VECTOR_INDEX_NAME}' "
                         "já existe - verificando dimensões..."
                     )
-                else:
-                    dimensions = EMBEDDING_DIMENSIONS
         except Exception:
-            dimensions = EMBEDDING_DIMENSIONS
-
-        if dimensions is None:
-            dimensions = EMBEDDING_DIMENSIONS
+            pass  # Usa dimensions padrao
 
     try:
         with driver.session() as session:
@@ -637,11 +633,13 @@ def query_hybrid_graphrag(
     if include_graph_context:
         contexto = "\n\n📊 **Contexto do Grafo:**\n"
         for i, result in enumerate(hybrid_results, 1):
-            contexto += f"{i}. [{result['source']}] {result.get('text', 'Sem texto')}\n"
+            contexto += (
+                f"{i}. [{result['source']}] {result.get('texto', 'Sem texto')}\n"
+            )
             score_info = (
-                f"   Score: {result['hybrid_score']:.4f} "
-                f"(Vet: {result['vector_score']:.4f}, "
-                f"Graf: {result['graph_score']:.4f})\n\n"
+                f"   Score: {result.get('hybrid_score', 0):.4f} "
+                f"(Vet: {result.get('vector_score', 0):.4f}, "
+                f"Graf: {result.get('graph_score', 0):.4f})\n\n"
             )
             contexto += score_info
 

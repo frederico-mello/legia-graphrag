@@ -514,7 +514,9 @@ class OllamaEmbedder(_EmbedderBase):  # type: ignore[misc]
             self.model_name,
         )
 
-        with urllib.request.urlopen(req, timeout=max(EMBED_TIMEOUT, len(texts) * 0.5)) as response:
+        with urllib.request.urlopen(
+            req, timeout=max(EMBED_TIMEOUT, len(texts) * 0.5)
+        ) as response:
             data = json.loads(response.read().decode("utf-8"))
             embeddings = data.get("embeddings", [])
             if len(embeddings) != len(texts):
@@ -564,7 +566,9 @@ class OllamaEmbedder(_EmbedderBase):  # type: ignore[misc]
             self._openrouter_model,
         )
 
-        with urllib.request.urlopen(req, timeout=max(EMBED_TIMEOUT, len(texts) * 0.5)) as response:
+        with urllib.request.urlopen(
+            req, timeout=max(EMBED_TIMEOUT, len(texts) * 0.5)
+        ) as response:
             data = json.loads(response.read().decode("utf-8"))
             raw_embeddings = data.get("data", [])
             raw_embeddings.sort(key=lambda x: x.get("index", 0))
