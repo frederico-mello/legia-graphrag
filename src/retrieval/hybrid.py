@@ -7,9 +7,9 @@ import logging
 from typing import Dict, List, Tuple
 
 from .chunks import extract_chunks_from_graph
-from .constants import DEFAULT_ALPHA, DEFAULT_BETA
+from .constants import DEFAULT_ALPHA, DEFAULT_BETA, DEFAULT_TOP_K
 from .cypher import execute_cypher_queries
-from .entities import extract_entities
+from .entities import extract_entities, extract_semantic_terms, semantic_fallback
 from .ranking import rerank_hybrid
 
 logger = logging.getLogger(__name__)
@@ -67,7 +67,7 @@ def hybrid_retrieve(
     vector_index_name: str,
     embedder,
     query_text: str,
-    top_k: int = 5,
+    top_k: int = DEFAULT_TOP_K,
     alpha: float = DEFAULT_ALPHA,
     beta: float = DEFAULT_BETA,
 ) -> Tuple[List[Dict], Dict]:
@@ -126,8 +126,21 @@ def hybrid_retrieve(
     graph_results: Dict = {}
     graph_chunks: List[Dict] = []
     if entities:
-        graph_results = execute_cypher_queries(driver, query_text, entities)
+        graph_results = execute_cypher_queries(driver, entities)
         graph_chunks = extract_chunks_from_graph(graph_results)
+    elif semantic_terms := extract_semantic_terms(query_text):
+        # FALLBACK SEMANTICO: quando nao ha entidades estruturais,
+        # usa termos semanticos para buscar no grafo via fulltext/temas/keywords
+        logger.info(
+            "Nenhuma entidade encontrada, executando fallback semantico com termos: %s",
+            semantic_terms,
+        )
+        graph_chunks, graph_results = semantic_fallback(
+            driver=driver,
+            query_text=query_text,
+            semantic_terms=semantic_terms,
+            top_k=top_k,
+        )
     logger.info("Chunks do grafo: %d", len(graph_chunks))
 
     # 4. Se nao ha resultados de nenhuma fonte, retorna vazio

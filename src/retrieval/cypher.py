@@ -10,15 +10,12 @@ from .entities import identify_entity_type
 logger = logging.getLogger(__name__)
 
 
-def execute_cypher_queries(
-    driver, query_text: str, entities: List[str]
-) -> Dict[str, Any]:
+def execute_cypher_queries(driver, entities: List[str]) -> Dict[str, Any]:
     """
     Executa queries Cypher baseadas em entidades extraidas.
 
     Args:
         driver: Driver do Neo4J
-        query_text: Texto da consulta original
         entities: Lista de entidades extraidas (normas, artigos, temas, orgaos)
 
     Returns:
@@ -45,7 +42,7 @@ def execute_cypher_queries(
         if entity_type == "Artigo":
             results["article_connections"] = execute_cypher(
                 driver,
-                "MATCH (a:Artigo {numero: $artigo})-[:HAS_ARTIGO]-(n:Norma) RETURN n, a, size((a)-[*]-()) as degree",
+                "MATCH (a:Artigo {numero: $artigo})-[:HAS_ARTIGO]-(n:Norma) RETURN n, a",
                 {"artigo": value},
             )
             results["entity_scores"][entity] = {

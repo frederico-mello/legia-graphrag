@@ -80,7 +80,8 @@ class CheckpointManager:
                 )
             session.run(
                 f"MATCH (n:{self.node_label} {{id: $id}}) SET n.completed_at = null, "
-                f"n.last_processed_doc_id = null, n.resume_sort = null",
+                f"n.last_processed_doc_id = null, n.resume_sort = null, "
+                f"n.similar_to_last_chunk_id = null",
                 id=self.checkpoint_id,
             )
 

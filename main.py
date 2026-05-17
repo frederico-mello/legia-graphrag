@@ -653,7 +653,6 @@ def cmd_query(args):
             top_k=args.top_k,
             alpha=args.alpha,
             beta=args.beta,
-            include_graph_context=True,
         )
     else:
         print(f'\n🔍 Consulta VETORIAL: "{question}"')
@@ -720,9 +719,9 @@ def cmd_ui(args):
 
             # Escolhe modo de busca
             if mode == "hybrid":
-                resposta = query_hybrid_graphrag(message, top_k=5)
+                resposta = query_hybrid_graphrag(message, top_k=10)
             else:
-                resposta = query_neo4j_graphrag(message, top_k=5)
+                resposta = query_neo4j_graphrag(message, top_k=10)
 
             return resposta
         except ValueError as e:

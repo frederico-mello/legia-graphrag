@@ -48,7 +48,7 @@ def search_vector(query: str, top_k: int = 5):
         return "⚠️ Erro na busca Vector. Verifique a conexao e as credenciais."
 
 
-def search_hybrid(query: str, top_k: int = 5, alpha: float = 0.6, beta: float = 0.4):
+def search_hybrid(query: str, top_k: int = 10, alpha: float = 0.6, beta: float = 0.4):
     """
     Função de busca híbrida (Vector + Graph/Cypher) Neo4J + OpenRouter.
     Combina resultados vetoriais e queries Cypher para contexto enriquecido.

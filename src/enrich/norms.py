@@ -95,7 +95,7 @@ def create_norma_norma_relationships(driver):
         "superseeds_refs_found": 0,
     }
 
-    batch_size = 50
+    batch_size = 10
     offset = 0
 
     # Conta o total de normas para a barra de progresso
@@ -113,28 +113,41 @@ def create_norma_norma_relationships(driver):
 
     with driver.session() as session:
         while True:
-            # 1. Buscar normas COM textos em uma unica query (sem N+1 interno)
-            query = """
+            # 1. Buscar apenas IDs e textos leves das normas (sem chunks),
+            #    usando ORDER BY + SKIP/LIMIT sobre dados leves.
+            #    NOTA: Separar a busca de chunks evita que o Neo4j
+            #    materialize TODOS os chunks de TODAS as normas em memoria
+            #    antes de aplicar SKIP/LIMIT (causa do MemoryPoolOutOfMemory).
+            query_normas = """
             MATCH (n:Norma)
             WHERE n.id_norma IS NOT NULL
-            OPTIONAL MATCH (c:Chunk)-[:BELONGS_TO]->(n)
-            WITH n, collect(c.content) AS chunks_contents
             RETURN n.id_norma AS norma_id,
                    n.ementa AS ementa,
-                   n.full_text AS full_text,
-                   chunks_contents AS contents
+                   n.full_text AS full_text
             ORDER BY n.id_norma
             SKIP $offset
             LIMIT $batch_size
             """
 
-            result = session.run(query, offset=offset, batch_size=batch_size)
+            result = session.run(query_normas, offset=offset, batch_size=batch_size)
             records = list(result)
 
             if not records:
                 break
 
-            # 2. Extrair referencias de todas as normas do batch
+            # Coleta IDs do batch para buscar chunks em uma unica query
+            batch_ids = [r["norma_id"] for r in records]
+
+            # 2. Buscar chunks APENAS das normas deste batch (evita memory blow-up)
+            query_chunks = """
+            MATCH (c:Chunk)-[:BELONGS_TO]->(n:Norma)
+            WHERE n.id_norma IN $batch_ids
+            RETURN n.id_norma AS norma_id, collect(c.content) AS contents
+            """
+            chunks_result = session.run(query_chunks, batch_ids=batch_ids)
+            chunks_map = {row["norma_id"]: row["contents"] for row in chunks_result}
+
+            # 3. Extrair referencias de todas as normas do batch
             altera_pairs: list = []
             revoga_pairs: list = []
             superseeds_pairs: list = []
@@ -143,7 +156,7 @@ def create_norma_norma_relationships(driver):
                 norma_id = record["norma_id"]
                 ementa = record.get("ementa", "") or ""
                 full_text = record.get("full_text", "") or ""
-                contents = record.get("contents", []) or []
+                contents = chunks_map.get(norma_id, [])
 
                 # Combina ementa + full_text + conteudos dos chunks
                 all_text = (
@@ -168,16 +181,30 @@ def create_norma_norma_relationships(driver):
                 for ref_id in refs["superseeds"]:
                     superseeds_pairs.append((norma_id, ref_id))
 
-            # 3. Criar TODOS os relacionamentos do batch com 3 queries UNWIND
-            stats["altera"] += _batch_create_relationships(
-                session, "ALTERA", altera_pairs, RELATION_WEIGHTS["ALTERA"]
-            )
-            stats["revoga"] += _batch_create_relationships(
-                session, "REVOGA", revoga_pairs, RELATION_WEIGHTS["REVOGA"]
-            )
-            stats["superseeds"] += _batch_create_relationships(
-                session, "SUPERSEEDS", superseeds_pairs, RELATION_WEIGHTS["SUPERSEEDS"]
-            )
+            # 4. Criar relacionamentos do batch com queries UNWIND
+            # Limita tamanho do batch para evitar estouro de memoria
+            max_pairs_per_rel = 100
+            for i in range(0, len(altera_pairs), max_pairs_per_rel):
+                stats["altera"] += _batch_create_relationships(
+                    session,
+                    "ALTERA",
+                    altera_pairs[i : i + max_pairs_per_rel],
+                    RELATION_WEIGHTS["ALTERA"],
+                )
+            for i in range(0, len(revoga_pairs), max_pairs_per_rel):
+                stats["revoga"] += _batch_create_relationships(
+                    session,
+                    "REVOGA",
+                    revoga_pairs[i : i + max_pairs_per_rel],
+                    RELATION_WEIGHTS["REVOGA"],
+                )
+            for i in range(0, len(superseeds_pairs), max_pairs_per_rel):
+                stats["superseeds"] += _batch_create_relationships(
+                    session,
+                    "SUPERSEEDS",
+                    superseeds_pairs[i : i + max_pairs_per_rel],
+                    RELATION_WEIGHTS["SUPERSEEDS"],
+                )
 
             offset += batch_size
 

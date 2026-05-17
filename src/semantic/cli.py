@@ -22,6 +22,7 @@ from .mentions import create_mentions_relationships
 from .similarity import (
     DEFAULT_EMBEDDING_BATCH_SIZE,
     DEFAULT_MAX_SIMILAR_PAIRS,
+    DEFAULT_PAIR_BATCH_SIZE,
     DEFAULT_SIMILARITY_THRESHOLD,
     create_similar_to_relationships,
 )
@@ -81,6 +82,30 @@ def main():
         default=SIMILARITY_THRESHOLD,
         help=f"Threshold de similaridade para SIMILAR_TO "
         f"(default: {SIMILARITY_THRESHOLD})",
+    )
+    parser.add_argument(
+        "--max-similar-pairs",
+        type=int,
+        default=MAX_SIMILAR_PAIRS,
+        help=f"Maximo de pares SIMILAR_TO a criar (default: {MAX_SIMILAR_PAIRS})",
+    )
+    parser.add_argument(
+        "--embedding-batch-size",
+        type=int,
+        default=EMBEDDING_BATCH_SIZE,
+        help=f"Tamanho do batch de chunks (default: {EMBEDDING_BATCH_SIZE})",
+    )
+    parser.add_argument(
+        "--pair-batch-size",
+        type=int,
+        default=DEFAULT_PAIR_BATCH_SIZE,
+        help=f"Tamanho do batch de inserts UNWIND (default: {DEFAULT_PAIR_BATCH_SIZE})",
+    )
+    parser.add_argument(
+        "--last-chunk-id",
+        type=str,
+        default=None,
+        help="ID do ultimo chunk processado (para retomada)",
     )
     parser.add_argument(
         "--skip-discute-sobre",
@@ -196,8 +221,9 @@ def main():
                     driver,
                     embedder=embedder,
                     threshold=args.similarity_threshold,
-                    max_pairs=MAX_SIMILAR_PAIRS,
-                    batch_size=EMBEDDING_BATCH_SIZE,
+                    max_pairs=args.max_similar_pairs,
+                    batch_size=args.embedding_batch_size,
+                    last_processed_chunk_id=args.last_chunk_id,
                 )
                 checkpoint.mark_step_done("similar_to_created")
 

@@ -6,25 +6,29 @@ organizadas em submodulos para melhor manutencao.
 """
 
 # Constantes
-from .constants import DEFAULT_ALPHA, DEFAULT_BETA
-
-# Entidades
-from .entities import extract_entities, identify_entity_type, verify_entity_type
-
-# Cypher
-from .cypher import execute_cypher_queries, execute_cypher
+# Re-export RELATION_WEIGHTS do constants.py (top-level) para compatibilidade
+from src.constants import RELATION_WEIGHTS  # noqa: F401
 
 # Chunks
 from .chunks import extract_chunks_from_graph
+from .constants import DEFAULT_ALPHA, DEFAULT_BETA
 
-# Ranking
-from .ranking import normalize_min_max, calculate_graph_score, rerank_hybrid
+# Cypher
+from .cypher import execute_cypher, execute_cypher_queries
+
+# Entidades
+from .entities import (
+    extract_entities,
+    extract_semantic_terms,
+    identify_entity_type,
+    verify_entity_type,
+)
 
 # Principal
 from .hybrid import hybrid_retrieve
 
-# Re-export RELATION_WEIGHTS do constants.py (top-level) para compatibilidade
-from src.constants import RELATION_WEIGHTS  # noqa: F401
+# Ranking
+from .ranking import calculate_graph_score, normalize_min_max, rerank_hybrid
 
 __all__ = [
     # Constantes
@@ -33,6 +37,7 @@ __all__ = [
     "RELATION_WEIGHTS",
     # Entidades
     "extract_entities",
+    "extract_semantic_terms",
     "identify_entity_type",
     "verify_entity_type",
     # Cypher

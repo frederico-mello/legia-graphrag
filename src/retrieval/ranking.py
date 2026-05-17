@@ -6,7 +6,7 @@ from typing import Dict, List
 
 from src.constants import RELATION_WEIGHTS
 
-from .constants import DEFAULT_ALPHA, DEFAULT_BETA
+from .constants import DEFAULT_ALPHA, DEFAULT_BETA, DEFAULT_TOP_K
 
 
 def normalize_min_max(scores: Dict[str, float]) -> Dict[str, float]:
@@ -64,7 +64,7 @@ def rerank_hybrid(
     graph_chunks: List[Dict],
     alpha: float = DEFAULT_ALPHA,
     beta: float = DEFAULT_BETA,
-    top_k: int = 5,
+    top_k: int = DEFAULT_TOP_K,
 ) -> List[Dict]:
     """
     Combina e reranking resultados vetoriais e do grafo.

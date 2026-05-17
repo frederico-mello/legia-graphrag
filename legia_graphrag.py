@@ -1,9 +1,26 @@
-"""
-Legia GraphRAG - Interface Neo4J + OpenRouter
-Modo exclusivo:
-  - Usa banco Neo4J + OpenRouter API
-  - Requer: NEO4J_URI, NEO4J_PASSWORD, OPENROUTER_API_KEY
-"""
+from __future__ import annotations
+
+import atexit
+import logging
+import os
+import re
+import threading
+import unicodedata
+from typing import TYPE_CHECKING
+
+from src.constants import require_env
+
+if TYPE_CHECKING:
+    pass
+
+logger = logging.getLogger(__name__)
+
+# ============================================================================
+# Legia GraphRAG - Interface Neo4J + OpenRouter
+# Modo exclusivo:
+#   - Usa banco Neo4J + OpenRouter API
+#   - Requer: NEO4J_URI, NEO4J_PASSWORD, OPENROUTER_API_KEY
+# ============================================================================
 
 # Carrega variáveis de ambiente do arquivo .env
 try:
@@ -13,13 +30,6 @@ try:
     print("✅ .env carregado com sucesso")
 except ImportError:
     print("⚠️  python-dotenv não instalado - variáveis devem ser carregadas manualmente")
-
-import atexit
-import os
-import re
-import threading
-
-from src.constants import require_env
 
 # Constantes
 OPENROUTER_API_URL = "https://openrouter.ai/api/v1"
@@ -354,9 +364,7 @@ def extract_single_field(node, attr):
         ):
             return node[attr] if isinstance(node, dict) else node.get(attr)
     except Exception as e:
-        import logging
-
-        logging.debug(f"Falha ao extrair campo '{attr}': {e}")
+        logger.debug(f"Falha ao extrair campo '{attr}': {e}")
     return None
 
 
@@ -481,8 +489,6 @@ def sanitize_query(query: str) -> str:
     Raises:
         ValueError: Se a consulta for vazia, muito longa ou conter padroes proibidos.
     """
-    import unicodedata
-
     if not query or not query.strip():
         raise ValueError("Consulta vazia")
 
@@ -526,7 +532,7 @@ def _process_node_text(node):
     return texto
 
 
-def query_neo4j_graphrag(pergunta: str, top_k: int = 5):
+def query_neo4j_graphrag(pergunta: str, top_k: int = 10):
     """Query no Neo4J + OpenRouter
 
     Args:
@@ -580,7 +586,7 @@ def query_neo4j_graphrag(pergunta: str, top_k: int = 5):
 
 def query_hybrid_graphrag(
     pergunta: str,
-    top_k: int = 5,
+    top_k: int = 10,
     alpha: float = 0.6,
     beta: float = 0.4,
     include_graph_context: bool = True,
