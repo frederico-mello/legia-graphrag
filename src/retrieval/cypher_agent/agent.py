@@ -21,6 +21,11 @@ from typing import Any, Dict, List, Optional
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_openai import ChatOpenAI
 
+from src.prompts.cypher_agent import (
+    CYPHER_AGENT_SYSTEM_PROMPT,  # noqa: F401 — re-exportado para compatibilidade
+    get_system_prompt_with_tools,
+)
+
 from .queries import ALL_QUERIES, QUERIES_BY_NAME
 from .tools import create_cypher_tools
 
@@ -51,34 +56,11 @@ def _create_llm() -> ChatOpenAI:
 
 
 # =============================================================================
-# System Prompt para seleção de tools
+# System Prompt para seleção de tools (importado do módulo centralizado)
 # =============================================================================
 
-CYPHER_AGENT_SYSTEM_PROMPT = """Você é um especialista em consultas Cypher para um sistema GraphRAG de legislação brasileira.
-
-Seu trabalho é analisar as entidades fornecidas e decidir QUAIS queries Cypher executar.
-
-**Entidades possíveis:**
-- Artigo (ex: "Art. 12", "artigo 57-A")
-- Norma (ex: "Lei 10.261/1968", "Decreto 14.276/1965")
-- Tema (ex: "pós-graduação", "matrícula", "ensino")
-- Órgão (ex: "UNESP", "Faculdade de Ciências Farmacêuticas")
-
-**Tools disponíveis:**
-{tool_descriptions}
-
-**Instruções:**
-1. Analise cada entidade e seu tipo
-2. Para cada entidade, selecione a tool correspondente ao tipo
-3. Se houver múltiplas tools para o mesmo tipo de entidade, selecione a mais específica
-4. Retorne APENAS um objeto JSON no formato: {{"tools": ["tool1", "tool2"]}}
-
-**Mapeamento:**
-- Artigo → artigo_by_numero_tool (se só número) ou artigo_in_norma_tool (se tem norma também)
-- Norma → normas_relacionadas_tool E orgaos_aplicadores_tool (ambas são úteis)
-- Tema → norms_por_tema_tool
-- Órgão → expanded_orgao_graph_tool
-"""
+# CYPHER_AGENT_SYSTEM_PROMPT é importado de src.prompts.cypher_agent
+# e re-exportado aqui para compatibilidade com __init__.py
 
 
 # =============================================================================
@@ -204,12 +186,9 @@ def execute_cypher_queries_agent(
     tools = create_cypher_tools(driver)
     tools_by_name = {t.name: t for t in tools}
 
-    # 3. Constrói descrições das tools para o prompt
-    tool_descriptions = "\n".join([f"- {t.name}: {t.description}" for t in tools])
-
-    # 4. Prompt para LLM selecionar tools
+    # 3. Prompt para LLM selecionar tools
     entities_text = _build_entities_prompt(entities)
-    prompt = CYPHER_AGENT_SYSTEM_PROMPT.format(tool_descriptions=tool_descriptions)
+    prompt = get_system_prompt_with_tools(tools)
 
     messages = [
         SystemMessage(content=prompt),

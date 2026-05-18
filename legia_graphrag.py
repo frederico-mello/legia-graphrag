@@ -639,94 +639,30 @@ def query_hybrid_graphrag(
     Returns:
         String com a resposta formatada.
     """
-    from neo4j_graphrag.generation import GraphRAG
-    from neo4j_graphrag.retrievers import VectorRetriever
-    from neo4j_graphrag.types import LLMMessage
-
     from src.embedder import OpenRouterEmbedder
-    from src.retrieval.hybrid import hybrid_retrieve
+    from src.retrieval.pipeline import create_hybrid_pipeline, run_hybrid_pipeline
 
-    # Sanitiza a query do usuario
-    pergunta = sanitize_query(pergunta)
-    # Envolve com delimitadores anti-prompt-injection
-    pergunta_segura = _wrap_query_with_boundaries(pergunta)
-
+    # Cria instâncias (mesma lógica do código original)
     llm = create_openrouter_llm()
     embedder = OpenRouterEmbedder(model_name=EMBEDDING_MODEL)
-
     driver = get_neo4j_driver()
 
-    # Executa busca híbrida
-    hybrid_results, graph_metadata = hybrid_retrieve(
+    # Cria e executa pipeline LCEL
+    pipeline = create_hybrid_pipeline(
         driver=driver,
-        vector_index_name=VECTOR_INDEX_NAME,
         embedder=embedder,
-        query_text=pergunta,
+        llm=llm,
+        vector_index_name=VECTOR_INDEX_NAME,
         top_k=top_k,
         alpha=alpha,
         beta=beta,
+        include_graph_context=include_graph_context,
     )
 
-    # Formata o contexto para o LLM
-    contexto = ""
-    if include_graph_context:
-        contexto = "\n\n📊 **Contexto do Grafo:**\n"
-        for i, result in enumerate(hybrid_results, 1):
-            contexto += (
-                f"{i}. [{result['source']}] {result.get('texto', 'Sem texto')}\n"
-            )
-            score_info = (
-                f"   Score: {result.get('hybrid_score', 0):.4f} "
-                f"(Vet: {result.get('vector_score', 0):.4f}, "
-                f"Graf: {result.get('graph_score', 0):.4f})\n\n"
-            )
-            contexto += score_info
+    # chat_history não é usado na v1 (reservado para futuro)
+    resposta, context_raw = run_hybrid_pipeline(pipeline, pergunta, chat_history)  # type: ignore[arg-type]
 
-    # Cria retriever vetorial para o GraphRAG
-    retriever = VectorRetriever(driver, VECTOR_INDEX_NAME, embedder)
-    rag = GraphRAG(retriever=retriever, llm=llm)
-
-    # Envia o contexto híbrido para o LLM
-    contexto_completo = (
-        f"{pergunta_segura}\n\n{contexto}" if include_graph_context else pergunta_segura
-    )
-    # Converte chat_history para LLMMessage
-    message_history: list[LLMMessage] | None = (
-        [LLMMessage(role=m["role"], content=m["content"]) for m in chat_history]
-        if chat_history
-        else None
-    )
-
-    result = rag.search(
-        query_text=contexto_completo,
-        retriever_config={"top_k": top_k},
-        return_context=True,
-        message_history=message_history,
-    )
-
-    resposta_completa = result.answer
-    context_raw = ""
-
-    # Inclui contexto do grafo (resultados híbridos)
-    if include_graph_context and contexto:
-        context_raw += contexto
-
-    # Adiciona contexto vetorial se disponível
-    if hasattr(result, "retriever_result") and result.retriever_result:
-        context_raw += "\n\n📋 **Contexto Vetorial:**\n"
-        chunks, debug_info = format_context_items(result.retriever_result)
-        context_raw += "\n".join(chunks)
-        if debug_info:
-            context_raw += "\n" + "\n".join(debug_info)
-
-    # Adiciona metadados do grafo
-    context_raw += "\n\n🔍 **Metadados do Grafo:**\n"
-    context_raw += f"   Entidades extraídas: {graph_metadata.get('entities', [])}\n"
-    context_raw += (
-        f"   Queries executadas: {len(graph_metadata.get('cypher_results', {}))}\n"
-    )
-
-    return resposta_completa, context_raw
+    return resposta, context_raw
 
 
 def main_hybrid():

@@ -15,6 +15,8 @@ Uso:
     prompt = ANSWER_GENERATION_PROMPT.format(context="...", query="...")
 """
 
+import enum
+
 from langchain_core.prompt_values import PromptValue
 from langchain_core.prompts import ChatPromptTemplate
 
@@ -137,11 +139,11 @@ VALIDATION_PROMPT = ChatPromptTemplate.from_messages(
 
 
 # =============================================================================
-# Enum para tipos de query (compatibilidade)
+# Enum para tipos de query
 # =============================================================================
 
 
-class QueryType:
+class QueryType(str, enum.Enum):
     """Tipos de query suportados pelo sistema."""
 
     NORM_REFERENCE = "norm_reference"
