@@ -330,6 +330,8 @@ def extract_entities(query: str) -> List[str]:
         "educacao",
         "tecnologia",
         "inovacao",
+        "licenca-premio",
+        "licenca premio",
     ]
 
     for theme in common_themes:

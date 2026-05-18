@@ -6,12 +6,23 @@ import os
 import re
 import threading
 import unicodedata
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal, TypedDict
 
 from src.constants import require_env
 
 if TYPE_CHECKING:
     pass
+
+
+class ChatMessage(TypedDict):
+    """Formato canónico de mensagem de chat.
+
+    Compatível com LLMMessage do neo4j_graphrag.types.
+    """
+
+    role: Literal["system", "user", "assistant"]
+    content: str
+
 
 logger = logging.getLogger(__name__)
 
@@ -532,18 +543,26 @@ def _process_node_text(node):
     return texto
 
 
-def query_neo4j_graphrag(pergunta: str, top_k: int = 10):
+def query_neo4j_graphrag(
+    pergunta: str,
+    top_k: int = 10,
+    chat_history: list[ChatMessage] | None = None,
+) -> tuple[str, str]:
     """Query no Neo4J + OpenRouter
 
     Args:
         pergunta: O problema para buscar no GraphRAG.
         top_k: Número de resultados a retornar.
+        chat_history: Histórico da conversa no formato
+            [{"role": "user"|"assistant", "content": ...}, ...].
+            Opcional. Se fornecido, mantém o contexto da conversa.
 
     Returns:
         String com a resposta formatada.
     """
     from neo4j_graphrag.generation import GraphRAG
     from neo4j_graphrag.retrievers import VectorRetriever
+    from neo4j_graphrag.types import LLMMessage
 
     from src.embedder import OpenRouterEmbedder
 
@@ -559,24 +578,33 @@ def query_neo4j_graphrag(pergunta: str, top_k: int = 10):
     retriever = VectorRetriever(driver, VECTOR_INDEX_NAME, embedder)
     rag = GraphRAG(retriever=retriever, llm=llm)
 
+    # Converte chat_history para LLMMessage
+    message_history: list[LLMMessage] | None = (
+        [LLMMessage(role=m["role"], content=m["content"]) for m in chat_history]
+        if chat_history
+        else None
+    )
+
     result = rag.search(
         query_text=pergunta_segura,
         retriever_config={"top_k": top_k},
         return_context=True,
+        message_history=message_history,
     )
 
     resposta_completa = result.answer
+    context_raw = ""
 
     if hasattr(result, "retriever_result") and result.retriever_result:
-        resposta_completa += "\n\n📋 **Contexto recuperado:**\n"
+        context_raw = "\n\n📋 **Contexto recuperado:**\n"
         chunks, debug_info = format_context_items(result.retriever_result)
-        resposta_completa += "\n".join(chunks)
+        context_raw += "\n".join(chunks)
         if debug_info:
-            resposta_completa += "\n" + "\n".join(debug_info)
+            context_raw += "\n" + "\n".join(debug_info)
     else:
-        resposta_completa += "\n\n⚠️ [DEBUG] Contexto não disponível no resultado."
+        context_raw = "\n\n⚠️ [DEBUG] Contexto não disponível no resultado."
 
-    return resposta_completa
+    return resposta_completa, context_raw
 
 
 # ============================================================================
@@ -590,7 +618,8 @@ def query_hybrid_graphrag(
     alpha: float = 0.6,
     beta: float = 0.4,
     include_graph_context: bool = True,
-) -> str:
+    chat_history: list[ChatMessage] | None = None,
+) -> tuple[str, str]:
     """Query híbrido no Neo4J + OpenRouter combinando Vector e Graph (Cypher) retrieval.
 
     Esta função executa tanto busca vetorial quanto queries Cypher no grafo,
@@ -603,12 +632,16 @@ def query_hybrid_graphrag(
         alpha: Peso da busca vetorial (0.0 a 1.0). Padrão: 0.6
         beta: Peso da busca graph (0.0 a 1.0). Padrão: 0.4
         include_graph_context: Se True, inclui contexto do grafo na resposta.
+        chat_history: Histórico da conversa no formato
+            [{"role": "user"|"assistant", "content": ...}, ...].
+            Opcional. Se fornecido, mantém o contexto da conversa.
 
     Returns:
         String com a resposta formatada.
     """
     from neo4j_graphrag.generation import GraphRAG
     from neo4j_graphrag.retrievers import VectorRetriever
+    from neo4j_graphrag.types import LLMMessage
 
     from src.embedder import OpenRouterEmbedder
     from src.retrieval.hybrid import hybrid_retrieve
@@ -657,32 +690,43 @@ def query_hybrid_graphrag(
     contexto_completo = (
         f"{pergunta_segura}\n\n{contexto}" if include_graph_context else pergunta_segura
     )
+    # Converte chat_history para LLMMessage
+    message_history: list[LLMMessage] | None = (
+        [LLMMessage(role=m["role"], content=m["content"]) for m in chat_history]
+        if chat_history
+        else None
+    )
+
     result = rag.search(
         query_text=contexto_completo,
         retriever_config={"top_k": top_k},
         return_context=True,
+        message_history=message_history,
     )
 
     resposta_completa = result.answer
+    context_raw = ""
+
+    # Inclui contexto do grafo (resultados híbridos)
+    if include_graph_context and contexto:
+        context_raw += contexto
 
     # Adiciona contexto vetorial se disponível
     if hasattr(result, "retriever_result") and result.retriever_result:
-        resposta_completa += "\n\n📋 **Contexto Vetorial:**\n"
+        context_raw += "\n\n📋 **Contexto Vetorial:**\n"
         chunks, debug_info = format_context_items(result.retriever_result)
-        resposta_completa += "\n".join(chunks)
+        context_raw += "\n".join(chunks)
         if debug_info:
-            resposta_completa += "\n" + "\n".join(debug_info)
+            context_raw += "\n" + "\n".join(debug_info)
 
     # Adiciona metadados do grafo
-    resposta_completa += "\n\n🔍 **Metadados do Grafo:**\n"
-    resposta_completa += (
-        f"   Entidades extraídas: {graph_metadata.get('entities', [])}\n"
-    )
-    resposta_completa += (
+    context_raw += "\n\n🔍 **Metadados do Grafo:**\n"
+    context_raw += f"   Entidades extraídas: {graph_metadata.get('entities', [])}\n"
+    context_raw += (
         f"   Queries executadas: {len(graph_metadata.get('cypher_results', {}))}\n"
     )
 
-    return resposta_completa
+    return resposta_completa, context_raw
 
 
 def main_hybrid():
@@ -690,7 +734,7 @@ def main_hybrid():
     print("\n🚀 Executando Hybrid GraphRAG...")
 
     # Query de teste
-    resposta = query_hybrid_graphrag(
+    resposta, _ = query_hybrid_graphrag(
         pergunta="Quais normas regulamentam estágio na UNESP?",
         top_k=5,
         alpha=0.6,
@@ -705,7 +749,7 @@ def main_hybrid():
 if __name__ == "__main__":
     # Executa ambos os modos
     print("\n📌 Executando modo Vector GraphRAG...")
-    resposta_vector = query_neo4j_graphrag("Normas sobre estágio UNESP")
+    resposta_vector, _ = query_neo4j_graphrag("Normas sobre estágio UNESP")
     print("💬 Resposta Vector GraphRAG:")
     print(resposta_vector)
 

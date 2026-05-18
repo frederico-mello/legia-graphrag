@@ -648,7 +648,7 @@ def cmd_query(args):
         print(f'\n🔍 Consulta HÍBRIDA: "{question}"')
         from legia_graphrag import query_hybrid_graphrag
 
-        resposta = query_hybrid_graphrag(
+        resposta, _ = query_hybrid_graphrag(
             pergunta=question,
             top_k=args.top_k,
             alpha=args.alpha,
@@ -658,7 +658,7 @@ def cmd_query(args):
         print(f'\n🔍 Consulta VETORIAL: "{question}"')
         from legia_graphrag import query_neo4j_graphrag
 
-        resposta = query_neo4j_graphrag(
+        resposta, _ = query_neo4j_graphrag(
             pergunta=question,
             top_k=args.top_k,
         )
@@ -685,14 +685,7 @@ def cmd_ui(args):
     print("🖥️  INICIANDO INTERFACE GRADIO")
     print("=" * 60)
 
-    import gradio as gr
-
-    from legia_graphrag import (
-        query_hybrid_graphrag,
-        query_neo4j_graphrag,
-        sanitize_query,
-    )
-    from src.rate_limiter import QUERY_LIMITER
+    from src.ui import build_ui
 
     # Configuração de autenticação (opcional)
     gradio_user = os.getenv("GRADIO_USER")
@@ -702,48 +695,7 @@ def cmd_ui(args):
         auth = (gradio_user, gradio_password)
         print(f"🔒 Autenticação Gradio: usuário '{gradio_user}'")
 
-    def respond(message, _history, mode="vector"):
-        """Função de callback para o chat Gradio."""
-        try:
-            # Rate limiting (usa IP como client_id, mas Gradio não expõe IP facilmente)
-            client_id = "gradio-user"
-            if not QUERY_LIMITER.is_allowed(client_id):
-                remaining = QUERY_LIMITER.remaining(client_id)
-                return (
-                    f"⚠️ Rate limit excedido. Tente novamente em breve. "
-                    f"({remaining} restantes)"
-                )
-
-            # Sanitiza input
-            message = sanitize_query(message)
-
-            # Escolhe modo de busca
-            if mode == "hybrid":
-                resposta = query_hybrid_graphrag(message, top_k=10)
-            else:
-                resposta = query_neo4j_graphrag(message, top_k=10)
-
-            return resposta
-        except ValueError as e:
-            return f"❌ Entrada inválida: {e}"
-        except Exception as e:
-            return f"❌ Erro: {e}"
-
-    # Cria interface Gradio com ChatInterface (formato moderno)
-    demo = gr.ChatInterface(
-        fn=respond,
-        title="Legia GraphRAG",
-        description=(
-            "Assistente de consulta a normas e legislação da UNESP. "
-            "Faça perguntas sobre resoluções, portarias, decretos e outras normas."
-        ),
-        examples=[
-            "Quais normas regulamentam estágio na UNESP?",
-            "Normas sobre pós-graduação",
-            "O que diz a resolução sobre extensão universitária?",
-        ],
-    )
-
+    demo = build_ui()
     print(f"\n🌐 Interface disponível em: http://localhost:{args.port}")
     demo.launch(
         server_port=args.port,
