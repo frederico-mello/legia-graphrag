@@ -2,12 +2,18 @@
 Módulo Cypher para queries no Neo4j via LangGraph Agent.
 
 Estrutura:
-- queries.py: Definições das queries Cypher parametrizadas
-- tools.py: LangChain Tools para cada query
-- agent.py: CypherAgent (ReAct) que usa LLM para selecionar e executar queries
+- queries.py: Definições das queries Cypher parametrizadas (9 queries)
+- tools.py: LangChain Tools com factory create_cypher_tools(driver)
+- agent.py: Seleção de queries por LLM + execução contra Neo4j
+
+Fluxo:
+    execute_cypher_queries_agent(driver, entities)
+        → LLM seleciona tools (deepseek-v4-flash + reasoning xhigh)
+        → Tools executam queries Cypher
+        → Resultado no formato compatível com hybrid.py
 
 Uso:
-    from src.retrieval.cypher import execute_cypher_queries_agent
+    from src.retrieval.cypher_agent import execute_cypher_queries_agent
 
     results = execute_cypher_queries_agent(driver, ["Lei 10.261/1968", "Art. 12"])
 """
@@ -16,14 +22,10 @@ from .agent import (
     CYPHER_AGENT_MODEL,
     CYPHER_AGENT_REASONING,
     CYPHER_AGENT_SYSTEM_PROMPT,
-    CypherAgentState,
-    create_cypher_agent,
     execute_cypher_queries_agent,
-    run_cypher_agent,
 )
 from .queries import (
     ALL_QUERIES,
-    # Queries individuais
     ARTIGO_BY_NUMERO,
     ARTIGO_IN_NORMA,
     CONCEITOS_RELACIONADOS,
@@ -37,19 +39,7 @@ from .queries import (
     QUERIES_BY_NAME,
     CypherQuery,
 )
-from .tools import (
-    ALL_TOOLS,
-    TOOLS_BY_NAME,
-    artigo_by_numero_tool,
-    artigo_in_norma_tool,
-    conceitos_relacionados_tool,
-    expanded_orgao_graph_tool,
-    fulltext_norma_tool,
-    normas_por_tipo_ano_tool,
-    normas_relacionadas_tool,
-    norms_por_tema_tool,
-    orgaos_aplicadores_tool,
-)
+from .tools import create_cypher_tools
 
 # Alias de compatibilidade com hybrid.py
 execute_cypher_queries = execute_cypher_queries_agent
@@ -69,24 +59,13 @@ __all__ = [
     "EXPANDED_ORGAO_GRAPH",
     "FULLTEXT_NORMA",
     "CONCEITOS_RELACIONADOS",
-    # Tools
-    "ALL_TOOLS",
-    "TOOLS_BY_NAME",
-    "artigo_by_numero_tool",
-    "artigo_in_norma_tool",
-    "normas_relacionadas_tool",
-    "orgaos_aplicadores_tool",
-    "normas_por_tipo_ano_tool",
-    "norms_por_tema_tool",
-    "expanded_orgao_graph_tool",
-    "fulltext_norma_tool",
-    "conceitos_relacionados_tool",
+    # Tools (factory)
+    "create_cypher_tools",
     # Agent
-    "CypherAgentState",
-    "create_cypher_agent",
-    "run_cypher_agent",
     "execute_cypher_queries_agent",
     "CYPHER_AGENT_SYSTEM_PROMPT",
+    "CYPHER_AGENT_MODEL",
+    "CYPHER_AGENT_REASONING",
     # Compatibilidade
     "execute_cypher_queries",
 ]

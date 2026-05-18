@@ -1,84 +1,67 @@
 """
 CypherAgent: LangGraph-based agent para seleção e execução de queries Cypher.
 
-O agente recebe entidades extraídas (normas, artigos, temas, órgãos) e usa
-um modelo LLM para decidir QUAL query executar, baseando-se nas descrições
-das tools (roteamento por LLM - Opção A da RFC).
-
-Fluxo:
-    1. recebe lista de entidades
-    2. Para cada entidade: classifica tipo → seleciona query via LLM → executa
-    3. Agrega resultados de todas as queries
+Arquitetura:
+    1. Classifica entidades via identify_entity_type (entities.py)
+    2. LLM seleciona as tools mais apropriadas (roteamento por LLM)
+    3. Executa as tools selecionadas contra Neo4j
+    4. Agrega resultados em formato compatível com hybrid.py
 
 Uso:
-    from src.retrieval.cypher.agent import CypherAgent
+    from src.retrieval.cypher_agent import execute_cypher_queries_agent
 
-    agent = CypherAgent(driver, llm)
-    results = agent.invoke(entities=["Lei 10.261/1968", "Art. 12"])
+    results = execute_cypher_queries_agent(driver, ["Lei 10.261/1968", "Art. 12"])
 """
 
+import json
 import logging
-from dataclasses import dataclass, field
-from typing import Annotated, Any, Dict, List, Literal, Optional
+import os
+from typing import Any, Dict, List, Optional
 
-from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage
+from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_openai import ChatOpenAI
 
-# Configurações do agente Cypher (usando OpenRouter)
-CYPHER_AGENT_MODEL = "deepseek/deepseek-v4-flash"
-CYPHER_AGENT_TEMPERATURE = 0.0
-CYPHER_AGENT_REASONING = "xhigh"  # xhigh para raciocínio max
-from langgraph.graph import END, StateGraph
-from langgraph.prebuilt import create_react_agent
-
-from .queries import (
-    ALL_QUERIES,
-    QUERIES_BY_ENTITY_TYPE,
-    QUERIES_BY_NAME,
-    CypherQuery,
-)
-from .tools import ALL_TOOLS, TOOLS_BY_NAME
+from .queries import ALL_QUERIES, QUERIES_BY_NAME
+from .tools import create_cypher_tools
 
 logger = logging.getLogger(__name__)
 
 
 # =============================================================================
-# State Definition
+# Configuração do LLM
 # =============================================================================
 
+CYPHER_AGENT_MODEL = "deepseek/deepseek-v4-flash"
+CYPHER_AGENT_TEMPERATURE = 0.0
+CYPHER_AGENT_REASONING = "xhigh"  # raciocínio máximo
 
-class CypherAgentState(dict):
-    """State para o agente de queries Cypher.
 
-    Attributes:
-        entities: Lista de entidades extraídas da query original.
-        selected_tools: Tools selecionadas pelo agente para executar.
-        tool_results: Resultados da execução de cada tool.
-        final_results: Resultados agregados prontos para uso no RAG.
-        execution_plan: Plano de execução gerado pelo LLM.
-        error: Erro se algo falhar.
-    """
-
-    entities: List[str] = field(default_factory=list)
-    selected_tools: List[str] = field(default_factory=list)
-    tool_results: Dict[str, Any] = field(default_factory=dict)
-    final_results: Dict[str, Any] = field(default_factory=dict)
-    execution_plan: str = ""
-    error: Optional[str] = None
+def _create_llm() -> ChatOpenAI:
+    """Cria instância do ChatOpenAI apontando para OpenRouter."""
+    return ChatOpenAI(
+        model=CYPHER_AGENT_MODEL,
+        temperature=CYPHER_AGENT_TEMPERATURE,
+        api_key=os.getenv("OPENROUTER_API_KEY"),
+        base_url=os.getenv("OPENROUTER_API_URL", "https://openrouter.ai/api/v1").rstrip(
+            "/"
+        ),
+        model_kwargs={"reasoning_trigger": CYPHER_AGENT_REASONING},
+        default_headers={"HTTP-Referer": "Legia-GraphRAG"},
+    )
 
 
 # =============================================================================
-# System Prompt
+# System Prompt para seleção de tools
 # =============================================================================
 
-CYPHER_AGENT_SYSTEM_PROMPT = """Você é um especialistas em queries Cypher para um sistema GraphRAG de legislação brasileira.
+CYPHER_AGENT_SYSTEM_PROMPT = """Você é um especialista em consultas Cypher para um sistema GraphRAG de legislação brasileira.
 
-Seu trabalho é analisar as entidades fornecidas e decidir QUAIS queries Cypher executar para obter o melhor contexto para responder a pergunta do usuário.
+Seu trabalho é analisar as entidades fornecidas e decidir QUAIS queries Cypher executar.
 
-**Entidades disponíveis:**
+**Entidades possíveis:**
 - Artigo (ex: "Art. 12", "artigo 57-A")
 - Norma (ex: "Lei 10.261/1968", "Decreto 14.276/1965")
-- Tema (ex: "pós-graduação", "matrícula")
+- Tema (ex: "pós-graduação", "matrícula", "ensino")
 - Órgão (ex: "UNESP", "Faculdade de Ciências Farmacêuticas")
 
 **Tools disponíveis:**
@@ -86,482 +69,94 @@ Seu trabalho é analisar as entidades fornecidas e decidir QUAIS queries Cypher 
 
 **Instruções:**
 1. Analise cada entidade e seu tipo
-2. Selecione a tool mais apropriada para cada entidade
-3. Para entidades "any" (genéricas), use fulltext se não houver match claro
-4. Retorne apenas os nomes das tools selecionadas em formato JSON: {{"tools": ["tool1", "tool2"]}}
+2. Para cada entidade, selecione a tool correspondente ao tipo
+3. Se houver múltiplas tools para o mesmo tipo de entidade, selecione a mais específica
+4. Retorne APENAS um objeto JSON no formato: {{"tools": ["tool1", "tool2"]}}
 
-**Exemplo:**
-- Entidades: ["Lei 10.261/1968", "pós-graduação"]
-- Tools: ["normas_relacionadas_tool", "norms_por_tema_tool"]
+**Mapeamento:**
+- Artigo → artigo_by_numero_tool (se só número) ou artigo_in_norma_tool (se tem norma também)
+- Norma → normas_relacionadas_tool E orgaos_aplicadores_tool (ambas são úteis)
+- Tema → norms_por_tema_tool
+- Órgão → expanded_orgao_graph_tool
 """
 
 
 # =============================================================================
-# Node Functions
+# Funções auxiliares
 # =============================================================================
 
 
-def parse_entities_node(state: CypherAgentState) -> CypherAgentState:
-    """
-    Extrai e classifica entidades do input.
-
-    Para cada entidade, determina o tipo (Artigo, Norma, Tema, Orgao)
-    e adiciona à lista classificada.
-    """
-    entities = state.get("entities", [])
-    classified = []
-
-    for entity in entities:
-        # Limpa e extrai valor
-        parts = entity.split(":", 1)
-        value = parts[-1].strip() if len(parts) > 1 else parts[0].strip()
-
-        if not value:
-            continue
-
-        # Classificação simples baseada em padrões
-        entity_type = _classify_entity(value)
-        classified.append(
-            {
-                "original": entity,
-                "value": value,
-                "type": entity_type,
-            }
-        )
-
-    logger.info(f"Entidades classificadas: {classified}")
-    return {"classified_entities": classified}
-
-
-def plan_queries_node(
-    state: CypherAgentState,
-    llm: ChatOpenAI,
-) -> CypherAgentState:
-    """
-    Usa LLM para selecionar quais queries/tools executar.
-
-    O LLM recebe as entidades classificadas e decide quais
-    tools são mais relevantes baseado nas descrições.
-    """
-    classified = state.get("classified_entities", [])
-
-    if not classified:
-        return {"error": "Nenhuma entidade para processar"}
-
-    # Prepara descrição das tools
-    tool_descriptions = []
-    for t in ALL_TOOLS:
-        tool_descriptions.append(f"- {t.name}: {t.description}")
-
-    tool_desc_text = "\n".join(tool_descriptions)
-
-    # Monta prompt
-    entities_summary = "\n".join(
-        [f"  - {e['value']} ({e['type']})" for e in classified]
-    )
-
-    user_prompt = f"""Entidades extraídas:
-{entities_summary}
-
-Selecione as tools mais apropriadas para buscar contexto sobre essas entidades.
-"""
-
-    messages = [
-        SystemMessage(
-            content=CYPHER_AGENT_SYSTEM_PROMPT.format(tool_descriptions=tool_desc_text)
-        ),
-        HumanMessage(content=user_prompt),
-    ]
-
-    # Invoca LLM
-    response = llm.invoke(messages)
-    content = response.content if hasattr(response, "content") else str(response)
-
-    # Parseia resposta - espera JSON com lista de tools
-    selected_tools = _parse_tool_selection(content)
-
-    logger.info(f"Tools selecionadas pelo LLM: {selected_tools}")
-
-    return {
-        "selected_tools": selected_tools,
-        "execution_plan": content,
-    }
-
-
-def execute_tools_node(state: CypherAgentState) -> CypherAgentState:
-    """
-    Executa as tools selecionadas pelo LLM.
-
-    Para cada tool selecionada, executa a query Cypher
-    correspondente no Neo4j via driver.
-    """
-    driver = getattr(state.get("graph", None), "driver", None)
-    if not driver:
-        return {"error": "Driver não disponível no state"}
-
-    selected_tools = state.get("selected_tools", [])
-    classified_entities = state.get("classified_entities", [])
-
-    if not selected_tools:
-        return {"error": "Nenhuma tool selecionada para execução"}
-
-    tool_results: Dict[str, Any] = {}
-    entities_by_type: Dict[str, List[str]] = {}
-
-    # Agrupa entidades por tipo
-    for e in classified_entities:
-        etype = e["type"]
-        if etype not in entities_by_type:
-            entities_by_type[etype] = []
-        entities_by_type[etype].append(e["value"])
-
-    # Executa cada tool
-    for tool_name in selected_tools:
-        if tool_name not in TOOLS_BY_NAME:
-            logger.warning(f"Tool desconhecida: {tool_name}")
-            continue
-
-        tool = TOOLS_BY_NAME[tool_name]
-
-        # Determina parâmetros baseados no tipo de entidade
-        entity_type = _infer_entity_type_from_tool(tool_name)
-        entities = entities_by_type.get(entity_type, entities_by_type.get("any", []))
-
-        if not entities:
-            logger.warning(f"Sem entidades para tool {tool_name}")
-            continue
-
-        # Executa a tool com a primeira entidade do tipo
-        # (pode ser ampliado para múltiplas)
-        params = _build_tool_params(tool_name, entities[0])
-
-        try:
-            # Simula execução - em produção, o ReAct agent faz isso
-            tool_results[tool_name] = {
-                "status": "planned",
-                "params": params,
-                "query": _get_query_for_tool(tool_name),
-            }
-        except Exception as e:
-            logger.error(f"Erro ao executar tool {tool_name}: {e}")
-            tool_results[tool_name] = {"status": "error", "error": str(e)}
-
-    return {"tool_results": tool_results}
-
-
-def aggregate_results_node(state: CypherAgentState) -> CypherAgentState:
-    """
-    Agrega resultados de todas as tools em formato final.
-
-    Transforma os resultados das tools em um dicionário
-    compatível com o restante do sistema (hybrid.py).
-    """
-    tool_results = state.get("tool_results", {})
-    final_results = {
-        "article_connections": [],
-        "theme_norms": [],
-        "related_norms": [],
-        "applying_organs": [],
-        "full_paths": [],
-        "expanded_graph": [],
-        "entity_scores": {},
-    }
-
-    # Agrega cada resultado na chave apropriada
-    for tool_name, result in tool_results.items():
-        if result.get("status") != "success":
-            continue
-
-        data = result.get("data", [])
-
-        if "artigo" in tool_name:
-            final_results["article_connections"].extend(data)
-        elif "normas_relacionadas" in tool_name:
-            final_results["related_norms"].extend(data)
-        elif "orgaos" in tool_name:
-            final_results["applying_organs"].extend(data)
-        elif "tema" in tool_name:
-            final_results["theme_norms"].extend(data)
-        elif "orgao" in tool_name:
-            final_results["expanded_graph"].extend(data)
-
-    return {"final_results": final_results}
-
-
-# =============================================================================
-# Helper Functions
-# =============================================================================
-
-
-def _classify_entity(value: str) -> Literal["Artigo", "Norma", "Tema", "Orgao"]:
-    """Classifica tipo de entidade baseado no valor."""
-    value_lower = value.lower()
-
-    # Padrões de artigo
-    if any(p in value_lower for p in ["art.", "artigo ", "art "]) or _is_artigo_number(
-        value
-    ):
-        return "Artigo"
-
-    # Padrões de norma (Lei, Decreto, etc)
-    if any(p in value_lower for p in ["lei ", "decreto ", "resolução", "portaria"]):
-        return "Norma"
-
-    # Padrões de órgão
-    if any(
-        p in value_lower
-        for p in ["universidade", "faculdade", "instituto", "unesp", "usp"]
-    ):
-        return "Orgao"
-
-    # Padrões de tema (conceitos acadêmicos)
-    if any(
-        p in value_lower for p in ["pós-grad", "graduação", "matrícula", "disciplina"]
-    ):
-        return "Tema"
-
-    # Default: Norma ( IDs como "10.261/1968" )
-    if "/" in value or _is_norma_id(value):
-        return "Norma"
-
-    return "Norma"  # Default
-
-
-def _is_artigo_number(value: str) -> bool:
-    """Verifica se o valor parece um número de artigo."""
+def _parse_tool_selection(response: str) -> List[str]:
+    """Extrai lista de nomes de tools da resposta do LLM."""
+    # Limpa blocos markdown
     import re
 
-    return bool(re.match(r"^\d+[A-Z]?$", value.strip()))
-
-
-def _is_norma_id(value: str) -> bool:
-    """Verifica se o valor parece um ID de norma."""
-    import re
-
-    return bool(re.match(r"^\d+\.\d+/\d+$", value.strip()))
-
-
-def _parse_tool_selection(response_content: str) -> List[str]:
-    """Parseia resposta do LLM para extrair lista de tools."""
-    import json
-    import re
-
-    # Limpa markdown se presente
-    content = response_content.strip()
+    content = response.strip()
     if content.startswith("```"):
-        content = re.sub(r"```.*?\n", "", content)
+        content = re.sub(r"```(?:json)?\s*\n", "", content)
         content = content.replace("```", "").strip()
 
-    # Tenta parsear JSON
+    # Tenta JSON primeiro
     try:
         data = json.loads(content)
         if isinstance(data, dict) and "tools" in data:
             return data["tools"]
+        if isinstance(data, list):
+            return data
     except json.JSONDecodeError:
         pass
 
-    # Fallback: extrai nomes de tools do texto
+    # Fallback: busca nomes de tools no texto
     tool_names = []
-    for tool in ALL_TOOLS:
-        if tool.name in content:
-            tool_names.append(tool.name)
-
+    for query in ALL_QUERIES:
+        tool_name = query.name + "_tool"
+        if tool_name in content:
+            tool_names.append(tool_name)
     return tool_names
 
 
-def _infer_entity_type_from_tool(tool_name: str) -> str:
-    """Infere tipo de entidade baseado no nome da tool."""
-    if "artigo" in tool_name:
-        return "Artigo"
-    if "norma" in tool_name or "relacionadas" in tool_name:
-        return "Norma"
-    if "tema" in tool_name:
-        return "Tema"
-    if "orgao" in tool_name:
-        return "Orgao"
-    return "any"
+def _convert_to_legacy_format(tool_name: str, tool_result: dict) -> Dict[str, Any]:
+    """Converte resultado de uma tool para o formato esperado por hybrid.py.
+
+    Usa o result_key da CypherQuery para mapeamento preciso,
+    em vez de string matching frágil.
+    """
+    # Encontra a query correspondente a esta tool
+    query_name = tool_name.replace("_tool", "")
+    query = QUERIES_BY_NAME.get(query_name)
+
+    if query is None:
+        logger.warning("Query não encontrada para tool: %s", tool_name)
+        return {}
+
+    result_key = query.result_key
+    data = tool_result.get(result_key, [])
+
+    return {result_key: data}
 
 
-def _build_tool_params(tool_name: str, entity_value: str) -> dict:
-    """Constrói parâmetros para a tool baseado na entidade."""
-    # Normaliza: remove _tool se presente
-    base_name = tool_name.replace("_tool", "")
+def _build_entities_prompt(entities: List[str]) -> str:
+    """Constrói prompt com entidades classificadas para o LLM."""
+    from .entities import identify_entity_type  # lazy import para evitar ciclo
 
-    if base_name == "artigo_by_numero":
-        return {"artigo": entity_value}
-    if base_name == "artigo_in_norma":
-        # Assume formato "numero:norma_id" se houver ":"
-        parts = entity_value.split(":", 1)
-        if len(parts) == 2:
-            return {"artigo": parts[0].strip(), "norma_id": parts[1].strip()}
-        return {"artigo": entity_value, "norma_id": ""}
-    if base_name == "normas_relacionadas":
-        return {"norma_id": entity_value}
-    if base_name == "orgaos_aplicadores":
-        return {"norma_id": entity_value}
-    if base_name == "normas_por_tipo_ano":
-        parts = entity_value.split("/")
-        return {"tipo": "Lei", "ano": int(parts[-1]) if parts else 2024, "limit": 20}
-    if base_name == "norms_por_tema":
-        return {"tema": entity_value, "limit": 20}
-    if base_name == "expanded_orgao_graph":
-        return {"orgao": entity_value, "limit": 50}
-    if base_name == "fulltext_norma":
-        return {"query": entity_value, "limit": 20}
-    if base_name == "conceitos_relacionados":
-        return {"conceito": entity_value, "limit": 10}
+    lines = []
+    for entity in entities:
+        parts = entity.split(":", 1)
+        value = parts[-1].strip() if len(parts) > 1 else parts[0].strip()
+        if not value:
+            continue
+        # Usa identify_entity_type (consulta Neo4j para classificação precisa)
+        etype = identify_entity_type(None, entity)  # None driver = fallback heurístico
+        lines.append(f"  - {value} ({etype})")
 
-    return {"query": entity_value}
+    if not lines:
+        return "Nenhuma entidade fornecida."
 
-
-def _get_query_for_tool(tool_name: str) -> str:
-    """Retorna a query Cypher para uma tool."""
-    for query in ALL_QUERIES:
-        if query.name in tool_name:
-            return query.query
-    return ""
+    return "Entidades extraídas:\n" + "\n".join(lines)
 
 
 # =============================================================================
-# ReAct Agent (principal)
-# =============================================================================
-
-
-def create_cypher_agent(
-    driver,
-    llm: Optional[ChatOpenAI] = None,
-) -> Any:
-    """
-    Cria um ReAct agent usando LangGraph prebuilt.
-
-    Este agente recebe entidades e usa o padrão ReAct para:
-    1. Raciocinar sobre quais tools usar
-    2. Executar a tool selecionada
-    3. Observar resultados e decidir se precisa de mais
-
-    Args:
-        driver: Driver do Neo4j
-        llm: Instância do LLM (ChatOpenAI compatible)
-
-    Returns:
-        Agente compilado (Runnable)
-    """
-    import os
-
-    if llm is None:
-        # Usa ChatOpenAI com OpenRouter (deepseek-v4-flash com reasoning xhigh)
-        # Passa reasoning_trigger via model_kwargs para o provedor OpenRouter
-        llm = ChatOpenAI(
-            model=CYPHER_AGENT_MODEL,
-            temperature=CYPHER_AGENT_TEMPERATURE,
-            api_key=os.getenv("OPENROUTER_API_KEY"),
-            base_url=f"{os.getenv('OPENROUTER_API_URL', 'https://openrouter.ai/api/v1')}".rstrip(
-                "/"
-            ),
-            model_kwargs={
-                "reasoning_trigger": CYPHER_AGENT_REASONING,  # xhigh = raciocínio max
-            },
-            default_headers={"HTTP-Referer": "Legia-GraphRAG"},
-        )
-
-    # Prepara as tools com bind ao driver
-    def create_tool_with_driver(tool_func):
-        """Wraps tool para injetar driver."""
-        from functools import wraps
-
-        @wraps(tool_func)
-        def wrapped(**kwargs):
-            return tool_func(**kwargs)
-
-        # Adiciona driver ao schema da tool
-        wrapped.driver = driver
-        return wrapped
-
-    # Cria o ReAct agent
-    agent = create_react_agent(
-        llm,
-        tools=[t for t in ALL_TOOLS],
-        state_modifier=_build_state_modifier(),
-    )
-
-    # Armazena driver no agente
-    agent.driver = driver
-
-    return agent
-
-
-def _build_state_modifier() -> str:
-    """Constrói o prompt de sistema para o ReAct agent."""
-    tool_descriptions = []
-    for t in ALL_TOOLS:
-        tool_descriptions.append(f"- {t.name}: {t.description}")
-
-    return CYPHER_AGENT_SYSTEM_PROMPT.format(
-        tool_descriptions="\n".join(tool_descriptions)
-    )
-
-
-def run_cypher_agent(
-    agent,
-    entities: List[str],
-) -> Dict[str, Any]:
-    """
-    Executa o agente com uma lista de entidades.
-
-    Args:
-        agent: Agente criado por create_cypher_agent
-        entities: Lista de entidades para processar
-
-    Returns:
-        Dicionário com resultados agregados
-    """
-    # Prepara input no formato do ReAct agent
-    entities_text = ", ".join(entities)
-
-    input_msg = f"""Analise as seguintes entidades e execute as queries Cypher apropriadas:
-
-Entidades: {entities_text}
-
-Para cada entidade, selecione a tool mais apropriada e execute.
-"""
-
-    # Invoca agente
-    result = agent.invoke({"messages": [HumanMessage(content=input_msg)]})
-
-    # Extrai/tool results da resposta
-    messages = result.get("messages", [])
-    tool_results = _extract_tool_results_from_messages(messages)
-
-    return {
-        "agent_result": result,
-        "tool_results": tool_results,
-    }
-
-
-def _extract_tool_results_from_messages(messages: List[BaseMessage]) -> Dict[str, Any]:
-    """Extrai resultados de tools das mensagens do agente."""
-    results = {}
-
-    for msg in messages:
-        if hasattr(msg, "type") and msg.type == "tool":
-            content = msg.content
-            if isinstance(content, str):
-                try:
-                    # Tenta parsear JSON
-                    import json
-
-                    data = json.loads(content)
-                    if isinstance(data, dict) and "tool" in data:
-                        tool_name = data["tool"]
-                        results[tool_name] = data
-                except (json.JSONDecodeError, KeyError):
-                    pass
-
-    return results
-
-
-# =============================================================================
-# Alias para compatibilidade com hybrid.py
+# Função principal de execução
 # =============================================================================
 
 
@@ -571,28 +166,23 @@ def execute_cypher_queries_agent(
     llm: Optional[ChatOpenAI] = None,
 ) -> Dict[str, Any]:
     """
-    Executa queries Cypher via agente LangGraph.
+    Executa queries Cypher via agente LangGraph com seleção por LLM.
 
-    Esta é a função de interface que substitui execute_cypher_queries
-    do cypher.py original, mantendo a mesma assinatura.
+    Fluxo:
+        1. Constrói prompt com entidades e descrições das tools
+        2. LLM seleciona quais tools executar (JSON response)
+        3. Executa cada tool selecionada contra Neo4j
+        4. Agrega resultados no formato compatível com hybrid.py
 
     Args:
         driver: Driver do Neo4j
-        entities: Lista de entidades extraídas
-        llm: Instância do LLM
+        entities: Lista de entidades extraídas da query
+        llm: Instância do LLM (se None, cria automaticamente)
 
     Returns:
         Dict com resultados no mesmo formato do execute_cypher_queries original
     """
-    try:
-        agent = create_cypher_agent(driver, llm)
-        result = run_cypher_agent(agent, entities)
-
-        # Converte para formato esperado por hybrid.py
-        return _convert_to_legacy_format(result.get("tool_results", {}))
-
-    except Exception as e:
-        logger.error(f"Erro no agente Cypher: {e}")
+    if not entities:
         return {
             "article_connections": [],
             "theme_norms": [],
@@ -600,13 +190,50 @@ def execute_cypher_queries_agent(
             "applying_organs": [],
             "expanded_graph": [],
             "entity_scores": {},
-            "error": str(e),
         }
 
+    # 1. Cria LLM se necessário
+    if llm is None:
+        try:
+            llm = _create_llm()
+        except Exception as e:
+            logger.error("Falha ao criar LLM: %s", e)
+            return _empty_result(str(e))
 
-def _convert_to_legacy_format(tool_results: Dict[str, Any]) -> Dict[str, Any]:
-    """Converte resultados do agente para o formato do execute_cypher_queries original."""
-    legacy = {
+    # 2. Cria tools com driver injetado
+    tools = create_cypher_tools(driver)
+    tools_by_name = {t.name: t for t in tools}
+
+    # 3. Constrói descrições das tools para o prompt
+    tool_descriptions = "\n".join([f"- {t.name}: {t.description}" for t in tools])
+
+    # 4. Prompt para LLM selecionar tools
+    entities_text = _build_entities_prompt(entities)
+    prompt = CYPHER_AGENT_SYSTEM_PROMPT.format(tool_descriptions=tool_descriptions)
+
+    messages = [
+        SystemMessage(content=prompt),
+        HumanMessage(
+            content=f"{entities_text}\n\nSelecione as tools apropriadas. Retorne JSON."
+        ),
+    ]
+
+    # 5. Invoca LLM para selecionar tools
+    try:
+        response = llm.invoke(messages)
+        content = response.content if hasattr(response, "content") else str(response)
+        selected_tools = _parse_tool_selection(content)
+        logger.info("LLM selecionou %d tools: %s", len(selected_tools), selected_tools)
+    except Exception as e:
+        logger.error("Falha ao invocar LLM para seleção: %s", e)
+        return _empty_result(str(e))
+
+    if not selected_tools:
+        logger.warning("LLM não selecionou nenhuma tool")
+        return _empty_result("Nenhuma tool selecionada")
+
+    # 6. Executa cada tool selecionada
+    aggregated: Dict[str, Any] = {
         "article_connections": [],
         "theme_norms": [],
         "related_norms": [],
@@ -615,20 +242,78 @@ def _convert_to_legacy_format(tool_results: Dict[str, Any]) -> Dict[str, Any]:
         "entity_scores": {},
     }
 
-    for tool_name, result in tool_results.items():
-        data = result.get("data", result)
+    for entity in entities:
+        parts = entity.split(":", 1)
+        value = parts[-1].strip() if len(parts) > 1 else parts[0].strip()
+        if not value:
+            continue
 
-        if "artigo" in tool_name:
-            legacy["article_connections"].extend(
-                data if isinstance(data, list) else [data]
-            )
-        elif "normas_relacionadas" in tool_name:
-            legacy["related_norms"].extend(data if isinstance(data, list) else [data])
-        elif "orgaos" in tool_name:
-            legacy["applying_organs"].extend(data if isinstance(data, list) else [data])
-        elif "tema" in tool_name:
-            legacy["theme_norms"].extend(data if isinstance(data, list) else [data])
-        elif "orgao" in tool_name:
-            legacy["expanded_graph"].extend(data if isinstance(data, list) else [data])
+        for tool_name in selected_tools:
+            tool = tools_by_name.get(tool_name)
+            if tool is None:
+                logger.warning("Tool desconhecida: %s", tool_name)
+                continue
 
-    return legacy
+            try:
+                # Invoca a tool com o parâmetro apropriado
+                # (a tool infere qual parâmetro usar baseado no schema)
+                tool_result_raw = tool.invoke({"value": value})
+                # Parseia JSON de volta
+                if isinstance(tool_result_raw, str):
+                    tool_result = json.loads(tool_result_raw)
+                else:
+                    tool_result = tool_result_raw
+
+                # Converte para formato legado via result_key da query
+                legacy = _convert_to_legacy_format(tool_name, tool_result)
+                for key, data in legacy.items():
+                    if key in aggregated and isinstance(aggregated[key], list):
+                        aggregated[key].extend(data)
+
+                # Atualiza entity_scores
+                aggregated["entity_scores"][entity] = {
+                    "type": _infer_type_from_tool(tool_name),
+                    "score": len(
+                        legacy.get(list(legacy.keys())[0] if legacy else "", [])
+                    ),
+                }
+
+            except Exception as e:
+                logger.error("Erro ao executar tool %s: %s", tool_name, e)
+
+    return aggregated
+
+
+# =============================================================================
+# Helpers
+# =============================================================================
+
+
+def _empty_result(error: str = "") -> Dict[str, Any]:
+    """Retorna resultado vazio no formato esperado."""
+    return {
+        "article_connections": [],
+        "theme_norms": [],
+        "related_norms": [],
+        "applying_organs": [],
+        "expanded_graph": [],
+        "entity_scores": {},
+        "_error": error if error else None,
+    }
+
+
+def _infer_type_from_tool(tool_name: str) -> str:
+    """Infere tipo de entidade baseado no nome da tool."""
+    base = tool_name.replace("_tool", "")
+    type_map = {
+        "artigo_by_numero": "Artigo",
+        "artigo_in_norma": "Artigo",
+        "normas_relacionadas": "Norma",
+        "orgaos_aplicadores": "Norma",
+        "normas_por_tipo_ano": "Norma",
+        "norms_por_tema": "Tema",
+        "expanded_orgao_graph": "Orgao",
+        "fulltext_norma": "Norma",
+        "conceitos_relacionados": "any",
+    }
+    return type_map.get(base, "unknown")

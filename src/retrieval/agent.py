@@ -370,6 +370,7 @@ def generate_answer_node(state: RetrievalState) -> RetrievalState:
     Updates answer in state.
     """
     from legia_graphrag import create_openrouter_llm
+    from src.prompts import format_answer_prompt
 
     context = state.get("context_for_llm", "")
     query = state["query"]
@@ -377,21 +378,11 @@ def generate_answer_node(state: RetrievalState) -> RetrievalState:
 
     logger.info("[generate] Generating answer (confidence: %.3f)", confidence)
 
-    # Build prompt
-    system_prompt = (
-        "Você é um assistente especializado em legislação da UNESP.\n"
-        "Responda exclusivamente com base no contexto fornecido abaixo.\n"
-        "Se a informação não estiver no contexto, diga que não sabe.\n"
-        "Não invente informações."
-    )
-
-    user_prompt = (
-        f"{system_prompt}\n\nContexto:\n{context}\n\nPergunta: {query}\n\nResposta:"
-    )
-
     try:
         llm = create_openrouter_llm()
-        response = llm.invoke(user_prompt)
+        # Use centralized prompt from src.prompts
+        messages = format_answer_prompt(context=context, query=query)
+        response = llm.invoke(messages)
         # Handle both string and message responses
         if hasattr(response, "content"):
             state["answer"] = response.content
