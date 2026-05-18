@@ -7,22 +7,19 @@ Trocar de provedor é só mudar a configuração, sem alterar o código.
 Uso:
     from src.embeddings_factory import EmbeddingsFactory
 
-    # Ollama (padrão - local)
+    # Ollama (padrão - local, com cache LRU e ThreadPool)
     embedder = EmbeddingsFactory.create(provider="ollama", model_name="bge-m3:latest")
 
-    # OpenRouter (cloud)
+    # OpenRouter (cloud, com cache LRU e ThreadPool)
     embedder = EmbeddingsFactory.create(provider="openrouter", model_name="BAAI/bge-m3")
 
-    # Fake (para testes)
+    # Fake (para testes, embeddings determinísticos)
     embedder = EmbeddingsFactory.create(provider="fake")
 """
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Optional
-
-if TYPE_CHECKING:
-    from langchain.embeddings.base import BaseEmbeddings
+from typing import Any
 
 
 class EmbeddingsFactoryError(ValueError):
@@ -32,24 +29,12 @@ class EmbeddingsFactoryError(ValueError):
 
 
 class EmbeddingsFactory:
-    """Factory para criar instâncias de Embeddings abstratas.
+    """Factory para criar instâncias de Embeddings.
 
-    Cada provedor tem características específicas que são abstraídas
-    pela interface comum do LangChain.
+    Usa o OllamaEmbedder do src/embedder.py como backend primário,
+    que já provê cache LRU, ThreadPoolExecutor e fallback
+    automático Ollama -> OpenRouter.
     """
-
-    # Registry de provedores disponíveis
-    PROVIDERS: dict[str, type] = {}
-
-    @classmethod
-    def register_provider(cls, name: str, embeddings_class: type) -> None:
-        """Registra um novo provedor de embeddings.
-
-        Args:
-            name: Nome do provedor (ex: 'ollama', 'openrouter').
-            embeddings_class: Classe de embeddings (subclass de BaseEmbeddings).
-        """
-        cls.PROVIDERS[name] = embeddings_class
 
     @classmethod
     def create(
@@ -62,140 +47,89 @@ class EmbeddingsFactory:
         batch_size: int = 50,
         timeout: int = 60,
         **kwargs: Any,
-    ) -> "BaseEmbeddings":
+    ) -> Any:
         """Cria uma instância de embeddings baseada no provedor.
 
         Args:
             provider: Nome do provedor (ollama, openrouter, fake).
-            model_name: Nome do modelo. Se None, usa o default do provedor.
-            base_url: URL base da API. Se None, usa o default do provedor.
+            model_name: Nome do modelo. Se None, usa o default.
+            base_url: URL base da API. Se None, usa o default.
             api_key: API key para provedores que exigem (OpenRouter).
             dimension: Dimensão esperada dos embeddings.
             batch_size: Tamanho do batch para embed_batch().
             timeout: Timeout em segundos para chamadas.
-            **kwargs: Parâmetros adicionais para o construtor.
+            **kwargs: Parâmetros adicionais.
 
         Returns:
-            Instância de BaseEmbeddings.
+            Instância com interface embed_query(text) e embed(texts).
 
         Raises:
-            EmbeddingsFactoryError: Se o provedor não for suportado ou a criação falhar.
+            EmbeddingsFactoryError: Se o provedor não for suportado.
         """
-        # Normaliza nome do provedor
         provider = provider.lower().strip()
 
-        # Detecta classe de embeddings
-        embeddings_class = cls.PROVIDERS.get(provider)
+        if provider in ("ollama", "openrouter"):
+            # Usa o OllamaEmbedder otimizado do projeto
+            # que já faz probe automático no __init__ e locka no provider
+            try:
+                from src.embedder import OllamaEmbedder
 
-        if embeddings_class is None:
-            raise EmbeddingsFactoryError(
-                f"Provedor '{provider}' não suportado.\n"
-                f"Provedores disponíveis: {list(cls.PROVIDERS.keys())}\n"
-                f"Registre um novo com EmbeddingsFactory.register_provider('{provider}', SuaClasse)"
-            )
+                init_kwargs: dict[str, Any] = {}
+                if model_name:
+                    init_kwargs["model_name"] = model_name
+                if base_url:
+                    init_kwargs["base_url"] = base_url
+                if api_key:
+                    init_kwargs["api_key"] = api_key
+                init_kwargs.update(kwargs)
 
-        # Prepara kwargs para o construtor específico
-        init_kwargs = cls._build_init_kwargs(
-            provider=provider,
-            model_name=model_name,
-            base_url=base_url,
-            api_key=api_key,
-            dimension=dimension,
-            batch_size=batch_size,
-            timeout=timeout,
-            **kwargs,
-        )
-
-        try:
-            return embeddings_class(**init_kwargs)
-        except Exception as e:
-            raise EmbeddingsFactoryError(
-                f"Falha ao criar embedder {provider}/{model_name}: {e}"
-            ) from e
-
-    @classmethod
-    def _build_init_kwargs(
-        cls,
-        provider: str,
-        model_name: str | None,
-        base_url: str | None,
-        api_key: str | None,
-        dimension: int,
-        batch_size: int,
-        timeout: int,
-        **kwargs: Any,
-    ) -> dict[str, Any]:
-        """Constrói kwargs específicos para cada provedor."""
-        if provider == "ollama":
-            # LangChain OllamaEmbeddings
-            return {
-                "model": model_name or "bge-m3:latest",
-                "base_url": base_url or "http://localhost:11434",
-                **kwargs,
-            }
-
-        elif provider == "openrouter":
-            # LangChain OpenAIEmbeddings (mesma API que OpenRouter usa)
-            return {
-                "model": model_name or "BAAI/bge-m3",
-                "openai_api_key": api_key,
-                "openai_api_base": f"{base_url}/embeddings" if base_url else None,
-                "dimensions": dimension,
-                **kwargs,
-            }
+                return OllamaEmbedder(**init_kwargs)
+            except ImportError as e:
+                raise EmbeddingsFactoryError(f"src.embedder não disponível: {e}") from e
 
         elif provider == "fake":
-            # LangChain FakeEmbeddings (para testes)
-            return {
-                "model_name": model_name or "fake-embedder",
-                "dimension": dimension,
-                **kwargs,
-            }
+            # Fake embedder para testes
+            return _FakeEmbedder(dimension=dimension)
 
         else:
-            # Provedor genérico - passa direto
-            return {
-                "model_name": model_name,
-                "base_url": base_url,
-                "api_key": api_key,
-                **kwargs,
-            }
+            raise EmbeddingsFactoryError(
+                f"Provedor '{provider}' não suportado.\n"
+                f"Provedores disponíveis: ollama, openrouter, fake"
+            )
 
     @classmethod
     def supported_providers(cls) -> list[str]:
         """Retorna lista de provedores suportados."""
-        return list(cls.PROVIDERS.keys())
+        return ["ollama", "openrouter", "fake"]
 
 
-# =============================================================================
-# Registro automático de provedores LangChain nativos
-# =============================================================================
+class _FakeEmbedder:
+    """Embedder falso para testes.
 
+    Gera embeddings determinísticos baseados no hash SHA256 do texto.
+    Compatível com a interface esperada pelo neo4j_graphrag
+    (métodos embed_query e embed).
+    """
 
-def _register_langchain_providers() -> None:
-    """Registra provedores LangChain disponíveis."""
-    try:
-        from langchain.embeddings.ollama import OllamaEmbeddings
+    def __init__(self, dimension: int = 1024):
+        self._dimension = dimension
 
-        EmbeddingsFactory.register_provider("ollama", OllamaEmbeddings)
-    except ImportError:
-        pass
+    def embed_query(self, text: str) -> list[float]:
+        """Gera embedding determinístico para uma query."""
+        return self.embed([text])[0]
 
-    try:
-        from langchain.embeddings.openai import OpenAIEmbeddings
+    def embed(self, texts: list[str]) -> list[list[float]]:
+        """Gera embeddings determinísticos para uma lista de textos."""
+        import hashlib
 
-        # OpenRouter usa a mesma API da OpenAI
-        EmbeddingsFactory.register_provider("openrouter", OpenAIEmbeddings)
-    except ImportError:
-        pass
-
-    try:
-        from langchain.embeddings.fake import FakeEmbeddings
-
-        EmbeddingsFactory.register_provider("fake", FakeEmbeddings)
-    except ImportError:
-        pass
-
-
-# Registra ao importar
-_register_langchain_providers()
+        embeddings = []
+        for text in texts:
+            h = hashlib.sha256(text.encode("utf-8")).digest()
+            # Normaliza bytes para range [-1, 1]
+            vec = []
+            for i in range(self._dimension):
+                byte_val = h[i % len(h)]
+                normalized = (byte_val / 127.5) - 1.0
+                vec.append(normalized)
+            embeddings.append(vec)
+        return embeddings

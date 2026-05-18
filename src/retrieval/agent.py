@@ -16,7 +16,7 @@ Usage:
 """
 
 import logging
-from typing import Annotated, Literal, Optional, TypedDict
+from typing import Any, Literal, Optional, TypedDict
 
 from langgraph.graph import END, StateGraph
 
@@ -54,6 +54,11 @@ class RetrievalState(TypedDict, total=False):
         vector_index_name: Name of the Neo4j vector index.
         alpha: Weight for vector search in hybrid retrieval.
         beta: Weight for graph search in hybrid retrieval.
+        needs_decomposition: Whether query needs decomposition.
+        sub_queries: List of decomposed sub-queries.
+        sub_results: Dict mapping sub_query to its hybrid_chunks.
+        synthesized_answer: Final synthesized answer from decomposed queries.
+        max_subqueries: Maximum number of sub-queries to generate.
     """
 
     query: str
@@ -77,6 +82,294 @@ class RetrievalState(TypedDict, total=False):
     vector_index_name: str
     alpha: float
     beta: float
+    needs_decomposition: bool
+    sub_queries: list
+    sub_results: dict
+    synthesized_answer: str
+    max_subqueries: int
+    llm: Any  # LangChain-compatible LLM instance (injected via state)
+
+
+# =============================================================================
+# Decomposition Nodes (Query Decomposition for Complex Questions)
+# =============================================================================
+
+
+def decompose_query_node(state: RetrievalState) -> RetrievalState:
+    """
+    Decides whether the query needs decomposition and generates sub-queries.
+
+    Uses LLM to determine if the query is complex enough to require decomposition.
+    Updates state with needs_decomposition, sub_queries, and max_subqueries.
+
+    If refined_query exists (from a previous refinement attempt), uses it instead
+    of the original query. Resets decomposition flags on each call.
+    """
+    from src.config import get_llm
+    from src.prompts import QUERY_DECOMPOSITION_PROMPT
+
+    # Use refined query if available (from refinement loop), otherwise original
+    query = state.get("refined_query") or state.get("query") or ""
+    max_subqueries = state.get("max_subqueries", 4)
+    llm = state.get("llm") or get_llm()
+
+    logger.info("[decompose] Analyzing query: '%s...'", query[:50])
+
+    try:
+        prompt = QUERY_DECOMPOSITION_PROMPT.invoke(
+            {"query": query, "max_subqueries": max_subqueries}
+        )
+        from src.prompts import _to_llm_messages
+
+        response = llm.invoke(_to_llm_messages(prompt))
+
+        # Parse LLM response as JSON
+        content = response.content if hasattr(response, "content") else str(response)
+
+        import json
+
+        # Try to extract JSON from response (handles markdown code blocks)
+        content_clean = content.strip()
+        if content_clean.startswith("```"):
+            content_clean = content_clean.split("```", 2)[1]
+            content_clean = content_clean[content_clean.find("\n") + 1 :]
+        if content_clean.endswith("```"):
+            content_clean = content_clean[:-3]
+
+        parsed = json.loads(content_clean.strip())
+
+        state["needs_decomposition"] = parsed.get("needs_decomposition", False)
+        state["sub_queries"] = parsed.get("sub_queries", [])
+
+        logger.info(
+            "[decompose] Decomposition needed: %s, sub_queries: %d",
+            state["needs_decomposition"],
+            len(state["sub_queries"]),
+        )
+
+    except Exception as e:
+        logger.error("[decompose] Error: %s", e)
+        state["needs_decomposition"] = False
+        state["sub_queries"] = []
+
+    return state
+
+
+async def _retrieve_sub_query(
+    sub_query: str,
+    driver,
+    embedder,
+    vector_index_name: str,
+    top_k: int,
+    alpha: float,
+    beta: float,
+) -> tuple[str, list]:
+    """
+    Retrieves hybrid chunks for a single sub-query.
+
+    Args:
+        sub_query: The sub-query string.
+        driver: Neo4j driver.
+        embedder: Embedder instance.
+        vector_index_name: Name of vector index.
+        top_k: Number of results.
+        alpha: Vector weight.
+        beta: Graph weight.
+
+    Returns:
+        Tuple of (sub_query, hybrid_chunks list).
+    """
+    from .hybrid import hybrid_retrieve
+
+    try:
+        results, _ = hybrid_retrieve(
+            driver=driver,
+            vector_index_name=vector_index_name,
+            embedder=embedder,
+            query_text=sub_query,
+            top_k=top_k,
+            alpha=alpha,
+            beta=beta,
+        )
+        logger.info("[decompose:async] Retrieved %d chunks for sub-query", len(results))
+        return sub_query, results
+    except Exception as e:
+        logger.error(
+            "[decompose:async] Error for sub-query '%s': %s", sub_query[:30], e
+        )
+        return sub_query, []
+
+
+def retrieve_parallel_node(state: RetrievalState) -> RetrievalState:
+    """
+    Executes retrieval for all sub-queries in parallel.
+
+    For decomposed queries, runs async retrieval for each sub-query.
+    Updates state with sub_results dict.
+    """
+    import asyncio
+
+    sub_queries = state.get("sub_queries", [])
+    if not state.get("needs_decomposition", False) or not sub_queries:
+        logger.info("[retrieve_parallel] No decomposition needed, skipping")
+        return state
+
+    driver = state.get("driver")
+    embedder = state.get("embedder")
+    vector_index_name = state.get("vector_index_name", "legia")
+    top_k = state.get("top_k", 10)
+    alpha = state.get("alpha", 0.6)
+    beta = state.get("beta", 0.4)
+
+    logger.info(
+        "[retrieve_parallel] Executing %d sub-queries in parallel", len(sub_queries)
+    )
+
+    async def _run_parallel():
+        tasks = [
+            _retrieve_sub_query(
+                sq, driver, embedder, vector_index_name, top_k, alpha, beta
+            )
+            for sq in sub_queries
+        ]
+        return await asyncio.gather(*tasks)
+
+    # Use asyncio.run() which handles event loop lifecycle correctly
+    # Falls back to run_until_complete if a loop is already running
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
+        # No running loop — safe to use asyncio.run()
+        results = asyncio.run(_run_parallel())
+    else:
+        # A loop is already running (e.g., inside async LangGraph invoke).
+        # We cannot call asyncio.run() or run_until_complete() from within it,
+        # so we offload the async work to a separate thread.
+        import concurrent.futures
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+            future = pool.submit(asyncio.run, _run_parallel())
+            results = future.result(timeout=60)  # 60s timeout
+
+    state["sub_results"] = dict(results)
+
+    logger.info(
+        "[retrieve_parallel] Completed %d sub-queries", len(state["sub_results"])
+    )
+    return state
+
+
+def synthesize_answer_node(state: RetrievalState) -> RetrievalState:
+    """
+    Synthesizes a final answer from decomposed sub-query results.
+
+    Formats contexts from all sub-queries and uses LLM to synthesize.
+    Updates state with synthesized_answer.
+    """
+    from src.config import get_llm
+    from src.prompts import SYNTHESIS_PROMPT
+
+    if not state.get("needs_decomposition", False):
+        state["synthesized_answer"] = "Nenhum resultado encontrado para a consulta."
+        return state
+
+    sub_results = state.get("sub_results", {})
+    original_query = state.get("query") or ""
+    llm = state.get("llm") or get_llm()
+
+    # Format contexts from each sub-query
+    sub_contexts = []
+    for sub_q, chunks in sub_results.items():
+        if not chunks:
+            context_text = "(Sem resultados encontrados)"
+        else:
+            lines = []
+            for i, chunk in enumerate(chunks[:3], 1):
+                texto = chunk.get("texto", chunk.get("text", ""))[:200]
+                lines.append(f"{i}. {texto}")
+            context_text = "\n".join(lines) if lines else "(Sem resultados)"
+
+        sub_contexts.append(f"## Sub-consulta: {sub_q}\n{context_text}")
+
+    sub_contexts_str = "\n\n".join(sub_contexts)
+
+    logger.info("[synthesize] Synthesizing from %d sub-queries", len(sub_results))
+
+    try:
+        prompt = SYNTHESIS_PROMPT.invoke(
+            {"sub_contexts": sub_contexts_str, "original_query": original_query}
+        )
+        from src.prompts import _to_llm_messages
+
+        response = llm.invoke(_to_llm_messages(prompt))
+
+        synthesized = (
+            response.content if hasattr(response, "content") else str(response)
+        )
+        state["synthesized_answer"] = synthesized
+
+        # Also populate answer and context_for_llm for downstream nodes
+        # (validate, generate, etc.) that may reference these fields
+        state["answer"] = synthesized
+        state["context_for_llm"] = sub_contexts_str
+
+        logger.info(
+            "[synthesize] Synthesized answer: %d chars",
+            len(state["synthesized_answer"]),
+        )
+
+    except Exception as e:
+        logger.error("[synthesize] Error: %s", e)
+        state["synthesized_answer"] = f"Erro ao sintetizar resposta: {e}"
+
+    return state
+
+
+def route_after_decompose(
+    state: RetrievalState,
+) -> Literal["retrieve_parallel", "retrieve"]:
+    """
+    Routes after decomposition: parallel retrieval or regular retrieval.
+
+    Called after decompose_query_node sets needs_decomposition and sub_queries.
+
+    Returns:
+        "retrieve_parallel" if query was decomposed into sub-queries
+        "retrieve" to use regular single retrieval
+    """
+    if state.get("needs_decomposition", False) and state.get("sub_queries"):
+        logger.info(
+            "[route:decompose] Using parallel retrieval for %d sub-queries",
+            len(state.get("sub_queries", [])),
+        )
+        return "retrieve_parallel"
+
+    logger.info("[route:decompose] Using regular retrieval")
+    return "retrieve"
+
+
+def route_after_synthesize(
+    state: RetrievalState,
+) -> Literal["validate", "evaluate"]:
+    """
+    Routes after synthesis: validate direct or fall through to evaluate.
+
+    For decomposed queries, synthesize already produces the final answer.
+    Skip evaluate/format/generate and go directly to validate.
+
+    For non-decomposed queries (should not reach here), fall back to evaluate.
+
+    Returns:
+        "validate" if decomposition produced an answer
+        "evaluate" fallback for non-decomposed queries
+    """
+    if state.get("needs_decomposition", False) and state.get("synthesized_answer"):
+        return "validate"
+
+    logger.warning(
+        "[route:synthesize] No decomposition detected, falling back to evaluate"
+    )
+    return "evaluate"
 
 
 # =============================================================================
@@ -98,7 +391,7 @@ def classify_query_node(state: RetrievalState) -> RetrievalState:
     """
     from .entities import extract_entities
 
-    query = state["query"]
+    query = state.get("query") or ""
     logger.info("[classify] Query: '%s...'", query[:50])
 
     # Extract entities
@@ -149,7 +442,7 @@ def retrieve_node(state: RetrievalState) -> RetrievalState:
     embedder = state.get("embedder")
     vector_index_name = state.get("vector_index_name", "legia")
     top_k = state.get("top_k", 10)
-    query = state.get("refined_query") or state["query"]
+    query = state.get("refined_query") or state.get("query") or ""
     query_type = state.get("classified_query_type", "semantic")
     entities = state.get("entities", [])
 
@@ -161,7 +454,7 @@ def retrieve_node(state: RetrievalState) -> RetrievalState:
     vector_chunks: list = []
     if embedder and driver:
         try:
-            query_embedding = embedder.embed_query(query)
+            query_embedding = embedder.embed_query(query)  # type: ignore[attr-defined]
             if query_embedding:
                 vector_chunks = _vector_search(
                     driver,
@@ -214,6 +507,18 @@ def retrieve_node(state: RetrievalState) -> RetrievalState:
         alpha = state.get("alpha", DEFAULT_ALPHA)
         beta = state.get("beta", DEFAULT_BETA)
         hybrid = rerank_hybrid(vector_chunks, graph_chunks, alpha, beta, top_k=top_k)
+
+        # Aplicar Zerank-2 refinement se disponivel
+        if hybrid:
+            from .reranker import get_reranker
+
+            zerank = get_reranker()
+            if zerank.is_configured():
+                hybrid = zerank.rerank(query=query, chunks=hybrid, top_k=top_k)
+                logger.info("[retrieve] Zerank-2 applied: %d chunks", len(hybrid))
+            else:
+                logger.debug("[retrieve] Zerank-2 not configured")
+
         state["hybrid_chunks"] = hybrid
         logger.info("[retrieve] Hybrid combined: %d chunks", len(hybrid))
 
@@ -285,7 +590,7 @@ def refine_query_node(state: RetrievalState) -> RetrievalState:
 
     Updates refined_query in state.
     """
-    original_query = state["query"]
+    original_query = state.get("query") or ""
     attempts = state.get("attempts", 0)
     max_attempts = state.get("max_attempts", 3)
 
@@ -339,7 +644,7 @@ def format_context_node(state: RetrievalState) -> RetrievalState:
     Updates context_for_llm in state.
     """
     hybrid_chunks = state.get("hybrid_chunks", [])
-    query = state["query"]
+    query = state.get("query", "")
 
     if not hybrid_chunks:
         state["context_for_llm"] = "Nenhum resultado encontrado para a consulta."
@@ -369,19 +674,21 @@ def generate_answer_node(state: RetrievalState) -> RetrievalState:
 
     Updates answer in state.
     """
-    from legia_graphrag import create_openrouter_llm
+    from src.config import get_llm
     from src.prompts import format_answer_prompt
 
     context = state.get("context_for_llm", "")
-    query = state["query"]
+    query = state.get("query", "")
     confidence = state.get("confidence", 0.0)
 
     logger.info("[generate] Generating answer (confidence: %.3f)", confidence)
 
     try:
-        llm = create_openrouter_llm()
+        llm = state.get("llm") or get_llm()
         # Use centralized prompt from src.prompts
-        messages = format_answer_prompt(context=context, query=query)
+        from src.prompts import _to_llm_messages, format_answer_prompt
+
+        messages = _to_llm_messages(format_answer_prompt(context=context, query=query))
         response = llm.invoke(messages)
         # Handle both string and message responses
         if hasattr(response, "content"):
@@ -410,8 +717,6 @@ def validate_answer_node(state: RetrievalState) -> RetrievalState:
     context = state.get("context_for_llm", "")
     confidence = state.get("confidence", 0.0)
 
-    logger.info("[validate] Answer length: %d chars", len(answer))
-
     # Error or empty answer -> zero confidence
     if not answer or answer.startswith("Desculpe") or "erro" in answer.lower():
         state["confidence"] = 0.0
@@ -436,7 +741,7 @@ def validate_answer_node(state: RetrievalState) -> RetrievalState:
     if len(context) > 200 and confidence > 0.5:
         state["confidence"] = min(confidence * 1.1, 1.0)
 
-    logger.info("[validate] Final confidence: %.3f", state["confidence"])
+    logger.info("[validate] Final confidence: %.3f", state.get("confidence", 0.0))
     return state
 
 
@@ -504,16 +809,35 @@ def create_retrieval_agent(
     top_k: int = 10,
     alpha: float = 0.6,
     beta: float = 0.4,
+    max_subqueries: int = 4,
 ):
     """
-    Creates a LangGraph retrieval agent.
+    Creates a LangGraph retrieval agent with query decomposition.
+
 
     Graph structure:
-        classify_query → retrieve → evaluate → [should_refine] → refine_query
-                                     ↓ (if sufficient or max attempts)
-                                format_context → generate → validate → [should_regenerate] → END
+        classify_query → decompose_query → [should_decompose_after_classify]
+                                              ↓
+                              ┌─────────────────┴─────────────────┐
+                              ↓                                   ↓
+                    retrieve_parallel                    retrieve
+                              ↓                                   ↓
+                              │              evaluate ← ← ← ← ← ← ← ← ←
+                              │                    ↓
+                              │        [should_refine]
+                              │           ↓               ↓
+                              │    refine_query            format_context
+                              │           ↓
+                              └──────────←←←←←←←←←←←←←←←←←←
+                                              ↓
+                                        format_context → generate → validate → [should_regenerate] → END
                                                         ↓ (if low confidence)
                                                    generate (retry)
+
+    For decomposed queries:
+        - decompose_query generates sub-queries
+        - retrieve_parallel executes them in parallel
+        - synthesize_answer combines results
 
     Args:
         driver: Neo4j driver instance.
@@ -524,6 +848,7 @@ def create_retrieval_agent(
         top_k: Number of results to retrieve per search.
         alpha: Weight for vector search in hybrid retrieval.
         beta: Weight for graph search in hybrid retrieval.
+        max_subqueries: Maximum number of sub-queries for decomposition.
 
     Returns:
         Compiled LangGraph agent (Runnable).
@@ -531,20 +856,48 @@ def create_retrieval_agent(
     # Create the state graph
     workflow = StateGraph(RetrievalState)
 
-    # Add nodes
+    # Add decomposition nodes
     workflow.add_node("classify_query", classify_query_node)
+    workflow.add_node("decompose_query", decompose_query_node)
+    workflow.add_node("retrieve_parallel", retrieve_parallel_node)
+
+    # Add existing nodes
     workflow.add_node("retrieve", retrieve_node)
     workflow.add_node("evaluate", evaluate_sufficiency_node)
     workflow.add_node("refine_query", refine_query_node)
     workflow.add_node("format_context", format_context_node)
     workflow.add_node("generate", generate_answer_node)
     workflow.add_node("validate", validate_answer_node)
+    workflow.add_node("synthesize", synthesize_answer_node)
 
     # Set entry point
     workflow.set_entry_point("classify_query")
 
-    # Add edges
-    workflow.add_edge("classify_query", "retrieve")
+    # Flow: classify → decompose_query
+    workflow.add_edge("classify_query", "decompose_query")
+
+    # Conditional: decompose_query → retrieve_parallel OR retrieve
+    workflow.add_conditional_edges(
+        "decompose_query",
+        route_after_decompose,
+        {
+            "retrieve_parallel": "retrieve_parallel",
+            "retrieve": "retrieve",
+        },
+    )
+
+    # retrieve_parallel → synthesize → [route: validate or evaluate]
+    workflow.add_edge("retrieve_parallel", "synthesize")
+    workflow.add_conditional_edges(
+        "synthesize",
+        route_after_synthesize,
+        {
+            "validate": "validate",
+            "evaluate": "evaluate",
+        },
+    )
+
+    # retrieve → evaluate
     workflow.add_edge("retrieve", "evaluate")
 
     # Conditional: evaluate → refine_query or format_context
@@ -557,8 +910,8 @@ def create_retrieval_agent(
         },
     )
 
-    # Loop back from refine_query to retrieve
-    workflow.add_edge("refine_query", "retrieve")
+    # Loop back from refine_query to decompose_query (re-evaluate decomposition)
+    workflow.add_edge("refine_query", "decompose_query")
 
     workflow.add_edge("format_context", "generate")
     workflow.add_edge("generate", "validate")
@@ -576,16 +929,6 @@ def create_retrieval_agent(
     # Compile the graph
     app = workflow.compile()
 
-    # Attach config to the graph for use in nodes
-    app.driver = driver
-    app.embedder = embedder
-    app.llm = llm
-    app.vector_index_name = vector_index_name
-    app.max_attempts = max_attempts
-    app.top_k = top_k
-    app.alpha = alpha
-    app.beta = beta
-
     return app
 
 
@@ -599,6 +942,7 @@ def run_retrieval_agent(
     top_k: int = 10,
     alpha: float = 0.6,
     beta: float = 0.4,
+    max_subqueries: int = 4,
 ) -> dict:
     """
     Convenience function to run the retrieval agent.
@@ -613,9 +957,11 @@ def run_retrieval_agent(
         top_k: Number of results to retrieve per search.
         alpha: Vector weight for hybrid search.
         beta: Graph weight for hybrid search.
+        max_subqueries: Maximum number of sub-queries for decomposition.
 
     Returns:
-        Dict with keys: answer, confidence, hybrid_chunks, context, error
+        Dict with keys: answer, confidence, hybrid_chunks, context, error,
+        synthesized_answer, sub_results, sub_queries
     """
     agent = create_retrieval_agent(
         driver=driver,
@@ -626,6 +972,7 @@ def run_retrieval_agent(
         top_k=top_k,
         alpha=alpha,
         beta=beta,
+        max_subqueries=max_subqueries,
     )
 
     initial_state: RetrievalState = {
@@ -650,16 +997,29 @@ def run_retrieval_agent(
         "vector_index_name": vector_index_name,
         "alpha": alpha,
         "beta": beta,
+        "needs_decomposition": False,
+        "sub_queries": [],
+        "sub_results": {},
+        "synthesized_answer": "",
+        "max_subqueries": max_subqueries,
+        "llm": llm,
     }
 
     try:
         result = agent.invoke(initial_state)
+
+        # If query was decomposed, prefer synthesized_answer
+        answer = result.get("synthesized_answer") or result.get("answer", "")
+
         return {
-            "answer": result.get("answer", ""),
+            "answer": answer,
             "confidence": result.get("confidence", 0.0),
             "hybrid_chunks": result.get("hybrid_chunks", []),
             "context": result.get("context_for_llm", ""),
             "error": result.get("error"),
+            "synthesized_answer": result.get("synthesized_answer", ""),
+            "sub_results": result.get("sub_results", {}),
+            "sub_queries": result.get("sub_queries", []),
         }
     except Exception as e:
         logger.error("Agent execution failed: %s", e)
@@ -669,4 +1029,7 @@ def run_retrieval_agent(
             "hybrid_chunks": [],
             "context": "",
             "error": str(e),
+            "synthesized_answer": "",
+            "sub_results": {},
+            "sub_queries": [],
         }

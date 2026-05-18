@@ -3,7 +3,6 @@ Criacao de constraints e indices no Neo4J.
 """
 
 import logging
-from typing import Any
 
 from src.constants import validate_neo4j_label, validate_neo4j_property
 from src.embedder import OLLAMA_EMBED_DIMENSIONS
@@ -58,15 +57,23 @@ def create_vector_indexes(driver):
     Cria indices vetoriais no Neo4J para busca semantica.
 
     Cria indices para:
-    - Chunk.embedding (1024 dimensoes)
+    - Chunk.embedding (1024 dimensoes) — busca em legislação
+    - NewsChunk.embedding (1024 dimensoes) — busca em notícias
     - Tema.embedding (1024 dimensoes)
     """
     print("\n🧬 Criando indices vetoriais...")
 
+    # NOTE: SiteChunk desabilitado temporariamente (sem dados)
     vector_indexes = [
         {
-            "name": "chunk_embedding_index",
+            "name": "legia",
             "label": "Chunk",
+            "property": "embedding",
+            "dimensions": OLLAMA_EMBED_DIMENSIONS,
+        },
+        {
+            "name": "news_chunks",
+            "label": "NewsChunk",
             "property": "embedding",
             "dimensions": OLLAMA_EMBED_DIMENSIONS,
         },

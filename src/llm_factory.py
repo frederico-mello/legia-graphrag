@@ -22,10 +22,7 @@ Uso:
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
-
-if TYPE_CHECKING:
-    pass
+from typing import Any
 
 
 class LLMFactoryError(ValueError):
@@ -61,7 +58,7 @@ class LLMFactory:
     # Registry de provedores -> classes do neo4j_graphrag.llm
     _PROVIDERS: dict[str, str] = {
         "openrouter": "OpenAILLM",
-        "openai": "AzureOpenAILLM",  # Requer AZURE config ou usa OpenAILLM
+        "openai": "OpenAILLM",
         "anthropic": "AnthropicLLM",
         "ollama": "OllamaLLM",
     }
@@ -166,6 +163,7 @@ class LLMFactory:
                 "model_name": model_name,
                 "model_params": {"temperature": temperature, "max_tokens": max_tokens},
                 "api_key": api_key,
+                "base_url": base_url,
                 **kwargs,
             }
 

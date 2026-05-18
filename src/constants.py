@@ -58,6 +58,8 @@ ALLOWED_NEO4J_LABELS = frozenset(
         "Tema",
         "Orgao",
         "Chunk",
+        "SiteChunk",
+        "NewsChunk",
         "Conceito",
         "Document",
         "Keyword",

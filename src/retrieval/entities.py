@@ -301,17 +301,23 @@ def extract_entities(query: str) -> List[str]:
             entities.append(f"norma:{match.group(1)}")
 
     # Padrao para temas comuns
+    # ATENCAO: So adicione temas que existam como nos Tema no Neo4j.
+    # Temas sem dados correspondentes causam queries Cypher vazias e
+    # fallback para vector search com resultados irrelevantes.
     common_themes = [
         "pos-graduacao",
         "graducao",
         "posgraduacao",
         "extensao",
+        "extensão",
         "estagi",
         "estagio",
+        "estágio",
         "pesquisa",
         "iniciativa",
         "ensino",
         "docencia",
+        "docência",
         "diretoria",
         "centro",
         "licenciamento",
@@ -321,17 +327,47 @@ def extract_entities(query: str) -> List[str]:
         "acesso",
         "informacao",
         "transparencia",
+        "transparência",
         "acessibilidade",
         "inclusao",
         "sustentabilidade",
         "meio ambiente",
         "ambiental",
         "saude",
+        "saúde",
         "educacao",
         "tecnologia",
         "inovacao",
-        "licenca-premio",
-        "licenca premio",
+        "inovação",
+        "matricula",
+        "matrícula",
+        "transferencia",
+        "transferência",
+        "concurso",
+        "orçamento",
+        "colação",
+        "colacao",
+        "trancamento",
+        "administração",
+        "administracao",
+        "graduação",
+        "graduacao",
+        "bolsa",
+        "avaliação",
+        "avaliacao",
+        "licenciatura",
+        "atestado",
+        "reconhecimento",
+        "renovacao",
+        "renovação",
+        "migracao",
+        "adesao",
+        "diretrizes",
+        "normas",
+        "capacicao",
+        "documentos",
+        "regimento",
+        "regulamento",
     ]
 
     for theme in common_themes:
@@ -355,7 +391,8 @@ def identify_entity_type(driver, entity: str) -> Optional[str]:
     Identifica o tipo de uma entidade no grafo Neo4J.
 
     Args:
-        driver: Driver do Neo4J
+        driver: Driver do Neo4J. Se None, usa apenas fallback heurístico
+                baseado no prefixo da entidade (ex: "artigo:10" → "Artigo").
         entity: Entidade a identificar (formato "tipo:valor" ou apenas "valor")
 
     Returns:
@@ -373,14 +410,22 @@ def identify_entity_type(driver, entity: str) -> Optional[str]:
     if not value:
         return None
 
-    # Tenta identificar pelo tipo sugerido primeiro
+    # Mapeamento de prefixos para tipos Neo4j
+    type_mapping = {
+        "artigo": "Artigo",
+        "norma": "Norma",
+        "tema": "Tema",
+        "orgao": "Orgao",
+    }
+
+    # Fallback heurístico: se driver é None, confia apenas no prefixo
+    if driver is None:
+        if suggested_type:
+            return type_mapping.get(suggested_type.lower())
+        return None
+
+    # Tenta identificar pelo tipo sugerido primeiro (com verificação no Neo4j)
     if suggested_type:
-        type_mapping = {
-            "artigo": "Artigo",
-            "norma": "Norma",
-            "tema": "Tema",
-            "orgao": "Orgao",
-        }
         neo4j_type = type_mapping.get(suggested_type.lower())
 
         if neo4j_type:
@@ -393,7 +438,7 @@ def identify_entity_type(driver, entity: str) -> Optional[str]:
             elif neo4j_type == "Orgao":
                 return verify_entity_type(driver, "Orgao", "nome", value)
 
-    # Tenta todos os tipos
+    # Tenta todos os tipos (força bruta contra Neo4j)
     types_to_try = [
         ("Artigo", "numero"),
         ("Norma", "id_norma"),
@@ -456,7 +501,10 @@ def fulltext_search_normas(
         return []
 
     # Concatena termos para query full-text
-    query_text = " ".join(terms)
+    # Termos com espaco (bigramas) sao envolvidos em aspas para busca como frase
+    # Ex: ["licenca premio", "direito"] → "\"licenca premio\" direito"
+    query_parts = [f'"{t}"' if " " in t else t for t in terms]
+    query_text = " ".join(query_parts)
 
     try:
         with driver.session() as session:
@@ -521,7 +569,9 @@ def fulltext_search_conceitos(
     if not terms:
         return []
 
-    query_text = " ".join(terms)
+    # Termos com espaco (bigramas) sao envolvidos em aspas para busca como frase
+    query_parts = [f'"{t}"' if " " in t else t for t in terms]
+    query_text = " ".join(query_parts)
 
     try:
         with driver.session() as session:
@@ -662,7 +712,9 @@ def search_by_keywords(
     try:
         with driver.session() as session:
             # 1. Busca keywords relacionadas no índice keyword_fulltext
-            query_text = " ".join(terms)
+            # Termos com espaco (bigramas) sao envolvidos em aspas para busca como frase
+            query_parts = [f'"{t}"' if " " in t else t for t in terms]
+            query_text = " ".join(query_parts)
             kw_result = session.run(
                 """
                 CALL db.index.fulltext.queryNodes('keyword_fulltext', $q, {limit: $limit})
@@ -847,7 +899,9 @@ def search_chunks_fulltext(
     if not terms:
         return []
 
-    query_text = " ".join(terms)
+    # Termos com espaco (bigramas) sao envolvidos em aspas para busca como frase
+    query_parts = [f'"{t}"' if " " in t else t for t in terms]
+    query_text = " ".join(query_parts)
 
     try:
         with driver.session() as session:
@@ -935,9 +989,19 @@ def semantic_fallback(
         logger.warning("semantic_fallback: sem termos para buscar")
         return [], metadata
 
-    # 1. Full-text search em normas (usa apenas os melhores 3 termos
-    #    para evitar diluição de score com termos muito genéricos)
-    best_terms = semantic_terms[:3] if len(semantic_terms) > 3 else semantic_terms
+    # 1. Full-text search em normas (prioriza bigramas sobre unigramas)
+    #    Bigramas sao mais especificos (ex: "licenca premio") e evitam
+    #    matches genericos como "direito" (curso de direito) ou "premio" (premio jabuti).
+    #    Separa bigramas (com espaco) de unigramas e pega ate 3 termos,
+    #    com preferencia para bigramas.
+    unigrams = [t for t in semantic_terms if " " not in t]
+    bigrams = [t for t in semantic_terms if " " in t]
+    # Prioridade: bigramas primeiro, completa com unigramas ate 3 termos
+    best_terms = (bigrams + unigrams)[:3]
+    logger.info(
+        f"semantic_fallback: best_terms={best_terms} "
+        f"(bigrams={bigrams}, unigrams={unigrams[:5]})"
+    )
     fulltext_results = fulltext_search_normas(driver, best_terms, limit=top_k * 2)
     metadata["sources"]["fulltext"] = len(fulltext_results)
 

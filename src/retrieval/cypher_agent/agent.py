@@ -20,6 +20,7 @@ from typing import Any, Dict, List, Optional
 
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_openai import ChatOpenAI
+from pydantic import SecretStr
 
 from src.prompts.cypher_agent import (
     CYPHER_AGENT_SYSTEM_PROMPT,  # noqa: F401 — re-exportado para compatibilidade
@@ -43,10 +44,11 @@ CYPHER_AGENT_REASONING = "xhigh"  # raciocínio máximo
 
 def _create_llm() -> ChatOpenAI:
     """Cria instância do ChatOpenAI apontando para OpenRouter."""
+    _api_key = os.getenv("OPENROUTER_API_KEY")
     return ChatOpenAI(
         model=CYPHER_AGENT_MODEL,
         temperature=CYPHER_AGENT_TEMPERATURE,
-        api_key=os.getenv("OPENROUTER_API_KEY"),
+        api_key=SecretStr(_api_key) if _api_key else None,
         base_url=os.getenv("OPENROUTER_API_URL", "https://openrouter.ai/api/v1").rstrip(
             "/"
         ),
@@ -119,7 +121,7 @@ def _convert_to_legacy_format(tool_name: str, tool_result: dict) -> Dict[str, An
 
 def _build_entities_prompt(entities: List[str]) -> str:
     """Constrói prompt com entidades classificadas para o LLM."""
-    from .entities import identify_entity_type  # lazy import para evitar ciclo
+    from ..entities import identify_entity_type  # lazy import para evitar ciclo
 
     lines = []
     for entity in entities:
@@ -200,7 +202,22 @@ def execute_cypher_queries_agent(
     # 5. Invoca LLM para selecionar tools
     try:
         response = llm.invoke(messages)
-        content = response.content if hasattr(response, "content") else str(response)
+        raw = response.content if hasattr(response, "content") else str(response)
+        # Normalize content to string: handle list of content blocks or strings
+        if isinstance(raw, list):
+            parts: list[str] = []
+            for item in raw:
+                if isinstance(item, str):
+                    parts.append(item)
+                elif isinstance(item, dict) and "text" in item:
+                    parts.append(item["text"])
+                else:
+                    parts.append(str(item))
+            content = "\n".join(parts)
+        elif raw is None:
+            content = ""
+        else:
+            content = raw
         selected_tools = _parse_tool_selection(content)
         logger.info("LLM selecionou %d tools: %s", len(selected_tools), selected_tools)
     except Exception as e:

@@ -6,7 +6,7 @@ permitindo que o LLM do agente escolha a query apropriada.
 """
 
 from dataclasses import dataclass, field
-from typing import Literal, NamedTuple
+from typing import Literal
 
 
 @dataclass

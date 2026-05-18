@@ -19,7 +19,7 @@ Uso:
 """
 
 import logging
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from langchain_core.runnables import Runnable, RunnablePassthrough
 
@@ -32,28 +32,43 @@ logger = logging.getLogger(__name__)
 
 
 class _CustomRunnable(Runnable):
-    """Wrapper para funções que retornam dict como Runnables.
+    """Wrapper para funções (sync ou async) que retornam dict como Runnables.
 
     Diferente de langchain_core.runnables.RunnableLambda, esta versão:
     - Preserva inputs completos + outputs como dict (merge-style)
-    - Suporta invoke e ainvoke
+    - Suporta invoke, ainvoke
+    - Detecta funções async e as chama diretamente (sem thread pool)
     - Não depende de serialização langchain
     """
 
     def __init__(self, fn):
         self._fn = fn
+        import asyncio
+
+        self._is_async = asyncio.iscoroutinefunction(fn)
 
     def invoke(self, input, config=None, **kwargs) -> Dict[str, Any]:
+        if self._is_async:
+            import asyncio
+
+            try:
+                loop = asyncio.get_running_loop()
+            except RuntimeError:
+                loop = asyncio.new_event_loop()
+                asyncio.set_event_loop(loop)
+            return loop.run_until_complete(self._fn(input))
         return self._fn(input)
 
     async def ainvoke(self, input, config=None, **kwargs) -> Dict[str, Any]:
+        if self._is_async:
+            return await self._fn(input)
         import asyncio
 
-        loop = asyncio.get_event_loop()
+        loop = asyncio.get_running_loop()
         return await loop.run_in_executor(None, self._fn, input)
 
     def batch(self, inputs, config=None, **kwargs) -> List[Dict[str, Any]]:
-        return [self._fn(i) for i in inputs]
+        return [self.invoke(i, config, **kwargs) for i in inputs]
 
 
 # =============================================================================
@@ -70,14 +85,62 @@ def create_sanitize_step() -> Runnable:
         - "query_sanitized": query sanitizada (para retrieval)
         - "query_wrapped": query com delimitadores de segurança (para LLM)
     """
-    from legia_graphrag import _wrap_query_with_boundaries, sanitize_query
+    from src.utils.sanitize import sanitize_query, wrap_query_with_boundaries
 
     return RunnablePassthrough.assign(
         query_sanitized=lambda inputs: sanitize_query(inputs.get("query", "")),
-        query_wrapped=lambda inputs: _wrap_query_with_boundaries(
+        query_wrapped=lambda inputs: wrap_query_with_boundaries(
             sanitize_query(inputs.get("query", ""))
         ),
     )
+
+
+# =============================================================================
+# Step 1.5: Keyword Generation (via LLM)
+# =============================================================================
+
+
+def create_keyword_generation_step(llm: Any = None) -> Runnable:
+    """
+    Cria step de geração de keywords via LLM.
+
+    Este step extrai keywords da query para enrichment do retrieval.
+
+    Args:
+        llm: Instância do LLM (LangChain-compatible). Se None, cria automaticamente.
+
+    Returns:
+        Runnable que adiciona "keywords" e "concepts" ao state.
+    """
+    from src.retrieval.keywords import KeywordGenerator
+
+    def _generate_keywords(inputs: Dict[str, Any]) -> Dict[str, Any]:
+        query = inputs.get("query_sanitized", "")
+
+        try:
+            generator = KeywordGenerator(llm=llm)
+            result = generator.generate(query)
+
+            logger.info(
+                "[keywords] Generated %d keywords for query: %s...",
+                len(result.get("keywords", [])),
+                query[:30],
+            )
+
+            return {
+                **inputs,
+                "keywords": result.get("keywords", []),
+                "concepts": result.get("concepts", []),
+            }
+        except Exception as e:
+            logger.warning("[keywords] Error generating keywords: %s", e)
+            return {
+                **inputs,
+                "keywords": [],
+                "concepts": [],
+            }
+
+    return _CustomRunnable(_generate_keywords)
 
 
 # =============================================================================
@@ -113,6 +176,7 @@ def create_hybrid_retrieval_step(
     top_k: int = 10,
     alpha: float = 0.6,
     beta: float = 0.4,
+    search_source: Any = None,
 ) -> Runnable:
     """
     Cria step de retrieval híbrido vector + graph.
@@ -124,6 +188,7 @@ def create_hybrid_retrieval_step(
         top_k: Número de resultados
         alpha: Peso vetorial
         beta: Peso grafo
+        search_source: SearchSource enum para determinar estratégia de busca
 
     Returns:
         Runnable que adiciona "hybrid_results" e "graph_metadata" ao state.
@@ -141,13 +206,15 @@ def create_hybrid_retrieval_step(
             top_k=top_k,
             alpha=alpha,
             beta=beta,
+            search_source=search_source,
         )
 
         logger.info(
-            "[retrieve] %d resultados híbridos (alpha=%.2f, beta=%.2f)",
+            "[retrieve] %d resultados híbridos (alpha=%.2f, beta=%.2f, source=%s)",
             len(results),
             alpha,
             beta,
+            search_source if search_source else "default",
         )
 
         return {
@@ -219,6 +286,7 @@ def create_format_context_step(
 def create_generate_answer_step(
     llm,
     include_graph_context: bool = True,
+    chat_history: Optional[Sequence[Dict[str, str]]] = None,
 ) -> Runnable:
     """
     Gera resposta final usando LLM com contexto formatado.
@@ -226,13 +294,15 @@ def create_generate_answer_step(
     Args:
         llm: LangChain LLM instance (ChatOpenAI)
         include_graph_context: Se True, inclui contexto do grafo.
+        chat_history: Histórico da conversa no formato
+            [{"role": "user"|"assistant", "content": ...}, ...].
 
     Returns:
         Runnable que adiciona "answer" ao state.
     """
 
-    def _generate(inputs: Dict[str, Any]) -> Dict[str, Any]:
-        from src.prompts import format_answer_prompt
+    async def _generate(inputs: Dict[str, Any]) -> Dict[str, Any]:
+        from src.prompts import format_answer_prompt_with_history
 
         context = inputs.get("context_formatted", "")
         # Usa query_wrapped (com delimitadores anti-prompt-injection) para o LLM
@@ -240,11 +310,56 @@ def create_generate_answer_step(
             "query_wrapped", inputs.get("query_sanitized", inputs.get("query", ""))
         )
         metadata = inputs.get("graph_metadata", {})
+        results = inputs.get("hybrid_results", [])
 
-        prompt_value = format_answer_prompt(context=context, query=query)
+        # Obtém chat_history do inputs (passado em runtime) ou usa o do escopo
+        history = inputs.get("chat_history", chat_history) or []
+
+        # Verifica se ha contexto relevante antes de chamar o LLM
+        if not context or context.startswith("⚠️ Nenhum resultado"):
+            answer = (
+                f'Não encontrei informações sobre "{query}" na base de '
+                "legislação da UNESP.\n\n"
+                "Este sistema contém normas, resoluções e portarias da UNESP, "
+                "além de legislação estadual e federal relacionada à universidade. "
+                "Para questões sobre direitos trabalhistas como licença prêmio, "
+                "consulte a legislação estadual (ex: Lei 10.261/1968 - Estatuto "
+                "dos Funcionários Públicos do Estado de SP) ou o departamento "
+                "de Recursos Humanos da UNESP."
+            )
+            logger.info(
+                "[generate] Contexto vazio ou sem resultados, retornando mensagem precoce"
+            )
+            return {**inputs, "answer": answer, "graph_metadata": metadata}
+
+        # Verifica qualidade dos resultados hibridos
+        if results:
+            avg_score = sum(r.get("hybrid_score", 0) for r in results) / len(results)
+            if avg_score < 0.3:
+                logger.info(
+                    "[generate] Scores hibridos muito baixos (media=%.3f), "
+                    "retornando mensagem de baixa confianca",
+                    avg_score,
+                )
+                answer = (
+                    f'Não encontrei informações confiáveis sobre "{query}" '
+                    "na base de legislação da UNESP.\n\n"
+                    "Os resultados encontrados têm baixa relevância para esta consulta. "
+                    "Sugiro reformular a pergunta ou consultar outras fontes, como "
+                    "a legislação estadual (ex: Lei 10.261/1968) ou o setor de RH."
+                )
+                return {**inputs, "answer": answer, "graph_metadata": metadata}
+
+        prompt_value = format_answer_prompt_with_history(
+            context=context, query=query, chat_history=history
+        )
 
         try:
-            response = llm.invoke(prompt_value)
+            # Converte LangChain ChatPromptValue → List[LLMMessage] (formato neo4j_graphrag)
+            from src.prompts import _to_llm_messages
+
+            llm_messages = _to_llm_messages(prompt_value)
+            response = await llm.ainvoke(llm_messages)
             answer = response.content if hasattr(response, "content") else str(response)
         except Exception as e:
             logger.error("[generate] Erro ao invocar LLM: %s", e)
@@ -276,8 +391,19 @@ def create_context_assembly_step(
         results = inputs.get("hybrid_results", [])
         metadata = inputs.get("graph_metadata", {})
         entities = inputs.get("entities", [])
+        keywords = inputs.get("keywords", [])
+        concepts = inputs.get("concepts", [])
 
         parts = []
+
+        # Palavras-chave utilizadas no topo
+        if keywords or concepts:
+            parts.append("🔑 **Palavras-chave utilizadas:**\n")
+            if keywords:
+                parts.append(f"   Keywords: {', '.join(keywords)}\n")
+            if concepts:
+                parts.append(f"   Conceitos: {', '.join(concepts)}\n")
+            parts.append("\n")
 
         if include_graph_context and results:
             parts.append("📊 **Contexto do Grafo:**\n")
@@ -322,6 +448,8 @@ def create_hybrid_pipeline(
     alpha: float = 0.6,
     beta: float = 0.4,
     include_graph_context: bool = True,
+    search_sources: list | None = None,
+    chat_history: Optional[Sequence[Dict[str, str]]] = None,
 ) -> Runnable:
     """
     Cria pipeline LCEL completo para query híbrida.
@@ -339,12 +467,18 @@ def create_hybrid_pipeline(
         alpha: Peso vetorial
         beta: Peso grafo
         include_graph_context: Incluir metadados do grafo na resposta
+        search_sources: Lista de SearchSource para estratégia de busca
+        chat_history: Histórico da conversa no formato
+            [{"role": "user"|"assistant", "content": ...}, ...].
 
     Returns:
         Pipeline LCEL como Runnable único.
     """
     # Step 1: Sanitize
     sanitize = create_sanitize_step()
+
+    # Step 1.5: Keyword Generation (via LLM)
+    keywords = create_keyword_generation_step(llm=llm)
 
     # Step 2: Extract entities
     extract = create_entity_extraction_step()
@@ -357,6 +491,7 @@ def create_hybrid_pipeline(
         top_k=top_k,
         alpha=alpha,
         beta=beta,
+        search_source=search_sources[0] if search_sources else None,
     )
 
     # Step 4: Format context
@@ -364,17 +499,21 @@ def create_hybrid_pipeline(
 
     # Step 5: Generate answer
     generate = create_generate_answer_step(
-        llm=llm, include_graph_context=include_graph_context
+        llm=llm,
+        include_graph_context=include_graph_context,
+        chat_history=chat_history,
     )
 
     # Step 6: Assemble context for return
     assemble = create_context_assembly_step(include_graph_context=include_graph_context)
 
     # Compose using LCEL pipe operator
-    pipeline = sanitize | extract | retrieve | format_ctx | generate | assemble
+    pipeline = (
+        sanitize | keywords | extract | retrieve | format_ctx | generate | assemble
+    )
 
     logger.info(
-        "[pipeline] Pipeline criado: sanitize → extract → retrieve → format → generate → assemble"
+        "[pipeline] Pipeline criado: sanitize → keywords → extract → retrieve → format → generate → assemble"
     )
 
     return pipeline
@@ -388,7 +527,7 @@ def create_hybrid_pipeline(
 def run_hybrid_pipeline(
     pipeline: Runnable,
     query: str,
-    chat_history: Optional[List[Dict[str, str]]] = None,
+    chat_history: Optional[Sequence[Dict[str, str]]] = None,
 ) -> Tuple[str, str]:
     """
     Executa o pipeline e retorna tuple (answer, context) compatível com a API original.
@@ -396,12 +535,13 @@ def run_hybrid_pipeline(
     Args:
         pipeline: LCEL pipeline criado por create_hybrid_pipeline
         query: Query do usuário
-        chat_history: Histórico de chat (não usado na v1, reservado para futuro)
+        chat_history: Histórico da conversa no formato
+            [{"role": "user"|"assistant", "content": ...}, ...].
 
     Returns:
         Tuple (resposta, contexto_raw) no formato da função original.
     """
-    inputs = {"query": query}
+    inputs = {"query": query, "chat_history": chat_history or []}
 
     try:
         result = pipeline.invoke(inputs)
@@ -423,7 +563,7 @@ def run_hybrid_pipeline(
 async def run_hybrid_pipeline_async(
     pipeline: Runnable,
     query: str,
-    chat_history: Optional[List[Dict[str, str]]] = None,
+    chat_history: Optional[Sequence[Dict[str, str]]] = None,
 ) -> Tuple[str, str]:
     """
     Executa o pipeline assincronamente.
@@ -436,7 +576,7 @@ async def run_hybrid_pipeline_async(
     Returns:
         Tuple (resposta, contexto_raw).
     """
-    inputs = {"query": query}
+    inputs = {"query": query, "chat_history": chat_history or []}
 
     try:
         result = await pipeline.ainvoke(inputs)

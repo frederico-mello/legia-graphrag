@@ -186,7 +186,8 @@ def verify_enrichment(driver):
     print("\n🔍 Verificando enriquecimento do grafo...")
 
     queries = {
-        "Chunks": "MATCH (c:Chunk) RETURN count(c) AS count",
+        "Chunks (legislacao)": "MATCH (c:Chunk) RETURN count(c) AS count",
+        "NewsChunks (noticias)": "MATCH (c:NewsChunk) RETURN count(c) AS count",
         "Normas": "MATCH (n:Norma) RETURN count(n) AS count",
         "Artigos": "MATCH (a:Artigo) RETURN count(a) AS count",
         "Temas": "MATCH (t:Tema) RETURN count(t) AS count",
@@ -204,6 +205,9 @@ def verify_enrichment(driver):
         "SUPERSEEDS": "MATCH (:Norma)-[:SUPERSEEDS]->(:Norma) RETURN count(*) AS count",
         "Chunks c/ embedding": (
             "MATCH (c:Chunk) WHERE c.embedding IS NOT NULL RETURN count(c) AS count"
+        ),
+        "NewsChunks c/ embedding": (
+            "MATCH (c:NewsChunk) WHERE c.embedding IS NOT NULL RETURN count(c) AS count"
         ),
         "Temas c/ embedding": (
             "MATCH (t:Tema) WHERE t.embedding IS NOT NULL RETURN count(t) AS count"

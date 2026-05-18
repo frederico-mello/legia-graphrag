@@ -11,7 +11,7 @@ extraídos pelo LLM das entidades da consulta.
 
 import json
 import logging
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict
 
 from langchain_core.tools import tool
 

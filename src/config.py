@@ -14,14 +14,43 @@ Uso:
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from functools import lru_cache
 from typing import Any
 
 
-def _get_env(key: str, default: str | None = None) -> str | None:
-    """Lê variável de ambiente, retorna None se não existir."""
-    return os.getenv(key, default)
+def _get_env(key: str, default: str = "") -> str:
+    """Lê variável de ambiente. Retorna default se a variável não existir.
+
+    Diferente de os.getenv, garante que variáveis definidas mas vazias
+    também retornem default.
+    """
+    value = os.getenv(key)
+    if value is None or value == "":
+        return default
+    return value
+
+
+def _get_env_float(key: str, default: float) -> float:
+    """Lê variável de ambiente como float. Retorna default em caso de erro."""
+    raw = _get_env(key, "")
+    if not raw:
+        return default
+    try:
+        return float(raw)
+    except ValueError:
+        return default
+
+
+def _get_env_int(key: str, default: int) -> int:
+    """Lê variável de ambiente como int. Retorna default em caso de erro."""
+    raw = _get_env(key, "")
+    if not raw:
+        return default
+    try:
+        return int(raw)
+    except ValueError:
+        return default
 
 
 @dataclass
@@ -38,13 +67,14 @@ class LLMConfig:
     @classmethod
     def from_env(cls) -> "LLMConfig":
         """Cria config lendo do ambiente."""
+        defaults = cls()  # usa os defaults da dataclass
         return cls(
-            provider=_get_env("LLM_PROVIDER", "openrouter"),
-            model_name=_get_env("LLM_MODEL_NAME", "qwen/qwen3.6-plus"),
-            temperature=float(_get_env("LLM_TEMPERATURE", "0.0") or "0.0"),
-            api_key=_get_env("LLM_API_KEY"),
-            base_url=_get_env("LLM_BASE_URL"),
-            max_tokens=int(_get_env("LLM_MAX_TOKENS", "4096") or "4096"),
+            provider=_get_env("LLM_PROVIDER", defaults.provider),
+            model_name=_get_env("LLM_MODEL_NAME", defaults.model_name),
+            temperature=_get_env_float("LLM_TEMPERATURE", defaults.temperature),
+            api_key=_get_env("LLM_API_KEY", "") or None,
+            base_url=_get_env("LLM_BASE_URL", "") or None,
+            max_tokens=_get_env_int("LLM_MAX_TOKENS", defaults.max_tokens),
         )
 
 
@@ -63,39 +93,16 @@ class EmbeddingsConfig:
     @classmethod
     def from_env(cls) -> "EmbeddingsConfig":
         """Cria config lendo do ambiente."""
+        defaults = cls()  # usa os defaults da dataclass
         return cls(
-            provider=_get_env("EMBED_PROVIDER", "ollama"),
-            model_name=_get_env("EMBED_MODEL_NAME", "bge-m3:latest"),
-            base_url=_get_env("EMBED_BASE_URL", "http://localhost:11434"),
-            api_key=_get_env("EMBED_API_KEY"),
-            dimension=int(_get_env("EMBED_DIMENSION", "1024") or "1024"),
-            batch_size=int(_get_env("EMBED_BATCH_SIZE", "50") or "50"),
-            timeout=int(_get_env("EMBED_TIMEOUT", "60") or "60"),
+            provider=_get_env("EMBED_PROVIDER", defaults.provider),
+            model_name=_get_env("EMBED_MODEL_NAME", defaults.model_name),
+            base_url=_get_env("EMBED_BASE_URL", defaults.base_url),
+            api_key=_get_env("EMBED_API_KEY", "") or None,
+            dimension=_get_env_int("EMBED_DIMENSION", defaults.dimension),
+            batch_size=_get_env_int("EMBED_BATCH_SIZE", defaults.batch_size),
+            timeout=_get_env_int("EMBED_TIMEOUT", defaults.timeout),
         )
-
-
-# =============================================================================
-# URLs padrão por provider
-# =============================================================================
-
-DEFAULT_BASE_URLS = {
-    "openrouter": "https://openrouter.ai/api/v1",
-    "openai": "https://api.openai.com/v1",
-    "anthropic": "https://api.anthropic.com/v1",
-    "ollama": "http://localhost:11434",
-}
-
-DEFAULT_LLM_MODELS = {
-    "openrouter": "qwen/qwen3.6-plus",
-    "openai": "gpt-4o-mini",
-    "anthropic": "claude-sonnet-4-20250514",
-    "ollama": "llama3.2:latest",
-}
-
-DEFAULT_EMBED_MODELS = {
-    "ollama": "bge-m3:latest",
-    "openrouter": "BAAI/bge-m3",
-}
 
 
 # =============================================================================
@@ -115,7 +122,7 @@ def get_embeddings_config() -> EmbeddingsConfig:
     return EmbeddingsConfig.from_env()
 
 
-@lru_cache(maxsize=1)
+@lru_cache(maxsize=8)
 def get_llm(**override_kwargs: Any) -> Any:
     """Cria instância do LLM abstrato baseado na configuração.
 
@@ -147,7 +154,9 @@ def get_llm(**override_kwargs: Any) -> Any:
 
     # Detecta base_url se não especificada
     if base_url is None:
-        base_url = DEFAULT_BASE_URLS.get(provider)
+        from src.llm_factory import DEFAULT_BASE_URLS as LLM_BASE_URLS
+
+        base_url = LLM_BASE_URLS.get(provider)
 
     # Importa o factory correto
     from src.llm_factory import LLMFactory
@@ -163,7 +172,7 @@ def get_llm(**override_kwargs: Any) -> Any:
     )
 
 
-@lru_cache(maxsize=1)
+@lru_cache(maxsize=8)
 def get_embeddings(**override_kwargs: Any) -> Any:
     """Cria instância do Embeddings abstrato baseado na configuração.
 

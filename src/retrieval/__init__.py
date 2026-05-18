@@ -33,6 +33,9 @@ from .hybrid import hybrid_retrieve
 # Ranking
 from .ranking import calculate_graph_score, normalize_min_max, rerank_hybrid
 
+# Sources (fontes de busca)
+from .sources import SearchSource
+
 __all__ = [
     # Constantes
     "DEFAULT_ALPHA",
@@ -57,4 +60,6 @@ __all__ = [
     "create_retrieval_agent",
     "run_retrieval_agent",
     "RetrievalState",
+    # Sources
+    "SearchSource",
 ]

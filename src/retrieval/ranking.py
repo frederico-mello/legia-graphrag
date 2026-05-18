@@ -9,12 +9,24 @@ from src.constants import RELATION_WEIGHTS
 from .constants import DEFAULT_ALPHA, DEFAULT_BETA, DEFAULT_TOP_K
 
 
-def normalize_min_max(scores: Dict[str, float]) -> Dict[str, float]:
+def normalize_min_max(
+    scores: Dict[str, float],
+    min_ref: float = 0.0,
+    max_ref: float = 1.0,
+) -> Dict[str, float]:
     """
     Normaliza scores usando Min-Max scaling para [0, 1].
 
+    Usa min_ref e max_ref como referencia absoluta para evitar inflar
+    scores quando todos os resultados sao de baixa qualidade.
+    Por exemplo, se todos os scores estao entre 0.55 e 0.60,
+    usar min=0 e max=1 mantem os scores baixos, em vez de
+    espalha-los artificialmente para [0, 1].
+
     Args:
         scores: Dict de {id: score}
+        min_ref: Valor minimo de referencia (default: 0.0)
+        max_ref: Valor maximo de referencia (default: 1.0)
 
     Returns:
         Dict de {id: normalized_score}
@@ -23,12 +35,16 @@ def normalize_min_max(scores: Dict[str, float]) -> Dict[str, float]:
         return {}
 
     values = list(scores.values())
-    min_val, max_val = min(values), max(values)
-    range_val = max_val - min_val if max_val != min_val else 1.0
+    data_min, data_max = min(values), max(values)
+
+    # Usa o range mais amplo entre os dados reais e a referencia
+    effective_min = min(data_min, min_ref)
+    effective_max = max(data_max, max_ref)
+    range_val = effective_max - effective_min if effective_max != effective_min else 1.0
 
     normalized = {}
     for key, score in scores.items():
-        normalized[key] = (score - min_val) / range_val
+        normalized[key] = (score - effective_min) / range_val
 
     return normalized
 
@@ -98,8 +114,11 @@ def rerank_hybrid(
         graph_avg_scores[chunk_id] = sum(scores) / len(scores)
 
     # Normaliza ambos os sets de scores
-    v_normalized = normalize_min_max(vector_scores)
-    g_normalized = normalize_min_max(graph_avg_scores)
+    # Usa referencias absolutas para nao inflar scores baixos:
+    # - Vetor: min_ref=0.5 (abaixo disso e considerado irrelevante)
+    # - Grafo: min_ref=0.0, max_ref=1.0
+    v_normalized = normalize_min_max(vector_scores, min_ref=0.5, max_ref=1.0)
+    g_normalized = normalize_min_max(graph_avg_scores, min_ref=0.0, max_ref=1.0)
 
     # Combina e deduplica
     combined = {}
