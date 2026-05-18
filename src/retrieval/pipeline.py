@@ -1,0 +1,439 @@
+"""
+LCEL Pipeline para query_hybrid_graphrag.
+
+Este módulo refatora a função query_hybrid_graphrag usando LangChain LCEL,
+permitindo:
+- Composição de passos como Runnable
+- Testes unitários de cada etapa
+- Reutilização de componentes
+- Logging estruturado de cada etapa
+
+Arquitetura LCEL:
+    Query → Sanitize → HybridRetrieve → FormatContext → GenerateAnswer
+
+Uso:
+    from src.retrieval.pipeline import create_hybrid_pipeline
+
+    pipeline = create_hybrid_pipeline(driver, embedder, llm)
+    result = pipeline.invoke({"query": "Normas sobre estágio"})
+"""
+
+import logging
+from typing import Any, Dict, List, Optional, Tuple
+
+from langchain_core.runnables import Runnable, RunnablePassthrough
+
+logger = logging.getLogger(__name__)
+
+
+# =============================================================================
+# Step 1: Query Sanitization
+# =============================================================================
+
+
+def create_sanitize_step() -> Runnable:
+    """
+    Cria step de sanitização da query.
+
+    Returns:
+        Runnable que recebe dict com "query" e retorna dict com "query_sanitized".
+    """
+    from legia_graphrag import sanitize_query
+
+    return RunnablePassthrough.assign(
+        query_sanitized=lambda inputs: sanitize_query(inputs.get("query", ""))
+    )
+
+
+# =============================================================================
+# Step 2: Entity Extraction
+# =============================================================================
+
+
+def create_entity_extraction_step() -> Runnable:
+    """
+    Extrai entidades da query para routing posterior.
+
+    Returns:
+        Runnable que adiciona "entities" ao state.
+    """
+    from src.retrieval.entities import extract_entities
+
+    return RunnablePassthrough.assign(
+        entities=lambda inputs: extract_entities(
+            inputs.get("query_sanitized", inputs.get("query", ""))
+        )
+    )
+
+
+# =============================================================================
+# Step 3: Hybrid Retrieval (Vector + Graph)
+# =============================================================================
+
+
+def create_hybrid_retrieval_step(
+    driver,
+    embedder,
+    vector_index_name: str,
+    top_k: int = 10,
+    alpha: float = 0.6,
+    beta: float = 0.4,
+) -> Runnable:
+    """
+    Cria step de retrieval híbrido vector + graph.
+
+    Args:
+        driver: Neo4j driver
+        embedder: Embedder instance
+        vector_index_name: Nome do índice vetorial
+        top_k: Número de resultados
+        alpha: Peso vetorial
+        beta: Peso grafo
+
+    Returns:
+        Runnable que adiciona "hybrid_results" e "graph_metadata" ao state.
+    """
+    from src.retrieval.hybrid import hybrid_retrieve
+
+    def _retrieve_and_assign(inputs: Dict[str, Any]) -> Dict[str, Any]:
+        query = inputs.get("query_sanitized", "")
+
+        results, metadata = hybrid_retrieve(
+            driver=driver,
+            vector_index_name=vector_index_name,
+            embedder=embedder,
+            query_text=query,
+            top_k=top_k,
+            alpha=alpha,
+            beta=beta,
+        )
+
+        logger.info(
+            "[retrieve] %d resultados híbridos (alpha=%.2f, beta=%.2f)",
+            len(results),
+            alpha,
+            beta,
+        )
+
+        return {
+            **inputs,
+            "hybrid_results": results,
+            "graph_metadata": metadata,
+        }
+
+    return RunnableLambda(_retrieve_and_assign)
+
+
+# =============================================================================
+# Step 4: Context Formatting
+# =============================================================================
+
+
+def create_format_context_step(
+    include_graph_context: bool = True,
+) -> Runnable:
+    """
+    Formata os resultados da busca em contexto legível para o LLM.
+
+    Args:
+        include_graph_context: Se True, inclui scores e metadados do grafo.
+
+    Returns:
+        Runnable que adiciona "context_formatted" ao state.
+    """
+
+    def _format(inputs: Dict[str, Any]) -> str:
+        results = inputs.get("hybrid_results", [])
+        metadata = inputs.get("graph_metadata", {})
+
+        if not results:
+            return "⚠️ Nenhum resultado encontrado para esta consulta."
+
+        lines = []
+        for i, result in enumerate(results, 1):
+            texto = result.get("texto", result.get("text", "Sem texto"))
+            source = result.get("source", "unknown")
+            hybrid_score = result.get("hybrid_score", 0.0)
+
+            lines.append(f"{i}. [{source}] {texto[:200]}...")
+            if include_graph_context:
+                vector_score = result.get("vector_score", 0.0)
+                graph_score = result.get("graph_score", 0.0)
+                lines.append(
+                    f"   Score: {hybrid_score:.4f} "
+                    f"(Vet: {vector_score:.4f}, Graf: {graph_score:.4f})"
+                )
+
+        context = "\n".join(lines)
+
+        if include_graph_context and metadata:
+            entities = metadata.get("entities", [])
+            if entities:
+                context += f"\n\n📊 Entidades detectadas: {', '.join(entities[:10])}"
+
+        logger.info("[format] Contexto gerado: %d caracteres", len(context))
+        return context
+
+    return RunnablePassthrough.assign(context_formatted=_format)
+
+
+# =============================================================================
+# Step 5: Answer Generation via LLM
+# =============================================================================
+
+
+def create_generate_answer_step(
+    llm,
+    include_graph_context: bool = True,
+) -> Runnable:
+    """
+    Gera resposta final usando LLM com contexto formatado.
+
+    Args:
+        llm: LangChain LLM instance (ChatOpenAI)
+        include_graph_context: Se True, inclui contexto do grafo.
+
+    Returns:
+        Runnable que adiciona "answer" ao state.
+    """
+
+    def _generate(inputs: Dict[str, Any]) -> Dict[str, Any]:
+        from src.prompts import format_answer_prompt
+
+        context = inputs.get("context_formatted", "")
+        query = inputs.get("query_sanitized", inputs.get("query", ""))
+        metadata = inputs.get("graph_metadata", {})
+
+        prompt_value = format_answer_prompt(context=context, query=query)
+
+        try:
+            response = llm.invoke(prompt_value)
+            answer = response.content if hasattr(response, "content") else str(response)
+        except Exception as e:
+            logger.error("[generate] Erro ao invocar LLM: %s", e)
+            answer = f"Erro ao gerar resposta: {e}"
+
+        logger.info("[generate] Resposta gerada: %d caracteres", len(answer))
+
+        return {**inputs, "answer": answer, "graph_metadata": metadata}
+
+    return RunnableLambda(_generate)
+
+
+class RunnableLambda(Runnable):
+    """Wrapper para funções que retornam dict como Runnables."""
+
+    def __init__(self, fn):
+        self._fn = fn
+
+    def invoke(self, input, config=None, **kwargs) -> Dict[str, Any]:
+        return self._fn(input)
+
+    def batch(self, inputs, config=None, **kwargs) -> List[Dict[str, Any]]:
+        return [self._fn(i) for i in inputs]
+
+
+# =============================================================================
+# Step 6: Context Assembly (para retorno)
+# =============================================================================
+
+
+def create_context_assembly_step(
+    include_graph_context: bool = True,
+) -> Runnable:
+    """
+    Monta o contexto completo para retorno junto com a resposta.
+
+    Returns:
+        Runnable que adiciona "context_raw" ao state (para UI/debug).
+    """
+
+    def _assemble(inputs: Dict[str, Any]) -> Dict[str, Any]:
+        results = inputs.get("hybrid_results", [])
+        metadata = inputs.get("graph_metadata", {})
+
+        parts = []
+
+        if include_graph_context and results:
+            parts.append("📊 **Contexto do Grafo:**\n")
+            for i, result in enumerate(results, 1):
+                texto = result.get("texto", result.get("text", ""))
+                parts.append(f"{i}. [{result.get('source', '?')}] {texto}\n")
+
+                vector_score = result.get("vector_score", 0.0)
+                graph_score = result.get("graph_score", 0.0)
+                hybrid_score = result.get("hybrid_score", 0.0)
+                parts.append(
+                    f"   Score: {hybrid_score:.4f} "
+                    f"(Vet: {vector_score:.4f}, Graf: {graph_score:.4f})\n\n"
+                )
+
+        if metadata:
+            parts.append("🔍 **Metadados do Grafo:**\n")
+            parts.append(f"   Entidades: {metadata.get('entities', [])}\n")
+            parts.append(
+                f"   Queries Cypher executadas: {len(metadata.get('cypher_results', {}))}\n"
+            )
+
+        return {**inputs, "context_raw": "".join(parts)}
+
+    return RunnableLambda(_assemble)
+
+
+# =============================================================================
+# Pipeline Composer
+# =============================================================================
+
+
+def create_hybrid_pipeline(
+    driver,
+    embedder,
+    llm,
+    vector_index_name: str = "legia",
+    top_k: int = 10,
+    alpha: float = 0.6,
+    beta: float = 0.4,
+    include_graph_context: bool = True,
+) -> Runnable:
+    """
+    Cria pipeline LCEL completo para query híbrida.
+
+    Fluxo:
+        query → sanitize → extract_entities → hybrid_retrieve →
+        format_context → generate_answer → assemble_context
+
+    Args:
+        driver: Neo4j driver
+        embedder: Embedder instance
+        llm: LangChain LLM (ChatOpenAI)
+        vector_index_name: Nome do índice vetorial
+        top_k: Número de resultados
+        alpha: Peso vetorial
+        beta: Peso grafo
+        include_graph_context: Incluir metadados do grafo na resposta
+
+    Returns:
+        Pipeline LCEL como Runnable único.
+    """
+    # Step 1: Sanitize
+    sanitize = create_sanitize_step()
+
+    # Step 2: Extract entities
+    extract = create_entity_extraction_step()
+
+    # Step 3: Hybrid retrieval
+    retrieve = create_hybrid_retrieval_step(
+        driver=driver,
+        embedder=embedder,
+        vector_index_name=vector_index_name,
+        top_k=top_k,
+        alpha=alpha,
+        beta=beta,
+    )
+
+    # Step 4: Format context
+    format_ctx = create_format_context_step(include_graph_context=include_graph_context)
+
+    # Step 5: Generate answer
+    generate = create_generate_answer_step(
+        llm=llm, include_graph_context=include_graph_context
+    )
+
+    # Step 6: Assemble context for return
+    assemble = create_context_assembly_step(include_graph_context=include_graph_context)
+
+    # Compose using LCEL pipe operator
+    pipeline = sanitize | extract | retrieve | format_ctx | generate | assemble
+
+    logger.info(
+        "[pipeline] Pipeline criado: sanitize → extract → retrieve → format → generate → assemble"
+    )
+
+    return pipeline
+
+
+# =============================================================================
+# Helper: Run pipeline with dict input, return tuple (answer, context)
+# =============================================================================
+
+
+def run_hybrid_pipeline(
+    pipeline: Runnable,
+    query: str,
+    chat_history: Optional[List[Dict[str, str]]] = None,
+) -> Tuple[str, str]:
+    """
+    Executa o pipeline e retorna tuple (answer, context) compatível com a API original.
+
+    Args:
+        pipeline: LCEL pipeline criado por create_hybrid_pipeline
+        query: Query do usuário
+        chat_history: Histórico de chat (não usado na v1, reservado para futuro)
+
+    Returns:
+        Tuple (resposta, contexto_raw) no formato da função original.
+    """
+    inputs = {"query": query}
+
+    try:
+        result = pipeline.invoke(inputs)
+    except Exception as e:
+        logger.error("[pipeline] Erro na execução: %s", e)
+        return f"Erro ao processar consulta: {e}", ""
+
+    answer = result.get("answer", "Sem resposta")
+    context_raw = result.get("context_raw", result.get("context_formatted", ""))
+
+    return answer, context_raw
+
+
+# =============================================================================
+# Async versions for high-throughput scenarios
+# =============================================================================
+
+
+async def run_hybrid_pipeline_async(
+    pipeline: Runnable,
+    query: str,
+    chat_history: Optional[List[Dict[str, str]]] = None,
+) -> Tuple[str, str]:
+    """
+    Executa o pipeline assincronamente.
+
+    Args:
+        pipeline: LCEL pipeline criado por create_hybrid_pipeline
+        query: Query do usuário
+        chat_history: Histórico de chat
+
+    Returns:
+        Tuple (resposta, contexto_raw).
+    """
+    inputs = {"query": query}
+
+    try:
+        result = await pipeline.ainvoke(inputs)
+    except Exception as e:
+        logger.error("[pipeline] Erro na execução async: %s", e)
+        return f"Erro ao processar consulta: {e}", ""
+
+    answer = result.get("answer", "Sem resposta")
+    context_raw = result.get("context_raw", result.get("context_formatted", ""))
+
+    return answer, context_raw
+
+
+# =============================================================================
+# exports
+# =============================================================================
+
+__all__ = [
+    "create_hybrid_pipeline",
+    "create_sanitize_step",
+    "create_entity_extraction_step",
+    "create_hybrid_retrieval_step",
+    "create_format_context_step",
+    "create_generate_answer_step",
+    "create_context_assembly_step",
+    "run_hybrid_pipeline",
+    "run_hybrid_pipeline_async",
+]
