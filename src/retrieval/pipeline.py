@@ -9,7 +9,7 @@ permitindo:
 - Logging estruturado de cada etapa
 
 Arquitetura LCEL:
-    Query → Sanitize → HybridRetrieve → FormatContext → GenerateAnswer
+    Query → Sanitize → HybridRetrieve → FormatContext → GenerateAnswer → Assemble
 
 Uso:
     from src.retrieval.pipeline import create_hybrid_pipeline
@@ -27,6 +27,36 @@ logger = logging.getLogger(__name__)
 
 
 # =============================================================================
+# _CustomRunnable — wrapper local para evitar conflito com langchain
+# =============================================================================
+
+
+class _CustomRunnable(Runnable):
+    """Wrapper para funções que retornam dict como Runnables.
+
+    Diferente de langchain_core.runnables.RunnableLambda, esta versão:
+    - Preserva inputs completos + outputs como dict (merge-style)
+    - Suporta invoke e ainvoke
+    - Não depende de serialização langchain
+    """
+
+    def __init__(self, fn):
+        self._fn = fn
+
+    def invoke(self, input, config=None, **kwargs) -> Dict[str, Any]:
+        return self._fn(input)
+
+    async def ainvoke(self, input, config=None, **kwargs) -> Dict[str, Any]:
+        import asyncio
+
+        loop = asyncio.get_event_loop()
+        return await loop.run_in_executor(None, self._fn, input)
+
+    def batch(self, inputs, config=None, **kwargs) -> List[Dict[str, Any]]:
+        return [self._fn(i) for i in inputs]
+
+
+# =============================================================================
 # Step 1: Query Sanitization
 # =============================================================================
 
@@ -36,12 +66,17 @@ def create_sanitize_step() -> Runnable:
     Cria step de sanitização da query.
 
     Returns:
-        Runnable que recebe dict com "query" e retorna dict com "query_sanitized".
+        Runnable que recebe dict com "query" e retorna dict com:
+        - "query_sanitized": query sanitizada (para retrieval)
+        - "query_wrapped": query com delimitadores de segurança (para LLM)
     """
-    from legia_graphrag import sanitize_query
+    from legia_graphrag import _wrap_query_with_boundaries, sanitize_query
 
     return RunnablePassthrough.assign(
-        query_sanitized=lambda inputs: sanitize_query(inputs.get("query", ""))
+        query_sanitized=lambda inputs: sanitize_query(inputs.get("query", "")),
+        query_wrapped=lambda inputs: _wrap_query_with_boundaries(
+            sanitize_query(inputs.get("query", ""))
+        ),
     )
 
 
@@ -121,7 +156,7 @@ def create_hybrid_retrieval_step(
             "graph_metadata": metadata,
         }
 
-    return RunnableLambda(_retrieve_and_assign)
+    return _CustomRunnable(_retrieve_and_assign)
 
 
 # =============================================================================
@@ -144,7 +179,8 @@ def create_format_context_step(
 
     def _format(inputs: Dict[str, Any]) -> str:
         results = inputs.get("hybrid_results", [])
-        metadata = inputs.get("graph_metadata", {})
+        # entities foram extraídas no step 2, já estão no state
+        entities = inputs.get("entities", [])
 
         if not results:
             return "⚠️ Nenhum resultado encontrado para esta consulta."
@@ -166,10 +202,8 @@ def create_format_context_step(
 
         context = "\n".join(lines)
 
-        if include_graph_context and metadata:
-            entities = metadata.get("entities", [])
-            if entities:
-                context += f"\n\n📊 Entidades detectadas: {', '.join(entities[:10])}"
+        if include_graph_context and entities:
+            context += f"\n\n📊 Entidades detectadas: {', '.join(entities[:10])}"
 
         logger.info("[format] Contexto gerado: %d caracteres", len(context))
         return context
@@ -201,7 +235,10 @@ def create_generate_answer_step(
         from src.prompts import format_answer_prompt
 
         context = inputs.get("context_formatted", "")
-        query = inputs.get("query_sanitized", inputs.get("query", ""))
+        # Usa query_wrapped (com delimitadores anti-prompt-injection) para o LLM
+        query = inputs.get(
+            "query_wrapped", inputs.get("query_sanitized", inputs.get("query", ""))
+        )
         metadata = inputs.get("graph_metadata", {})
 
         prompt_value = format_answer_prompt(context=context, query=query)
@@ -217,20 +254,7 @@ def create_generate_answer_step(
 
         return {**inputs, "answer": answer, "graph_metadata": metadata}
 
-    return RunnableLambda(_generate)
-
-
-class RunnableLambda(Runnable):
-    """Wrapper para funções que retornam dict como Runnables."""
-
-    def __init__(self, fn):
-        self._fn = fn
-
-    def invoke(self, input, config=None, **kwargs) -> Dict[str, Any]:
-        return self._fn(input)
-
-    def batch(self, inputs, config=None, **kwargs) -> List[Dict[str, Any]]:
-        return [self._fn(i) for i in inputs]
+    return _CustomRunnable(_generate)
 
 
 # =============================================================================
@@ -251,6 +275,7 @@ def create_context_assembly_step(
     def _assemble(inputs: Dict[str, Any]) -> Dict[str, Any]:
         results = inputs.get("hybrid_results", [])
         metadata = inputs.get("graph_metadata", {})
+        entities = inputs.get("entities", [])
 
         parts = []
 
@@ -270,14 +295,17 @@ def create_context_assembly_step(
 
         if metadata:
             parts.append("🔍 **Metadados do Grafo:**\n")
-            parts.append(f"   Entidades: {metadata.get('entities', [])}\n")
-            parts.append(
-                f"   Queries Cypher executadas: {len(metadata.get('cypher_results', {}))}\n"
+            if entities:
+                parts.append(f"   Entidades detectadas: {entities}\n")
+            # Conta tipos de queries executadas (keys com dados não-vazios)
+            queries_executadas = sum(
+                1 for k, v in metadata.items() if isinstance(v, list) and len(v) > 0
             )
+            parts.append(f"   Queries executadas: {queries_executadas}\n")
 
         return {**inputs, "context_raw": "".join(parts)}
 
-    return RunnableLambda(_assemble)
+    return _CustomRunnable(_assemble)
 
 
 # =============================================================================

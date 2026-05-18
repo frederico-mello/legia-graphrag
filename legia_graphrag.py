@@ -147,28 +147,27 @@ def close_neo4j_driver():
 atexit.register(close_neo4j_driver)
 
 
+# DEPRECATED: Mantido para compatibilidade.
+# Use: from src.config import get_llm
 def create_openrouter_llm(
     model_name: str = "qwen/qwen3.6-plus", temperature: float = 0.0
 ):
-    """Cria um LLM configurado para OpenRouter SEM poluir os.environ.
+    """Cria um LLM configurado para OpenRouter.
 
-    Substitui a antiga funcao setup_openrouter_env() que definia
-    OPENAI_API_KEY globalmente no ambiente do processo.
-
-    Args:
-        model_name: Nome do modelo OpenRouter (ex: 'qwen/qwen3.6-plus').
-        temperature: Temperatura do modelo (0.0 = deterministico).
-
-    Returns:
-        Instancia de OpenAILLM configurada para OpenRouter.
+    DEPRECATED: Use get_llm() de src.config em vez disso.
+    Mantido apenas para compatibilidade com código legacy.
     """
-    from neo4j_graphrag.llm import OpenAILLM
+    import warnings
 
-    return OpenAILLM(
-        model_name=model_name,
-        model_params={"temperature": temperature},
-        api_key=OPENROUTER_API_KEY,
-        base_url=OPENROUTER_API_URL,
+    warnings.warn(
+        "create_openrouter_llm() está deprecated. Use get_llm() de src.config.",
+        DeprecationWarning,
+        stacklevel=2,
+    )
+    from src.config import get_llm
+
+    return get_llm(
+        provider="openrouter", model_name=model_name, temperature=temperature
     )
 
 
