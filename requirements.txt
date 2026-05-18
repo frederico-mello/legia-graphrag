@@ -6,3 +6,14 @@ openai>=1.0
 neo4j-graphrag>=0.2
 opensearch-py>=2.0
 sentence-transformers>=2.2.0
+scikit-learn>=1.3.0
+
+# LangChain core
+langchain>=0.3.0
+langchain-core>=0.3.0
+
+# LangGraph (stateful multi-agent orchestration)
+langgraph>=0.2.0
+
+# LangChain community (utilities: text splitters, document loaders)
+langchain-community>=0.3.0

@@ -756,3 +756,62 @@ if __name__ == "__main__":
     # Executa modo Hybrid GraphRAG
     print("\n📌 Executando modo Hybrid GraphRAG...")
     main_hybrid()
+
+
+# =============================================================================
+# LANGGRAPH AGENT - Query with multi-step reasoning
+# =============================================================================
+
+
+def query_with_agent(
+    pergunta: str,
+    top_k: int = 10,
+    chat_history: list[ChatMessage] | None = None,
+    alpha: float = 0.6,
+    beta: float = 0.4,
+) -> tuple[str, str]:
+    """Query using the LangGraph-based retrieval agent.
+
+    This function provides multi-step reasoning with:
+    - Automatic query classification
+    - Iterative refinement if initial retrieval is insufficient
+    - Answer validation
+
+    Args:
+        pergunta: O problema para buscar.
+        top_k: Número de resultados a retornar.
+        chat_history: Histórico da conversa (não usado na v1).
+        alpha: Peso da busca vetorial (0.0 a 1.0).
+        beta: Peso da busca graph (0.0 a 1.0).
+
+    Returns:
+        Tuple de (resposta, contexto).
+    """
+    from src.embedder import OpenRouterEmbedder
+    from src.retrieval.agent import run_retrieval_agent
+
+    # Sanitiza a query do usuario
+    pergunta = sanitize_query(pergunta)
+
+    driver = get_neo4j_driver()
+    embedder = OpenRouterEmbedder(model_name=EMBEDDING_MODEL)
+
+    result = run_retrieval_agent(
+        query=pergunta,
+        driver=driver,
+        embedder=embedder,
+        vector_index_name=VECTOR_INDEX_NAME,
+        max_attempts=3,
+        top_k=top_k,
+        alpha=alpha,
+        beta=beta,
+    )
+
+    resposta = result.get("answer", "")
+    context = result.get("context", "")
+    confidence = result.get("confidence", 0.0)
+
+    if confidence < 0.3:
+        context += f"\n\n⚠️ Confiança baixa ({confidence:.2f}) na resposta."
+
+    return resposta, context

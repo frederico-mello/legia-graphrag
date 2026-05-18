@@ -9,12 +9,15 @@ organizadas em submodulos para melhor manutencao.
 # Re-export RELATION_WEIGHTS do constants.py (top-level) para compatibilidade
 from src.constants import RELATION_WEIGHTS  # noqa: F401
 
+# Agent (LangGraph)
+from .agent import RetrievalState, create_retrieval_agent, run_retrieval_agent
+
 # Chunks
 from .chunks import extract_chunks_from_graph
 from .constants import DEFAULT_ALPHA, DEFAULT_BETA
 
 # Cypher
-from .cypher import execute_cypher, execute_cypher_queries
+from .cypher_agent import execute_cypher_queries
 
 # Entidades
 from .entities import (
@@ -42,7 +45,6 @@ __all__ = [
     "verify_entity_type",
     # Cypher
     "execute_cypher_queries",
-    "execute_cypher",
     # Chunks
     "extract_chunks_from_graph",
     # Ranking
@@ -51,4 +53,8 @@ __all__ = [
     "rerank_hybrid",
     # Principal
     "hybrid_retrieve",
+    # Agent (LangGraph)
+    "create_retrieval_agent",
+    "run_retrieval_agent",
+    "RetrievalState",
 ]

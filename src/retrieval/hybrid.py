@@ -8,7 +8,7 @@ from typing import Dict, List, Tuple
 
 from .chunks import extract_chunks_from_graph
 from .constants import DEFAULT_ALPHA, DEFAULT_BETA, DEFAULT_TOP_K
-from .cypher import execute_cypher_queries
+from .cypher_agent import execute_cypher_queries
 from .entities import extract_entities, extract_semantic_terms, semantic_fallback
 from .ranking import rerank_hybrid
 

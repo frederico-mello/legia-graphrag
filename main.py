@@ -641,8 +641,30 @@ def cmd_query(args):
     Suporta modos:
       - vector: busca vetorial pura (VectorRetriever do neo4j_graphrag)
       - hybrid: busca híbrida (vetorial + grafo Cypher)
+      - agent: usa agente LangGraph com raciocínio multi-step
     """
     question = args.question
+
+    if getattr(args, 'mode', None) == "agent":
+        print(f'\n🧠 Consulta com AGENTE LangGraph: "{question}"')
+        from legia_graphrag import query_with_agent
+
+        resposta, contexto = query_with_agent(
+            pergunta=question,
+            top_k=args.top_k,
+            alpha=args.alpha,
+            beta=args.beta,
+        )
+        print("\n" + "=" * 60)
+        print("💬 RESPOSTA:")
+        print("=" * 60)
+        print(resposta)
+        print("=" * 60)
+        if contexto:
+            print("\n📋 CONTEXTO:")
+            print(contexto)
+        print("=" * 60)
+        return
 
     if args.mode == "hybrid":
         print(f'\n🔍 Consulta HÍBRIDA: "{question}"')
@@ -1148,6 +1170,13 @@ Exemplos:
         type=float,
         default=float(os.getenv("HYBRID_BETA", "0.4")),
         help="Peso do grafo na busca híbrida (default: 0.4)",
+    )
+    query_parser.add_argument(
+        "--agent",
+        dest="mode",
+        action="store_const",
+        const="agent",
+        help="Usar agente LangGraph com raciocínio multi-step",
     )
     query_parser.set_defaults(func=cmd_query)
 
