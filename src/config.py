@@ -14,7 +14,7 @@ Uso:
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, replace as dataclass_replace
 from functools import lru_cache
 from typing import Any
 
@@ -70,12 +70,25 @@ class LLMConfig:
         defaults = cls()  # usa os defaults da dataclass
         return cls(
             provider=_get_env("LLM_PROVIDER", defaults.provider),
-            model_name=_get_env("LLM_MODEL_NAME", defaults.model_name),
+            model_name=_get_env("LLM_MODEL", defaults.model_name),
             temperature=_get_env_float("LLM_TEMPERATURE", defaults.temperature),
             api_key=_get_env("LLM_API_KEY", "") or None,
             base_url=_get_env("LLM_BASE_URL", "") or None,
             max_tokens=_get_env_int("LLM_MAX_TOKENS", defaults.max_tokens),
         )
+
+
+def get_keyword_llm_config() -> LLMConfig:
+    """Retorna configuração do LLM para geração de keywords.
+
+    Lê KEYWORD_LLM_MODEL do env, com fallback para LLM_MODEL.
+    Útil para usar um modelo mais barato/rápido apenas para keywords.
+    """
+    config = get_llm_config()
+    keyword_model = _get_env("KEYWORD_LLM_MODEL", "")
+    if keyword_model:
+        return dataclass_replace(config, model_name=keyword_model)
+    return config
 
 
 @dataclass
@@ -159,6 +172,50 @@ def get_llm(**override_kwargs: Any) -> Any:
         base_url = LLM_BASE_URLS.get(provider)
 
     # Importa o factory correto
+    from src.llm_factory import LLMFactory
+
+    return LLMFactory.create(
+        provider=provider,
+        model_name=model_name,
+        temperature=temperature,
+        api_key=api_key,
+        base_url=base_url,
+        max_tokens=max_tokens,
+        **override_kwargs,
+    )
+
+
+@lru_cache(maxsize=8)
+def get_keyword_llm(**override_kwargs: Any) -> Any:
+    """Cria instância do LLM para geração de keywords.
+
+    Usa KEYWORD_LLM_MODEL do env (ou fallback para LLM_MODEL).
+    Modelo rápido/barato recomendado (ex: gemini-2.0-flash, qwen3.6-plus).
+
+    Args:
+        **override_kwargs: Parâmetros que sobrescrevem a config do env.
+
+    Returns:
+        Instância de BaseChatModel (LangChain-compatible).
+    """
+    keyword_config = get_keyword_llm_config()
+
+    provider = override_kwargs.pop("provider", keyword_config.provider)
+    model_name = override_kwargs.pop("model_name", keyword_config.model_name)
+    temperature = override_kwargs.pop("temperature", keyword_config.temperature)
+    api_key = override_kwargs.pop("api_key", keyword_config.api_key)
+    base_url = override_kwargs.pop("base_url", keyword_config.base_url)
+    max_tokens = override_kwargs.pop("max_tokens", keyword_config.max_tokens)
+
+    if api_key is None:
+        if provider == "openrouter":
+            api_key = os.getenv("OPENROUTER_API_KEY")
+
+    if base_url is None:
+        from src.llm_factory import DEFAULT_BASE_URLS as LLM_BASE_URLS
+
+        base_url = LLM_BASE_URLS.get(provider)
+
     from src.llm_factory import LLMFactory
 
     return LLMFactory.create(

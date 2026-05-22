@@ -10,10 +10,10 @@ Arquitetura:
                           Pipeline de retrieval
 """
 
+import json
 import logging
+import re
 from typing import Any, Dict, List, Optional
-
-from langchain_core.messages import HumanMessage, SystemMessage
 
 logger = logging.getLogger(__name__)
 
@@ -24,22 +24,24 @@ logger = logging.getLogger(__name__)
 
 KEYWORD_GENERATION_SYSTEM_PROMPT = """Você é um especialista em extração de keywords de legislação brasileira.
 
-Sua tarefa é analisar a pergunta do usuário e extrair as keywords mais relevantes
-para buscar legislação e normas relacionadas.
+Sua tarefa: analisar a pergunta e extrair keywords essenciais para busca vetorial.
 
-**Instruções:**
-1. Analise a pergunta e identifique os conceitos principais
-2. Extraia keywords que capturam a essência da busca
-3. Inclua sinônimos e termos relacionados quando apropriado
-4. Priorize termos técnicos do domínio educacional/legislativo
-5. Retorne APENAS um JSON no formato: {{"keywords": ["kw1", "kw2", ...], "concepts": ["conceito1", "conceito2"]}}
+**REGRAS:**
+- Máximo 5 keywords (sintagmas nominais de 2-3 palavras) + até 2 conceitos
+- NUNCA inclua: palavras interrogativas (quem, qual, como...) ou verbos isolados
+- Inclua termo técnico formal quando usuário usar termo popular
+  ex: "licença prêmio" → "prêmio assiduidade"; "aposentadoria" → "aposentadoria voluntária"
 
-**Regras:**
-- Máximo de 10 keywords
-- Use termos em português brasileiro
-- Inclua variações singular/plural quando relevante
-- Keywords devem ser relevantes para busca vetorial no Neo4j
-"""
+**EXPANSÃO OBRIGATÓRIA:**
+- "férias" → "férias anuais"
+- "salário" → "vencimento"
+- "estágio" → "estágio supervisionado"
+
+**EXEMPLO:**
+Entrada: "Quem tem direito a licença prêmio?"
+Saída: {{"keywords": ["licença prêmio", "prêmio assiduidade", "servidor público"], "concepts": ["licença", "benefício"]}}
+
+Retorne apenas JSON: {{"keywords": [...], "concepts": [...]}}"""
 
 
 KEYWORD_GENERATION_USER_PROMPT = """Pergunta: {query}
@@ -77,9 +79,9 @@ class KeywordGenerator:
     def llm(self) -> Any:
         """Lazy load do LLM para evitar importações desnecessárias."""
         if self._llm is None:
-            from legia_graphrag import create_openrouter_llm
+            from src.config import get_keyword_llm
 
-            self._llm = create_openrouter_llm()
+            self._llm = get_keyword_llm()
         return self._llm
 
     def generate(self, query: str) -> Dict[str, List[str]]:
@@ -92,16 +94,12 @@ class KeywordGenerator:
         Returns:
             Dict com 'keywords' (lista de strings) e 'concepts' (lista de conceitos).
         """
-        import json
-
         content = None  # Inicializado para evitar NameError no except
 
         try:
             messages = [
-                SystemMessage(content=KEYWORD_GENERATION_SYSTEM_PROMPT),
-                HumanMessage(
-                    content=KEYWORD_GENERATION_USER_PROMPT.format(query=query)
-                ),
+                {"role": "system", "content": KEYWORD_GENERATION_SYSTEM_PROMPT},
+                {"role": "user", "content": KEYWORD_GENERATION_USER_PROMPT.format(query=query)},
             ]
 
             response = self.llm.invoke(messages)
@@ -109,14 +107,24 @@ class KeywordGenerator:
                 response.content if hasattr(response, "content") else str(response)
             )
 
-            # Parse JSON da resposta
-            # Limpa blocos markdown se houver
             content_clean = content.strip()
+
             if content_clean.startswith("```"):
                 content_clean = content_clean.split("```")[1]
                 if content_clean.startswith("json"):
                     content_clean = content_clean[4:]
                 content_clean = content_clean.strip()
+
+            json_match = re.search(
+                r"\{[^}]*\"keywords\"[^}]*\}", content_clean, re.DOTALL
+            )
+            if json_match:
+                content_clean = json_match.group()
+            else:
+                start = content_clean.find("{")
+                end = content_clean.rfind("}")
+                if start != -1 and end != -1 and end > start:
+                    content_clean = content_clean[start : end + 1]
 
             result = json.loads(content_clean)
 
@@ -130,8 +138,8 @@ class KeywordGenerator:
             )
 
             return {
-                "keywords": keywords[:10],  # Limita a 10
-                "concepts": concepts[:5],  # Limita a 5 conceitos
+                "keywords": keywords[:5],
+                "concepts": concepts[:2],
             }
 
         except json.JSONDecodeError as e:
@@ -147,14 +155,10 @@ class KeywordGenerator:
         """
         Fallback simples para gerar keywords quando o LLM falha.
 
-        Usa heurísticas básicas baseadas em n-grams da query.
+        Usa heurísticas baseadas em n-grams e bigrams.
         """
-        import re
-
-        # Limpa query
         query_clean = query.lower().strip()
 
-        # Remove pontuação e stopwords
         stopwords = {
             "o",
             "a",
@@ -162,31 +166,128 @@ class KeywordGenerator:
             "as",
             "um",
             "uma",
+            "uns",
+            "umas",
             "de",
             "da",
             "do",
+            "das",
+            "dos",
             "em",
             "no",
             "na",
+            "nos",
+            "nas",
             "para",
             "com",
             "por",
+            "ao",
+            "à",
+            "aos",
+            "às",
             "que",
             "é",
             "são",
+            "ser",
+            "está",
+            "estão",
+            "foi",
             "como",
             "qual",
             "quais",
+            "qualquer",
+            "quaisquer",
             "se",
-            "ao",
-            "à",
+            "entre",
+            "sobre",
+            "após",
+            "ante",
+            "sem",
+            "sob",
+            "mais",
+            "menos",
+            "muito",
+            "pouco",
+            "já",
+            "ainda",
+            "tudo",
+            "nada",
+            "algo",
+            "alguém",
+            "ninguém",
+            "todos",
+            "todas",
+            "cada",
+            "quando",
+            "onde",
+            "quem",
+            "cujo",
+            "cuja",
+            "cujas",
+            "cujos",
+            "isso",
+            "esta",
+            "este",
+            "esse",
+            "esses",
+            "essas",
+            "aquele",
+            "aquela",
+            "aqueles",
+            "aquelas",
+            "meu",
+            "teu",
+            "seu",
+            "nosso",
+            "dele",
+            "dela",
+            "deles",
+            "delas",
+            "tem",
+            "ter",
+            "têm",
+            "possui",
+            "possuem",
+            "fazer",
+            "faz",
+            "pode",
+            "podem",
+            "deve",
+            "devem",
+            "haver",
+            "saber",
+            "querer",
+            "ver",
+            "dar",
+            "ir",
+            "fixar",
+            "funciona",
+            "diz",
+            "dizer",
         }
         words = re.findall(r"\b\w+\b", query_clean)
-        keywords = [w for w in words if w not in stopwords and len(w) > 2]
+        content_words = [w for w in words if w not in stopwords and len(w) > 2]
 
-        # Limita a 10
+        keywords = []
+        seen = set()
+
+        for i in range(len(content_words) - 1):
+            bigram = f"{content_words[i]} {content_words[i+1]}"
+            if bigram not in seen:
+                keywords.append(bigram)
+                seen.add(bigram)
+            if len(keywords) >= 5:
+                break
+
+        for w in content_words:
+            if w not in seen:
+                keywords.append(w)
+                seen.add(w)
+            if len(keywords) >= 5:
+                break
+
         return {
-            "keywords": keywords[:10],
+            "keywords": keywords[:5],
             "concepts": [],
         }
 

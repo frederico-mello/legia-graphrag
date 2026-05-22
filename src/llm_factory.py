@@ -1,5 +1,4 @@
-"""
-Factory para criação de LLMs abstratos no Legia GraphRAG.
+"""Factory para criação de LLMs abstratos no Legia GraphRAG.
 
 Suporta múltiplos provedores: OpenRouter, OpenAI, Anthropic, Ollama.
 Trocar de provedor é só mudar a configuração, sem alterar o código.
@@ -7,17 +6,17 @@ Trocar de provedor é só mudar a configuração, sem alterar o código.
 Uso:
     from src.llm_factory import LLMFactory
 
-    # OpenRouter (padrão)
-    llm = LLMFactory.create(provider="openrouter", model_name="qwen/qwen3.6-plus")
+    # OpenRouter
+    llm = LLMFactory.create(provider="openrouter")
 
     # OpenAI
-    llm = LLMFactory.create(provider="openai", model_name="gpt-4o-mini")
+    llm = LLMFactory.create(provider="openai")
 
     # Anthropic
-    llm = LLMFactory.create(provider="anthropic", model_name="claude-3-5-sonnet-20241022")
+    llm = LLMFactory.create(provider="anthropic")
 
     # Ollama (local)
-    llm = LLMFactory.create(provider="ollama", model_name="llama3.2:latest")
+    llm = LLMFactory.create(provider="ollama")
 """
 
 from __future__ import annotations
@@ -31,7 +30,7 @@ class LLMFactoryError(ValueError):
     pass
 
 
-# URLs padrão por provider
+# URLs padrão por provider (fallback apenas se não houver no .env)
 DEFAULT_BASE_URLS = {
     "openrouter": "https://openrouter.ai/api/v1",
     "openai": "https://api.openai.com/v1",
@@ -39,13 +38,12 @@ DEFAULT_BASE_URLS = {
     "ollama": "http://localhost:11434",
 }
 
-# Modelos padrão por provider
-DEFAULT_MODELS = {
-    "openrouter": "qwen/qwen3.6-plus",
-    "openai": "gpt-4o-mini",
-    "anthropic": "claude-3-5-sonnet-20241022",
-    "ollama": "llama3.2:latest",
-}
+
+def _get_env(key: str, default: str = "") -> str:
+    """Lê variável do ambiente, retorna default se não existir."""
+    import os
+
+    return os.environ.get(key, default)
 
 
 class LLMFactory:
@@ -78,7 +76,7 @@ class LLMFactory:
 
         Args:
             provider: Nome do provedor (openrouter, openai, anthropic, ollama).
-            model_name: Nome do modelo. Se None, usa o default do provedor.
+            model_name: Nome do modelo. Se None, lê LLM_MODEL do .env.
             temperature: Temperatura do modelo (0 = determinístico).
             api_key: API key do provedor.
             base_url: URL base da API. Se None, usa o default do provedor.
@@ -100,13 +98,20 @@ class LLMFactory:
                 f"Provedores disponíveis: {list(cls._PROVIDERS.keys())}"
             )
 
-        # Model name default
+        # Lê config do .env
         if model_name is None:
-            model_name = DEFAULT_MODELS.get(provider, "")
+            model_name = _get_env("LLM_MODEL")
+
+        if not model_name:
+            raise LLMFactoryError(
+                f"Modelo não especificado para provedor '{provider}'."
+                f" Defina LLM_MODEL no .env."
+            )
 
         # Base URL default
         if base_url is None:
-            base_url = DEFAULT_BASE_URLS.get(provider)
+            env_base_url_key = f"{provider.upper()}_BASE_URL"
+            base_url = _get_env(env_base_url_key) or DEFAULT_BASE_URLS.get(provider)
 
         # Importa a classe correta do neo4j_graphrag.llm
         llm_class_name = cls._PROVIDERS[provider]

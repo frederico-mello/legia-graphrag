@@ -5,6 +5,7 @@ Extracao e identificacao de entidades a partir de consultas textuais.
 import logging
 import re
 import unicodedata
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Dict, List, Optional, Tuple
 
 from .constants import DEFAULT_TOP_K
@@ -1002,18 +1003,25 @@ def semantic_fallback(
         f"semantic_fallback: best_terms={best_terms} "
         f"(bigrams={bigrams}, unigrams={unigrams[:5]})"
     )
-    fulltext_results = fulltext_search_normas(driver, best_terms, limit=top_k * 2)
-    metadata["sources"]["fulltext"] = len(fulltext_results)
 
-    # 2. Busca por temas
-    theme_results = search_norms_via_themes(driver, semantic_terms, limit=top_k * 2)
-    metadata["sources"]["tema"] = len(theme_results)
+    # Executa as 3 queries principais em paralelo (fulltext, themes, keywords)
+    # A query de chunks (_ensure_chunk_fulltext_index + search) executa após
+    # pois depende de verificação de índice.
+    with ThreadPoolExecutor(max_workers=3) as executor:
+        f1 = executor.submit(fulltext_search_normas, driver, best_terms, top_k * 2)
+        f2 = executor.submit(search_norms_via_themes, driver, semantic_terms, top_k * 2)
+        f3 = executor.submit(search_by_keywords, driver, semantic_terms, top_k * 2)
 
-    # 3. Busca por keywords
-    keyword_results = search_by_keywords(driver, semantic_terms, limit=top_k * 2)
-    metadata["sources"]["keyword"] = len(keyword_results)
+        fulltext_results = f1.result()
+        metadata["sources"]["fulltext"] = len(fulltext_results)
 
-    # 4. Garante índice fulltext em chunks e busca chunks
+        theme_results = f2.result()
+        metadata["sources"]["tema"] = len(theme_results)
+
+        keyword_results = f3.result()
+        metadata["sources"]["keyword"] = len(keyword_results)
+
+    # 4. Garante índice fulltext em chunks e busca chunks (executa após as 3 acima)
     _ensure_chunk_fulltext_index(driver)
     chunk_results = search_chunks_fulltext(driver, semantic_terms, limit=top_k * 2)
     metadata["sources"]["chunk"] = len(chunk_results)

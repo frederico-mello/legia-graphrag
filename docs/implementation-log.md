@@ -185,8 +185,8 @@ A implementação foi executada seguindo o [`docs/implementation-guide.md`](docs
 ### 8.3 Teste: Interface Core (legia_graphrag.py)
 **Arquivo**: [`legia_graphrag.py`](legia_graphrag.py:1)
 **Teste**: Executado `python legia_graphrag.py` com sucesso:
-  - Modo Vector GraphRAG: ✅ Conexão Neo4j + Ollama (bge-m3) + OpenRouter (qwen3.6-plus). Resposta contextualizada sobre normas de estágio probatório da UNESP.
   - Modo Hybrid GraphRAG: ✅ Busca híbrida funcional. Resposta combinando normas de estágio probatório, transferência docente e auxílios estudantis.
+  - Modo Graph GraphRAG: ✅ Busca puramente por grafo funcional. Usa queries Cypher e fallback semântico sem busca vetorial.
   - Latência: Sub-30s para ambas as queries (incluindo embedding + LLM).
 **Observação**: A interface Gradio está em [`teste-gradio.py`](teste-gradio.py:1) (importa de `legia_graphrag`). O core pipeline está validado.
 **Status**: ✅ **CONCLUÍDO**

@@ -4,7 +4,7 @@ from dotenv import load_dotenv
 from neo4j_graphrag.embeddings import OpenAIEmbeddings
 from neo4j_graphrag.retrievers import VectorRetriever
 
-from legia_graphrag import OPENROUTER_API_KEY, OPENROUTER_API_URL, get_neo4j_driver
+from src.legia_graphrag import OPENROUTER_API_KEY, OPENROUTER_API_URL, get_neo4j_driver
 
 load_dotenv()
 

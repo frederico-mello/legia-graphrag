@@ -28,7 +28,7 @@ from .entities import (
 )
 
 # Principal
-from .hybrid import hybrid_retrieve
+from .hybrid import graph_retrieve, hybrid_retrieve
 
 # Ranking
 from .ranking import calculate_graph_score, normalize_min_max, rerank_hybrid
@@ -55,6 +55,7 @@ __all__ = [
     "calculate_graph_score",
     "rerank_hybrid",
     # Principal
+    "graph_retrieve",
     "hybrid_retrieve",
     # Agent (LangGraph)
     "create_retrieval_agent",

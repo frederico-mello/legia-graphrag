@@ -7,9 +7,9 @@ import os
 
 import gradio as gr
 
-from legia_graphrag import (
+from src.legia_graphrag import (
+    query_graph_graphrag,
     query_hybrid_graphrag,
-    query_neo4j_graphrag,
     sanitize_query,
 )
 from src.rate_limiter import QUERY_LIMITER
@@ -50,8 +50,8 @@ def build_ui():
             with gr.Column(scale=1):
                 top_k_input = gr.Slider(
                     minimum=1,
-                    maximum=10,
-                    value=3,
+                    maximum=100,
+                    value=50,
                     step=1,
                     label="Número de resultados (top_k)",
                 )
@@ -69,7 +69,7 @@ def build_ui():
 
                 # Combobox para selecionar tipo de busca (híbrida ou vetorial)
                 mode_toggle = gr.Dropdown(
-                    choices=["Vector", "Hybrid"],
+                    choices=["Hybrid", "Graph"],
                     value="Hybrid",
                     label="Tipo de Busca",
                     interactive=True,
@@ -158,10 +158,19 @@ def build_ui():
                         chat_history=chat_history,
                         search_sources=sources,
                     )
-                else:
-                    resposta, context_raw = query_neo4j_graphrag(
+                elif mode == "Graph":
+                    resposta, context_raw = query_graph_graphrag(
                         message,
                         top_k=top_k,
+                        chat_history=chat_history,
+                        search_sources=sources,
+                    )
+                else:
+                    resposta, context_raw = query_hybrid_graphrag(
+                        message,
+                        top_k=top_k,
+                        alpha=alpha,
+                        beta=beta,
                         chat_history=chat_history,
                         search_sources=sources,
                     )

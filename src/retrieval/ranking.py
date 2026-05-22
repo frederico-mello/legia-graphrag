@@ -8,6 +8,18 @@ from src.constants import RELATION_WEIGHTS
 
 from .constants import DEFAULT_ALPHA, DEFAULT_BETA, DEFAULT_TOP_K
 
+NORMA_TIPO_BOOST = {
+    "Lei": 1.3,
+    "Lei Complementar": 1.35,
+    "Decreto": 1.15,
+    "Decreto Lei": 1.15,
+    "Portaria": 1.0,
+    "Resolução": 1.0,
+    "Deliberação": 1.0,
+    "Resolução UNESP": 1.0,
+    "Portaria UNESP": 1.0,
+}
+
 
 def normalize_min_max(
     scores: Dict[str, float],
@@ -37,7 +49,6 @@ def normalize_min_max(
     values = list(scores.values())
     data_min, data_max = min(values), max(values)
 
-    # Usa o range mais amplo entre os dados reais e a referencia
     effective_min = min(data_min, min_ref)
     effective_max = max(data_max, max_ref)
     range_val = effective_max - effective_min if effective_max != effective_min else 1.0
@@ -63,16 +74,32 @@ def calculate_graph_score(node_id: str, graph_chunks: List[Dict]) -> float:
     if not graph_chunks:
         return 0.0
 
-    # Soma dos scores das relacoes
     total_score = sum(
         chunk.get("graph_score", 0.0)
         for chunk in graph_chunks
         if chunk.get("id") == node_id
     )
 
-    # Normaliza pelo numero maximo de relacoes possiveis
     max_possible = sum(RELATION_WEIGHTS.values())
     return min(total_score / max_possible, 1.0) if max_possible > 0 else 0.0
+
+
+def _get_norma_tipo_boost(chunk: Dict) -> float:
+    """Retorna o multiplicador de autoridade para um chunk.
+
+    Busca o tipo da norma em multiplos locais porque chunks de diferentes
+    origens (vetorial, grafo, semantic_fallback) armazenam em campos diferentes:
+    - Chunks vetoriais: top-level 'norma_tipo'
+    - Chunks do grafo: dentro de 'metadata.norma_tipo' ou 'metadata.tipo'
+    """
+    tipo = (
+        chunk.get("norma_tipo")
+        or chunk.get("tipo")
+        or chunk.get("metadata", {}).get("norma_tipo")
+        or chunk.get("metadata", {}).get("tipo")
+        or ""
+    )
+    return NORMA_TIPO_BOOST.get(tipo, 1.0)
 
 
 def rerank_hybrid(
@@ -149,9 +176,11 @@ def rerank_hybrid(
                 "source": "graph",
             }
 
-    # Calcula score hibrido
+    # Calcula score hibrido e aplica boost de autoridade da norma
     for chunk_id, data in combined.items():
-        data["hybrid_score"] = alpha * data["vector_score"] + beta * data["graph_score"]
+        base_score = alpha * data["vector_score"] + beta * data["graph_score"]
+        authority_boost = _get_norma_tipo_boost(data["item"])
+        data["hybrid_score"] = base_score * authority_boost
 
     # Ordena e retorna top_k
     sorted_items = sorted(

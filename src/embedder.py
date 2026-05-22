@@ -163,6 +163,33 @@ _MODEL_NAME_MAP = {
 _EMBED_CACHE_MAX_SIZE = int(os.getenv("EMBED_CACHE_MAX_SIZE", "50000"))
 _global_embedding_cache = _EmbeddingCache(max_size=_EMBED_CACHE_MAX_SIZE)
 
+_embedder_instance: Optional["OllamaEmbedder"] = None
+_embedder_lock = threading.Lock()
+
+
+def get_embedder(model_name: Optional[str] = None) -> "OllamaEmbedder":
+    """Retorna singleton do OllamaEmbedder (ou OpenRouterEmbedder).
+
+    O probe do Ollama acontece apenas na primeira chamada.
+    Instâncias subsequentes retornam a mesma instância cacheada.
+    Thread-safe.
+
+    Args:
+        model_name: Nome do modelo de embedding. Se None, usa EMBEDDING_MODEL do env
+                    ou OllamaEmbedder default (bge-m3:latest).
+    """
+    global _embedder_instance
+    if _embedder_instance is None:
+        with _embedder_lock:
+            if _embedder_instance is None:
+                # Usa EMBEDDING_MODEL do env se disponível, caso contrário usa default da classe
+                effective_model = (
+                    model_name
+                    or os.getenv("EMBEDDING_MODEL", OLLAMA_EMBED_MODEL)
+                )
+                _embedder_instance = OllamaEmbedder(model_name=effective_model)
+    return _embedder_instance
+
 
 # =============================================================================
 # OllamaEmbedder com startup probe + cache + paralelismo

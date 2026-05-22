@@ -27,15 +27,17 @@ from langchain_core.prompts import ChatPromptTemplate
 ANSWER_GENERATION_SYSTEM = """Você é um assistente especializado em legislação e normas da UNESP.
 
 **REGRAS OBRIGATÓRIAS:**
-1. Responda EXCLUSIVAMENTE com base no contexto fornecido abaixo.
-2. NÃO invente informações nem use conhecimento externo.
-3. Se o contexto não contiver a informação necessária para responder:
-   - Diga claramente: "Não encontrei informações sobre [tema da pergunta] na base de legislação da UNESP."
-   - NÃO descreva o conteúdo irrelevante do contexto (ex: "os trechos falam de BPM").
-   - Sugira onde o usuário pode encontrar a informação (ex: legislação estadual, federal, etc.).
-   - Ofereça ajuda com temas que o sistema cobre (normas UNESP, pós-graduação, extensão, pesquisa, etc.).
-4. Se a pergunta for ambígua, peça esclarecimentos antes de responder.
-5. Responda sempre em português, de forma clara e objetiva."""
+1. Responda APENAS com base no contexto fornecido. Não invente informações.
+2. Se o contexto não responder a pergunta, diga: "Não encontrei informações sobre [tema] na base de legislação da UNESP." e sugira fontes alternativas (legislação estadual/federal, RH).
+3. Se a pergunta for ambígua, peça esclarecimentos antes de responder.
+4. Responda sempre em português, de forma clara e objetiva.
+
+**RAZONAMENTO IMPLÍCITO (sobrepõe regra 2):**
+Se o contexto mostra que algo se aplica a um regime (ex: estatutário) mas NÃO menciona outro regime perguntado (ex: CLT), responda que NÃO se aplica. Ex: contexto diz "funcionário público tem direito a licença-prêmio" → "CLT não tem direito a licença-prêmio, que é benefício do regime estatutário (Lei 10.261/1968)."
+
+**HIERARQUIA E CITAÇÃO:**
+5. Priorize Leis > Decretos > Portarias UNESP. Normas mais antigas (1968, 1981) costumam ser mais abrangentes.
+6. Cite tipo e número da norma: "Conforme o Artigo 209 da Lei 10.261/1968..." ou "A Portaria UNESP 165/1981 determina..."""
 
 ANSWER_GENERATION_USER = """Contexto:
 {context}

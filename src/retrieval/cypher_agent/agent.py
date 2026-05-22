@@ -39,7 +39,7 @@ logger = logging.getLogger(__name__)
 
 CYPHER_AGENT_MODEL = "deepseek/deepseek-v4-flash"
 CYPHER_AGENT_TEMPERATURE = 0.0
-CYPHER_AGENT_REASONING = "xhigh"  # raciocínio máximo
+CYPHER_AGENT_REASONING = "medium"  # tool selection não precisa de xhigh
 
 
 def _create_llm() -> ChatOpenAI:

@@ -226,6 +226,49 @@ def create_hybrid_retrieval_step(
     return _CustomRunnable(_retrieve_and_assign)
 
 
+def create_graph_retrieval_step(
+    driver,
+    top_k: int = 10,
+    search_source: Any = None,
+) -> Runnable:
+    """
+    Cria step de retrieval puramente por grafo (sem busca vetorial).
+
+    Args:
+        driver: Neo4j driver
+        top_k: Número de resultados
+        search_source: SearchSource enum para determinar estratégia de busca
+
+    Returns:
+        Runnable que adiciona "hybrid_results" e "graph_metadata" ao state.
+    """
+    from src.retrieval.hybrid import graph_retrieve
+
+    def _retrieve_and_assign(inputs: Dict[str, Any]) -> Dict[str, Any]:
+        query = inputs.get("query_sanitized", "")
+
+        results, metadata = graph_retrieve(
+            driver=driver,
+            query_text=query,
+            top_k=top_k,
+            search_source=search_source,
+        )
+
+        logger.info(
+            "[retrieve] %d resultados do grafo (source=%s)",
+            len(results),
+            search_source if search_source else "default",
+        )
+
+        return {
+            **inputs,
+            "hybrid_results": results,
+            "graph_metadata": metadata,
+        }
+
+    return _CustomRunnable(_retrieve_and_assign)
+
+
 # =============================================================================
 # Step 4: Context Formatting
 # =============================================================================
@@ -246,7 +289,6 @@ def create_format_context_step(
 
     def _format(inputs: Dict[str, Any]) -> str:
         results = inputs.get("hybrid_results", [])
-        # entities foram extraídas no step 2, já estão no state
         entities = inputs.get("entities", [])
 
         if not results:
@@ -257,8 +299,28 @@ def create_format_context_step(
             texto = result.get("texto", result.get("text", "Sem texto"))
             source = result.get("source", "unknown")
             hybrid_score = result.get("hybrid_score", 0.0)
+            metadata = result.get("metadata", {})
 
-            lines.append(f"{i}. [{source}] {texto[:200]}...")
+            norma_tipo = (
+                result.get("norma_tipo")
+                or result.get("tipo")
+                or metadata.get("norma_tipo")
+                or metadata.get("tipo")
+                or ""
+            )
+            norma_id = (
+                result.get("norma_id")
+                or metadata.get("id_norma")
+                or metadata.get("norma_id")
+                or ""
+            )
+
+            label = (
+                f"{norma_tipo} {norma_id}".strip() if norma_tipo or norma_id else source
+            )
+            truncated = texto[:1200]
+            suffix = "..." if len(texto) > 1200 else ""
+            lines.append(f"{i}. [{label}] {truncated}{suffix}")
             if include_graph_context:
                 vector_score = result.get("vector_score", 0.0)
                 graph_score = result.get("graph_score", 0.0)
@@ -305,10 +367,7 @@ def create_generate_answer_step(
         from src.prompts import format_answer_prompt_with_history
 
         context = inputs.get("context_formatted", "")
-        # Usa query_wrapped (com delimitadores anti-prompt-injection) para o LLM
-        query = inputs.get(
-            "query_wrapped", inputs.get("query_sanitized", inputs.get("query", ""))
-        )
+        query = inputs.get("query_sanitized", inputs.get("query", ""))
         metadata = inputs.get("graph_metadata", {})
         results = inputs.get("hybrid_results", [])
 
@@ -370,6 +429,138 @@ def create_generate_answer_step(
         return {**inputs, "answer": answer, "graph_metadata": metadata}
 
     return _CustomRunnable(_generate)
+
+
+# =============================================================================
+# Step 6: Answer Validation
+# =============================================================================
+
+
+def create_validation_step(
+    llm=None,
+    min_context_length: int = 100,
+) -> Runnable:
+    """
+    Valida a resposta gerada contra o contexto.
+
+    Verifica:
+    - Se a resposta menciona alguma Lei/Decreto que NAO esta no contexto
+    - Se ha indicadores de hallucination
+    - Se a resposta e muito curta
+
+    Args:
+        llm: LLM para validacao (opcional, usa heuristicas se None)
+        min_context_length: Minimo de caracteres no contexto para validar
+
+    Returns:
+        Runnable que adiciona "validation" ao state.
+    """
+
+    HALLUCINATION_INDICATORS = [
+        "não sei",
+        "não tenho certeza",
+        "não encontrei",
+        "informação não disponível",
+        "com base no meu conhecimento",
+        "de acordo com a legislação geral",
+    ]
+
+    def _validate(inputs: Dict[str, Any]) -> Dict[str, Any]:
+        answer = inputs.get("answer", "")
+        context = inputs.get("context_formatted", "")
+        results = inputs.get("hybrid_results", [])
+
+        validation = {
+            "is_valid": True,
+            "confidence": 0.8,
+            "issues": [],
+            "should_regenerate": False,
+        }
+
+        if not answer or len(answer.strip()) < 20:
+            validation["is_valid"] = False
+            validation["issues"].append("Resposta vazia ou muito curta")
+            validation["confidence"] = 0.0
+            validation["should_regenerate"] = True
+            return {**inputs, "validation": validation}
+
+        answer_lower = answer.lower()
+        for indicator in HALLUCINATION_INDICATORS:
+            if indicator in answer_lower:
+                validation["issues"].append(
+                    f"Indicador de hallucination: '{indicator}'"
+                )
+                validation["confidence"] = min(validation["confidence"], 0.5)
+                validation["should_regenerate"] = True
+
+        context_lower = context.lower()
+        law_refs_in_answer = _extract_norm_refs(answer_lower)
+        law_refs_in_context = _extract_norm_refs(context_lower)
+
+        for ref in law_refs_in_answer:
+            found = False
+            for ctx_ref in law_refs_in_context:
+                if ref in ctx_ref or ctx_ref in ref:
+                    found = True
+                    break
+            if not found:
+                validation["issues"].append(
+                    f"Norma '{ref}' mencionada na resposta mas não está no contexto"
+                )
+                validation["should_regenerate"] = True
+
+        if len(context) < min_context_length:
+            validation["confidence"] = min(validation["confidence"], 0.4)
+        elif len(context) > 500:
+            validation["confidence"] = min(validation["confidence"] * 1.1, 1.0)
+
+        if results:
+            scores = [r.get("hybrid_score", 0.0) for r in results]
+            avg_score = sum(scores) / len(scores)
+            if avg_score < 0.35:
+                validation["issues"].append(
+                    f"Scores de retrieval muito baixos (media={avg_score:.3f})"
+                )
+                validation["confidence"] = min(validation["confidence"], 0.5)
+
+        if validation["should_regenerate"]:
+            validation["confidence"] = max(validation["confidence"], 0.3)
+
+        logger.info(
+            "[validate] valid=%s conf=%.3f issues=%d regenerate=%s",
+            validation["is_valid"],
+            validation["confidence"],
+            len(validation["issues"]),
+            validation["should_regenerate"],
+        )
+
+        return {**inputs, "validation": validation}
+
+    return _CustomRunnable(_validate)
+
+
+def _extract_norm_refs(text: str) -> set:
+    """Extrai referencias de normas de um texto.
+
+    Normaliza para comparacao: remove espacos e acentos,
+    converte para minusculas.
+    """
+    import re
+
+    refs = set()
+    patterns = [
+        r"lei\s*(?:complementar\s*)?\d+[\.,]?\d*\s*/\d{4}",
+        r"lei\s*(?:complementar\s*)?\d+[\.,]?\d*",
+        r"decreto\s*(?:lei\s*)?\d+[\.,]?\d*\s*/\d{4}",
+        r"portaria\s*(?:unesp\s*)?\d+/\d{4}",
+        r"resolu[çc][ãa]o\s*(?:unesp\s*)?\d+/\d{4}",
+    ]
+    for p in patterns:
+        for m in re.findall(p, text, re.IGNORECASE):
+            normalized = re.sub(r"\s+", "", m.lower())
+            normalized = normalized.replace("complementar", "")
+            refs.add(normalized)
+    return refs
 
 
 # =============================================================================
@@ -519,6 +710,228 @@ def create_hybrid_pipeline(
     return pipeline
 
 
+def create_hybrid_pipeline_with_validation(
+    driver,
+    embedder,
+    llm,
+    vector_index_name: str = "legia",
+    top_k: int = 10,
+    alpha: float = 0.6,
+    beta: float = 0.4,
+    include_graph_context: bool = True,
+    search_sources: list | None = None,
+    chat_history: Optional[Sequence[Dict[str, str]]] = None,
+    max_regenerations: int = 2,
+) -> Runnable:
+    """
+    Cria pipeline LCEL completo COM validacao e regeneracao.
+
+    Fluxo:
+        query → sanitize → keywords → extract → retrieve →
+        format_ctx → generate → validate → [regenerate?] → assemble
+
+    Se a validacao indicar problemas, o pipeline regenera a resposta
+    ate max_regenerations vezes.
+
+    Args:
+        driver: Neo4j driver
+        embedder: Embedder instance
+        llm: LangChain LLM (ChatOpenAI)
+        vector_index_name: Nome do indice vetorial
+        top_k: Numero de resultados
+        alpha: Peso vetorial
+        beta: Peso grafo
+        include_graph_context: Incluir metadados do grafo na resposta
+        search_sources: Lista de SearchSource para estrategia de busca
+        chat_history: Historico da conversa
+        max_regenerations: Maximo de tentativas de regeneracao
+
+    Returns:
+        Pipeline LCEL como Runnable unico.
+    """
+    sanitize = create_sanitize_step()
+    keywords = create_keyword_generation_step(llm=llm)
+    extract = create_entity_extraction_step()
+    retrieve = create_hybrid_retrieval_step(
+        driver=driver,
+        embedder=embedder,
+        vector_index_name=vector_index_name,
+        top_k=top_k,
+        alpha=alpha,
+        beta=beta,
+        search_source=search_sources[0] if search_sources else None,
+    )
+    format_ctx = create_format_context_step(include_graph_context=include_graph_context)
+    generate = create_generate_answer_step(
+        llm=llm,
+        include_graph_context=include_graph_context,
+        chat_history=chat_history,
+    )
+    validate = create_validation_step(llm=None)
+    assemble = create_context_assembly_step(include_graph_context=include_graph_context)
+
+    def _maybe_regenerate(inputs: Dict[str, Any]) -> Dict[str, Any]:
+        validation = inputs.get("validation", {})
+        if not validation.get("should_regenerate", False):
+            return inputs
+
+        attempts = inputs.get("_regeneration_attempts", 0)
+        if attempts >= max_regenerations:
+            logger.info("[pipeline] Max regenerations reached, skipping")
+            return inputs
+
+        logger.info(
+            "[pipeline] Regenerating answer (attempt %d/%d)",
+            attempts + 1,
+            max_regenerations,
+        )
+
+        inputs["_regeneration_attempts"] = attempts + 1
+        query = inputs.get("query_sanitized", inputs.get("query", ""))
+        context = inputs.get("context_formatted", "")
+
+        if validation.get("issues"):
+            extra_instruction = (
+                "Importante: "
+                + ". ".join(validation["issues"][:2])
+                + ". Verifique se sua resposta está correta."
+            )
+        else:
+            extra_instruction = (
+                "Por favor, reformule a resposta de forma mais precisa e completa."
+            )
+
+        augmented_query = f"{query}\n\n[{extra_instruction}]"
+
+        from src.prompts import format_answer_prompt_with_history
+
+        prompt_value = format_answer_prompt_with_history(
+            context=context,
+            query=augmented_query,
+            chat_history=inputs.get("chat_history", chat_history) or [],
+        )
+
+        try:
+            from src.prompts import _to_llm_messages
+
+            llm_messages = _to_llm_messages(prompt_value)
+            response = llm.invoke(llm_messages)
+            answer = response.content if hasattr(response, "content") else str(response)
+        except Exception as e:
+            logger.error("[pipeline] Regeneration error: %s", e)
+            answer = inputs.get("answer", "")
+
+        inputs["answer"] = answer
+        return inputs
+
+    class _ConditionalRegen(Runnable):
+        def invoke(self, input, config=None, **kwargs):
+            result = input
+            for _ in range(max_regenerations):
+                validation = result.get("validation", {})
+                if not validation.get("should_regenerate", False):
+                    break
+                result = _maybe_regenerate(result)
+                del result["validation"]
+                validate_fn = validate.invoke
+                result = validate_fn(result)
+            return result
+
+        async def ainvoke(self, input, config=None, **kwargs):
+            return self.invoke(input, config, **kwargs)
+
+    pipeline = (
+        sanitize
+        | keywords
+        | extract
+        | retrieve
+        | format_ctx
+        | generate
+        | validate
+        | _ConditionalRegen()
+        | assemble
+    )
+
+    logger.info(
+        "[pipeline] Pipeline com validacao criado: sanitize → keywords → extract → retrieve → format → generate → validate → [regen?] → assemble"
+    )
+
+    return pipeline
+
+
+def create_graph_pipeline(
+    driver,
+    llm,
+    top_k: int = 10,
+    include_graph_context: bool = True,
+    search_sources: list | None = None,
+    chat_history: Optional[Sequence[Dict[str, str]]] = None,
+) -> Runnable:
+    """
+    Cria pipeline LCEL completo para query puramente por grafo (sem vetor).
+
+    Fluxo:
+        query → sanitize → keywords → extract → graph_retrieve →
+        format_context → generate_answer → assemble_context
+
+    Args:
+        driver: Neo4j driver
+        llm: LangChain LLM (ChatOpenAI)
+        top_k: Número de resultados
+        include_graph_context: Incluir metadados do grafo na resposta
+        search_sources: Lista de SearchSource para estratégia de busca
+        chat_history: Histórico da conversa no formato
+            [{"role": "user"|"assistant", "content": ...}, ...].
+
+    Returns:
+        Pipeline LCEL como Runnable único.
+    """
+    sanitize = create_sanitize_step()
+    keywords = create_keyword_generation_step(llm=llm)
+    extract = create_entity_extraction_step()
+    retrieve = create_graph_retrieval_step(
+        driver=driver,
+        top_k=top_k,
+        search_source=search_sources[0] if search_sources else None,
+    )
+    format_ctx = create_format_context_step(include_graph_context=include_graph_context)
+    generate = create_generate_answer_step(
+        llm=llm,
+        include_graph_context=include_graph_context,
+        chat_history=chat_history,
+    )
+    assemble = create_context_assembly_step(include_graph_context=include_graph_context)
+
+    pipeline = (
+        sanitize | keywords | extract | retrieve | format_ctx | generate | assemble
+    )
+
+    logger.info(
+        "[pipeline] Graph pipeline criado: sanitize → keywords → extract → graph_retrieve → format → generate → assemble"
+    )
+
+    return pipeline
+
+
+def run_graph_pipeline(
+    pipeline: Runnable,
+    query: str,
+    chat_history: Optional[Sequence[Dict[str, str]]] = None,
+) -> Tuple[str, str]:
+    """
+    Executa o pipeline de grafo e retorna tuple (answer, context).
+
+    Args:
+        pipeline: LCEL pipeline criado por create_graph_pipeline
+        query: Query do usuário
+        chat_history: Histórico da conversa
+
+    Returns:
+        Tuple (resposta, contexto_raw).
+    """
+    return run_hybrid_pipeline(pipeline, query, chat_history)
+
+
 # =============================================================================
 # Helper: Run pipeline with dict input, return tuple (answer, context)
 # =============================================================================
@@ -596,12 +1009,17 @@ async def run_hybrid_pipeline_async(
 
 __all__ = [
     "create_hybrid_pipeline",
+    "create_hybrid_pipeline_with_validation",
+    "create_graph_pipeline",
     "create_sanitize_step",
     "create_entity_extraction_step",
     "create_hybrid_retrieval_step",
+    "create_graph_retrieval_step",
     "create_format_context_step",
     "create_generate_answer_step",
+    "create_validation_step",
     "create_context_assembly_step",
     "run_hybrid_pipeline",
     "run_hybrid_pipeline_async",
+    "run_graph_pipeline",
 ]

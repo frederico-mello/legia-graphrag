@@ -63,7 +63,7 @@ class SearchSource(str, Enum):
         Returns:
             Nome do índice ou None se não usar índice vetorial.
         """
-        from legia_graphrag import VECTOR_INDEX_NAME
+        from src.legia_graphrag import VECTOR_INDEX_NAME
 
         indexes = {
             self.LEGISLATION: VECTOR_INDEX_NAME,

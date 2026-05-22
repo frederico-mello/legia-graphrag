@@ -97,7 +97,7 @@ consultas e interface Gradio, sem necessidade de conhecer detalhes internos.
    OPENSEARCH_INDEX    — Índice OpenSearch (default: leg20)
    OLLAMA_EMBED_MODEL  — Modelo Ollama (default: bge-m3:latest)
    EMBEDDING_MODEL     — Nome do modelo de embedding (default: BAAI/bge-m3)
-   LLM_MODEL           — Modelo LLM OpenRouter (default: qwen/qwen3.6-plus)
+   LLM_MODEL           — Modelo LLM (de LLM_MODEL no .env, ex: moonshotai/kimi-k2.6)
    HYBRID_ALPHA        — Peso vetorial na busca híbrida (default: 0.6)
    HYBRID_BETA         — Peso do grafo na busca híbrida (default: 0.4)
 -----------------------------------------------------------------------------
@@ -639,15 +639,15 @@ def cmd_query(args):
     Executa uma consulta contra o grafo knowledge graph.
 
     Suporta modos:
-      - vector: busca vetorial pura (VectorRetriever do neo4j_graphrag)
       - hybrid: busca híbrida (vetorial + grafo Cypher)
+      - graph: busca puramente por grafo (sem vetor)
       - agent: usa agente LangGraph com raciocínio multi-step
     """
     question = args.question
 
-    if getattr(args, 'mode', None) == "agent":
+    if getattr(args, "mode", None) == "agent":
         print(f'\n🧠 Consulta com AGENTE LangGraph: "{question}"')
-        from legia_graphrag import query_with_agent
+        from src.legia_graphrag import query_with_agent
 
         resposta, contexto = query_with_agent(
             pergunta=question,
@@ -666,9 +666,17 @@ def cmd_query(args):
         print("=" * 60)
         return
 
-    if args.mode == "hybrid":
+    if args.mode == "graph":
+        print(f'\n🕸️ Consulta por GRAFO: "{question}"')
+        from src.legia_graphrag import query_graph_graphrag
+
+        resposta, _ = query_graph_graphrag(
+            pergunta=question,
+            top_k=args.top_k,
+        )
+    elif args.mode == "hybrid":
         print(f'\n🔍 Consulta HÍBRIDA: "{question}"')
-        from legia_graphrag import query_hybrid_graphrag
+        from src.legia_graphrag import query_hybrid_graphrag
 
         resposta, _ = query_hybrid_graphrag(
             pergunta=question,
@@ -677,12 +685,14 @@ def cmd_query(args):
             beta=args.beta,
         )
     else:
-        print(f'\n🔍 Consulta VETORIAL: "{question}"')
-        from legia_graphrag import query_neo4j_graphrag
+        print(f'\n🔍 Consulta HÍBRIDA: "{question}"')
+        from src.legia_graphrag import query_hybrid_graphrag
 
-        resposta, _ = query_neo4j_graphrag(
+        resposta, _ = query_hybrid_graphrag(
             pergunta=question,
             top_k=args.top_k,
+            alpha=args.alpha,
+            beta=args.beta,
         )
 
     print("\n" + "=" * 60)
@@ -1143,15 +1153,15 @@ Exemplos:
         dest="mode",
         action="store_const",
         const="hybrid",
-        default="vector",
-        help="Usar busca híbrida (vetorial + grafo) em vez de apenas vetorial",
+        default="hybrid",
+        help="Usar busca híbrida (vetorial + grafo, padrão)",
     )
     query_parser.add_argument(
-        "--vector",
+        "--graph",
         dest="mode",
         action="store_const",
-        const="vector",
-        help="Usar busca vetorial pura (padrão)",
+        const="graph",
+        help="Usar busca puramente por grafo (sem vetor)",
     )
     query_parser.add_argument(
         "--top-k",

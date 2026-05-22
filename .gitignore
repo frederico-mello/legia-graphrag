@@ -37,6 +37,7 @@ ENV/
 *.log
 *.roo
 opensearch.json
+logs/
 
 
 #Ignore vscode AI rules

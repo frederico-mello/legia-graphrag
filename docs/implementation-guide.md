@@ -979,7 +979,7 @@ python -m pytest tests/ --cov=retrieval --cov-report=html
 
 ```python
 # teste_vector_retriever.py
-from legia_graphrag import setup_neo4j_connection
+from src.legia_graphrag import setup_neo4j_connection
 from neo4j_graphrag.retrievers import VectorRetriever
 from neo4j_graphrag.embeddings import OpenAIEmbeddings
 

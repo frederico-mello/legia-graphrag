@@ -8,12 +8,26 @@ from typing import Any, Dict, List, Tuple
 
 from .chunks import extract_chunks_from_graph
 from .constants import DEFAULT_ALPHA, DEFAULT_BETA, DEFAULT_TOP_K, MIN_VECTOR_SIMILARITY
-from .cypher_agent import execute_cypher_queries
+from .cypher_agent import execute_cypher_queries as execute_cypher_queries_agent
+from .cypher import execute_cypher_queries as execute_cypher_queries_direct
 from .entities import extract_entities, extract_semantic_terms, semantic_fallback
-from .ranking import rerank_hybrid
+from .ranking import NORMA_TIPO_BOOST, rerank_hybrid
 from .reranker import get_reranker
 
 logger = logging.getLogger(__name__)
+
+
+def _entities_are_structured(entities: List[str]) -> bool:
+    """Returns True if all entities have a type prefix (artigo:, norma:, tema:, orgao:)."""
+    if not entities:
+        return False
+    for e in entities:
+        if ":" not in e:
+            return False
+        prefix = e.split(":", 1)[0].lower()
+        if prefix not in ("artigo", "norma", "tema", "orgao"):
+            return False
+    return True
 
 
 def _vector_search(
@@ -37,13 +51,16 @@ def _vector_search(
                 """
                 CALL db.index.vector.queryNodes($index_name, $k, $embedding)
                 YIELD node, score
+                OPTIONAL MATCH (node)-[:BELONGS_TO]->(n:Norma)
                 RETURN node.id AS id,
                        node.content AS text,
-                       score
+                       score,
+                       n.tipo AS norma_tipo,
+                       n.id_norma AS norma_id
                 ORDER BY score DESC
                 """,
                 index_name=vector_index_name,
-                k=top_k * 2,  # Busca mais para combinar com grafo depois
+                k=top_k * 2,
                 embedding=query_embedding,
             )
             records = result.data()
@@ -53,6 +70,8 @@ def _vector_search(
                     "texto": r.get("text", ""),
                     "score": r.get("score", 0.0),
                     "source": "vector",
+                    "norma_tipo": r.get("norma_tipo") or "",
+                    "norma_id": r.get("norma_id") or "",
                 }
                 for r in records
                 if r.get("score", 0.0) >= MIN_VECTOR_SIMILARITY
@@ -66,6 +85,143 @@ def _vector_search(
     except Exception as e:
         logger.error("Erro na busca vetorial: %s", e)
         return []
+
+
+def graph_retrieve(
+    driver,
+    query_text: str,
+    top_k: int = DEFAULT_TOP_K,
+    search_source: Any = None,
+) -> Tuple[List[Dict], Dict]:
+    """
+    Realiza recuperacao puramente por grafo (sem busca vetorial).
+
+    Fluxo:
+        1. Extrai entidades da consulta.
+        2. Executa queries Cypher no grafo com base nas entidades.
+        3. Se nao ha entidades, usa fallback semantico (fulltext, temas, keywords).
+        4. Ordena resultados apenas por graph_score.
+
+    Args:
+        driver: Driver do Neo4J
+        query_text: Texto da consulta
+        top_k: Numero de resultados finais
+        search_source: SearchSource para determinar estratégia de busca
+
+    Returns:
+        Tuple de (chunks_rerankados, graph_results)
+    """
+    from src.retrieval.sources import SearchSource
+
+    if search_source is not None:
+        source = (
+            search_source
+            if isinstance(search_source, SearchSource)
+            else SearchSource.from_string(str(search_source))
+        )
+        use_graph = source.use_graph()
+    else:
+        use_graph = True
+
+    logger.info(
+        "Graph retrieve: query='%s...', top_k=%d, use_graph=%s",
+        query_text[:50],
+        top_k,
+        use_graph,
+    )
+
+    if not use_graph:
+        logger.info("Busca por grafo desabilitada para esta fonte")
+        return [], {}
+
+    entities = extract_entities(query_text)
+    logger.info("Entidades extraidas: %s", entities)
+
+    graph_results: Dict = {}
+    graph_chunks: List[Dict] = []
+
+    if entities:
+        if _entities_are_structured(entities):
+            logger.info("Usando path direto (sem LLM) para %d entidades estruturadas", len(entities))
+            graph_results = execute_cypher_queries_direct(driver, entities)
+        else:
+            logger.info("Usando agente Cypher (LLM) para %d entidades", len(entities))
+            graph_results = execute_cypher_queries_agent(driver, entities)
+        graph_chunks = extract_chunks_from_graph(graph_results)
+    elif semantic_terms := extract_semantic_terms(query_text):
+        logger.info(
+            "Nenhuma entidade encontrada, executando fallback semantico com termos: %s",
+            semantic_terms,
+        )
+        graph_chunks, graph_results = semantic_fallback(
+            driver=driver,
+            query_text=query_text,
+            semantic_terms=semantic_terms,
+            top_k=top_k,
+        )
+
+    logger.info("Chunks do grafo: %d", len(graph_chunks))
+
+    if not graph_chunks:
+        logger.warning("Nenhum resultado do grafo encontrado")
+        return [], {}
+
+    reranked = _rank_graph_only(graph_chunks, top_k)
+
+    if reranked:
+        zerank_reranker = get_reranker()
+        if zerank_reranker.is_configured():
+            reranked = zerank_reranker.rerank(
+                query=query_text,
+                chunks=reranked,
+                top_k=top_k,
+            )
+            logger.info(
+                "[graph] Zerank-2 reranking aplicado: %d chunks", len(reranked)
+            )
+        else:
+            logger.debug("[graph] Zerank-2 nao configurado, pulando refinamento")
+
+    return reranked, graph_results
+
+
+def _rank_graph_only(graph_chunks: List[Dict], top_k: int) -> List[Dict]:
+    """
+    Ranking apenas por graph_score (sem combinacao com vector).
+
+    Args:
+        graph_chunks: Lista de chunks do grafo
+        top_k: Numero de resultados
+
+    Returns:
+        Lista de chunks ordenados por graph_score
+    """
+    scored = []
+    for chunk in graph_chunks:
+        graph_score = chunk.get("graph_score", 0.0)
+        if graph_score <= 0:
+            continue
+        norma_tipo = (
+            chunk.get("norma_tipo")
+            or chunk.get("tipo")
+            or chunk.get("metadata", {}).get("norma_tipo")
+            or ""
+        )
+        authority_boost = NORMA_TIPO_BOOST.get(norma_tipo, 1.0)
+        final_score = graph_score * authority_boost
+
+        scored.append(
+            {
+                **chunk,
+                "graph_score": round(graph_score, 4),
+                "vector_score": 0.0,
+                "hybrid_score": round(final_score, 4),
+                "source": "graph",
+            }
+        )
+
+    scored.sort(key=lambda x: x["hybrid_score"], reverse=True)
+    return scored[:top_k]
 
 
 def hybrid_retrieve(
@@ -154,7 +310,12 @@ def hybrid_retrieve(
     graph_chunks: List[Dict] = []
     if use_graph:
         if entities:
-            graph_results = execute_cypher_queries(driver, entities)
+            if _entities_are_structured(entities):
+                logger.info("Usando path direto (sem LLM) para %d entidades estruturadas", len(entities))
+                graph_results = execute_cypher_queries_direct(driver, entities)
+            else:
+                logger.info("Usando agente Cypher (LLM) para %d entidades", len(entities))
+                graph_results = execute_cypher_queries_agent(driver, entities)
             graph_chunks = extract_chunks_from_graph(graph_results)
         elif semantic_terms := extract_semantic_terms(query_text):
             # FALLBACK SEMANTICO: quando nao ha entidades estruturais,

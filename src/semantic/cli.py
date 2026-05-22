@@ -147,12 +147,12 @@ def main():
     # Tenta importar embedder
     embedder = None
     try:
-        from src.embedder import OpenRouterEmbedder  # type: ignore[import]
+        from src.embedder import get_embedder  # type: ignore[import]
 
         api_key = os.getenv("OPENROUTER_API_KEY", "")
         if api_key:
             print("  🧠 Usando embedder (Ollama) para SIMILAR_TO...")
-            embedder = OpenRouterEmbedder(api_key=api_key)
+            embedder = get_embedder()
     except ImportError:
         pass
     except Exception as e:
