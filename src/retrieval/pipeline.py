@@ -116,10 +116,11 @@ def create_keyword_generation_step(llm: Any = None) -> Runnable:
 
     def _generate_keywords(inputs: Dict[str, Any]) -> Dict[str, Any]:
         query = inputs.get("query_sanitized", "")
+        history = inputs.get("chat_history", [])
 
         try:
             generator = KeywordGenerator(llm=llm)
-            result = generator.generate(query)
+            result = generator.generate(query, chat_history=history)
 
             logger.info(
                 "[keywords] Generated %d keywords for query: %s...",

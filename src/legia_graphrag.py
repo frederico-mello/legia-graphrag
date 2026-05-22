@@ -534,7 +534,7 @@ def query_neo4j_graphrag(
         from src.retrieval.keywords import KeywordGenerator
 
         generator = KeywordGenerator(llm=llm)
-        kw_result = generator.generate(pergunta)
+        kw_result = generator.generate(pergunta, chat_history=chat_history)
         kw_parts = []
         if kw_result.get("keywords"):
             kw_parts.append(f"   Keywords: {', '.join(kw_result['keywords'])}\n")

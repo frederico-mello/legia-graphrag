@@ -32,6 +32,12 @@ Sua tarefa: analisar a pergunta e extrair keywords essenciais para busca vetoria
 - Inclua termo técnico formal quando usuário usar termo popular
   ex: "licença prêmio" → "prêmio assiduidade"; "aposentadoria" → "aposentadoria voluntária"
 
+**CONTEXTO DA CONVERSA:**
+- Quando o histórico da conversa for fornecido, use-o para entender a que assunto
+  a pergunta atual se refere. Ex: se o usuario perguntou antes sobre "licenca-premio"
+  e agora pergunta "CLT tem esse direito?", inclua keywords do tema anterior
+  ("licenca premio", "premio assiduidade") alem das da pergunta atual ("clt").
+
 **EXPANSÃO OBRIGATÓRIA:**
 - "férias" → "férias anuais"
 - "salário" → "vencimento"
@@ -47,6 +53,31 @@ Retorne apenas JSON: {{"keywords": [...], "concepts": [...]}}"""
 KEYWORD_GENERATION_USER_PROMPT = """Pergunta: {query}
 
 Analise e extraia as keywords relevantes."""
+
+
+def _format_history_context(chat_history: List[Dict[str, str]]) -> str:
+    """Formata o historico da conversa em texto conciso para o prompt.
+
+    Args:
+        chat_history: Lista de mensagens no formato
+            [{"role": "user"|"assistant", "content": ...}, ...].
+
+    Returns:
+        String formatada com o historico da conversa.
+    """
+    if not chat_history:
+        return ""
+
+    lines = []
+    for i, msg in enumerate(chat_history):
+        role = msg.get("role", "user")
+        content = msg.get("content", "")
+        if role == "user":
+            lines.append(f"Usuário: {content}")
+        elif role == "assistant":
+            lines.append(f"Assistente: {content}")
+
+    return "\n".join(lines)
 
 
 # =============================================================================
@@ -84,12 +115,16 @@ class KeywordGenerator:
             self._llm = get_keyword_llm()
         return self._llm
 
-    def generate(self, query: str) -> Dict[str, List[str]]:
+    def generate(
+        self, query: str, chat_history: Optional[List[Dict[str, str]]] = None
+    ) -> Dict[str, List[str]]:
         """
         Gera keywords para uma query.
 
         Args:
             query: Pergunta do usuário.
+            chat_history: Historico da conversa no formato
+                [{"role": "user"|"assistant", "content": ...}, ...].
 
         Returns:
             Dict com 'keywords' (lista de strings) e 'concepts' (lista de conceitos).
@@ -99,8 +134,27 @@ class KeywordGenerator:
         try:
             messages = [
                 {"role": "system", "content": KEYWORD_GENERATION_SYSTEM_PROMPT},
-                {"role": "user", "content": KEYWORD_GENERATION_USER_PROMPT.format(query=query)},
             ]
+
+            if chat_history:
+                for msg in chat_history:
+                    role = msg.get("role", "user")
+                    content_text = msg.get("content", "")
+                    if role == "user":
+                        messages.append({"role": "user", "content": content_text})
+                    elif role == "assistant":
+                        messages.append({"role": "assistant", "content": content_text})
+
+                history_summary = _format_history_context(chat_history)
+                user_content = (
+                    f"Histórico da conversa:\n{history_summary}\n\n"
+                    f"Pergunta atual: {query}\n\n"
+                    "Extraia keywords considerando o contexto da conversa."
+                )
+            else:
+                user_content = KEYWORD_GENERATION_USER_PROMPT.format(query=query)
+
+            messages.append({"role": "user", "content": user_content})
 
             response = self.llm.invoke(messages)
             content = (
@@ -291,16 +345,19 @@ class KeywordGenerator:
             "concepts": [],
         }
 
-    async def agenerate(self, query: str) -> Dict[str, List[str]]:
+    async def agenerate(
+        self, query: str, chat_history: Optional[List[Dict[str, str]]] = None
+    ) -> Dict[str, List[str]]:
         """
         Versão assíncrona de generate.
 
         Args:
             query: Pergunta do usuário.
+            chat_history: Histórico da conversa.
 
         Returns:
             Dict com 'keywords' e 'concepts'.
         """
         import asyncio
 
-        return await asyncio.to_thread(self.generate, query)
+        return await asyncio.to_thread(self.generate, query, chat_history)
