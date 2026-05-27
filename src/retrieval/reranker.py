@@ -13,6 +13,7 @@ Uso:
     reranked = reranker.rerank(query="pergunta", chunks=chunks, top_k=10)
 """
 
+import json
 import logging
 import os
 from typing import Any, Dict, List, Optional
@@ -154,14 +155,26 @@ class ZeroEntropyReranker:
             logger.error("Timeout na requisição ao ZeroEntropy reranker")
             return chunks
 
+        except requests.exceptions.ConnectionError as e:
+            logger.error(f"Erro de conexão com ZeroEntropy reranker: {e}")
+            return chunks
+
         except requests.exceptions.HTTPError as e:
             logger.error(
                 f"Erro HTTP no reranker: {e.response.status_code} - {e.response.text}"
             )
             return chunks
 
-        except Exception as e:
-            logger.error(f"Erro inesperado no reranker: {e}")
+        except requests.exceptions.RequestException as e:
+            logger.error(f"Erro na requisição ao ZeroEntropy reranker: {e}")
+            return chunks
+
+        except json.JSONDecodeError as e:
+            logger.error(f"Resposta inválida do ZeroEntropy reranker (JSON): {e}")
+            return chunks
+
+        except Exception:
+            logger.exception("Erro inesperado no reranker")
             return chunks
 
         # Processa resultados do reranking

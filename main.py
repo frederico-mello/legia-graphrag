@@ -429,32 +429,9 @@ def cmd_enrich(args):
     print("🧠 ENRIQUECIMENTO: Artigos, Temas, Keywords, Embeddings")
     print("=" * 60)
 
-    # Simula os argumentos que enrich.cli.main() espera
-    sys.argv = [
-        "enrich.cli",
-    ]
-    if args.skip_embeddings:
-        sys.argv.append("--skip-embeddings")
-    if args.skip_articles:
-        sys.argv.append("--skip-articles")
-    if args.skip_themes:
-        sys.argv.append("--skip-themes")
-    if args.skip_orgaos:
-        sys.argv.append("--skip-orgaos")
-    if args.skip_keywords:
-        sys.argv.append("--skip-keywords")
-    if args.skip_norma_relationships:
-        sys.argv.append("--skip-norma-relationships")
-    if args.force:
-        sys.argv.append("--force")
-    if args.reset:
-        sys.argv.append("--reset")
-    if args.status:
-        sys.argv.append("--status")
-
     from src.enrich.cli import main as enrich_main
 
-    enrich_main()
+    enrich_main(args)
 
 
 # =============================================================================
@@ -476,25 +453,7 @@ def cmd_semantic(args):
 
     from src.semantic.cli import main as semantic_main
 
-    # Simula os argumentos que semantic.cli.main() espera
-    # O checkpoint é gerenciado internamente pelo semantic/cli.py
-    sys.argv = ["semantic.cli"]
-    if args.similarity_threshold is not None:
-        sys.argv.extend(["--similarity-threshold", str(args.similarity_threshold)])
-    if args.skip_discute_sobre:
-        sys.argv.append("--skip-discute-sobre")
-    if args.skip_mentions:
-        sys.argv.append("--skip-mentions")
-    if args.skip_similar_to:
-        sys.argv.append("--skip-similar-to")
-    if args.force:
-        sys.argv.append("--force")
-    if args.reset:
-        sys.argv.append("--reset")
-    if args.status:
-        sys.argv.append("--status")
-
-    semantic_main()
+    semantic_main(args)
 
 
 # =============================================================================

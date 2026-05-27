@@ -12,7 +12,7 @@ from src.legia_graphrag import (
     query_hybrid_graphrag,
     sanitize_query,
 )
-from src.rate_limiter import QUERY_LIMITER
+from src.rate_limiter import get_query_limiter
 from src.retrieval.sources import SearchSource
 
 
@@ -120,9 +120,10 @@ def build_ui():
 
             try:
                 # Rate limiting
+                limiter = get_query_limiter()
                 client_id = os.getenv("GRADIO_CLIENT_ID", "gradio-user")
-                if not QUERY_LIMITER.is_allowed(client_id):
-                    remaining = QUERY_LIMITER.remaining(client_id)
+                if not limiter.is_allowed(client_id):
+                    remaining = limiter.remaining(client_id)
                     resposta = (
                         f"⚠️ Rate limit excedido. Tente novamente em breve. "
                         f"({remaining} restantes)"

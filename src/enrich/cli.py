@@ -236,58 +236,65 @@ def _run_step(driver, step_name, step_func, *args, **kwargs):
     return True
 
 
-def main():
-    """Funcao principal - orquestra todo o processo de enriquecimento."""
-    parser = argparse.ArgumentParser(
-        description="Enriquece o grafo Neo4J com labels semanticos e embeddings"
-    )
-    parser.add_argument(
-        "--skip-embeddings",
-        action="store_true",
-        help="Pular geracao de embeddings (Chunks e Temas)",
-    )
-    parser.add_argument(
-        "--skip-articles",
-        action="store_true",
-        help="Pular extracao de artigos",
-    )
-    parser.add_argument(
-        "--skip-themes",
-        action="store_true",
-        help="Pular criacao de temas",
-    )
-    parser.add_argument(
-        "--skip-orgaos",
-        action="store_true",
-        help="Pular criacao de orgaos",
-    )
-    parser.add_argument(
-        "--skip-keywords",
-        action="store_true",
-        help="Pular extracao de keywords via TF-IDF",
-    )
-    parser.add_argument(
-        "--skip-norma-relationships",
-        action="store_true",
-        help="Pular criacao de relacionamentos Norma-Norma",
-    )
-    parser.add_argument(
-        "--force",
-        action="store_true",
-        help="Forçar re-execução de todas as etapas (ignora checkpoint)",
-    )
-    parser.add_argument(
-        "--reset",
-        action="store_true",
-        help="Resetar checkpoint e iniciar pipeline do zero",
-    )
-    parser.add_argument(
-        "--status",
-        action="store_true",
-        help="Apenas exibir status do checkpoint e sair",
-    )
+def main(_args: argparse.Namespace | None = None):
+    """Funcao principal - orquestra todo o processo de enriquecimento.
 
-    args = parser.parse_args()
+    Args:
+        _args: Namespace opcional com argumentos já parseados.
+               Se None, faz parse de sys.argv (modo CLI tradicional).
+    """
+    if _args is not None:
+        args = _args
+    else:
+        parser = argparse.ArgumentParser(
+            description="Enriquece o grafo Neo4J com labels semanticos e embeddings"
+        )
+        parser.add_argument(
+            "--skip-embeddings",
+            action="store_true",
+            help="Pular geracao de embeddings (Chunks e Temas)",
+        )
+        parser.add_argument(
+            "--skip-articles",
+            action="store_true",
+            help="Pular extracao de artigos",
+        )
+        parser.add_argument(
+            "--skip-themes",
+            action="store_true",
+            help="Pular criacao de temas",
+        )
+        parser.add_argument(
+            "--skip-orgaos",
+            action="store_true",
+            help="Pular criacao de orgaos",
+        )
+        parser.add_argument(
+            "--skip-keywords",
+            action="store_true",
+            help="Pular extracao de keywords via TF-IDF",
+        )
+        parser.add_argument(
+            "--skip-norma-relationships",
+            action="store_true",
+            help="Pular criacao de relacionamentos Norma-Norma",
+        )
+        parser.add_argument(
+            "--force",
+            action="store_true",
+            help="Forçar re-execução de todas as etapas (ignora checkpoint)",
+        )
+        parser.add_argument(
+            "--reset",
+            action="store_true",
+            help="Resetar checkpoint e iniciar pipeline do zero",
+        )
+        parser.add_argument(
+            "--status",
+            action="store_true",
+            help="Apenas exibir status do checkpoint e sair",
+        )
+        args = parser.parse_args()
 
     print("\n🚀 Iniciando enriquecimento do grafo Neo4J (versao unificada)...")
     print(f"   Embedder: Ollama ({OLLAMA_EMBED_MODEL})")

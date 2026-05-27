@@ -64,6 +64,7 @@ ALLOWED_NEO4J_LABELS = frozenset(
         "Document",
         "Keyword",
         "Documento",
+        "Checkpoint",
     }
 )
 

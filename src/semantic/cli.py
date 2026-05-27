@@ -71,74 +71,81 @@ class SemanticRelationshipsStats:
     errors: int = 0
 
 
-def main():
-    """Funcao principal."""
-    parser = argparse.ArgumentParser(
-        description="Cria relacionamentos semanticos avancados"
-    )
-    parser.add_argument(
-        "--similarity-threshold",
-        type=float,
-        default=SIMILARITY_THRESHOLD,
-        help=f"Threshold de similaridade para SIMILAR_TO "
-        f"(default: {SIMILARITY_THRESHOLD})",
-    )
-    parser.add_argument(
-        "--max-similar-pairs",
-        type=int,
-        default=MAX_SIMILAR_PAIRS,
-        help=f"Maximo de pares SIMILAR_TO a criar (default: {MAX_SIMILAR_PAIRS})",
-    )
-    parser.add_argument(
-        "--embedding-batch-size",
-        type=int,
-        default=EMBEDDING_BATCH_SIZE,
-        help=f"Tamanho do batch de chunks (default: {EMBEDDING_BATCH_SIZE})",
-    )
-    parser.add_argument(
-        "--pair-batch-size",
-        type=int,
-        default=DEFAULT_PAIR_BATCH_SIZE,
-        help=f"Tamanho do batch de inserts UNWIND (default: {DEFAULT_PAIR_BATCH_SIZE})",
-    )
-    parser.add_argument(
-        "--last-chunk-id",
-        type=str,
-        default=None,
-        help="ID do ultimo chunk processado (para retomada)",
-    )
-    parser.add_argument(
-        "--skip-discute-sobre",
-        action="store_true",
-        help="Pular criacao de DISCUTE_SOBRE",
-    )
-    parser.add_argument(
-        "--skip-mentions",
-        action="store_true",
-        help="Pular criacao de MENTIONS",
-    )
-    parser.add_argument(
-        "--skip-similar-to",
-        action="store_true",
-        help="Pular criacao de SIMILAR_TO",
-    )
-    parser.add_argument(
-        "--force",
-        action="store_true",
-        help="Forçar re-execução de todas as etapas (ignora checkpoint)",
-    )
-    parser.add_argument(
-        "--reset",
-        action="store_true",
-        help="Resetar checkpoint e iniciar do zero",
-    )
-    parser.add_argument(
-        "--status",
-        action="store_true",
-        help="Apenas exibir status do checkpoint e sair",
-    )
+def main(_args: argparse.Namespace | None = None):
+    """Funcao principal.
 
-    args = parser.parse_args()
+    Args:
+        _args: Namespace opcional com argumentos já parseados.
+               Se None, faz parse de sys.argv (modo CLI tradicional).
+    """
+    if _args is not None:
+        args = _args
+    else:
+        parser = argparse.ArgumentParser(
+            description="Cria relacionamentos semanticos avancados"
+        )
+        parser.add_argument(
+            "--similarity-threshold",
+            type=float,
+            default=SIMILARITY_THRESHOLD,
+            help=f"Threshold de similaridade para SIMILAR_TO "
+            f"(default: {SIMILARITY_THRESHOLD})",
+        )
+        parser.add_argument(
+            "--max-similar-pairs",
+            type=int,
+            default=MAX_SIMILAR_PAIRS,
+            help=f"Maximo de pares SIMILAR_TO a criar (default: {MAX_SIMILAR_PAIRS})",
+        )
+        parser.add_argument(
+            "--embedding-batch-size",
+            type=int,
+            default=EMBEDDING_BATCH_SIZE,
+            help=f"Tamanho do batch de chunks (default: {EMBEDDING_BATCH_SIZE})",
+        )
+        parser.add_argument(
+            "--pair-batch-size",
+            type=int,
+            default=DEFAULT_PAIR_BATCH_SIZE,
+            help=f"Tamanho do batch de inserts UNWIND (default: {DEFAULT_PAIR_BATCH_SIZE})",
+        )
+        parser.add_argument(
+            "--last-chunk-id",
+            type=str,
+            default=None,
+            help="ID do ultimo chunk processado (para retomada)",
+        )
+        parser.add_argument(
+            "--skip-discute-sobre",
+            action="store_true",
+            help="Pular criacao de DISCUTE_SOBRE",
+        )
+        parser.add_argument(
+            "--skip-mentions",
+            action="store_true",
+            help="Pular criacao de MENTIONS",
+        )
+        parser.add_argument(
+            "--skip-similar-to",
+            action="store_true",
+            help="Pular criacao de SIMILAR_TO",
+        )
+        parser.add_argument(
+            "--force",
+            action="store_true",
+            help="Forçar re-execução de todas as etapas (ignora checkpoint)",
+        )
+        parser.add_argument(
+            "--reset",
+            action="store_true",
+            help="Resetar checkpoint e iniciar do zero",
+        )
+        parser.add_argument(
+            "--status",
+            action="store_true",
+            help="Apenas exibir status do checkpoint e sair",
+        )
+        args = parser.parse_args()
 
     print("\n🚀 Iniciando criacao de relacionamentos semanticos avancados...")
     print(f"   URI: {NEO4J_URI}")

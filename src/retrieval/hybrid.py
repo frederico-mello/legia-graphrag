@@ -8,8 +8,8 @@ from typing import Any, Dict, List, Tuple
 
 from .chunks import extract_chunks_from_graph
 from .constants import DEFAULT_ALPHA, DEFAULT_BETA, DEFAULT_TOP_K, MIN_VECTOR_SIMILARITY
-from .cypher_agent import execute_cypher_queries as execute_cypher_queries_agent
 from .cypher import execute_cypher_queries as execute_cypher_queries_direct
+from .cypher_agent import execute_cypher_queries as execute_cypher_queries_agent
 from .entities import extract_entities, extract_semantic_terms, semantic_fallback
 from .ranking import NORMA_TIPO_BOOST, rerank_hybrid
 from .reranker import get_reranker
@@ -82,8 +82,8 @@ def _vector_search(
                 MIN_VECTOR_SIMILARITY,
             )
             return chunks
-    except Exception as e:
-        logger.error("Erro na busca vetorial: %s", e)
+    except Exception:
+        logger.exception("Erro na busca vetorial")
         return []
 
 
@@ -142,7 +142,10 @@ def graph_retrieve(
 
     if entities:
         if _entities_are_structured(entities):
-            logger.info("Usando path direto (sem LLM) para %d entidades estruturadas", len(entities))
+            logger.info(
+                "Usando path direto (sem LLM) para %d entidades estruturadas",
+                len(entities),
+            )
             graph_results = execute_cypher_queries_direct(driver, entities)
         else:
             logger.info("Usando agente Cypher (LLM) para %d entidades", len(entities))
@@ -176,9 +179,7 @@ def graph_retrieve(
                 chunks=reranked,
                 top_k=top_k,
             )
-            logger.info(
-                "[graph] Zerank-2 reranking aplicado: %d chunks", len(reranked)
-            )
+            logger.info("[graph] Zerank-2 reranking aplicado: %d chunks", len(reranked))
         else:
             logger.debug("[graph] Zerank-2 nao configurado, pulando refinamento")
 
@@ -311,10 +312,15 @@ def hybrid_retrieve(
     if use_graph:
         if entities:
             if _entities_are_structured(entities):
-                logger.info("Usando path direto (sem LLM) para %d entidades estruturadas", len(entities))
+                logger.info(
+                    "Usando path direto (sem LLM) para %d entidades estruturadas",
+                    len(entities),
+                )
                 graph_results = execute_cypher_queries_direct(driver, entities)
             else:
-                logger.info("Usando agente Cypher (LLM) para %d entidades", len(entities))
+                logger.info(
+                    "Usando agente Cypher (LLM) para %d entidades", len(entities)
+                )
                 graph_results = execute_cypher_queries_agent(driver, entities)
             graph_chunks = extract_chunks_from_graph(graph_results)
         elif semantic_terms := extract_semantic_terms(query_text):

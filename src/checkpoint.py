@@ -45,11 +45,30 @@ class CheckpointManager:
             checkpoint_id: Identificador único do checkpoint (ex: "migration_v1")
             steps: Lista de nomes de etapas do pipeline
             node_label: Label do nó de checkpoint (default: Checkpoint)
+
+        Raises:
+            ValueError: Se node_label não estiver na whitelist de labels Neo4j.
         """
+        from src.constants import validate_neo4j_label
+
         self.driver = driver
         self.checkpoint_id = checkpoint_id
         self.steps = steps
-        self.node_label = node_label or self.CHECKPOINT_NODE
+        raw_label = node_label or self.CHECKPOINT_NODE
+        self.node_label = validate_neo4j_label(raw_label)
+
+    def _validate_step(self, step_name: str) -> None:
+        """Valida que step_name está na lista de etapas conhecidas.
+
+        Previne Cypher injection via interpolação de propriedades.
+
+        Raises:
+            ValueError: Se step_name não estiver em self.steps.
+        """
+        if step_name not in self.steps:
+            raise ValueError(
+                f"Etapa inválida: '{step_name}'. Etapas permitidas: {self.steps}"
+            )
 
     def init(self):
         """Inicializa o nó de checkpoint se não existir."""
@@ -87,6 +106,7 @@ class CheckpointManager:
 
     def is_step_done(self, step_name: str) -> bool:
         """Verifica se uma etapa já foi concluída."""
+        self._validate_step(step_name)
         with self.driver.session() as session:
             result = session.run(
                 f"MATCH (n:{self.node_label} {{id: $id}}) "
@@ -100,6 +120,7 @@ class CheckpointManager:
 
     def mark_step_done(self, step_name: str):
         """Marca uma etapa como concluída."""
+        self._validate_step(step_name)
         with self.driver.session() as session:
             session.run(
                 f"MATCH (n:{self.node_label} {{id: $id}}) "

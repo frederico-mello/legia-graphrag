@@ -120,13 +120,22 @@ class _EmbeddingCache:
 # Configuração do Ollama (provedor primário)
 # =============================================================================
 
-_OLLAMA_URL = os.getenv("OLLAMA_BASE_URL")
-if not _OLLAMA_URL:
-    raise RuntimeError(
-        "OLLAMA_BASE_URL nao configurada. "
-        "Defina no .env: OLLAMA_BASE_URL=http://localhost:11434"
-    )
-OLLAMA_BASE_URL = _OLLAMA_URL
+
+def _get_ollama_base_url() -> str:
+    """Retorna OLLAMA_BASE_URL ou levanta erro se não configurada.
+
+    Lazy: só valida quando o embedder é efetivamente instanciado,
+    evitando crash no import do módulo.
+    """
+    url = os.getenv("OLLAMA_BASE_URL", "")
+    if not url:
+        raise RuntimeError(
+            "OLLAMA_BASE_URL nao configurada. "
+            "Defina no .env: OLLAMA_BASE_URL=http://localhost:11434"
+        )
+    return url
+
+
 OLLAMA_EMBED_MODEL = os.getenv("OLLAMA_EMBED_MODEL", "bge-m3:latest")
 OLLAMA_EMBED_DIMENSIONS = 1024  # bge-m3 produz embeddings de 1024 dimensões
 # Limite de caracteres por chunk. O truncate=True da API ja protege contra
@@ -183,9 +192,8 @@ def get_embedder(model_name: Optional[str] = None) -> "OllamaEmbedder":
         with _embedder_lock:
             if _embedder_instance is None:
                 # Usa EMBEDDING_MODEL do env se disponível, caso contrário usa default da classe
-                effective_model = (
-                    model_name
-                    or os.getenv("EMBEDDING_MODEL", OLLAMA_EMBED_MODEL)
+                effective_model = model_name or os.getenv(
+                    "EMBEDDING_MODEL", OLLAMA_EMBED_MODEL
                 )
                 _embedder_instance = OllamaEmbedder(model_name=effective_model)
     return _embedder_instance
@@ -224,7 +232,7 @@ class OllamaEmbedder(_EmbedderBase):  # type: ignore[misc]
         self,
         model_name: str = OLLAMA_EMBED_MODEL,
         api_key: Optional[str] = None,
-        base_url: str = OLLAMA_BASE_URL,
+        base_url: str | None = None,
         dimension: int = OLLAMA_EMBED_DIMENSIONS,
     ):
         """
@@ -234,9 +242,13 @@ class OllamaEmbedder(_EmbedderBase):  # type: ignore[misc]
             model_name: Nome do modelo Ollama (ex: 'bge-m3:latest').
             api_key: Chave da API OpenRouter para fallback.
             base_url: URL base do servidor Ollama.
+                      Se None, usa OLLAMA_BASE_URL do ambiente.
             dimension: Dimensão dos embeddings gerados (1024 para bge-m3).
+
+        Raises:
+            RuntimeError: Se OLLAMA_BASE_URL não estiver configurada.
         """
-        self.base_url = base_url.rstrip("/")
+        self.base_url = (base_url or _get_ollama_base_url()).rstrip("/")
         self.model_name = _MODEL_NAME_MAP.get(model_name.lower(), model_name)
         self._dimension = dimension
         self._embed_url = f"{self.base_url}/api/embed"
