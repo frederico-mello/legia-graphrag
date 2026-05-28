@@ -308,4 +308,4 @@ def create_cypher_tools(driver):
 
 # Tools sem driver (apenas para referência de schema - NÃO use para execução)
 ALL_TOOLS_REF = create_cypher_tools(None)  # Será recriado com driver real
-TOOLS_BY_NAME_REF = {t.name: t for t in ALL_TOOLS_REF} if ALL_TOOLS_REF else {}
+TOOLS_BY_NAME_REF = {t.name: t for t in ALL_TOOLS_REF}
