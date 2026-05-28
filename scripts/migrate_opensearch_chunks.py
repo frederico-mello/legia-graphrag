@@ -170,7 +170,7 @@ class Neo4jWriter:
                     if "AlreadyExists" in str(e) or "already exists" in str(e).lower():
                         logger.info(f"  [INFO]  Constraint já existe: {idx_name}")
                     else:
-                        logger.error(f"  ❌ Erro ao criar {idx_name}: {e}")
+                        logger.exception(f"  ❌ Erro ao criar {idx_name}")
 
             # Constraint composto: Artigo deve ser único por (numero, norma_id)
             # Permite que normas diferentes tenham artigos com o mesmo número
@@ -190,9 +190,8 @@ class Neo4jWriter:
                         "artigo_numero_norma_unique"
                     )
                 else:
-                    logger.error(
-                        "  ❌ Erro ao criar constraint composto "
-                        f"artigo_numero_norma_unique: {e}"
+                    logger.exception(
+                        "  ❌ Erro ao criar constraint compostoartigo_numero_norma_unique"
                     )
 
             # Criar índices B-tree
@@ -210,7 +209,7 @@ class Neo4jWriter:
                     if "AlreadyExists" in str(e) or "already exists" in str(e).lower():
                         logger.info(f"  [INFO]  Índice já existe: {idx_name}")
                     else:
-                        logger.error(f"  ❌ Erro ao criar {idx_name}: {e}")
+                        logger.exception(f"  ❌ Erro ao criar {idx_name}")
 
             # Criar índice vetorial para chunks
             try:
@@ -227,7 +226,7 @@ class Neo4jWriter:
                 if "already exists" in str(e).lower():
                     logger.info("  [INFO]  Índice vetorial já existe")
                 else:
-                    logger.error(f"  ❌ Erro ao criar índice vetorial: {e}")
+                    logger.exception("  ❌ Erro ao criar índice vetorial")
 
     def create_norma(
         self,
@@ -268,8 +267,8 @@ class Neo4jWriter:
                 )
                 stats.normas_created += 1
 
-            except Exception as e:
-                logger.error(f"Erro ao criar norma {norma_id}: {e}")
+            except Exception:
+                logger.exception(f"Erro ao criar norma {norma_id}")
                 stats.errors += 1
 
     def create_chunk(
@@ -318,8 +317,8 @@ class Neo4jWriter:
                 )
                 stats.chunks_created += 1
 
-            except Exception as e:
-                logger.error(f"Erro ao criar chunk: {e}")
+            except Exception:
+                logger.exception("Erro ao criar chunk")
                 stats.errors += 1
 
     def create_orgao(self, orgao_nome: str, stats: MigrationStats):
@@ -340,8 +339,8 @@ class Neo4jWriter:
                 )
                 stats.orgaos_created += 1
 
-            except Exception as e:
-                logger.error(f"Erro ao criar orgão: {e}")
+            except Exception:
+                logger.exception("Erro ao criar orgão")
                 stats.errors += 1
 
     def create_norma_orgao_relationship(
@@ -360,8 +359,8 @@ class Neo4jWriter:
                 )
                 stats.relationships_created += 1
 
-            except Exception as e:
-                logger.error(f"Erro ao criar relacionamento: {e}")
+            except Exception:
+                logger.exception("Erro ao criar relacionamento")
                 stats.errors += 1
 
     def create_next_chunk_relationships(self, norma_id: str, stats: MigrationStats):
@@ -383,8 +382,8 @@ class Neo4jWriter:
                 record = result.single()
                 if record:
                     stats.relationships_created += record["relationships_created"]
-            except Exception as e:
-                logger.error(f"Erro ao criar NEXT_CHUNK: {e}")
+            except Exception:
+                logger.exception("Erro ao criar NEXT_CHUNK")
                 stats.errors += 1
 
 

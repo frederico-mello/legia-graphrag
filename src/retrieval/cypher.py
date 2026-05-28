@@ -115,5 +115,5 @@ def execute_cypher(driver, query: str, params: Dict) -> List[Dict]:
             return records
 
     except Exception as e:
-        logger.error(f"Erro ao executar query Cypher: {e}")
+        logger.exception("Erro ao executar query Cypher")
         return []

@@ -302,7 +302,7 @@ def hybrid_retrieve(
         else:
             logger.warning("Embedding da query vazio, pulando busca vetorial")
     except Exception as e:
-        logger.error("Falha ao gerar embedding da query: %s", e)
+        logger.exception("Falha ao gerar embedding da query")
 
     logger.info("Chunks vetoriais: %d", len(vector_chunks))
 

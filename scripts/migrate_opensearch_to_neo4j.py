@@ -335,7 +335,7 @@ class Neo4jWriter:
                         "artigo_numero_norma_unique já existe"
                     )
                 else:
-                    logger.error(f"  ❌ Erro constraint composto: {e}")
+                    logger.exception("  ❌ Erro constraint composto")
 
             # Cria índices de propriedade
             for idx_name, label, prop in indexes:
@@ -350,7 +350,7 @@ class Neo4jWriter:
                     if "already exists" in str(e).lower():
                         logger.info(f"  [INFO] Índice já existe: {idx_name}")
                     else:
-                        logger.error(f"  ❌ Erro ao criar {idx_name}: {e}")
+                        logger.exception(f"  ❌ Erro ao criar {idx_name}")
 
             # Cria índice vetorial para chunks
             try:
@@ -375,7 +375,7 @@ class Neo4jWriter:
                         "  [INFO] Índice vetorial chunk_embedding_index já existe"
                     )
                 else:
-                    logger.error(f"  ❌ Erro ao criar índice vetorial: {e}")
+                    logger.exception("  ❌ Erro ao criar índice vetorial")
 
             # Cria índice vetorial para temas
             try:
@@ -400,7 +400,7 @@ class Neo4jWriter:
                         "  [INFO] Índice vetorial tema_embedding_index já existe"
                     )
                 else:
-                    logger.error(f"  ❌ Erro ao criar índice vetorial para temas: {e}")
+                    logger.exception("  ❌ Erro ao criar índice vetorial para temas")
 
             # Cria índice vetorial para ementa_embedding (Norma)
             try:
@@ -426,8 +426,8 @@ class Neo4jWriter:
                         "norma_ementa_embedding_index já existe"
                     )
                 else:
-                    logger.error(
-                        f"  ❌ Erro ao criar índice vetorial para ementa_embedding: {e}"
+                    logger.exception(
+                        "  ❌ Erro ao criar índice vetorial para ementa_embedding"
                     )
 
             # Cria índice vetorial para Conceito
@@ -453,9 +453,7 @@ class Neo4jWriter:
                         "  [INFO] Índice vetorial conceito_embedding_index já existe"
                     )
                 else:
-                    logger.error(
-                        f"  ❌ Erro ao criar índice vetorial para Conceito: {e}"
-                    )
+                    logger.exception("  ❌ Erro ao criar índice vetorial para Conceito")
 
             # Cria índices full-text para busca textual eficiente
             fulltext_indexes = [
@@ -482,7 +480,7 @@ class Neo4jWriter:
                     if "already exists" in str(e).lower():
                         logger.info(f"  [INFO] Índice full-text já existe: {idx_name}")
                     else:
-                        logger.error(f"  ❌ Erro ao criar {idx_name}: {e}")
+                        logger.exception(f"  ❌ Erro ao criar {idx_name}")
 
         logger.info("Índices criados com sucesso!")
 
@@ -737,10 +735,8 @@ class Neo4jWriter:
             else:
                 _inc_stats()
 
-        except Exception as e:
-            logger.error(
-                "Erro ao escrever norma {}: {}".format(norma_data.get("id_norma"), e)
-            )
+        except Exception:
+            logger.exception("Erro ao escrever norma")
             if stats_lock:
                 with stats_lock:
                     stats.errors += 1
@@ -954,8 +950,8 @@ class Embedder:
             logger.info(f"Carregando modelo de embedding: {model_name}")
             self.model = OllamaEmbedder(model_name=model_name)
             logger.info(f"  Embedder carregado ({self.model.dimension} dimensões)")
-        except ImportError as e:
-            logger.error(f"Erro ao carregar OllamaEmbedder: {e}")
+        except ImportError:
+            logger.exception("Erro ao carregar OllamaEmbedder")
             self.model = None
 
     def encode(self, texts: list[str], _batch_size: int = 32) -> list[list[float]]:
@@ -976,8 +972,8 @@ class Embedder:
 
         try:
             return self.model.embed(texts)
-        except Exception as e:
-            logger.error(f"Erro ao gerar embeddings: {e}")
+        except Exception:
+            logger.exception("Erro ao gerar embeddings")
             return [[0.0] * self.dimension for _ in texts]
 
     def encode_single(self, text: str) -> list[float]:
@@ -1097,7 +1093,7 @@ class MigrationPipeline:
                 record = result.single()
                 neo4j_count = record["total"] if record else 0
         except Exception as e:
-            logger.error(f"  ❌ Erro ao consultar Neo4j: {e}")
+            logger.exception("  ❌ Erro ao consultar Neo4j")
             return (
                 False,
                 {
@@ -1146,7 +1142,7 @@ class MigrationPipeline:
         try:
             sample_docs = self.os_client.get_random_docs(10)
         except Exception as e:
-            logger.error(f"  ❌ Erro ao obter amostra do OpenSearch: {e}")
+            logger.exception("  ❌ Erro ao obter amostra do OpenSearch")
             details["error"] = str(e)
             return (False, details)
 
@@ -1427,7 +1423,7 @@ class MigrationPipeline:
                     doc_queue.put(doc)
                 logger.info("✅ Producer: fetch do OpenSearch concluído")
             except Exception as e:
-                logger.error(f"❌ Producer: erro no fetch: {e}")
+                logger.exception("❌ Producer: erro no fetch")
                 producer_error.append(e)
             finally:
                 producer_done.set()
@@ -1588,22 +1584,22 @@ class MigrationPipeline:
             if self.embedder and textos_para_embed:
                 try:
                     texto_embeddings = self.embedder.encode(textos_para_embed)
-                except Exception as e:
-                    logger.error(f"Erro ao gerar embeddings de texto: {e}")
+                except Exception:
+                    logger.exception("Erro ao gerar embeddings de texto")
                     texto_embeddings = [None] * len(textos_para_embed)
 
             if self.embedder and ementas_para_embed:
                 try:
                     ementa_embeddings = self.embedder.encode(ementas_para_embed)
-                except Exception as e:
-                    logger.error(f"Erro ao gerar embeddings de ementa: {e}")
+                except Exception:
+                    logger.exception("Erro ao gerar embeddings de ementa")
                     ementa_embeddings = [None] * len(ementas_para_embed)
 
             if self.embedder and temas_para_embed:
                 try:
                     tema_embeddings = self.embedder.encode(temas_para_embed)
-                except Exception as e:
-                    logger.error(f"Erro ao gerar embeddings de temas: {e}")
+                except Exception:
+                    logger.exception("Erro ao gerar embeddings de temas")
                     tema_embeddings = [None] * len(temas_para_embed)
 
             # =================================================================
@@ -1634,8 +1630,8 @@ class MigrationPipeline:
                 batch, cached_temas, tema_emb_by_doc, use_embeddings
             )
 
-        except Exception as e:
-            logger.error(f"❌ Erro ao processar batch: {e}")
+        except Exception:
+            logger.exception("❌ Erro ao processar batch")
             batch_success = False
             self.stats.errors += 1
 
@@ -1738,8 +1734,8 @@ class MigrationPipeline:
                             session=sub_session,
                             stats=local_stats,
                         )
-            except Exception as e:
-                logger.error(f"❌ Erro no worker (chunk iniciando em {start_idx}): {e}")
+            except Exception:
+                logger.exception(f"❌ Erro no worker (chunk iniciando em {start_idx})")
                 local_stats.errors += 1
 
             return local_stats
@@ -1764,8 +1760,8 @@ class MigrationPipeline:
                             local_stats.relationships_created
                         )
                         self.stats.errors += local_stats.errors
-                except Exception as e:
-                    logger.error(f"❌ Erro ao coletar resultado de worker: {e}")
+                except Exception:
+                    logger.exception("❌ Erro ao coletar resultado de worker")
                     with stats_lock:
                         self.stats.errors += 1
 

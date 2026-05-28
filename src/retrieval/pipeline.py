@@ -422,7 +422,7 @@ def create_generate_answer_step(
             response = await llm.ainvoke(llm_messages)
             answer = response.content if hasattr(response, "content") else str(response)
         except Exception as e:
-            logger.error("[generate] Erro ao invocar LLM: %s", e)
+            logger.exception("[generate] Erro ao invocar LLM")
             answer = f"Erro ao gerar resposta: {e}"
 
         logger.info("[generate] Resposta gerada: %d caracteres", len(answer))
@@ -818,8 +818,8 @@ def create_hybrid_pipeline_with_validation(
             llm_messages = _to_llm_messages(prompt_value)
             response = llm.invoke(llm_messages)
             answer = response.content if hasattr(response, "content") else str(response)
-        except Exception as e:
-            logger.error("[pipeline] Regeneration error: %s", e)
+        except Exception:
+            logger.exception("[pipeline] Regeneration error")
             answer = inputs.get("answer", "")
 
         inputs["answer"] = answer
@@ -960,7 +960,7 @@ def run_hybrid_pipeline(
     try:
         result = pipeline.invoke(inputs)
     except Exception as e:
-        logger.error("[pipeline] Erro na execução: %s", e)
+        logger.exception("[pipeline] Erro na execução")
         return f"Erro ao processar consulta: {e}", ""
 
     answer = result.get("answer", "Sem resposta")
@@ -995,7 +995,7 @@ async def run_hybrid_pipeline_async(
     try:
         result = await pipeline.ainvoke(inputs)
     except Exception as e:
-        logger.error("[pipeline] Erro na execução async: %s", e)
+        logger.exception("[pipeline] Erro na execução async")
         return f"Erro ao processar consulta: {e}", ""
 
     answer = result.get("answer", "Sem resposta")

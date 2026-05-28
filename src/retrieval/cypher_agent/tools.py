@@ -63,7 +63,7 @@ def _execute_query(
                 records.append(record_dict)
             return {result_key: records}
     except Exception as e:
-        logger.error("Erro ao executar query Cypher [%s]: %s", result_key, e)
+        logger.exception("Erro ao executar query Cypher []")
         return {result_key: [], "_error": str(e)}
 
 

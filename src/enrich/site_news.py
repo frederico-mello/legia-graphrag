@@ -418,7 +418,7 @@ def _generate_embeddings_for_label(
                     processed += updated
 
             except Exception as e:
-                logger.error("Erro ao gerar embeddings para %s: %s", label, e)
+                logger.exception("Erro ao gerar embeddings para")
                 errors += len(records)
 
             last_id = records[-1]["chunk_id"]

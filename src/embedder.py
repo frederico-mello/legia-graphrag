@@ -455,7 +455,7 @@ class OllamaEmbedder(_EmbedderBase):  # type: ignore[misc]
                 for j, emb in enumerate(batch_results):
                     uncached_embeddings[j] = emb
             except Exception as e:
-                logger.error(
+                logger.exception(
                     "❌ Falha no provider '%s': %s",
                     self._locked_provider,
                     _format_error(e),
@@ -488,7 +488,7 @@ class OllamaEmbedder(_EmbedderBase):  # type: ignore[misc]
                         for j, emb in enumerate(batch_results):
                             uncached_embeddings[offset + j] = emb
                     except Exception as e:
-                        logger.error(
+                        logger.exception(
                             "❌ Sub-batch offset=%d falhou: %s",
                             offset,
                             _format_error(e),

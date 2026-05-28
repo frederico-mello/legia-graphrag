@@ -202,7 +202,7 @@ class KeywordGenerator:
             )
             return self._fallback_keywords(query)
         except Exception as e:
-            logger.error("[keywords] Error generating keywords: %s", e)
+            logger.exception("[keywords] Error generating keywords")
             return self._fallback_keywords(query)
 
     def _fallback_keywords(self, query: str) -> Dict[str, List[str]]:

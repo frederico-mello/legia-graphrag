@@ -181,7 +181,7 @@ def execute_cypher_queries_agent(
         try:
             llm = _create_llm()
         except Exception as e:
-            logger.error("Falha ao criar LLM: %s", e)
+            logger.exception("Falha ao criar LLM")
             return _empty_result(str(e))
 
     # 2. Cria tools com driver injetado
@@ -221,7 +221,7 @@ def execute_cypher_queries_agent(
         selected_tools = _parse_tool_selection(content)
         logger.info("LLM selecionou %d tools: %s", len(selected_tools), selected_tools)
     except Exception as e:
-        logger.error("Falha ao invocar LLM para seleção: %s", e)
+        logger.exception("Falha ao invocar LLM para seleção")
         return _empty_result(str(e))
 
     if not selected_tools:
@@ -275,7 +275,7 @@ def execute_cypher_queries_agent(
                 }
 
             except Exception as e:
-                logger.error("Erro ao executar tool %s: %s", tool_name, e)
+                logger.exception("Erro ao executar tool")
 
     return aggregated
 

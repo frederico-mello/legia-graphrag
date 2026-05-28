@@ -440,8 +440,8 @@ class OllamaEmbedderWrapper:
 
         try:
             embeddings = self.embedder.embed_batch(valid_texts)
-        except Exception as e:
-            logger.error(f"Erro ao gerar embeddings: {e}")
+        except Exception:
+            logger.exception("Erro ao gerar embeddings")
             # Re-raise para permitir retry pelo chamador
             raise
 
@@ -800,14 +800,14 @@ class RepopulatePipeline:
                     )
                     time.sleep(backoff)
                 else:
-                    logger.error(
+                    logger.exception(
                         "  [FALHA FINAL] Neo4j update para doc %s esgotado após "
                         "%d tentativas: %s",
                         doc_id,
                         RETRY_MAX_ATTEMPTS,
                         e,
                     )
-                    logger.error(
+                    logger.exception(
                         "  [TRACEBACK] doc=%s: %s",
                         doc_id,
                         _format_exception(e),
@@ -885,14 +885,14 @@ class RepopulatePipeline:
                     )
                     time.sleep(backoff)
                 else:
-                    logger.error(
+                    logger.exception(
                         "  [FALHA FINAL] Geração de embeddings do batch %d esgotado após "
                         "%d tentativas: %s",
                         batch_id,
                         RETRY_MAX_ATTEMPTS,
                         e,
                     )
-                    logger.error(
+                    logger.exception(
                         "  [TRACEBACK] batch=%d: %s",
                         batch_id,
                         _format_exception(e),
@@ -1004,14 +1004,14 @@ class RepopulatePipeline:
                     )
                     time.sleep(backoff)
                 else:
-                    logger.error(
+                    logger.exception(
                         "  [FALHA FINAL] Salvamento de embeddings do batch %d esgotado após "
                         "%d tentativas: %s",
                         batch_id,
                         RETRY_MAX_ATTEMPTS,
                         e,
                     )
-                    logger.error(
+                    logger.exception(
                         "  [TRACEBACK] batch=%d: %s",
                         batch_id,
                         _format_exception(e),
@@ -1215,12 +1215,12 @@ class RepopulatePipeline:
 
                     except Exception as e:
                         # Erro inesperado no processamento do documento
-                        logger.error(
+                        logger.exception(
                             "  [ERRO FATAL] Processamento do doc %s abortado: %s",
                             doc_id,
                             e,
                         )
-                        logger.error(
+                        logger.exception(
                             "  [TRACEBACK] doc=%s: %s", doc_id, _format_exception(e)
                         )
                         self.document_errors.append(

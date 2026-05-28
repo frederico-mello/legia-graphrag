@@ -147,8 +147,8 @@ def decompose_query_node(state: RetrievalState) -> RetrievalState:
             len(state["sub_queries"]),
         )
 
-    except Exception as e:
-        logger.error("[decompose] Error: %s", e)
+    except Exception:
+        logger.exception("[decompose] Error")
         state["needs_decomposition"] = False
         state["sub_queries"] = []
 
@@ -193,10 +193,8 @@ async def _retrieve_sub_query(
         )
         logger.info("[decompose:async] Retrieved %d chunks for sub-query", len(results))
         return sub_query, results
-    except Exception as e:
-        logger.error(
-            "[decompose:async] Error for sub-query '%s': %s", sub_query[:30], e
-        )
+    except Exception:
+        logger.exception("[decompose:async] Error for sub-query ''")
         return sub_query, []
 
 
@@ -319,7 +317,7 @@ def synthesize_answer_node(state: RetrievalState) -> RetrievalState:
         )
 
     except Exception as e:
-        logger.error("[synthesize] Error: %s", e)
+        logger.exception("[synthesize] Error")
         state["synthesized_answer"] = f"Erro ao sintetizar resposta: {e}"
 
     return state
@@ -697,7 +695,7 @@ def generate_answer_node(state: RetrievalState) -> RetrievalState:
             state["answer"] = str(response)
         logger.info("[generate] Answer length: %d chars", len(state["answer"]))
     except Exception as e:
-        logger.error("[generate] Error: %s", e)
+        logger.exception("[generate] Error")
         state["error"] = str(e)
         state["answer"] = "Desculpe, ocorreu um erro ao gerar a resposta."
 
@@ -1022,7 +1020,7 @@ def run_retrieval_agent(
             "sub_queries": result.get("sub_queries", []),
         }
     except Exception as e:
-        logger.error("Agent execution failed: %s", e)
+        logger.exception("Agent execution failed")
         return {
             "answer": f"Erro na execução do agente: {e}",
             "confidence": 0.0,

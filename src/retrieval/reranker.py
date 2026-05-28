@@ -155,22 +155,22 @@ class ZeroEntropyReranker:
             logger.error("Timeout na requisição ao ZeroEntropy reranker")
             return chunks
 
-        except requests.exceptions.ConnectionError as e:
-            logger.error(f"Erro de conexão com ZeroEntropy reranker: {e}")
+        except requests.exceptions.ConnectionError:
+            logger.exception("Erro de conexão com ZeroEntropy reranker")
             return chunks
 
         except requests.exceptions.HTTPError as e:
-            logger.error(
+            logger.exception(
                 f"Erro HTTP no reranker: {e.response.status_code} - {e.response.text}"
             )
             return chunks
 
-        except requests.exceptions.RequestException as e:
-            logger.error(f"Erro na requisição ao ZeroEntropy reranker: {e}")
+        except requests.exceptions.RequestException:
+            logger.exception("Erro na requisição ao ZeroEntropy reranker")
             return chunks
 
-        except json.JSONDecodeError as e:
-            logger.error(f"Resposta inválida do ZeroEntropy reranker (JSON): {e}")
+        except json.JSONDecodeError:
+            logger.exception("Resposta inválida do ZeroEntropy reranker (JSON)")
             return chunks
 
         except Exception:

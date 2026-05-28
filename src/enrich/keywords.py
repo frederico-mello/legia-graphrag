@@ -331,7 +331,7 @@ def enrich_keywords(driver):
             record = result.single()
             created = record["created"] if record else len(keywords)
         except Exception as e:
-            logger.error("Erro no UNWIND batch de Keywords: %s", e)
+            logger.exception("Erro no UNWIND batch de Keywords")
 
         pbar.update(1)
         pbar.close()

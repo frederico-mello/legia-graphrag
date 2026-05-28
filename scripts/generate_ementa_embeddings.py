@@ -85,7 +85,7 @@ class OllamaEmbedderWrapper:
         try:
             embeddings = self.embedder.embed_batch(valid_texts)
         except Exception as e:
-            logger.error(f"Erro ao gerar embeddings: {e}")
+            logger.exception("Erro ao gerar embeddings")
             raise
 
         result: list[list[float] | None] = [None] * len(texts)
@@ -257,7 +257,7 @@ def generate_embeddings(batch_size: int = 500, limit: int | None = None):
                                 f"realizado {actually_updated}"
                             )
                 except Exception as e:
-                    logger.error(f"Erro no UNWIND batch update: {e}")
+                    logger.exception("Erro no UNWIND batch update")
                     stats["errors"] += updated_count
                     updated_count = 0
 

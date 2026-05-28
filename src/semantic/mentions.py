@@ -119,7 +119,7 @@ def create_mentions_relationships(driver) -> int:
                     )
                     total_created += len(batch_rels)
                 except Exception as e:
-                    logger.error(
+                    logger.exception(
                         "Erro ao inserir batch MENTIONS (normas %d-%d): %s",
                         batch_start + 1,
                         min(batch_start + BATCH_SIZE, len(normas)),

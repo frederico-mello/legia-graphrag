@@ -149,8 +149,8 @@ def _check_neo4j_connection(driver) -> bool:
             result = session.run(Query("RETURN 1 AS ok"))
             record = result.single()
             return record is not None and record["ok"] == 1
-    except Exception as e:
-        logger.error("Falha na conexão com Neo4j: %s", e)
+    except Exception:
+        logger.exception("Falha na conexão com Neo4j")
         return False
 
 

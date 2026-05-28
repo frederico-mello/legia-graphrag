@@ -548,8 +548,8 @@ def fulltext_search_normas(
                 for r in records
             ]
 
-    except Exception as e:
-        logger.error(f"Erro na busca fulltext: {e}")
+    except Exception:
+        logger.exception("Erro na busca fulltext")
         return []
 
 
@@ -604,8 +604,8 @@ def fulltext_search_conceitos(
                 for r in records
             ]
 
-    except Exception as e:
-        logger.error(f"Erro na busca de conceitos: {e}")
+    except Exception:
+        logger.exception("Erro na busca de conceitos")
         return []
 
 
@@ -684,8 +684,8 @@ def search_norms_via_themes(
                 for r in records
             ]
 
-    except Exception as e:
-        logger.error(f"Erro na busca por temas: {e}")
+    except Exception:
+        logger.exception("Erro na busca por temas")
         return []
 
 
@@ -779,8 +779,8 @@ def search_by_keywords(
                 for r in records
             ]
 
-    except Exception as e:
-        logger.error(f"Erro na busca por keywords: {e}")
+    except Exception:
+        logger.exception("Erro na busca por keywords")
         return []
 
 
@@ -937,8 +937,8 @@ def search_chunks_fulltext(
                 }
                 for r in records
             ]
-    except Exception as e:
-        logger.error(f"Erro na busca fulltext em chunks: {e}")
+    except Exception:
+        logger.exception("Erro na busca fulltext em chunks")
         return []
 
 

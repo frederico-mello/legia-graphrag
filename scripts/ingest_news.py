@@ -214,7 +214,7 @@ def main():
         print(f"\n✅ {count} noticias ingeridas com sucesso!")
 
     except Exception as e:
-        logger.error("Erro durante a ingestao: %s", e)
+        logger.exception("Erro durante a ingestao")
         raise
     finally:
         driver.close()

@@ -154,7 +154,7 @@ def create_aplica_a_relationships(driver):
             total_created = result._summary.counters.get("relationships_created", 0)
             print(f"  ✅ {total_created} relacionamentos APLICA_A criados")
         except Exception as e:
-            logger.error(f"Erro ao criar relacionamentos APLICA_A: {e}")
+            logger.exception("Erro ao criar relacionamentos APLICA_A")
 
     return total_created
 
@@ -216,7 +216,7 @@ def main():
         print("\n✅ Relacionamentos semânticos concluídos!")
 
     except Exception as e:
-        logger.error(f"Erro durante a criação de relacionamentos: {e}")
+        logger.exception("Erro durante a criação de relacionamentos")
     finally:
         if driver is not None:
             driver.close()

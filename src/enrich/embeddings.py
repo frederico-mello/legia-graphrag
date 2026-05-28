@@ -189,11 +189,11 @@ def generate_chunk_embeddings(driver, embedder: Optional[OllamaEmbedder] = None)
                                 updated,
                             )
                     except Exception as e:
-                        logger.error("Erro no UNWIND batch update: %s", e)
+                        logger.exception("Erro no UNWIND batch update")
                         errors += len(rows)
 
             except Exception as e:
-                logger.error("Erro ao gerar embeddings em batch: %s", e)
+                logger.exception("Erro ao gerar embeddings em batch")
                 errors += len(records)
 
             # Atualiza cursor para o ultimo id processado no batch
@@ -266,7 +266,7 @@ def generate_tema_embeddings(driver, embedder: Optional[OllamaEmbedder] = None):
             pbar.set_status("Chamando Ollama embed_batch...")
             embeddings = embedder.embed_batch(temas)
         except Exception as e:
-            logger.error("Erro ao gerar embeddings dos temas: %s", e)
+            logger.exception("Erro ao gerar embeddings dos temas")
             pbar.close()
             return 0
 
@@ -300,7 +300,7 @@ def generate_tema_embeddings(driver, embedder: Optional[OllamaEmbedder] = None):
                 record = result.single()
                 processed = record["updated"] if record else 0
             except Exception as e:
-                logger.error("Erro no UNWIND batch update de temas: %s", e)
+                logger.exception("Erro no UNWIND batch update de temas")
                 errors += len(rows)
 
         pbar.update(processed)

@@ -248,7 +248,7 @@ def main(_args: argparse.Namespace | None = None):
         checkpoint.print_status("Semantic")
 
     except Exception as e:
-        logger.error("Erro durante a criacao de relacionamentos: %s", e)
+        logger.exception("Erro durante a criacao de relacionamentos")
     finally:
         if driver is not None:
             driver.close()

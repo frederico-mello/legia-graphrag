@@ -431,7 +431,7 @@ def main(_args: argparse.Namespace | None = None):
         print("\n✅ Enriquecimento concluido com sucesso!")
 
     except Exception as e:
-        logger.error("Erro durante o enriquecimento: %s", e)
+        logger.exception("Erro durante o enriquecimento")
         raise
     finally:
         if driver is not None:
