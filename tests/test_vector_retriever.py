@@ -1,24 +1,15 @@
 """Teste correto do VectorRetriever com neo4j-graphrag"""
 
 from dotenv import load_dotenv
-from neo4j_graphrag.embeddings import OpenAIEmbeddings
 from neo4j_graphrag.retrievers import VectorRetriever
 
-from src.legia_graphrag import OPENROUTER_API_KEY, OPENROUTER_API_URL, get_neo4j_driver
+from src.embedder import get_embedder
+from src.legia_graphrag import get_neo4j_driver
 
 load_dotenv()
 
-if not OPENROUTER_API_KEY:
-    raise RuntimeError(
-        "OPENROUTER_API_KEY nao configurada. "
-        "Defina no .env: OPENROUTER_API_KEY=sk-or-v1-..."
-    )
-
-embedder = OpenAIEmbeddings(
-    model="openai/text-embedding-3-small",
-    api_key=OPENROUTER_API_KEY,
-    base_url=OPENROUTER_API_URL,
-)
+# Usa o embedder configurado do projeto (compativel com o indice Neo4j)
+embedder = get_embedder()
 
 # Conecta ao Neo4J (usa singleton com pool gerenciado pela aplicação)
 driver = get_neo4j_driver()

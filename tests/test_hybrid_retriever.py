@@ -3,27 +3,23 @@ Testes para o Hybrid GraphRAG
 Testa as funcoes do pacote retrieval/ isoladamente
 """
 
-import sys
 import os
+import sys
 import unittest
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 # Adiciona o diretorio ao path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 # Importa do pacote retrieval (nova estrutura)
 from src.retrieval import (
-    extract_entities,
-    identify_entity_type,
-    verify_entity_type,
-    execute_cypher_queries,
-    execute_cypher,
-    extract_chunks_from_graph,
-    normalize_min_max,
-    calculate_graph_score,
-    rerank_hybrid,
-    hybrid_retrieve,
     RELATION_WEIGHTS,
+    calculate_graph_score,
+    extract_chunks_from_graph,
+    extract_entities,
+    hybrid_retrieve,
+    normalize_min_max,
+    rerank_hybrid,
 )
 
 
@@ -88,14 +84,14 @@ class TestRerankHybrid(unittest.TestCase):
 
     def test_hybrid_deduplication(self):
         """Testa deduplicacao de resultados"""
-        vector_chunks: list[dict] = [
-            {"id": "chunk1", "score": 0.8, "text": "Texto 1"}
-        ]
+        vector_chunks: list[dict] = [{"id": "chunk1", "score": 0.8, "text": "Texto 1"}]
         graph_chunks: list[dict] = [
             {"id": "chunk1", "graph_score": 0.9, "text": "Texto 1"},
-            {"id": "chunk2", "graph_score": 0.7, "text": "Texto 2"}
+            {"id": "chunk2", "graph_score": 0.7, "text": "Texto 2"},
         ]
-        result = rerank_hybrid(vector_chunks, graph_chunks, alpha=0.6, beta=0.4, top_k=5)
+        result = rerank_hybrid(
+            vector_chunks, graph_chunks, alpha=0.6, beta=0.4, top_k=5
+        )
         # chunk1 deve aparecer apenas uma vez
         ids = [r["id"] for r in result]
         self.assertEqual(ids.count("chunk1"), 1)
@@ -113,7 +109,9 @@ class TestRerankHybrid(unittest.TestCase):
             {"id": "x", "graph_score": 0.0, "text": "Baixo graph"},
         ]
         # Com alpha=0.8, vector deve pesar mais => chunk "a" > "b"
-        result = rerank_hybrid(vector_chunks, graph_chunks, alpha=0.8, beta=0.2, top_k=3)
+        result = rerank_hybrid(
+            vector_chunks, graph_chunks, alpha=0.8, beta=0.2, top_k=3
+        )
         ids = [r["id"] for r in result]
         self.assertEqual(ids[0], "a")
         self.assertEqual(ids[1], "b")
@@ -130,7 +128,7 @@ class TestExtractChunksFromGraph(unittest.TestCase):
             ],
             "related_norms": [
                 {"node": {"text": "Norma completa", "id_norma": "5728/2024"}}
-            ]
+            ],
         }
         chunks = extract_chunks_from_graph(graph_results)
         # O dict values do grafo retornam objetos Neo4j Node; em teste mock
@@ -145,7 +143,7 @@ class TestCalculateGraphScore(unittest.TestCase):
         """Testa calculo de score baseado em relacoes"""
         graph_chunks: list[dict] = [
             {"id": "chunk1", "graph_score": RELATION_WEIGHTS["HAS_ARTIGO"]},
-            {"id": "chunk2", "graph_score": RELATION_WEIGHTS["REGULAMENTA"]}
+            {"id": "chunk2", "graph_score": RELATION_WEIGHTS["REGULAMENTA"]},
         ]
         score1 = calculate_graph_score("chunk1", graph_chunks)
         score2 = calculate_graph_score("chunk2", graph_chunks)
@@ -156,9 +154,9 @@ class TestCalculateGraphScore(unittest.TestCase):
 class TestHybridRetrieveIntegration(unittest.TestCase):
     """Testes de integracao para hybrid_retrieve"""
 
-    @patch('retrieval.hybrid.extract_entities', return_value=["artigo:5"])
-    @patch('retrieval.hybrid.execute_cypher_queries')
-    @patch('retrieval.hybrid.rerank_hybrid')
+    @patch("src.retrieval.hybrid.extract_entities", return_value=["artigo:5"])
+    @patch("src.retrieval.hybrid.execute_cypher_queries_direct")
+    @patch("src.retrieval.hybrid.rerank_hybrid")
     def test_hybrid_retrieve_flow(self, mock_rerank, mock_cypher, mock_extract):
         """Testa fluxo completo de hybrid_retrieve"""
         # Mock dos resultados Cypher
@@ -169,7 +167,7 @@ class TestHybridRetrieveIntegration(unittest.TestCase):
             "applying_organs": [],
             "full_paths": [],
             "expanded_graph": [],
-            "entity_scores": {}
+            "entity_scores": {},
         }
         mock_rerank.return_value = []
 
@@ -181,7 +179,7 @@ class TestHybridRetrieveIntegration(unittest.TestCase):
             query_text="O que diz o artigo 5?",
             top_k=5,
             alpha=0.6,
-            beta=0.4
+            beta=0.4,
         )
 
         # Verifica

@@ -14,7 +14,7 @@ Uso:
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass, replace as dataclass_replace
+from dataclasses import dataclass
 from functools import lru_cache
 from typing import Any
 
@@ -87,7 +87,14 @@ def get_keyword_llm_config() -> LLMConfig:
     config = get_llm_config()
     keyword_model = _get_env("KEYWORD_LLM_MODEL", "")
     if keyword_model:
-        return dataclass_replace(config, model_name=keyword_model)
+        return LLMConfig(
+            provider=config.provider,
+            model_name=keyword_model,
+            temperature=config.temperature,
+            api_key=config.api_key,
+            base_url=config.base_url,
+            max_tokens=config.max_tokens,
+        )
     return config
 
 
@@ -207,9 +214,8 @@ def get_keyword_llm(**override_kwargs: Any) -> Any:
     base_url = override_kwargs.pop("base_url", keyword_config.base_url)
     max_tokens = override_kwargs.pop("max_tokens", keyword_config.max_tokens)
 
-    if api_key is None:
-        if provider == "openrouter":
-            api_key = os.getenv("OPENROUTER_API_KEY")
+    if api_key is None and provider == "openrouter":
+        api_key = os.getenv("OPENROUTER_API_KEY")
 
     if base_url is None:
         from src.llm_factory import DEFAULT_BASE_URLS as LLM_BASE_URLS

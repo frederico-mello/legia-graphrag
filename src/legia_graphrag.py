@@ -436,6 +436,49 @@ def _extract_node_from_item(r_item):
 _wrap_query_with_boundaries = wrap_query_with_boundaries
 
 
+def _normalize_search_sources(search_sources):
+    """Normaliza search_sources para uma lista de SearchSource."""
+    from src.retrieval.sources import SearchSource
+
+    if search_sources is None:
+        return [SearchSource.default()]
+    if isinstance(search_sources, SearchSource):
+        return [search_sources]
+    if isinstance(search_sources, str):
+        return [SearchSource.from_string(search_sources)]
+    if isinstance(search_sources, list):
+        return [
+            SearchSource.from_string(s) if isinstance(s, str) else s
+            for s in search_sources
+        ]
+    return [SearchSource.default()]
+
+
+def _generate_keyword_context(pergunta, llm, chat_history):
+    """Gera contexto de keywords via LLM. Retorna string vazia em caso de erro."""
+    try:
+        from src.retrieval.keywords import KeywordGenerator
+
+        generator = KeywordGenerator(llm=llm)
+        chat_history_dicts = (
+            [{"role": m["role"], "content": m["content"]} for m in chat_history]
+            if chat_history
+            else None
+        )
+        kw_result = generator.generate(pergunta, chat_history=chat_history_dicts)
+        kw_parts = []
+        if kw_result.get("keywords"):
+            kw_parts.append(f"   Keywords: {', '.join(kw_result['keywords'])}\n")
+        if kw_result.get("concepts"):
+            kw_parts.append(f"   Conceitos: {', '.join(kw_result['concepts'])}\n")
+        if kw_parts:
+            return "🔑 **Palavras-chave utilizadas:**\n" + "".join(kw_parts) + "\n"
+        return ""
+    except Exception as e:
+        logger.debug("Erro ao gerar keywords: %s", e)
+        return ""
+
+
 def _process_node_text(node):
     """Processa o texto de um node, com limitação de tamanho."""
     if not node:
@@ -479,22 +522,8 @@ def query_neo4j_graphrag(
     from neo4j_graphrag.types import LLMMessage
 
     from src.embedder import get_embedder
-    from src.retrieval.sources import SearchSource
 
-    # Normaliza fontes para lista
-    if search_sources is None:
-        sources = [SearchSource.default()]
-    elif isinstance(search_sources, SearchSource):
-        sources = [search_sources]
-    elif isinstance(search_sources, str):
-        sources = [SearchSource.from_string(search_sources)]
-    elif isinstance(search_sources, list):
-        sources = [
-            SearchSource.from_string(s) if isinstance(s, str) else s
-            for s in search_sources
-        ]
-    else:
-        sources = [SearchSource.default()]
+    sources = _normalize_search_sources(search_sources)
 
     # Usa a primeira fonte para determinar o índice (multi-fontes em versão futura)
     primary_source = sources[0]
@@ -527,31 +556,9 @@ def query_neo4j_graphrag(
     )
 
     resposta_completa = result.answer
-    context_raw = ""
 
     # Gera keywords via LLM e exibe no topo
-    try:
-        from src.retrieval.keywords import KeywordGenerator
-
-        generator = KeywordGenerator(llm=llm)
-        # Coerce ChatMessage → dict for KeywordGenerator compatibility
-        chat_history_dicts: list[dict[str, str]] | None = (
-            [{"role": m["role"], "content": m["content"]} for m in chat_history]
-            if chat_history
-            else None
-        )
-        kw_result = generator.generate(pergunta, chat_history=chat_history_dicts)
-        kw_parts = []
-        if kw_result.get("keywords"):
-            kw_parts.append(f"   Keywords: {', '.join(kw_result['keywords'])}\n")
-        if kw_result.get("concepts"):
-            kw_parts.append(f"   Conceitos: {', '.join(kw_result['concepts'])}\n")
-        if kw_parts:
-            context_raw = (
-                "🔑 **Palavras-chave utilizadas:**\n" + "".join(kw_parts) + "\n"
-            )
-    except Exception as e:
-        logger.debug("Erro ao gerar keywords: %s", e)
+    context_raw = _generate_keyword_context(pergunta, llm, chat_history)
 
     if hasattr(result, "retriever_result") and result.retriever_result:
         context_raw += "\n\n📋 **Contexto recuperado:**\n"

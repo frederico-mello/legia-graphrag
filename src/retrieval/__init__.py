@@ -17,6 +17,7 @@ from .chunks import extract_chunks_from_graph
 from .constants import DEFAULT_ALPHA, DEFAULT_BETA
 
 # Cypher
+from .cypher import execute_cypher
 from .cypher_agent import execute_cypher_queries
 
 # Entidades
@@ -47,6 +48,7 @@ __all__ = [
     "identify_entity_type",
     "verify_entity_type",
     # Cypher
+    "execute_cypher",
     "execute_cypher_queries",
     # Chunks
     "extract_chunks_from_graph",
