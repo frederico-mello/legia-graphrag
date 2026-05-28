@@ -21,7 +21,7 @@ import logging
 import os
 import re
 from dataclasses import dataclass
-from typing import Dict, List, Optional, Set
+from typing import Dict, List, Set
 
 from dotenv import load_dotenv
 from neo4j import GraphDatabase
@@ -462,6 +462,42 @@ class ConceitoWriter:
             return [record.data() for record in result]
 
 
+def _process_single_norma(
+    norma_record: dict,
+    extractor,
+    embedder,
+    writer,
+    dry_run: bool,
+    stats,
+) -> None:
+    """Processa uma única norma: extrai conceitos e persiste no banco."""
+    ementa = norma_record.get("ementa") or ""
+    full_text = norma_record.get("full_text") or ""
+
+    # Combina ementa + início do texto completo
+    text = f"{ementa} {full_text[:2000]}".strip()
+
+    # Extrai conceitos
+    conceitos = extractor.extract_conceitos_from_text(text)
+
+    for conceito in conceitos:
+        if dry_run:
+            logger.info(
+                f"  Conceito encontrado: {conceito.nome} ({conceito.categoria})"
+            )
+            stats.conceitos_skipped += 1
+        else:
+            # Gera embedding
+            embedding = embedder.generate_conceito_embedding(conceito)
+
+            # Cria nó no banco
+            if writer.create_conceito(conceito, embedding):
+                stats.conceitos_created += 1
+                logger.debug(f"  ✅ Conceito criado: {conceito.nome}")
+            else:
+                stats.errors += 1
+
+
 def process_conceitos(dry_run: bool = False, batch_size: int = BATCH_SIZE):
     """
     Processa todas as normas e cria conceitos.
@@ -475,9 +511,9 @@ def process_conceitos(dry_run: bool = False, batch_size: int = BATCH_SIZE):
     # Conecta ao Neo4j
     writer = ConceitoWriter(NEO4J_URI, NEO4J_USER, NEO4J_PASSWORD)
 
-    # Inicializa extrator (embedder é criado sob demanda)
+    # Inicializa componentes
     extractor = ConceitoExtractor()
-    embedder: Optional[EmbeddingGenerator] = None
+    embedder = None if dry_run else EmbeddingGenerator()
 
     stats = ConceitosStats()
     offset = 0
@@ -500,35 +536,9 @@ def process_conceitos(dry_run: bool = False, batch_size: int = BATCH_SIZE):
         logger.info(f" Processando batch {offset} a {offset + len(normas)}...")
 
         for norma_record in normas:
-            ementa = norma_record.get("ementa") or ""
-            full_text = norma_record.get("full_text") or ""
-
-            # Combina ementa + início do texto completo
-            text = f"{ementa} {full_text[:2000]}".strip()
-
-            # Extrai conceitos
-            conceitos = extractor.extract_conceitos_from_text(text)
-
-            for conceito in conceitos:
-                if dry_run:
-                    logger.info(
-                        f"  Conceito encontrado: {conceito.nome} ({conceito.categoria})"
-                    )
-                    stats.conceitos_skipped += 1
-                else:
-                    # Lazy-init do embedder na primeira vez que é usado
-                    if embedder is None:
-                        embedder = EmbeddingGenerator()
-
-                    # Gera embedding
-                    embedding = embedder.generate_conceito_embedding(conceito)
-
-                    # Cria nó no banco
-                    if writer.create_conceito(conceito, embedding):
-                        stats.conceitos_created += 1
-                        logger.debug(f"  ✅ Conceito criado: {conceito.nome}")
-                    else:
-                        stats.errors += 1
+            _process_single_norma(
+                norma_record, extractor, embedder, writer, dry_run, stats
+            )
 
         stats.batches_processed += 1
         offset += batch_size

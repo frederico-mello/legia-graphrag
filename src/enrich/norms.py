@@ -75,6 +75,105 @@ def _batch_create_relationships(session, rel_type, pairs, weight):
         return 0
 
 
+def _count_normas(session):
+    """Conta o total de normas no grafo."""
+    result = session.run(
+        "MATCH (n:Norma) WHERE n.id_norma IS NOT NULL RETURN count(n) AS total"
+    )
+    return list(result)[0]["total"]
+
+
+def _fetch_norma_texts(session, offset, batch_size):
+    """Busca um batch de normas com ementa e full_text."""
+    result = session.run(
+        """
+        MATCH (n:Norma)
+        WHERE n.id_norma IS NOT NULL
+        RETURN n.id_norma AS norma_id,
+               n.ementa AS ementa,
+               n.full_text AS full_text
+        ORDER BY n.id_norma
+        SKIP $offset
+        LIMIT $batch_size
+        """,
+        offset=offset,
+        batch_size=batch_size,
+    )
+    return list(result)
+
+
+def _fetch_chunk_contents(session, batch_ids):
+    """Busca conteudos dos chunks de um batch de normas."""
+    result = session.run(
+        """
+        MATCH (c:Chunk)-[:BELONGS_TO]->(n:Norma)
+        WHERE n.id_norma IN $batch_ids
+        RETURN n.id_norma AS norma_id, collect(c.content) AS contents
+        """,
+        batch_ids=batch_ids,
+    )
+    return {row["norma_id"]: row["contents"] for row in result}
+
+
+def _extract_refs_from_batch(records, chunks_map, stats):
+    """Extrai referencias ALTERA, REVOGA, SUPERSEEDS de um batch de normas.
+
+    Returns:
+        Tuple de tres listas: (altera_pairs, revoga_pairs, superseeds_pairs).
+    """
+    altera_pairs = []
+    revoga_pairs = []
+    superseeds_pairs = []
+
+    for record in records:
+        norma_id = record["norma_id"]
+        ementa = record.get("ementa", "") or ""
+        full_text = record.get("full_text", "") or ""
+        contents = chunks_map.get(norma_id, [])
+
+        all_text = ementa + " " + full_text + " " + " ".join([t for t in contents if t])
+
+        refs = extract_norma_references(all_text)
+
+        stats["altera_refs_found"] += len(refs["altera"])
+        stats["revoga_refs_found"] += len(refs["revoga"])
+        stats["superseeds_refs_found"] += len(refs["superseeds"])
+
+        for ref_id in refs["altera"]:
+            altera_pairs.append((norma_id, ref_id))
+        for ref_id in refs["revoga"]:
+            revoga_pairs.append((norma_id, ref_id))
+        for ref_id in refs["superseeds"]:
+            superseeds_pairs.append((norma_id, ref_id))
+
+    return altera_pairs, revoga_pairs, superseeds_pairs
+
+
+def _create_batch_rels(session, stats):
+    """Cria relacionamentos em sub-batches para um tipo.
+
+    Args:
+        session: Sessao Neo4j.
+        pairs: Lista de tuplas (norma_id, ref_id).
+        rel_type: Tipo do relacionamento.
+        weight: Peso do relacionamento.
+        stats: Dict de estatisticas.
+        stats_key: Chave em stats para acumular criados.
+    """
+
+    def _do_create(pairs, rel_type, weight, stats_key):
+        max_per_rel = 100
+        for i in range(0, len(pairs), max_per_rel):
+            stats[stats_key] += _batch_create_relationships(
+                session,
+                rel_type,
+                pairs[i : i + max_per_rel],
+                weight,
+            )
+
+    return _do_create
+
+
 def create_norma_norma_relationships(driver):
     """
     Cria relacionamentos ALTERA, REVOGA e SUPERSEEDS entre normas.
@@ -98,12 +197,8 @@ def create_norma_norma_relationships(driver):
     batch_size = 10
     offset = 0
 
-    # Conta o total de normas para a barra de progresso
     with driver.session() as session:
-        count_result = session.run(
-            "MATCH (n:Norma) WHERE n.id_norma IS NOT NULL RETURN count(n) AS total"
-        )
-        total_normas = list(count_result)[0]["total"]
+        total_normas = _count_normas(session)
 
     pbar = ProgressBar(
         total=total_normas,
@@ -112,106 +207,35 @@ def create_norma_norma_relationships(driver):
     )
 
     with driver.session() as session:
+        create_rels = _create_batch_rels(session, stats)
+
         while True:
-            # 1. Buscar apenas IDs e textos leves das normas (sem chunks),
-            #    usando ORDER BY + SKIP/LIMIT sobre dados leves.
-            #    NOTA: Separar a busca de chunks evita que o Neo4j
-            #    materialize TODOS os chunks de TODAS as normas em memoria
-            #    antes de aplicar SKIP/LIMIT (causa do MemoryPoolOutOfMemory).
-            query_normas = """
-            MATCH (n:Norma)
-            WHERE n.id_norma IS NOT NULL
-            RETURN n.id_norma AS norma_id,
-                   n.ementa AS ementa,
-                   n.full_text AS full_text
-            ORDER BY n.id_norma
-            SKIP $offset
-            LIMIT $batch_size
-            """
-
-            result = session.run(query_normas, offset=offset, batch_size=batch_size)
-            records = list(result)
-
+            records = _fetch_norma_texts(session, offset, batch_size)
             if not records:
                 break
 
-            # Coleta IDs do batch para buscar chunks em uma unica query
             batch_ids = [r["norma_id"] for r in records]
+            chunks_map = _fetch_chunk_contents(session, batch_ids)
 
-            # 2. Buscar chunks APENAS das normas deste batch (evita memory blow-up)
-            query_chunks = """
-            MATCH (c:Chunk)-[:BELONGS_TO]->(n:Norma)
-            WHERE n.id_norma IN $batch_ids
-            RETURN n.id_norma AS norma_id, collect(c.content) AS contents
-            """
-            chunks_result = session.run(query_chunks, batch_ids=batch_ids)
-            chunks_map = {row["norma_id"]: row["contents"] for row in chunks_result}
+            altera_pairs, revoga_pairs, superseeds_pairs = _extract_refs_from_batch(
+                records, chunks_map, stats
+            )
 
-            # 3. Extrair referencias de todas as normas do batch
-            altera_pairs: list = []
-            revoga_pairs: list = []
-            superseeds_pairs: list = []
-
-            for record in records:
-                norma_id = record["norma_id"]
-                ementa = record.get("ementa", "") or ""
-                full_text = record.get("full_text", "") or ""
-                contents = chunks_map.get(norma_id, [])
-
-                # Combina ementa + full_text + conteudos dos chunks
-                all_text = (
-                    ementa
-                    + " "
-                    + full_text
-                    + " "
-                    + " ".join([t for t in contents if t])
-                )
-
-                refs = extract_norma_references(all_text)
-
-                stats["altera_refs_found"] += len(refs["altera"])
-                stats["revoga_refs_found"] += len(refs["revoga"])
-                stats["superseeds_refs_found"] += len(refs["superseeds"])
-
-                # Acumula pares para batch insert
-                for ref_id in refs["altera"]:
-                    altera_pairs.append((norma_id, ref_id))
-                for ref_id in refs["revoga"]:
-                    revoga_pairs.append((norma_id, ref_id))
-                for ref_id in refs["superseeds"]:
-                    superseeds_pairs.append((norma_id, ref_id))
-
-            # 4. Criar relacionamentos do batch com queries UNWIND
-            # Limita tamanho do batch para evitar estouro de memoria
-            max_pairs_per_rel = 100
-            for i in range(0, len(altera_pairs), max_pairs_per_rel):
-                stats["altera"] += _batch_create_relationships(
-                    session,
-                    "ALTERA",
-                    altera_pairs[i : i + max_pairs_per_rel],
-                    RELATION_WEIGHTS["ALTERA"],
-                )
-            for i in range(0, len(revoga_pairs), max_pairs_per_rel):
-                stats["revoga"] += _batch_create_relationships(
-                    session,
-                    "REVOGA",
-                    revoga_pairs[i : i + max_pairs_per_rel],
-                    RELATION_WEIGHTS["REVOGA"],
-                )
-            for i in range(0, len(superseeds_pairs), max_pairs_per_rel):
-                stats["superseeds"] += _batch_create_relationships(
-                    session,
-                    "SUPERSEEDS",
-                    superseeds_pairs[i : i + max_pairs_per_rel],
-                    RELATION_WEIGHTS["SUPERSEEDS"],
-                )
+            create_rels(altera_pairs, "ALTERA", RELATION_WEIGHTS["ALTERA"], "altera")
+            create_rels(revoga_pairs, "REVOGA", RELATION_WEIGHTS["REVOGA"], "revoga")
+            create_rels(
+                superseeds_pairs,
+                "SUPERSEEDS",
+                RELATION_WEIGHTS["SUPERSEEDS"],
+                "superseeds",
+            )
 
             offset += batch_size
-
-            # Atualiza barra de progresso
             pbar.update(
                 len(records),
-                status=f"ALTERA:{stats['altera']} REVOGA:{stats['revoga']} SUP:{stats['superseeds']}",
+                status=f"ALTERA:{stats['altera']} "
+                f"REVOGA:{stats['revoga']} "
+                f"SUP:{stats['superseeds']}",
             )
 
     pbar.close()

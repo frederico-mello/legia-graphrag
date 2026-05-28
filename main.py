@@ -189,6 +189,67 @@ def _create_neo4j_driver():
 # =============================================================================
 
 
+def _setup_checkpoint_and_early_exit(driver, checkpoint_name, steps, args, label):
+    """Initialize checkpoint and handle --status, --reset, --force, and
+    pipeline-completed checks. Returns (checkpoint, should_continue)."""
+    from src.checkpoint import CheckpointManager
+
+    checkpoint = CheckpointManager(driver, checkpoint_name, steps)
+    checkpoint.init()
+
+    if args.status:
+        checkpoint.print_status(label)
+        return checkpoint, False
+
+    if args.reset:
+        print("\n🔄 Resetando checkpoint...")
+        checkpoint.reset()
+    elif args.force:
+        print("\n⚡ Modo forçado: resetando checkpoint para reexecutar todas as etapas")
+        checkpoint.reset()
+
+    if checkpoint.is_pipeline_completed() and not args.force:
+        print(
+            f"\n📦 {label} já concluída! Use --force para reexecutar "
+            "ou --reset para começar do zero."
+        )
+        checkpoint.print_status(label)
+        return checkpoint, False
+
+    return checkpoint, True
+
+
+def _run_indexes_only(pipeline, checkpoint, embedding_dim):
+    """Handle --create-indexes-only mode: create indexes and exit."""
+    print("Modo: Criar apenas índices")
+    if checkpoint.is_step_done("indexes_created"):
+        print("  ⏭️  Índices já criados - pulando...")
+    else:
+        pipeline.neo4j_writer.create_indexes(embedding_dim)
+        checkpoint.mark_step_done("indexes_created")
+        print("  ✅ Índices criados!")
+    pipeline.neo4j_writer.close()
+    print("\n✅ Índices criados com sucesso.")
+
+
+def _run_full_migration(pipeline, checkpoint, steps, args):
+    """Run the full migration pipeline and mark all steps complete."""
+    stats = pipeline.run(
+        create_indexes=not args.skip_indexes,
+        use_embeddings=args.with_embeddings,
+        checkpoint=checkpoint,
+    )
+    pipeline.neo4j_writer.close()
+
+    for step in steps:
+        if not checkpoint.is_step_done(step):
+            checkpoint.mark_step_done(step)
+    checkpoint.mark_completed()
+
+    if stats and (stats.normas_created > 0 or stats.batches_processed > 0):
+        print("\n✅ Migração concluída.")
+
+
 def cmd_migrate(args):
     """
     Migra dados do OpenSearch (leg20) para o Neo4j.
@@ -212,7 +273,6 @@ def cmd_migrate(args):
         OPENSEARCH_USER,
         MigrationPipeline,
     )
-    from src.checkpoint import CheckpointManager
 
     MIGRATION_STEPS = [
         "indexes_created",
@@ -225,32 +285,10 @@ def cmd_migrate(args):
 
     driver = _create_neo4j_driver()
     try:
-        checkpoint = CheckpointManager(driver, "migration_v1", MIGRATION_STEPS)
-        checkpoint.init()
-
-        # Se --status, apenas mostra o status e sai
-        if args.status:
-            checkpoint.print_status("Migração")
-            return
-
-        # Se --reset ou --force, limpa o checkpoint
-        if args.reset:
-            print("\n🔄 Resetando checkpoint...")
-            checkpoint.reset()
-        elif args.force:
-            print(
-                "\n⚡ Modo forçado: resetando checkpoint para reexecutar "
-                "todas as etapas"
-            )
-            checkpoint.reset()
-
-        # Verifica se o pipeline já foi concluído
-        if checkpoint.is_pipeline_completed() and not args.force:
-            print(
-                "\n📦 Migração já concluída! Use --force para reexecutar "
-                "ou --reset para começar do zero."
-            )
-            checkpoint.print_status("Migração")
+        checkpoint, should_continue = _setup_checkpoint_and_early_exit(
+            driver, "migration_v1", MIGRATION_STEPS, args, "Migração"
+        )
+        if not should_continue:
             return
 
         pipeline = MigrationPipeline(
@@ -265,33 +303,9 @@ def cmd_migrate(args):
         )
 
         if args.create_indexes_only:
-            print("Modo: Criar apenas índices")
-            if checkpoint.is_step_done("indexes_created"):
-                print("  ⏭️  Índices já criados - pulando...")
-            else:
-                pipeline.neo4j_writer.create_indexes(EMBEDDING_DIMENSION)
-                checkpoint.mark_step_done("indexes_created")
-                print("  ✅ Índices criados!")
-            pipeline.neo4j_writer.close()
-            print("\n✅ Índices criados com sucesso.")
+            _run_indexes_only(pipeline, checkpoint, EMBEDDING_DIMENSION)
         else:
-            stats = pipeline.run(
-                create_indexes=not args.skip_indexes,
-                use_embeddings=args.with_embeddings,
-                checkpoint=checkpoint,
-            )
-
-            pipeline.neo4j_writer.close()
-
-            # Marcar todas as etapas como concluídas após migração bem-sucedida
-            for step in MIGRATION_STEPS:
-                if not checkpoint.is_step_done(step):
-                    checkpoint.mark_step_done(step)
-            checkpoint.mark_completed()
-
-            # Só exibe mensagem de conclusão se a migração foi executada
-            if stats and (stats.normas_created > 0 or stats.batches_processed > 0):
-                print("\n✅ Migração concluída.")
+            _run_full_migration(pipeline, checkpoint, MIGRATION_STEPS, args)
 
         checkpoint.print_status("Migração")
     finally:
@@ -301,6 +315,41 @@ def cmd_migrate(args):
 # =============================================================================
 # Subcomando: repopulate
 # =============================================================================
+
+
+def _cmd_repopulate_verify(pipeline, checkpoint, args, _log):
+    """Run verification step for repopulate. Returns False if user cancels."""
+    if checkpoint.is_step_done("verification_done"):
+        print("  ⏭️  Verificação já realizada - pulando...")
+        return True
+
+    check_result = pipeline.check(sample_size=args.sample_size)
+    print("\n" + check_result.display())
+
+    if args.check_only:
+        print("\n✅ Verificacao previa concluida (--check-only).")
+        return False
+
+    if check_result.synced:
+        _log.info(
+            "Verificacao indica que os nos estao sincronizados. "
+            "Use --skip-check para forcar repopulacao."
+        )
+        print(
+            "\nOs dados parecem estar sincronizados. "
+            "Deseja executar a repopulacao mesmo assim? [s/N] "
+        )
+        try:
+            resposta = input().strip().lower()
+        except (EOFError, KeyboardInterrupt):
+            resposta = "n"
+        if resposta not in ("s", "sim", "y", "yes"):
+            print("Repopulacao cancelada.")
+            return False
+        _log.info("Forcando repopulacao apesar da verificacao...")
+
+    checkpoint.mark_step_done("verification_done")
+    return True
 
 
 def cmd_repopulate(args):
@@ -317,7 +366,6 @@ def cmd_repopulate(args):
     import logging
 
     from scripts.repopulate_normas import RepopulatePipeline
-    from src.checkpoint import CheckpointManager
 
     REPOPULATE_STEPS = [
         "verification_done",
@@ -330,66 +378,17 @@ def cmd_repopulate(args):
 
     driver = _create_neo4j_driver()
     try:
-        checkpoint = CheckpointManager(driver, "repopulate_v1", REPOPULATE_STEPS)
-        checkpoint.init()
-
-        # Se --status, apenas mostra o status e sai
-        if args.status:
-            checkpoint.print_status("Repopulação")
-            return
-
-        # Se --reset ou --force, limpa o checkpoint
-        if args.reset:
-            print("\n🔄 Resetando checkpoint...")
-            checkpoint.reset()
-        elif args.force:
-            print(
-                "\n⚡ Modo forçado: resetando checkpoint para reexecutar "
-                "todas as etapas"
-            )
-            checkpoint.reset()
-
-        # Verifica se o pipeline já foi concluído
-        if checkpoint.is_pipeline_completed() and not args.force:
-            print(
-                "\n📦 Repopulação já concluída! Use --force para reexecutar "
-                "ou --reset para começar do zero."
-            )
-            checkpoint.print_status("Repopulação")
+        checkpoint, should_continue = _setup_checkpoint_and_early_exit(
+            driver, "repopulate_v1", REPOPULATE_STEPS, args, "Repopulação"
+        )
+        if not should_continue:
             return
 
         pipeline = RepopulatePipeline(batch_size=args.batch_size)
 
-        # Verificacao previa (a menos que --skip-check)
         if not args.skip_check:
-            if checkpoint.is_step_done("verification_done"):
-                print("  ⏭️  Verificação já realizada - pulando...")
-            else:
-                check_result = pipeline.check(sample_size=args.sample_size)
-                print("\n" + check_result.display())
-
-                if args.check_only:
-                    print("\n✅ Verificacao previa concluida (--check-only).")
-                    return
-
-                if check_result.synced:
-                    _log.info(
-                        "Verificacao indica que os nos estao sincronizados. "
-                        "Use --skip-check para forcar repopulacao."
-                    )
-                    print(
-                        "\nOs dados parecem estar sincronizados. "
-                        "Deseja executar a repopulacao mesmo assim? [s/N] "
-                    )
-                    try:
-                        resposta = input().strip().lower()
-                    except (EOFError, KeyboardInterrupt):
-                        resposta = "n"
-                    if resposta not in ("s", "sim", "y", "yes"):
-                        print("Repopulacao cancelada.")
-                        return
-                    _log.info("Forcando repopulacao apesar da verificacao...")
-                checkpoint.mark_step_done("verification_done")
+            if not _cmd_repopulate_verify(pipeline, checkpoint, args, _log):
+                return
         elif not checkpoint.is_step_done("verification_done"):
             checkpoint.mark_step_done("verification_done")
 
@@ -399,7 +398,6 @@ def cmd_repopulate(args):
             checkpoint=checkpoint,
         )
 
-        # Marcar etapas como concluídas
         checkpoint.mark_step_done("ementa_repopulated")
         checkpoint.mark_step_done("full_text_repopulated")
         if not args.no_embeddings:
@@ -461,6 +459,51 @@ def cmd_semantic(args):
 # =============================================================================
 
 
+def _run_ementa_embedding(checkpoint, args):
+    """Generate ementa embeddings if not already done."""
+    if checkpoint.is_step_done("ementa_embeddings_generated"):
+        print("  ⏭️  Embeddings de ementa já gerados - pulando...")
+        return
+    from scripts.generate_ementa_embeddings import generate_embeddings
+
+    generate_embeddings(batch_size=args.batch_size, limit=args.limit)
+    checkpoint.mark_step_done("ementa_embeddings_generated")
+
+
+def _run_chunk_embedding(checkpoint, driver):
+    """Generate chunk embeddings if not already done."""
+    if checkpoint.is_step_done("chunk_embeddings_generated"):
+        print("  ⏭️  Embeddings de chunks já gerados - pulando...")
+        return
+    from src.embedder import OllamaEmbedder
+    from src.enrich.embeddings import generate_chunk_embeddings
+
+    embedder_obj = OllamaEmbedder()
+    generate_chunk_embeddings(driver, embedder_obj)
+    checkpoint.mark_step_done("chunk_embeddings_generated")
+
+
+def _run_tema_embedding(checkpoint, driver):
+    """Generate tema embeddings if not already done."""
+    if checkpoint.is_step_done("tema_embeddings_generated"):
+        print("  ⏭️  Embeddings de temas já gerados - pulando...")
+        return
+    from src.embedder import OllamaEmbedder
+    from src.enrich.embeddings import generate_tema_embeddings
+
+    embedder_obj = OllamaEmbedder()
+    generate_tema_embeddings(driver, embedder_obj)
+    checkpoint.mark_step_done("tema_embeddings_generated")
+
+
+def _run_all_embeddings(checkpoint, args, driver):
+    """Run all three embedding types sequentially."""
+    _run_ementa_embedding(checkpoint, args)
+    _run_chunk_embedding(checkpoint, driver)
+    _run_tema_embedding(checkpoint, driver)
+    checkpoint.mark_completed()
+
+
 def cmd_embeddings(args):
     """
     Gera embeddings pendentes para Normas (ementa), Chunks ou Temas.
@@ -488,12 +531,10 @@ def cmd_embeddings(args):
         checkpoint = CheckpointManager(driver, "embeddings_v1", EMBEDDINGS_STEPS)
         checkpoint.init()
 
-        # Se --status, apenas mostra o status e sai
         if args.status:
             checkpoint.print_status("Embeddings")
             return
 
-        # Se --reset ou --force, limpa o checkpoint
         if args.reset:
             print("\n🔄 Resetando checkpoint...")
             checkpoint.reset()
@@ -504,7 +545,6 @@ def cmd_embeddings(args):
             )
             checkpoint.reset()
 
-        # Verifica se o pipeline já foi concluído (apenas para 'all')
         if (
             embed_type == "all"
             and checkpoint.is_pipeline_completed()
@@ -518,69 +558,13 @@ def cmd_embeddings(args):
             return
 
         if embed_type == "ementa":
-            if checkpoint.is_step_done("ementa_embeddings_generated"):
-                print("  ⏭️  Embeddings de ementa já gerados - pulando...")
-            else:
-                from scripts.generate_ementa_embeddings import generate_embeddings
-
-                generate_embeddings(
-                    batch_size=args.batch_size,
-                    limit=args.limit,
-                )
-                checkpoint.mark_step_done("ementa_embeddings_generated")
-        elif embed_type in ("chunks", "temas"):
-            from src.embedder import OllamaEmbedder
-            from src.enrich.embeddings import (
-                generate_chunk_embeddings,
-                generate_tema_embeddings,
-            )
-
-            embedder_obj = OllamaEmbedder()
-            if embed_type == "chunks":
-                if checkpoint.is_step_done("chunk_embeddings_generated"):
-                    print("  ⏭️  Embeddings de chunks já gerados - pulando...")
-                else:
-                    generate_chunk_embeddings(driver, embedder_obj)
-                    checkpoint.mark_step_done("chunk_embeddings_generated")
-            else:
-                if checkpoint.is_step_done("tema_embeddings_generated"):
-                    print("  ⏭️  Embeddings de temas já gerados - pulando...")
-                else:
-                    generate_tema_embeddings(driver, embedder_obj)
-                    checkpoint.mark_step_done("tema_embeddings_generated")
+            _run_ementa_embedding(checkpoint, args)
+        elif embed_type == "chunks":
+            _run_chunk_embedding(checkpoint, driver)
+        elif embed_type == "temas":
+            _run_tema_embedding(checkpoint, driver)
         elif embed_type == "all":
-            # Ementa embeddings
-            if checkpoint.is_step_done("ementa_embeddings_generated"):
-                print("  ⏭️  Embeddings de ementa já gerados - pulando...")
-            else:
-                from scripts.generate_ementa_embeddings import generate_embeddings
-
-                generate_embeddings(batch_size=args.batch_size, limit=args.limit)
-                checkpoint.mark_step_done("ementa_embeddings_generated")
-
-            # Chunk embeddings
-            if checkpoint.is_step_done("chunk_embeddings_generated"):
-                print("  ⏭️  Embeddings de chunks já gerados - pulando...")
-            else:
-                from src.embedder import OllamaEmbedder
-                from src.enrich.embeddings import generate_chunk_embeddings
-
-                embedder_obj = OllamaEmbedder()
-                generate_chunk_embeddings(driver, embedder_obj)
-                checkpoint.mark_step_done("chunk_embeddings_generated")
-
-            # Tema embeddings
-            if checkpoint.is_step_done("tema_embeddings_generated"):
-                print("  ⏭️  Embeddings de temas já gerados - pulando...")
-            else:
-                from src.embedder import OllamaEmbedder
-                from src.enrich.embeddings import generate_tema_embeddings
-
-                embedder_obj = OllamaEmbedder()
-                generate_tema_embeddings(driver, embedder_obj)
-                checkpoint.mark_step_done("tema_embeddings_generated")
-
-            checkpoint.mark_completed()
+            _run_all_embeddings(checkpoint, args, driver)
 
         print(f"\n✅ Geração de embeddings ({embed_type}) concluída.")
         checkpoint.print_status("Embeddings")

@@ -29,6 +29,48 @@ NEO4J_USER = os.getenv("NEO4J_USER", "neo4j")
 NEO4J_PASSWORD = require_env("NEO4J_PASSWORD")
 
 
+def _get_norma_chunks_text(session, norma_id: str) -> str:
+    """Busca e concatena os textos de todos os chunks de uma norma."""
+    chunks_query = """
+    MATCH (c:Chunk)-[:BELONGS_TO]-(n:Norma)
+    WHERE n.id_norma = $norma_id
+    RETURN collect(c.text) AS texts
+    """
+    chunks_result = session.run(chunks_query, norma_id=norma_id)
+    chunks_texts: list[str] = []
+    for r in chunks_result:
+        texts = r["texts"]
+        if texts:
+            chunks_texts.extend([t for t in texts if t])
+    return " ".join(t for t in chunks_texts if t)
+
+
+def _find_matching_temas(session, combined_text_lower: str) -> set[str]:
+    """Busca todos os temas e retorna aqueles cujo nome aparece no texto."""
+    temas_result = session.run("MATCH (t:Tema) RETURN t.nome AS nome")
+    temas = [r["nome"] for r in temas_result]
+    return {tema for tema in temas if tema.lower() in combined_text_lower}
+
+
+def _create_regulamenta_for_tema(
+    session, norma_id: str, tema: str, total_created: int
+) -> int:
+    """Cria um relacionamento REGULAMENTA entre uma Norma e um Tema."""
+    try:
+        rel_query = """
+        MATCH (n:Norma {id_norma: $norma_id})
+        MERGE (t:Tema {nome: $tema})
+        MERGE (n)-[:REGULAMENTA]->(t)
+        """
+        session.run(rel_query, norma_id=norma_id, tema=tema)
+        return total_created + 1
+    except Exception as e:
+        logger.debug(
+            f"Erro ao criar REGULAMENTA para norma {norma_id}, tema {tema}: {e}"
+        )
+        return total_created
+
+
 def create_regulamenta_relationships(driver):
     """
     Cria relacionamentos REGULAMENTA entre Norma e Tema.
@@ -41,67 +83,30 @@ def create_regulamenta_relationships(driver):
     total_created = 0
 
     with driver.session() as session:
-        # Primeiro, verifica se existe algum relacionamento existente
+        # Verifica relacionamentos existentes
         result = session.run("MATCH ()-[r:REGULAMENTA]->() RETURN count(r) AS count")
         existing = list(result)
         existing_count = existing[0]["count"] if existing else 0
         print(f"  [INFO]  Relacionamentos REGULAMENTA existentes: {existing_count}")
 
         # Busca todas as normas
-        query = "MATCH (n:Norma) RETURN n.id_norma AS norma_id, n LIMIT 100"
-
-        result = session.run(query)
+        result = session.run(
+            "MATCH (n:Norma) RETURN n.id_norma AS norma_id, n LIMIT 100"
+        )
         normas = list(result)
-
         print(f"  🔍 Processando {len(normas)} normas...")
 
         for i, norma_record in enumerate(normas):
             norma_id = norma_record["norma_id"]
 
-            # Busca os chunks relacionados a esta norma
-            chunks_query = """
-            MATCH (c:Chunk)-[:BELONGS_TO]-(n:Norma)
-            WHERE n.id_norma = $norma_id
-            RETURN collect(c.text) AS texts
-            """
-
             try:
-                chunks_result = session.run(chunks_query, norma_id=norma_id)
-                chunks_texts = []
-                for r in chunks_result:
-                    texts = r["texts"]
-                    if texts:
-                        chunks_texts.extend([t for t in texts if t])
+                combined_text = _get_norma_chunks_text(session, norma_id)
+                temas_encontrados = _find_matching_temas(session, combined_text.lower())
 
-                # Combina todos os textos
-                combined_text = " ".join([t for t in chunks_texts if t])
-                combined_text_lower = combined_text.lower()
-
-                # Busca todos os temas existentes
-                temas_result = session.run("MATCH (t:Tema) RETURN t.nome AS nome")
-                temas = [r["nome"] for r in temas_result]
-
-                # Verifica quais temas aparecem no texto
-                temas_encontrados = set()
-                for tema in temas:
-                    if tema.lower() in combined_text_lower:
-                        temas_encontrados.add(tema)
-
-                # Cria os relacionamentos
                 for tema in temas_encontrados:
-                    try:
-                        rel_query = """
-                        MATCH (n:Norma {id_norma: $norma_id})
-                        MERGE (t:Tema {nome: $tema})
-                        MERGE (n)-[:REGULAMENTA]->(t)
-                        """
-                        session.run(rel_query, norma_id=norma_id, tema=tema)
-                        total_created += 1
-                    except Exception as e:
-                        logger.debug(
-                            f"Erro ao criar REGULAMENTA para norma "
-                            f"{norma_id}, tema {tema}: {e}"
-                        )
+                    total_created = _create_regulamenta_for_tema(
+                        session, norma_id, tema, total_created
+                    )
 
                 if (i + 1) % 10 == 0:
                     print(
@@ -153,7 +158,7 @@ def create_aplica_a_relationships(driver):
             result = session.run(query)
             total_created = result._summary.counters.get("relationships_created", 0)
             print(f"  ✅ {total_created} relacionamentos APLICA_A criados")
-        except Exception as e:
+        except Exception:
             logger.exception("Erro ao criar relacionamentos APLICA_A")
 
     return total_created
@@ -215,7 +220,7 @@ def main():
 
         print("\n✅ Relacionamentos semânticos concluídos!")
 
-    except Exception as e:
+    except Exception:
         logger.exception("Erro durante a criação de relacionamentos")
     finally:
         if driver is not None:

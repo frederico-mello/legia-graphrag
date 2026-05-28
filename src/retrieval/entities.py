@@ -255,6 +255,134 @@ def extract_semantic_terms(query: str) -> List[str]:
     return all_terms
 
 
+# Temas comuns do dominio legislativo (ATENCAO: so adicione temas
+# que existam como nos Tema no Neo4j. Temas sem dados correspondentes
+# causam queries Cypher vazias e fallback para vector search com
+# resultados irrelevantes.)
+_COMMON_THEMES = [
+    "pos-graduacao",
+    "graducao",
+    "posgraduacao",
+    "extensao",
+    "extensão",
+    "estagi",
+    "estagio",
+    "estágio",
+    "pesquisa",
+    "iniciativa",
+    "ensino",
+    "docencia",
+    "docência",
+    "diretoria",
+    "centro",
+    "licenciamento",
+    "credenciamento",
+    "funcionamento",
+    "biblioteca",
+    "acesso",
+    "informacao",
+    "transparencia",
+    "transparência",
+    "acessibilidade",
+    "inclusao",
+    "sustentabilidade",
+    "meio ambiente",
+    "ambiental",
+    "saude",
+    "saúde",
+    "educacao",
+    "tecnologia",
+    "inovacao",
+    "inovação",
+    "matricula",
+    "matrícula",
+    "transferencia",
+    "transferência",
+    "concurso",
+    "orçamento",
+    "colação",
+    "colacao",
+    "trancamento",
+    "administração",
+    "administracao",
+    "graduação",
+    "graduacao",
+    "bolsa",
+    "avaliação",
+    "avaliacao",
+    "licenciatura",
+    "atestado",
+    "reconhecimento",
+    "renovacao",
+    "renovação",
+    "migracao",
+    "adesao",
+    "diretrizes",
+    "normas",
+    "capacicao",
+    "documentos",
+    "regimento",
+    "regulamento",
+]
+
+
+def _normalize_query_for_themes(query_lower: str) -> str:
+    """Normaliza query removendo acentos para matching de temas."""
+    return (
+        unicodedata.normalize("NFKD", query_lower)
+        .encode("ASCII", "ignore")
+        .decode("utf-8")
+    )
+
+
+def _extract_article_entities(query_lower: str) -> List[str]:
+    """Extrai entidades de artigos (artigo X, art. X, paragrafo X, etc.)."""
+    entities = []
+    for match in _ARTICLE_RE.finditer(query_lower):
+        if match.group(1):
+            entities.append(f"artigo:{match.group(1)}")
+    return entities
+
+
+def _extract_norm_entities(query_lower: str) -> List[str]:
+    """Extrai entidades de normas (Lei X.Y/Z, Decreto n. X.Y/Z, etc.)."""
+    entities = []
+    for match in _NORM_RE.finditer(query_lower):
+        if match.group(1):
+            parts = match.group(1).split("/")
+            if len(parts) == 2:
+                entities.append(f"norma:{parts[0]}/{parts[1]}")
+            else:
+                entities.append(f"norma:{parts[0]}")
+    for match in _ALT_NORM_RE.finditer(query_lower):
+        if match.group(1):
+            entities.append(f"norma:{match.group(1)}")
+    for match in _RESOLVI_RE.finditer(query_lower):
+        if match.group(1):
+            entities.append(f"norma:{match.group(1)}")
+    return entities
+
+
+def _extract_theme_entities(query_normalized: str) -> List[str]:
+    """Extrai entidades de temas comuns do dominio legislativo."""
+    entities = []
+    for theme in _COMMON_THEMES:
+        if theme in query_normalized:
+            entities.append(f"tema:{theme}")
+    return entities
+
+
+def _deduplicate_entities(entities: List[str]) -> List[str]:
+    """Remove duplicatas mantendo a ordem de insercao."""
+    seen = set()
+    unique = []
+    for e in entities:
+        if e not in seen:
+            seen.add(e)
+            unique.append(e)
+    return unique
+
+
 def extract_entities(query: str) -> List[str]:
     """
     Extrai entidades potenciais da consulta do usuario.
@@ -267,124 +395,66 @@ def extract_entities(query: str) -> List[str]:
     Returns:
         Lista de entidades extraidas
     """
-    entities = []
     query_lower = query.lower()
-    # Normaliza removendo acentos para matching de temas
-    query_normalized = (
-        unicodedata.normalize("NFKD", query_lower)
-        .encode("ASCII", "ignore")
-        .decode("utf-8")
-    )
+    query_normalized = _normalize_query_for_themes(query_lower)
 
-    # Padrao para artigos: artigo X, art. X, paragrafo X, par. X, alinea a, inciso I, § X
-    for match in _ARTICLE_RE.finditer(query_lower):
-        if match.group(1):
-            entities.append(f"artigo:{match.group(1)}")
+    entities = []
+    entities.extend(_extract_article_entities(query_lower))
+    entities.extend(_extract_norm_entities(query_lower))
+    entities.extend(_extract_theme_entities(query_normalized))
 
-    # Padrao para numeros de normas: Lei X.Y/Z, Lei nº X.Y/Z, Decreto n. X.Y/Z
-    for match in _NORM_RE.finditer(query_lower):
-        if match.group(1):
-            # Parse 10.261/1968 or 10.261
-            parts = match.group(1).split("/")
-            if len(parts) == 2:
-                entities.append(f"norma:{parts[0]}/{parts[1]}")
-            else:
-                entities.append(f"norma:{parts[0]}")
-
-    # Pattern alternativo para Portaria XYZ/2024
-    for match in _ALT_NORM_RE.finditer(query_lower):
-        if match.group(1):
-            entities.append(f"norma:{match.group(1)}")
-
-    # Pattern para Resolucao X (numero simples) ou Resolucao nº X
-    for match in _RESOLVI_RE.finditer(query_lower):
-        if match.group(1):
-            entities.append(f"norma:{match.group(1)}")
-
-    # Padrao para temas comuns
-    # ATENCAO: So adicione temas que existam como nos Tema no Neo4j.
-    # Temas sem dados correspondentes causam queries Cypher vazias e
-    # fallback para vector search com resultados irrelevantes.
-    common_themes = [
-        "pos-graduacao",
-        "graducao",
-        "posgraduacao",
-        "extensao",
-        "extensão",
-        "estagi",
-        "estagio",
-        "estágio",
-        "pesquisa",
-        "iniciativa",
-        "ensino",
-        "docencia",
-        "docência",
-        "diretoria",
-        "centro",
-        "licenciamento",
-        "credenciamento",
-        "funcionamento",
-        "biblioteca",
-        "acesso",
-        "informacao",
-        "transparencia",
-        "transparência",
-        "acessibilidade",
-        "inclusao",
-        "sustentabilidade",
-        "meio ambiente",
-        "ambiental",
-        "saude",
-        "saúde",
-        "educacao",
-        "tecnologia",
-        "inovacao",
-        "inovação",
-        "matricula",
-        "matrícula",
-        "transferencia",
-        "transferência",
-        "concurso",
-        "orçamento",
-        "colação",
-        "colacao",
-        "trancamento",
-        "administração",
-        "administracao",
-        "graduação",
-        "graduacao",
-        "bolsa",
-        "avaliação",
-        "avaliacao",
-        "licenciatura",
-        "atestado",
-        "reconhecimento",
-        "renovacao",
-        "renovação",
-        "migracao",
-        "adesao",
-        "diretrizes",
-        "normas",
-        "capacicao",
-        "documentos",
-        "regimento",
-        "regulamento",
-    ]
-
-    for theme in common_themes:
-        if theme in query_normalized:
-            entities.append(f"tema:{theme}")
-
-    # Remove duplicatas mantendo ordem
-    seen = set()
-    unique_entities = []
-    for e in entities:
-        if e not in seen:
-            seen.add(e)
-            unique_entities.append(e)
-
+    unique_entities = _deduplicate_entities(entities)
     logger.debug(f"Entidades extraidas: {unique_entities}")
     return unique_entities
+
+
+# Mapeamento de prefixos de entidade para tipos Neo4j
+_ENTITY_TYPE_MAPPING = {
+    "artigo": "Artigo",
+    "norma": "Norma",
+    "tema": "Tema",
+    "orgao": "Orgao",
+}
+
+# Propriedade usada para verificacao de cada tipo de entidade no Neo4j
+_ENTITY_TYPE_PROPERTIES = {
+    "Artigo": "numero",
+    "Norma": "id_norma",
+    "Tema": "nome",
+    "Orgao": "nome",
+}
+
+# Lista de tipos para verificacao por forca bruta (ordem de tentativa)
+_ENTITY_BRUTE_FORCE_TYPES = list(_ENTITY_TYPE_PROPERTIES.items())
+
+
+def _parse_entity_parts(entity: str) -> Tuple[Optional[str], str]:
+    """Parse do formato 'tipo:valor' de uma entidade.
+
+    Returns:
+        Tupla (suggested_type, value). suggested_type pode ser None.
+    """
+    parts = entity.split(":", 1)
+    if len(parts) == 2:
+        return parts[0], parts[1].strip()
+    return None, parts[0].strip()
+
+
+def _try_verify_by_type(driver, neo4j_type: str, value: str) -> Optional[str]:
+    """Tenta verificar entidade pelo tipo Neo4j especifico."""
+    prop_name = _ENTITY_TYPE_PROPERTIES.get(neo4j_type)
+    if prop_name:
+        return verify_entity_type(driver, neo4j_type, prop_name, value)
+    return None
+
+
+def _try_verify_all_types(driver, value: str) -> Optional[str]:
+    """Tenta verificar entidade contra todos os tipos (forca bruta)."""
+    for node_type, prop_name in _ENTITY_BRUTE_FORCE_TYPES:
+        result = verify_entity_type(driver, node_type, prop_name, value)
+        if result:
+            return result
+    return None
 
 
 def identify_entity_type(driver, entity: str) -> Optional[str]:
@@ -399,60 +469,27 @@ def identify_entity_type(driver, entity: str) -> Optional[str]:
     Returns:
         Tipo da entidade ou None se nao encontrada
     """
-    # Parse do formato "tipo:valor"
-    parts = entity.split(":", 1)
-    if len(parts) == 2:
-        suggested_type, value = parts
-        value = value.strip()
-    else:
-        value = parts[0].strip()
-        suggested_type = None
+    suggested_type, value = _parse_entity_parts(entity)
 
     if not value:
         return None
 
-    # Mapeamento de prefixos para tipos Neo4j
-    type_mapping = {
-        "artigo": "Artigo",
-        "norma": "Norma",
-        "tema": "Tema",
-        "orgao": "Orgao",
-    }
-
     # Fallback heurístico: se driver é None, confia apenas no prefixo
     if driver is None:
         if suggested_type:
-            return type_mapping.get(suggested_type.lower())
+            return _ENTITY_TYPE_MAPPING.get(suggested_type.lower())
         return None
 
-    # Tenta identificar pelo tipo sugerido primeiro (com verificação no Neo4j)
+    # Tenta identificar pelo tipo sugerido primeiro (com verificacao no Neo4j)
     if suggested_type:
-        neo4j_type = type_mapping.get(suggested_type.lower())
-
+        neo4j_type = _ENTITY_TYPE_MAPPING.get(suggested_type.lower())
         if neo4j_type:
-            if neo4j_type == "Artigo":
-                return verify_entity_type(driver, "Artigo", "numero", value)
-            elif neo4j_type == "Norma":
-                return verify_entity_type(driver, "Norma", "id_norma", value)
-            elif neo4j_type == "Tema":
-                return verify_entity_type(driver, "Tema", "nome", value)
-            elif neo4j_type == "Orgao":
-                return verify_entity_type(driver, "Orgao", "nome", value)
+            result = _try_verify_by_type(driver, neo4j_type, value)
+            if result:
+                return result
 
-    # Tenta todos os tipos (força bruta contra Neo4j)
-    types_to_try = [
-        ("Artigo", "numero"),
-        ("Norma", "id_norma"),
-        ("Tema", "nome"),
-        ("Orgao", "nome"),
-    ]
-
-    for node_type, prop_name in types_to_try:
-        result = verify_entity_type(driver, node_type, prop_name, value)
-        if result:
-            return result
-
-    return None
+    # Tenta todos os tipos (forca bruta contra Neo4j)
+    return _try_verify_all_types(driver, value)
 
 
 def verify_entity_type(

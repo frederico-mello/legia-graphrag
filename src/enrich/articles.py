@@ -11,6 +11,115 @@ from .progress import ProgressBar
 logger = logging.getLogger(__name__)
 
 
+def _check_and_count_chunks(driver):
+    """Verifica se ha chunks e retorna a contagem.
+
+    Retorna 0 e mostra mensagem se nao houver chunks.
+    """
+    with driver.session() as session:
+        result = session.run(
+            """
+            MATCH (c:Chunk)
+            WHERE c.content IS NOT NULL AND c.content <> ''
+            RETURN count(c) AS count
+            """
+        )
+        record = list(result)
+        chunk_count = record[0]["count"] if record else 0
+
+        if chunk_count == 0:
+            print("  ⚠️  Nenhum chunk encontrado no banco. Pulando extracao de artigos.")
+            print(
+                "  💡 Execute migrate_opensearch_to_neo4j.py primeiro "
+                "para criar os chunks."
+            )
+            return 0
+
+        print(f"  📊 Encontrados {chunk_count} chunks com conteudo.")
+        return chunk_count
+
+
+def _fetch_chunk_batch(session, offset, batch_size):
+    """Busca um batch de chunks com SKIP/LIMIT.
+
+    Retorna lista de registros (cada um com chunk_id e content).
+    """
+    result = session.run(
+        """
+        MATCH (c:Chunk)
+        WHERE c.content IS NOT NULL AND c.content <> ''
+        RETURN c.id AS chunk_id, c.content AS content
+        SKIP $offset
+        LIMIT $batch_size
+        """,
+        offset=offset,
+        batch_size=batch_size,
+    )
+    return [record for record in result]
+
+
+def _extract_articles_from_batch(records, created_articles):
+    """Extrai artigos de um batch de chunks.
+
+    Args:
+        records: Lista de registros com chunk_id e content.
+        created_articles: Set acumulador de artigos unicos.
+
+    Returns:
+        Lista de tuplas (chunk_id, art_num) para criacao em batch.
+    """
+    chunk_ids = [r["chunk_id"] for r in records]
+    contents_map = {r["chunk_id"]: r["content"] for r in records}
+
+    batch_articles = []
+    for chunk_id in chunk_ids:
+        content = contents_map.get(chunk_id)
+        if not content:
+            continue
+        artigos = extract_artigos_from_text(content)
+        if not artigos:
+            continue
+        for art_num in artigos:
+            created_articles.add(art_num)
+            batch_articles.append((chunk_id, art_num))
+
+    return batch_articles
+
+
+def _create_articles_and_relationships(session, batch_articles):
+    """Cria nos Artigo e relacionamentos HAS_ARTIGO via UNWIND.
+
+    Args:
+        session: Sessao Neo4j ativa.
+        batch_articles: Lista de tuplas (chunk_id, art_num).
+
+    Returns:
+        Numero de relacionamentos criados (0 em caso de erro).
+    """
+    if not batch_articles:
+        return 0
+
+    try:
+        pairs = [
+            {"chunk_id": chunk_id, "art_num": art_num}
+            for chunk_id, art_num in batch_articles
+        ]
+        session.run(
+            """
+            UNWIND $pairs AS pair
+            MERGE (a:Artigo {numero: pair.art_num})
+            WITH a, pair
+            MATCH (c:Chunk {id: pair.chunk_id})
+            MERGE (c)-[:HAS_ARTIGO]->(a)
+            """,
+            pairs=pairs,
+        )
+        return len(batch_articles)
+    except Exception as e:
+        logger.debug("Erro no batch UNWIND de artigos: %s", e)
+        return 0
+
+
 def extract_articles_batch(driver):
     """
     Extrai artigos de todos os chunks em batch (versao otimizada com UNWIND).
@@ -21,28 +130,11 @@ def extract_articles_batch(driver):
     """
     print("\n📝 Extraindo artigos dos chunks (versao otimizada, batch_size=5000)...")
 
-    # Verifica se ha chunks primeiro
-    with driver.session() as session:
-        check_query = """
-        MATCH (c:Chunk)
-        WHERE c.content IS NOT NULL AND c.content <> ''
-        RETURN count(c) AS count
-        """
-        result = session.run(check_query)
-        record = list(result)
-        chunk_count = record[0]["count"] if record else 0
+    chunk_count = _check_and_count_chunks(driver)
+    if chunk_count == 0:
+        return 0
 
-        if chunk_count == 0:
-            print("  ⚠️  Nenhum chunk encontrado no banco. Pulando extracao de artigos.")
-            print(
-                "  💡 Execute migrate_opensearch_to_neo4j.py primeiro para criar "
-                "os chunks."
-            )
-            return 0
-
-        print(f"  📊 Encontrados {chunk_count} chunks com conteudo.")
-
-    batch_size = 5000  # Aumentado para reduzir overhead de comunicação com Neo4j
+    batch_size = 5000
     offset = 0
     created_articles: set = set()
     created_rels = 0
@@ -55,67 +147,18 @@ def extract_articles_batch(driver):
 
     with driver.session() as session:
         while True:
-            # 1. Buscar batch de chunks (sem ORDER BY - sem indice)
-            query = """
-            MATCH (c:Chunk)
-            WHERE c.content IS NOT NULL AND c.content <> ''
-            RETURN c.id AS chunk_id, c.content AS content
-            SKIP $offset
-            LIMIT $batch_size
-            """
-
-            result = session.run(query, offset=offset, batch_size=batch_size)
-            records = []
-            for record in result:
-                records.append(record)
-
+            records = _fetch_chunk_batch(session, offset, batch_size)
             if not records:
                 break
 
-            # 2. Coletar TODOS os artigos do batch (em memoria)
-            #    Lista de tuplas: (chunk_id, art_num)
-            chunk_ids = [r["chunk_id"] for r in records]
-            contents = {r["chunk_id"]: r["content"] for r in records}
-
-            batch_articles: list = []
-            for chunk_id in chunk_ids:
-                content = contents.get(chunk_id)
-                if content:
-                    artigos = extract_artigos_from_text(content)
-                    if artigos:
-                        for art_num in artigos:
-                            created_articles.add(art_num)
-                            batch_articles.append((chunk_id, art_num))
-
-            # 3. Executar UMA unica query por batch com UNWIND
-            #    MERGE de Artigos + MATCH indexado no Chunk + MERGE HAS_ARTIGO
-            if batch_articles:
-                try:
-                    session.run(
-                        """
-                        UNWIND $pairs AS pair
-                        MERGE (a:Artigo {numero: pair.art_num})
-                        WITH a, pair
-                        MATCH (c:Chunk {id: pair.chunk_id})
-                        MERGE (c)-[:HAS_ARTIGO]->(a)
-                    """,
-                        pairs=[
-                            {"chunk_id": chunk_id, "art_num": art_num}
-                            for chunk_id, art_num in batch_articles
-                        ],
-                    )
-                    created_rels += len(batch_articles)
-                except Exception as e:
-                    logger.debug("Erro no batch UNWIND de artigos: %s", e)
+            batch_articles = _extract_articles_from_batch(records, created_articles)
+            created_rels += _create_articles_and_relationships(session, batch_articles)
 
             offset += batch_size
-
-            # Atualiza barra de progresso
             pbar.update(
                 len(records),
                 status=f"Artigos: {len(created_articles)} | Rels: {created_rels}",
             )
-
             gc.collect()
 
     pbar.close()

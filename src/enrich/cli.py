@@ -236,6 +236,116 @@ def _run_step(driver, step_name, step_func, *args, **kwargs):
     return True
 
 
+def _execute_step(driver, step_name, step_func, skip_flag, skip_reason, *args):
+    """Executa uma etapa ou pula com base no flag de skip.
+
+    Se skip_flag for True e a etapa ainda nao foi concluida,
+    marca-a como concluida no checkpoint.
+
+    Args:
+        driver: Conexao Neo4j.
+        step_name: Nome da etapa (para checkpoint).
+        step_func: Funcao a executar.
+        skip_flag: Se True, pula a execucao.
+        skip_reason: Mensagem para o log de skip (ex: "--skip-articles").
+        *args: Argumentos posicionais extras para step_func.
+
+    Returns:
+        True se executou, False se pulou.
+    """
+    if skip_flag:
+        if not is_step_done(driver, step_name):
+            print(f"\n  ⏭️  Etapa '{step_name}' pulada ({skip_reason})")
+            mark_step_done(driver, step_name)
+        return False
+    return _run_step(driver, step_name, step_func, *args)
+
+
+def _execute_pipeline_steps(args, driver, embedder):
+    """Executa todas as etapas do pipeline de enriquecimento."""
+    # Passos 1-4: etapas obrigatorias (sem skip)
+    _execute_step(driver, "constraints_created", create_constraints, False, "", driver)
+    _execute_step(
+        driver, "keyword_indexes_created", create_keyword_indexes, False, "", driver
+    )
+    _execute_step(
+        driver, "vector_indexes_created", create_vector_indexes, False, "", driver
+    )
+    _execute_step(driver, "normas_enriched", enrich_normas, False, "", driver)
+
+    # Passo 5: Extrair artigos
+    _execute_step(
+        driver,
+        "articles_extracted",
+        extract_articles_batch,
+        args.skip_articles,
+        "--skip-articles",
+        driver,
+    )
+
+    # Passo 6: Criar temas
+    _execute_step(
+        driver,
+        "themes_enriched",
+        enrich_themes,
+        args.skip_themes,
+        "--skip-themes",
+        driver,
+    )
+
+    # Passo 7: Criar orgaos
+    _execute_step(
+        driver,
+        "orgaos_enriched",
+        enrich_orgaos,
+        args.skip_orgaos,
+        "--skip-orgaos",
+        driver,
+    )
+
+    # Passo 8: Extrair keywords
+    _execute_step(
+        driver,
+        "keywords_enriched",
+        enrich_keywords,
+        args.skip_keywords,
+        "--skip-keywords",
+        driver,
+    )
+
+    # Passo 9: Relacionamentos Norma-Norma
+    _execute_step(
+        driver,
+        "norma_relationships_created",
+        create_norma_norma_relationships,
+        args.skip_norma_relationships,
+        "--skip-norma-relationships",
+        driver,
+    )
+
+    # Passo 10: Embeddings de Chunks
+    _execute_step(
+        driver,
+        "chunk_embeddings_generated",
+        generate_chunk_embeddings,
+        args.skip_embeddings,
+        "--skip-embeddings",
+        driver,
+        embedder,
+    )
+
+    # Passo 11: Embeddings de Temas
+    _execute_step(
+        driver,
+        "tema_embeddings_generated",
+        generate_tema_embeddings,
+        args.skip_embeddings,
+        "--skip-embeddings",
+        driver,
+        embedder,
+    )
+
+
 def main(_args: argparse.Namespace | None = None):
     """Funcao principal - orquestra todo o processo de enriquecimento.
 
@@ -338,88 +448,7 @@ def main(_args: argparse.Namespace | None = None):
             print_checkpoint_status(driver)
             return
 
-        # Passo 1: Criar constraints
-        _run_step(driver, "constraints_created", create_constraints, driver)
-
-        # Passo 2: Criar indices para Keyword
-        _run_step(driver, "keyword_indexes_created", create_keyword_indexes, driver)
-
-        # Passo 3: Criar indices vetoriais
-        _run_step(driver, "vector_indexes_created", create_vector_indexes, driver)
-
-        # Passo 4: Verificar normas existentes
-        _run_step(driver, "normas_enriched", enrich_normas, driver)
-
-        # Passo 5: Extrair artigos dos chunks (versao otimizada)
-        if not args.skip_articles:
-            _run_step(driver, "articles_extracted", extract_articles_batch, driver)
-        elif not is_step_done(driver, "articles_extracted"):
-            print("\n  ⏭️  Etapa 'articles_extracted' pulada (--skip-articles)")
-            mark_step_done(driver, "articles_extracted")
-
-        # Passo 6: Criar temas
-        if not args.skip_themes:
-            _run_step(driver, "themes_enriched", enrich_themes, driver)
-        elif not is_step_done(driver, "themes_enriched"):
-            print("\n  ⏭️  Etapa 'themes_enriched' pulada (--skip-themes)")
-            mark_step_done(driver, "themes_enriched")
-
-        # Passo 7: Criar orgaos
-        if not args.skip_orgaos:
-            _run_step(driver, "orgaos_enriched", enrich_orgaos, driver)
-        elif not is_step_done(driver, "orgaos_enriched"):
-            print("\n  ⏭️  Etapa 'orgaos_enriched' pulada (--skip-orgaos)")
-            mark_step_done(driver, "orgaos_enriched")
-
-        # Passo 8: Extrair keywords via TF-IDF
-        if not args.skip_keywords:
-            _run_step(driver, "keywords_enriched", enrich_keywords, driver)
-        elif not is_step_done(driver, "keywords_enriched"):
-            print("\n  ⏭️  Etapa 'keywords_enriched' pulada (--skip-keywords)")
-            mark_step_done(driver, "keywords_enriched")
-
-        # Passo 9: Criar relacionamentos Norma-Norma
-        if not args.skip_norma_relationships:
-            _run_step(
-                driver,
-                "norma_relationships_created",
-                create_norma_norma_relationships,
-                driver,
-            )
-        elif not is_step_done(driver, "norma_relationships_created"):
-            print(
-                "\n  ⏭️  Etapa 'norma_relationships_created' "
-                "pulada (--skip-norma-relationships)"
-            )
-            mark_step_done(driver, "norma_relationships_created")
-
-        # Passo 10: Gerar embeddings para Chunks
-        if not args.skip_embeddings:
-            _run_step(
-                driver,
-                "chunk_embeddings_generated",
-                generate_chunk_embeddings,
-                driver,
-                embedder,
-            )
-        elif not is_step_done(driver, "chunk_embeddings_generated"):
-            print(
-                "\n  ⏭️  Etapa 'chunk_embeddings_generated' pulada (--skip-embeddings)"
-            )
-            mark_step_done(driver, "chunk_embeddings_generated")
-
-        # Passo 11: Gerar embeddings para Temas
-        if not args.skip_embeddings:
-            _run_step(
-                driver,
-                "tema_embeddings_generated",
-                generate_tema_embeddings,
-                driver,
-                embedder,
-            )
-        elif not is_step_done(driver, "tema_embeddings_generated"):
-            print("\n  ⏭️  Etapa 'tema_embeddings_generated' pulada (--skip-embeddings)")
-            mark_step_done(driver, "tema_embeddings_generated")
+        _execute_pipeline_steps(args, driver, embedder)
 
         # Marca pipeline como concluído
         mark_pipeline_completed(driver)
@@ -430,7 +459,7 @@ def main(_args: argparse.Namespace | None = None):
         print_checkpoint_status(driver)
         print("\n✅ Enriquecimento concluido com sucesso!")
 
-    except Exception as e:
+    except Exception:
         logger.exception("Erro durante o enriquecimento")
         raise
     finally:

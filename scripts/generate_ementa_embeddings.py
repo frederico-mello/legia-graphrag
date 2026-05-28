@@ -84,7 +84,7 @@ class OllamaEmbedderWrapper:
 
         try:
             embeddings = self.embedder.embed_batch(valid_texts)
-        except Exception as e:
+        except Exception:
             logger.exception("Erro ao gerar embeddings")
             raise
 
@@ -150,6 +150,68 @@ class ThroughputTracker:
 # ============================================================================
 
 
+def _fetch_pending_batch(session, offset: int, limit: int):
+    """Busca um lote de normas pendentes de embedding."""
+    result = session.run(
+        """
+        MATCH (n:Norma)
+        WHERE n.ementa IS NOT NULL AND n.ementa <> ""
+          AND n.ementa_embedding IS NULL
+        RETURN n.id_documento AS id_documento, n.ementa AS ementa
+        ORDER BY n.id_documento
+        SKIP $offset LIMIT $limit
+    """,
+        offset=offset,
+        limit=limit,
+    )
+    records = list(result)
+    if not records:
+        return [], []
+    doc_ids = [r["id_documento"] for r in records]
+    ementas = [r["ementa"] for r in records]
+    return doc_ids, ementas
+
+
+def _build_update_rows(
+    doc_ids: list, embeddings: list, stats: dict
+) -> tuple[list[dict], int]:
+    """Constrói lista de rows para UNWIND e conta atualizações."""
+    rows = []
+    updated_count = 0
+    for doc_id, embedding in zip(doc_ids, embeddings, strict=True):
+        if embedding is None:
+            stats["skipped"] += 1
+            continue
+        rows.append({"id_documento": doc_id, "embedding": embedding})
+        updated_count += 1
+    return rows, updated_count
+
+
+def _update_neo4j_batch(driver, rows: list[dict], expected: int, stats: dict) -> int:
+    """Atualiza Neo4j via UNWIND e retorna número de registros atualizados."""
+    update_query = """
+        UNWIND $rows AS row
+        MATCH (n:Norma {id_documento: row.id_documento})
+        SET n.ementa_embedding = row.embedding
+        RETURN count(n) AS updated
+    """
+    try:
+        with driver.session() as write_session:
+            result = write_session.run(update_query, {"rows": rows})
+            record = result.single()
+            actually_updated = record["updated"] if record else 0
+            if actually_updated != expected:
+                logger.warning(
+                    f"  ⚠️  UNWIND: esperado {expected} updates, "
+                    f"realizado {actually_updated}"
+                )
+            return actually_updated
+    except Exception:
+        logger.exception("Erro no UNWIND batch update")
+        stats["errors"] += expected
+        return 0
+
+
 def generate_embeddings(batch_size: int = 500, limit: int | None = None):
     """
     Gera embeddings de ementa para todas as Normas que ainda não têm.
@@ -185,98 +247,50 @@ def generate_embeddings(batch_size: int = 500, limit: int | None = None):
     fetch_size = batch_size
     throughput = ThroughputTracker()
 
-    # Query de update com UNWIND para batch insert no Neo4j
-    UPDATE_QUERY = """
-        UNWIND $rows AS row
-        MATCH (n:Norma {id_documento: row.id_documento})
-        SET n.ementa_embedding = row.embedding
-        RETURN count(n) AS updated
-    """
-
     while True:
         with driver.session() as session:
-            result = session.run(
-                """
-                MATCH (n:Norma)
-                WHERE n.ementa IS NOT NULL AND n.ementa <> ""
-                  AND n.ementa_embedding IS NULL
-                RETURN n.id_documento AS id_documento, n.ementa AS ementa
-                ORDER BY n.id_documento
-                SKIP $offset LIMIT $limit
-            """,
-                offset=offset,
-                limit=fetch_size,
-            )
+            doc_ids, ementas = _fetch_pending_batch(session, offset, fetch_size)
 
-            records = list(result)
-            if not records:
-                break
+        if not doc_ids:
+            break
 
-            doc_ids = [r["id_documento"] for r in records]
-            ementas = [r["ementa"] for r in records]
+        logger.info(
+            f"Gerando embeddings para lote de {len(ementas)} ementas "
+            f"(offset={offset})..."
+        )
+        t0 = time.time()
 
-            logger.info(
-                f"Gerando embeddings para lote de {len(ementas)} ementas "
-                f"(offset={offset})..."
-            )
-            t0 = time.time()
+        embeddings = embedder.embed_batch(ementas)
 
-            embeddings = embedder.embed_batch(ementas)
+        t1 = time.time()
+        elapsed = max(t1 - t0, 0.001)
+        logger.info(
+            f"  Embeddings gerados em {elapsed:.1f}s "
+            f"({len(ementas) / elapsed:.0f} ementas/s)"
+        )
 
-            t1 = time.time()
-            elapsed = max(t1 - t0, 0.001)  # evita divisão por zero
-            logger.info(
-                f"  Embeddings gerados em {elapsed:.1f}s "
-                f"({len(ementas) / elapsed:.0f} ementas/s)"
-            )
+        # Atualiza Neo4j via UNWIND (batch único em vez de N transações)
+        rows, updated_count = _build_update_rows(doc_ids, embeddings, stats)
 
-            # Atualiza Neo4j via UNWIND (batch único em vez de N transações)
-            rows = []
-            updated_count = 0
-            for doc_id, embedding in zip(doc_ids, embeddings, strict=True):
-                if embedding is None:
-                    stats["skipped"] += 1
-                    continue
-                rows.append(
-                    {
-                        "id_documento": doc_id,
-                        "embedding": embedding,
-                    }
-                )
-                updated_count += 1
+        if rows:
+            _update_neo4j_batch(driver, rows, updated_count, stats)
 
-            if rows:
-                try:
-                    with driver.session() as write_session:
-                        result = write_session.run(UPDATE_QUERY, {"rows": rows})
-                        record = result.single()
-                        actually_updated = record["updated"] if record else 0
-                        if actually_updated != updated_count:
-                            logger.warning(
-                                f"  ⚠️  UNWIND: esperado {updated_count} updates, "
-                                f"realizado {actually_updated}"
-                            )
-                except Exception as e:
-                    logger.exception("Erro no UNWIND batch update")
-                    stats["errors"] += updated_count
-                    updated_count = 0
+        stats["processed"] += len(doc_ids)
+        stats["embedded"] += updated_count
 
-            stats["processed"] += len(records)
-            stats["embedded"] += updated_count
+        # Métricas de throughput
+        throughput.update(updated_count)
 
-            # Métricas de throughput
-            throughput.update(updated_count)
+        pct = 100 * stats["processed"] / pending if pending > 0 else 100
+        logger.info(
+            f"  Progresso: {stats['processed']}/{pending} ({pct:.1f}%) | "
+            f"Embedded: {stats['embedded']} | Erros: {stats['errors']}"
+        )
 
-            pct = 100 * stats["processed"] / pending if pending > 0 else 100
-            logger.info(
-                f"  Progresso: {stats['processed']}/{pending} ({pct:.1f}%) | "
-                f"Embedded: {stats['embedded']} | Erros: {stats['errors']}"
-            )
+        if limit and stats["processed"] >= limit:
+            break
 
-            if limit and stats["processed"] >= limit:
-                break
-
-            offset += fetch_size
+        offset += fetch_size
 
     driver.close()
 

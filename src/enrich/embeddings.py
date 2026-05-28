@@ -76,6 +76,90 @@ class ThroughputTracker:
         return f"{self.total_processed} itens em {elapsed:.1f}s ({rate:.1f} itens/s)"
 
 
+def _count_pending_chunks(session):
+    """Conta chunks sem embedding. Retorna total ou 0 se todos ja tiverem."""
+    result = session.run(
+        """
+        MATCH (c:Chunk)
+        WHERE c.content IS NOT NULL AND c.content <> ''
+          AND c.embedding IS NULL
+        RETURN count(c) AS count
+        """
+    )
+    record = list(result)
+    return record[0]["count"] if record else 0
+
+
+def _fetch_unembedded_chunks(session, last_id, batch_size):
+    """Busca um batch de chunks sem embedding via cursor-based pagination."""
+    result = session.run(
+        """
+        MATCH (c:Chunk)
+        WHERE c.content IS NOT NULL AND c.content <> ''
+          AND c.embedding IS NULL
+          AND c.id > $last_id
+        RETURN c.id AS chunk_id, c.content AS content
+        ORDER BY c.id
+        LIMIT $batch_size
+        """,
+        last_id=last_id,
+        batch_size=batch_size,
+    )
+    return list(result)
+
+
+def _prepare_embedding_rows(chunk_ids, contents, embeddings):
+    """Prepara rows para UNWIND a partir dos embeddings gerados.
+
+    Returns:
+        Tuple (rows, errors): rows validas e contagem de erros (None).
+    """
+    rows = []
+    errors = 0
+    for chunk_id, embedding in zip(chunk_ids, embeddings):
+        if embedding is None:
+            errors += 1
+            continue
+        rows.append(
+            {
+                "chunk_id": chunk_id,
+                "embedding": embedding,
+                "model": OLLAMA_EMBED_MODEL,
+            }
+        )
+    return rows, errors
+
+
+def _update_embeddings_via_unwind(session, rows):
+    """Atualiza embeddings no Neo4j via UNWIND.
+
+    Returns:
+        Numero de nos atualizados.
+    """
+    if not rows:
+        return 0
+
+    result = session.run(
+        """
+        UNWIND $rows AS row
+        MATCH (c:Chunk {id: row.chunk_id})
+        SET c.embedding = row.embedding,
+            c.embedding_model = row.model
+        RETURN count(c) AS updated
+        """,
+        {"rows": rows},
+    )
+    record = result.single()
+    updated = record["updated"] if record else 0
+    if updated != len(rows):
+        logger.warning(
+            "  ⚠️  UNWIND: esperado %d updates, realizado %d",
+            len(rows),
+            updated,
+        )
+    return updated
+
+
 def generate_chunk_embeddings(driver, embedder: Optional[OllamaEmbedder] = None):
     """
     Gera embeddings para todos os Chunks que ainda nao possuem embedding.
@@ -96,23 +180,14 @@ def generate_chunk_embeddings(driver, embedder: Optional[OllamaEmbedder] = None)
     if embedder is None:
         embedder = OllamaEmbedder()
 
-    # Conta chunks sem embedding
     with driver.session() as session:
-        count_query = """
-        MATCH (c:Chunk)
-        WHERE c.content IS NOT NULL AND c.content <> ''
-          AND c.embedding IS NULL
-        RETURN count(c) AS count
-        """
-        result = session.run(count_query)
-        record = list(result)
-        total_pending = record[0]["count"] if record else 0
+        total_pending = _count_pending_chunks(session)
 
-        if total_pending == 0:
-            print("  ✅ Todos os chunks ja possuem embedding. Nada a fazer.")
-            return 0
+    if total_pending == 0:
+        print("  ✅ Todos os chunks ja possuem embedding. Nada a fazer.")
+        return 0
 
-        print(f"  📊 {total_pending} chunks sem embedding para processar")
+    print(f"  📊 {total_pending} chunks sem embedding para processar")
 
     batch_size = EMBED_BATCH_SIZE
     last_id = ""
@@ -126,31 +201,9 @@ def generate_chunk_embeddings(driver, embedder: Optional[OllamaEmbedder] = None)
         unit="chunk",
     )
 
-    # Query de update com UNWIND para batch insert
-    UNWIND_UPDATE_QUERY = """
-        UNWIND $rows AS row
-        MATCH (c:Chunk {id: row.chunk_id})
-        SET c.embedding = row.embedding,
-            c.embedding_model = row.model
-        RETURN count(c) AS updated
-    """
-
     with driver.session() as session:
         while True:
-            # Busca batch de chunks sem embedding via cursor-based pagination
-            query = """
-            MATCH (c:Chunk)
-            WHERE c.content IS NOT NULL AND c.content <> ''
-              AND c.embedding IS NULL
-              AND c.id > $last_id
-            RETURN c.id AS chunk_id, c.content AS content
-            ORDER BY c.id
-            LIMIT $batch_size
-            """
-
-            result = session.run(query, last_id=last_id, batch_size=batch_size)
-            records = list(result)
-
+            records = _fetch_unembedded_chunks(session, last_id, batch_size)
             if not records:
                 break
 
@@ -158,52 +211,21 @@ def generate_chunk_embeddings(driver, embedder: Optional[OllamaEmbedder] = None)
             contents = [r["content"] for r in records]
 
             try:
-                # Gera embeddings em batch via Ollama
                 embeddings = embedder.embed_batch(contents)
+                rows, batch_errors = _prepare_embedding_rows(
+                    chunk_ids, contents, embeddings
+                )
+                errors += batch_errors
 
-                # Prepara rows para UNWIND
-                rows = []
-                for chunk_id, embedding in zip(chunk_ids, embeddings):
-                    if embedding is None:
-                        errors += 1
-                        continue
-                    rows.append(
-                        {
-                            "chunk_id": chunk_id,
-                            "embedding": embedding,
-                            "model": OLLAMA_EMBED_MODEL,
-                        }
-                    )
-
-                # Atualiza via UNWIND (unica transacao)
-                if rows:
-                    try:
-                        result = session.run(UNWIND_UPDATE_QUERY, {"rows": rows})
-                        record = result.single()
-                        updated = record["updated"] if record else 0
-                        processed += updated
-                        if updated != len(rows):
-                            logger.warning(
-                                "  ⚠️  UNWIND: esperado %d updates, realizado %d",
-                                len(rows),
-                                updated,
-                            )
-                    except Exception as e:
-                        logger.exception("Erro no UNWIND batch update")
-                        errors += len(rows)
-
-            except Exception as e:
+                updated = _update_embeddings_via_unwind(session, rows)
+                processed += updated
+            except Exception:
                 logger.exception("Erro ao gerar embeddings em batch")
                 errors += len(records)
 
-            # Atualiza cursor para o ultimo id processado no batch
             last_id = records[-1]["chunk_id"]
-
-            # Metricas de throughput
             throughput.update(processed)
-
-            # Atualiza barra de progresso
-            pbar.update(processed - pbar.processed)  # delta desde a ultima atualizacao
+            pbar.update(processed - pbar.processed)
             if errors > 0:
                 pbar.add_errors(errors - pbar.errors)
 
@@ -265,7 +287,7 @@ def generate_tema_embeddings(driver, embedder: Optional[OllamaEmbedder] = None):
         try:
             pbar.set_status("Chamando Ollama embed_batch...")
             embeddings = embedder.embed_batch(temas)
-        except Exception as e:
+        except Exception:
             logger.exception("Erro ao gerar embeddings dos temas")
             pbar.close()
             return 0
@@ -299,7 +321,7 @@ def generate_tema_embeddings(driver, embedder: Optional[OllamaEmbedder] = None):
                 result = session.run(UNWIND_UPDATE, {"rows": rows})
                 record = result.single()
                 processed = record["updated"] if record else 0
-            except Exception as e:
+            except Exception:
                 logger.exception("Erro no UNWIND batch update de temas")
                 errors += len(rows)
 

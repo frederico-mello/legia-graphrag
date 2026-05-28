@@ -364,6 +364,148 @@ class OllamaEmbedder(_EmbedderBase):  # type: ignore[misc]
             )
         return embeddings[0]
 
+    def _lookup_cache(
+        self, texts: List[str]
+    ) -> Tuple[List[Optional[List[float]]], List[int], List[str]]:
+        """Consulta o cache LRU para cada texto.
+
+        Returns:
+            Tupla (cached_results, uncached_indices, uncached_texts).
+        """
+        cached_results: List[Optional[List[float]]] = [None] * len(texts)
+        uncached_indices: List[int] = []
+        uncached_texts: List[str] = []
+
+        for i, text in enumerate(texts):
+            cleaned = self._clean_text(text)
+            cached = _global_embedding_cache.get(cleaned)
+            if cached is not None:
+                cached_results[i] = cached
+            else:
+                uncached_indices.append(i)
+                uncached_texts.append(cleaned)
+
+        return cached_results, uncached_indices, uncached_texts
+
+    @staticmethod
+    def _split_sub_batches(
+        texts: List[str],
+    ) -> List[Tuple[int, List[str]]]:
+        """Divide lista de textos em sub-batches para processamento."""
+        sub_batches: List[Tuple[int, List[str]]] = []
+        for start in range(0, len(texts), EMBED_SUB_BATCH_SIZE):
+            end = min(start + EMBED_SUB_BATCH_SIZE, len(texts))
+            sub_batches.append((start, texts[start:end]))
+        return sub_batches
+
+    def _process_single_batch(
+        self,
+        batch_texts: List[str],
+        embed_func,
+        results: List[Optional[List[float]]],
+    ) -> None:
+        """Processa um unico sub-batch diretamente (sem threads)."""
+        batch_results = embed_func(batch_texts)
+        for j, emb in enumerate(batch_results):
+            results[j] = emb
+
+    def _process_parallel_batches(
+        self,
+        sub_batches: List[Tuple[int, List[str]]],
+        embed_func,
+        results: List[Optional[List[float]]],
+    ) -> None:
+        """Processa multiplos sub-batches em paralelo com ThreadPoolExecutor."""
+        workers = min(MAX_EMBED_WORKERS, len(sub_batches))
+        logger.debug(
+            "⚡ Paralelizando %d sub-batches com %d workers...",
+            len(sub_batches),
+            workers,
+        )
+
+        offset_to_size = {off: len(txts) for off, txts in sub_batches}
+
+        with ThreadPoolExecutor(max_workers=workers) as executor:
+            future_to_offset: Dict = {}
+            for offset, batch_texts in sub_batches:
+                future = executor.submit(embed_func, batch_texts)
+                future_to_offset[future] = offset
+
+            for future in as_completed(future_to_offset):
+                offset = future_to_offset[future]
+                try:
+                    batch_results = future.result()
+                    for j, emb in enumerate(batch_results):
+                        results[offset + j] = emb
+                except Exception as e:
+                    logger.exception(
+                        "❌ Sub-batch offset=%d falhou: %s",
+                        offset,
+                        _format_error(e),
+                    )
+                    batch_len = offset_to_size.get(offset, EMBED_SUB_BATCH_SIZE)
+                    for j in range(batch_len):
+                        results[offset + j] = None
+
+    def _process_uncached(
+        self,
+        uncached_texts: List[str],
+    ) -> List[Optional[List[float]]]:
+        """Processa textos nao-cacheados via provider lockado.
+
+        Returns:
+            Lista de embeddings (pode conter None para falhas).
+        """
+        embed_func = (
+            self._embed_via_ollama
+            if self._locked_provider == "ollama"
+            else self._embed_via_openrouter
+        )
+
+        sub_batches = self._split_sub_batches(uncached_texts)
+        logger.debug(
+            "🔄 %d texto(s) não-cacheados → %d sub-batch(es) de até %d textos",
+            len(uncached_texts),
+            len(sub_batches),
+            EMBED_SUB_BATCH_SIZE,
+        )
+
+        results: List[Optional[List[float]]] = [None] * len(uncached_texts)
+
+        if len(sub_batches) == 1:
+            _, batch_texts = sub_batches[0]
+            try:
+                self._process_single_batch(batch_texts, embed_func, results)
+            except Exception as e:
+                logger.exception(
+                    "❌ Falha no provider '%s': %s",
+                    self._locked_provider,
+                    _format_error(e),
+                )
+                raise RuntimeError(
+                    f"Provider lockado '{self._locked_provider}' "
+                    f"falhou: {_format_error(e)}"
+                ) from e
+        else:
+            self._process_parallel_batches(sub_batches, embed_func, results)
+
+        return results
+
+    @staticmethod
+    def _merge_and_cache(
+        cached_results: List[Optional[List[float]]],
+        uncached_indices: List[int],
+        uncached_embeddings: List[Optional[List[float]]],
+        uncached_texts: List[str],
+    ) -> List[Optional[List[float]]]:
+        """Armazena no cache e monta resultado final."""
+        for i, idx in enumerate(uncached_indices):
+            emb = uncached_embeddings[i]
+            if emb is not None:
+                _global_embedding_cache.put(uncached_texts[i], emb)
+            cached_results[idx] = emb
+        return cached_results
+
     def embed_batch(self, texts: List[str]) -> List[List[float]]:
         """
         Gera embeddings para uma lista de textos usando o provider lockado.
@@ -387,24 +529,8 @@ class OllamaEmbedder(_EmbedderBase):  # type: ignore[misc]
         if not texts:
             return []
 
-        # =====================================================================
-        # Passo 1: Consultar cache LRU para cada texto
-        # =====================================================================
-        cached_results: List[Optional[List[float]]] = [None] * len(texts)
-        uncached_indices: List[int] = []
-        uncached_texts: List[str] = []
+        cached_results, uncached_indices, uncached_texts = self._lookup_cache(texts)
 
-        for i, text in enumerate(texts):
-            # Normaliza texto para cache
-            cleaned = self._clean_text(text)
-            cached = _global_embedding_cache.get(cleaned)
-            if cached is not None:
-                cached_results[i] = cached
-            else:
-                uncached_indices.append(i)
-                uncached_texts.append(cleaned)
-
-        # Se tudo estava em cache, retorna imediatamente
         if not uncached_texts:
             logger.debug(
                 "🎯 Cache hit 100%%: %d/%d embeddings do cache",
@@ -421,94 +547,14 @@ class OllamaEmbedder(_EmbedderBase):  # type: ignore[misc]
             cache_hit_rate,
         )
 
-        # =====================================================================
-        # Passo 2: Dividir textos não-cacheados em sub-batches
-        # =====================================================================
-        sub_batches: List[Tuple[int, List[str]]] = []
-        for start in range(0, len(uncached_texts), EMBED_SUB_BATCH_SIZE):
-            end = min(start + EMBED_SUB_BATCH_SIZE, len(uncached_texts))
-            sub_batches.append((start, uncached_texts[start:end]))
+        uncached_embeddings = self._process_uncached(uncached_texts)
 
-        logger.debug(
-            "🔄 %d texto(s) não-cacheados → %d sub-batch(es) de até %d textos",
-            len(uncached_texts),
-            len(sub_batches),
-            EMBED_SUB_BATCH_SIZE,
+        results = self._merge_and_cache(
+            cached_results, uncached_indices, uncached_embeddings, uncached_texts
         )
-
-        # =====================================================================
-        # Passo 3: Processar sub-batches em paralelo
-        # =====================================================================
-        embed_func = (
-            self._embed_via_ollama
-            if self._locked_provider == "ollama"
-            else self._embed_via_openrouter
-        )
-
-        uncached_embeddings: List[Optional[List[float]]] = [None] * len(uncached_texts)
-
-        if len(sub_batches) == 1:
-            # Apenas um sub-batch: processa diretamente (sem overhead de threads)
-            _, batch_texts = sub_batches[0]
-            try:
-                batch_results = embed_func(batch_texts)
-                for j, emb in enumerate(batch_results):
-                    uncached_embeddings[j] = emb
-            except Exception as e:
-                logger.exception(
-                    "❌ Falha no provider '%s': %s",
-                    self._locked_provider,
-                    _format_error(e),
-                )
-                raise RuntimeError(
-                    f"Provider lockado '{self._locked_provider}' falhou: {_format_error(e)}"
-                ) from e
-        else:
-            # Múltiplos sub-batches: processa em paralelo com ThreadPoolExecutor
-            workers = min(MAX_EMBED_WORKERS, len(sub_batches))
-            logger.debug(
-                "⚡ Paralelizando %d sub-batches com %d workers...",
-                len(sub_batches),
-                workers,
-            )
-
-            # Mapa offset -> tamanho do sub-batch para tratamento de erros
-            offset_to_size = {off: len(txts) for off, txts in sub_batches}
-
-            with ThreadPoolExecutor(max_workers=workers) as executor:
-                future_to_offset: Dict = {}
-                for offset, batch_texts in sub_batches:
-                    future = executor.submit(embed_func, batch_texts)
-                    future_to_offset[future] = offset
-
-                for future in as_completed(future_to_offset):
-                    offset = future_to_offset[future]
-                    try:
-                        batch_results = future.result()
-                        for j, emb in enumerate(batch_results):
-                            uncached_embeddings[offset + j] = emb
-                    except Exception as e:
-                        logger.exception(
-                            "❌ Sub-batch offset=%d falhou: %s",
-                            offset,
-                            _format_error(e),
-                        )
-                        # Preenche com None para os indices desse sub-batch
-                        batch_len = offset_to_size.get(offset, EMBED_SUB_BATCH_SIZE)
-                        for j in range(batch_len):
-                            uncached_embeddings[offset + j] = None
-
-        # =====================================================================
-        # Passo 4: Armazenar no cache e montar resultado final
-        # =====================================================================
-        for i, idx in enumerate(uncached_indices):
-            emb = uncached_embeddings[i]
-            if emb is not None:
-                _global_embedding_cache.put(uncached_texts[i], emb)
-            cached_results[idx] = emb
 
         self._last_provider = self._locked_provider
-        return cached_results  # type: ignore[return-value]
+        return results  # type: ignore[return-value]
 
     @staticmethod
     def _clean_text(text: str) -> str:

@@ -105,6 +105,17 @@ def extract_artigos_from_text(text: str) -> Set[str]:
     )
 
 
+def _extract_matches(patterns, text):
+    """Extrai todos os matches do grupo 1 de uma lista de patterns."""
+    result = set()
+    for pattern in patterns:
+        for match in pattern.finditer(text):
+            norma_id = match.group(1)
+            if norma_id:
+                result.add(norma_id)
+    return result
+
+
 def extract_norma_references(text: str) -> dict:
     """
     Extrai referencias a outras normas do texto.
@@ -123,32 +134,8 @@ def extract_norma_references(text: str) -> dict:
     if not text:
         return {"altera": [], "revoga": [], "superseeds": []}
 
-    references: dict = {
-        "altera": set(),
-        "revoga": set(),
-        "superseeds": set(),
-    }
-
-    for pattern in ALTERA_PATTERNS:
-        for match in pattern.finditer(text):
-            norma_id = match.group(1)
-            if norma_id:
-                references["altera"].add(norma_id)
-
-    for pattern in REVOGA_PATTERNS:
-        for match in pattern.finditer(text):
-            norma_id = match.group(1)
-            if norma_id:
-                references["revoga"].add(norma_id)
-
-    for pattern in SUPERSEEDS_PATTERNS:
-        for match in pattern.finditer(text):
-            norma_id = match.group(1)
-            if norma_id:
-                references["superseeds"].add(norma_id)
-
     return {
-        "altera": list(references["altera"]),
-        "revoga": list(references["revoga"]),
-        "superseeds": list(references["superseeds"]),
+        "altera": list(_extract_matches(ALTERA_PATTERNS, text)),
+        "revoga": list(_extract_matches(REVOGA_PATTERNS, text)),
+        "superseeds": list(_extract_matches(SUPERSEEDS_PATTERNS, text)),
     }

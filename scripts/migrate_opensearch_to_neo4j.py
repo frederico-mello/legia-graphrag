@@ -275,6 +275,77 @@ class Neo4jWriter:
         """Fecha a conexão"""
         self.driver.close()
 
+    # ------------------------------------------------------------------
+    # Index creation helpers
+    # ------------------------------------------------------------------
+
+    def _create_btree_index(
+        self, session, idx_name: str, label: str, prop: str
+    ) -> None:
+        """Cria um índice B-tree com tratamento de erro padronizado."""
+        try:
+            query = cast(
+                LiteralString,
+                f"CREATE INDEX {idx_name} FOR (n:{label}) ON (n.{prop})",
+            )
+            session.run(Query(query))
+            logger.info(f"  ✅ Índice criado: {idx_name}")
+        except Exception as e:
+            if "already exists" in str(e).lower():
+                logger.info(f"  [INFO] Índice já existe: {idx_name}")
+            else:
+                logger.exception(f"  ❌ Erro ao criar {idx_name}")
+
+    def _create_vector_index(
+        self, session, idx_name: str, label: str, prop: str, vector_dimension: int
+    ) -> None:
+        """Cria um índice vetorial com tratamento de erro padronizado."""
+        try:
+            query = cast(
+                LiteralString,
+                f"""
+                CREATE VECTOR INDEX {idx_name} IF NOT EXISTS
+                FOR (n:{label}) ON (n.{prop})
+                OPTIONS {{
+                    indexConfig: {{
+                        `vector.dimensions`: {vector_dimension},
+                        `vector.similarity_function`: 'cosine'
+                    }}
+                }}
+            """,
+            )
+            session.run(Query(query))
+            logger.info(f"  ✅ Índice vetorial {idx_name} criado")
+        except Exception as e:
+            if "already exists" in str(e).lower():
+                logger.info(f"  [INFO] Índice vetorial {idx_name} já existe")
+            else:
+                logger.exception(f"  ❌ Erro ao criar índice vetorial {idx_name}")
+
+    def _create_fulltext_index(
+        self, session, idx_name: str, label: str, props: list[str]
+    ) -> None:
+        """Cria um índice full-text com tratamento de erro padronizado."""
+        try:
+            props_str = ", ".join(props)
+            session.run(
+                Query(
+                    cast(
+                        LiteralString,
+                        f"CREATE FULLTEXT INDEX {idx_name} IF NOT EXISTS "
+                        f"FOR (n:{label}) ON EACH [{props_str}]",
+                    )
+                )
+            )
+            logger.info(f"  ✅ Índice full-text criado: {idx_name}")
+        except Exception as e:
+            if "already exists" in str(e).lower():
+                logger.info(f"  [INFO] Índice full-text já existe: {idx_name}")
+            else:
+                logger.exception(f"  ❌ Erro ao criar {idx_name}")
+
+    # ------------------------------------------------------------------
+
     def create_indexes(self, vector_dimension: int = 1024):
         """
         Cria todos os índices necessários conforme graph-schema.md.
@@ -284,8 +355,7 @@ class Neo4jWriter:
         """
         logger.info("Criando índices no Neo4j...")
 
-        indexes = [
-            # Índices de propriedade B-tree
+        btree_indexes = [
             ("norma_id_norma", "Norma", "id_norma"),
             ("norma_tipo", "Norma", "tipo"),
             ("norma_data", "Norma", "data"),
@@ -304,9 +374,22 @@ class Neo4jWriter:
             ("chunk_norma_id", "Chunk", "norma_id"),
             ("chunk_split", "Chunk", "split"),
             ("chunk_created_at", "Chunk", "created_at"),
-            # Conceito
             ("conceito_nome", "Conceito", "nome"),
             ("conceito_categoria", "Conceito", "categoria"),
+        ]
+
+        vector_indexes = [
+            ("chunk_embedding_index", "Chunk", "embedding"),
+            ("tema_embedding_index", "Tema", "embedding"),
+            ("norma_ementa_embedding_index", "Norma", "ementa_embedding"),
+            ("conceito_embedding_index", "Conceito", "embedding"),
+        ]
+
+        fulltext_indexes = [
+            ("norma_ementa_fulltext", "Norma", ["n.ementa", "n.full_text"]),
+            ("tema_nome_fulltext", "Tema", ["n.nome", "n.descricao"]),
+            ("conceito_fulltext", "Conceito", ["n.nome", "n.definicao"]),
+            ("orgao_fulltext", "Orgao", ["n.nome", "n.sigla"]),
         ]
 
         with self.driver.session() as session:
@@ -337,152 +420,107 @@ class Neo4jWriter:
                 else:
                     logger.exception("  ❌ Erro constraint composto")
 
-            # Cria índices de propriedade
-            for idx_name, label, prop in indexes:
-                try:
-                    query = cast(
-                        LiteralString,
-                        f"CREATE INDEX {idx_name} FOR (n:{label}) ON (n.{prop})",
-                    )
-                    session.run(Query(query))
-                    logger.info(f"  ✅ Índice criado: {idx_name}")
-                except Exception as e:
-                    if "already exists" in str(e).lower():
-                        logger.info(f"  [INFO] Índice já existe: {idx_name}")
-                    else:
-                        logger.exception(f"  ❌ Erro ao criar {idx_name}")
+            # Cria índices de propriedade B-tree
+            for idx_name, label, prop in btree_indexes:
+                self._create_btree_index(session, idx_name, label, prop)
 
-            # Cria índice vetorial para chunks
-            try:
-                query_chunk = cast(
-                    LiteralString,
-                    f"""
-                    CREATE VECTOR INDEX chunk_embedding_index IF NOT EXISTS
-                    FOR (n:Chunk) ON (n.embedding)
-                    OPTIONS {{
-                        indexConfig: {{
-                            `vector.dimensions`: {vector_dimension},
-                            `vector.similarity_function`: 'cosine'
-                        }}
-                    }}
-                """,
+            # Cria índices vetoriais
+            for idx_name, label, prop in vector_indexes:
+                self._create_vector_index(
+                    session, idx_name, label, prop, vector_dimension
                 )
-                session.run(Query(query_chunk))
-                logger.info("  ✅ Índice vetorial chunk_embedding_index criado")
-            except Exception as e:
-                if "already exists" in str(e).lower():
-                    logger.info(
-                        "  [INFO] Índice vetorial chunk_embedding_index já existe"
-                    )
-                else:
-                    logger.exception("  ❌ Erro ao criar índice vetorial")
 
-            # Cria índice vetorial para temas
-            try:
-                query_tema = cast(
-                    LiteralString,
-                    f"""
-                    CREATE VECTOR INDEX tema_embedding_index IF NOT EXISTS
-                    FOR (n:Tema) ON (n.embedding)
-                    OPTIONS {{
-                        indexConfig: {{
-                            `vector.dimensions`: {vector_dimension},
-                            `vector.similarity_function`: 'cosine'
-                        }}
-                    }}
-                """,
-                )
-                session.run(Query(query_tema))
-                logger.info("  ✅ Índice vetorial tema_embedding_index criado")
-            except Exception as e:
-                if "already exists" in str(e).lower():
-                    logger.info(
-                        "  [INFO] Índice vetorial tema_embedding_index já existe"
-                    )
-                else:
-                    logger.exception("  ❌ Erro ao criar índice vetorial para temas")
-
-            # Cria índice vetorial para ementa_embedding (Norma)
-            try:
-                query_norma_ementa = cast(
-                    LiteralString,
-                    f"""
-                    CREATE VECTOR INDEX norma_ementa_embedding_index IF NOT EXISTS
-                    FOR (n:Norma) ON (n.ementa_embedding)
-                    OPTIONS {{
-                        indexConfig: {{
-                            `vector.dimensions`: {vector_dimension},
-                            `vector.similarity_function`: 'cosine'
-                        }}
-                    }}
-                """,
-                )
-                session.run(Query(query_norma_ementa))
-                logger.info("  ✅ Índice vetorial norma_ementa_embedding_index criado")
-            except Exception as e:
-                if "already exists" in str(e).lower():
-                    logger.info(
-                        "  [INFO] Índice vetorial "
-                        "norma_ementa_embedding_index já existe"
-                    )
-                else:
-                    logger.exception(
-                        "  ❌ Erro ao criar índice vetorial para ementa_embedding"
-                    )
-
-            # Cria índice vetorial para Conceito
-            try:
-                query_conceito = cast(
-                    LiteralString,
-                    f"""
-                    CREATE VECTOR INDEX conceito_embedding_index IF NOT EXISTS
-                    FOR (n:Conceito) ON (n.embedding)
-                    OPTIONS {{
-                        indexConfig: {{
-                            `vector.dimensions`: {vector_dimension},
-                            `vector.similarity_function`: 'cosine'
-                        }}
-                    }}
-                """,
-                )
-                session.run(Query(query_conceito))
-                logger.info("  ✅ Índice vetorial conceito_embedding_index criado")
-            except Exception as e:
-                if "already exists" in str(e).lower():
-                    logger.info(
-                        "  [INFO] Índice vetorial conceito_embedding_index já existe"
-                    )
-                else:
-                    logger.exception("  ❌ Erro ao criar índice vetorial para Conceito")
-
-            # Cria índices full-text para busca textual eficiente
-            fulltext_indexes = [
-                ("norma_ementa_fulltext", "Norma", ["n.ementa", "n.full_text"]),
-                ("tema_nome_fulltext", "Tema", ["n.nome", "n.descricao"]),
-                ("conceito_fulltext", "Conceito", ["n.nome", "n.definicao"]),
-                ("orgao_fulltext", "Orgao", ["n.nome", "n.sigla"]),
-            ]
-
+            # Cria índices full-text
             for idx_name, label, props in fulltext_indexes:
-                try:
-                    props_str = ", ".join(props)
-                    session.run(
-                        Query(
-                            cast(
-                                LiteralString,
-                                f"CREATE FULLTEXT INDEX {idx_name} IF NOT EXISTS "
-                                f"FOR (n:{label}) ON EACH [{props_str}]",
-                            )
-                        )
-                    )
-                    logger.info(f"  ✅ Índice full-text criado: {idx_name}")
-                except Exception as e:
-                    if "already exists" in str(e).lower():
-                        logger.info(f"  [INFO] Índice full-text já existe: {idx_name}")
-                    else:
-                        logger.exception(f"  ❌ Erro ao criar {idx_name}")
+                self._create_fulltext_index(session, idx_name, label, props)
 
         logger.info("Índices criados com sucesso!")
+
+    # ------------------------------------------------------------------
+    # Row-building helpers for write_norma
+    # ------------------------------------------------------------------
+
+    @staticmethod
+    def _build_artigo_rows(artigos: dict) -> list[dict]:
+        """Constrói lista de dicts de artigos para UNWIND."""
+        if not artigos:
+            return []
+        return [
+            {
+                "numero": art_num,
+                "texto": art_data.get("texto"),
+                "titulo": art_data.get("titulo"),
+                "incisos": art_data.get("incisos"),
+                "alineas": art_data.get("alineas"),
+            }
+            for art_num, art_data in artigos.items()
+        ]
+
+    @staticmethod
+    def _build_chunk_rows(
+        id_norma: str, chunks: list[str], chunk_embedding: list[float] | None
+    ) -> list[dict]:
+        """Constrói lista de dicts de chunks para UNWIND."""
+        if not chunks:
+            return []
+        return [
+            {
+                "chunk_id": f"{id_norma}-chunk-{i:04d}",
+                "content": chunk_text,
+                "embedding": chunk_embedding if chunk_embedding else None,
+                "split": i,
+                "chunk_type": "paragraph",
+                "norma_id": id_norma,
+            }
+            for i, chunk_text in enumerate(chunks)
+        ]
+
+    @staticmethod
+    def _build_tema_rows(temas_data: dict) -> list[dict]:
+        """Constrói lista de dicts de temas para UNWIND."""
+        if not temas_data:
+            return []
+        return [
+            {
+                "nome": tema_nome,
+                "descricao": tema_info.get(
+                    "descricao", f"Normas relacionadas a {tema_nome}"
+                ),
+                "categoria": tema_info.get("categoria", "administrativo"),
+                "embedding": tema_info.get("embedding"),
+            }
+            for tema_nome, tema_info in temas_data.items()
+        ]
+
+    @staticmethod
+    def _compute_orgao_sigla(orgao: str | None) -> str | None:
+        """Extrai sigla a partir do nome do órgão."""
+        if not orgao:
+            return None
+        return "".join([w[0] for w in orgao.split() if w and w[0].isupper()])
+
+    @staticmethod
+    def _apply_write_stats(
+        stats: MigrationStats,
+        artigos_count: int,
+        chunks_count: int,
+        next_chunk_count: int,
+        temas_count: int,
+        orgao_count: int,
+    ) -> None:
+        """Atualiza estatísticas com contagens do batch (thread-safe)."""
+        stats.normas_created += 1
+        stats.artigos_created += artigos_count
+        stats.chunks_created += chunks_count
+        stats.temas_created += temas_count
+        stats.orgaos_created += orgao_count
+        # Relacionamentos: NEXT_CHUNK + HAS_ARTIGO + BELONGS_TO +
+        # REGULAMENTA + APLICA_A
+        stats.relationships_created += (
+            next_chunk_count + artigos_count + chunks_count + temas_count + orgao_count
+        )
+
+    # ------------------------------------------------------------------
 
     def write_norma(
         self,
@@ -522,14 +560,13 @@ class Neo4jWriter:
             ementa = norma_data.get("ementa", "")
             texto = norma_data.get("text", "")
 
-            # Extrair ano do ID ou da data (usa regex compilada)
+            # Extrair ano e número do ID (usa regex compilada)
             ano = norma_data.get("ano")
             if not ano and id_norma:
                 match = self._ANO_REGEX.search(id_norma)
                 if match:
                     ano = int(match.group(1))
 
-            # Extrair número (usa regex compilada)
             numero = norma_data.get("numero")
             if not numero and id_norma:
                 match = self._NUMERO_REGEX.search(id_norma)
@@ -541,58 +578,13 @@ class Neo4jWriter:
             chunks = self._split_into_chunks(texto, CHUNK_SIZE)
             chunk_embedding = norma_data.get("vector")
 
-            # Construir artigo_rows
-            artigo_rows = []
-            if artigos:
-                for art_num, art_data in artigos.items():
-                    artigo_rows.append(
-                        {
-                            "numero": art_num,
-                            "texto": art_data.get("texto"),
-                            "titulo": art_data.get("titulo"),
-                            "incisos": art_data.get("incisos"),
-                            "alineas": art_data.get("alineas"),
-                        }
-                    )
-
-            # Construir chunk_rows
-            chunk_rows = []
-            if chunks:
-                for i, chunk_text in enumerate(chunks):
-                    chunk_rows.append(
-                        {
-                            "chunk_id": f"{id_norma}-chunk-{i:04d}",
-                            "content": chunk_text,
-                            "embedding": chunk_embedding if chunk_embedding else None,
-                            "split": i,
-                            "chunk_type": "paragraph",
-                            "norma_id": id_norma,
-                        }
-                    )
-
-            # OTIMIZAÇÃO: Usa temas_data pré-computado (evita re-extração)
+            # Construir rows para UNWIND
+            artigo_rows = self._build_artigo_rows(artigos)
+            chunk_rows = self._build_chunk_rows(id_norma or "", chunks, chunk_embedding)
             temas_data = norma_data.get("temas_data", {})
-            tema_rows = []
-            if temas_data:
-                for tema_nome, tema_info in temas_data.items():
-                    tema_rows.append(
-                        {
-                            "nome": tema_nome,
-                            "descricao": tema_info.get(
-                                "descricao", f"Normas relacionadas a {tema_nome}"
-                            ),
-                            "categoria": tema_info.get("categoria", "administrativo"),
-                            "embedding": tema_info.get("embedding"),
-                        }
-                    )
+            tema_rows = self._build_tema_rows(temas_data)
 
-            # Sigla do órgão
-            sigla = (
-                "".join([w[0] for w in orgao.split() if w and w[0].isupper()])
-                if orgao
-                else None
-            )
-
+            sigla = self._compute_orgao_sigla(orgao)
             weight_next_chunk = RELATION_WEIGHTS["NEXT_CHUNK"]
 
             # =============================================================
@@ -711,29 +703,25 @@ class Neo4jWriter:
                 orgao_count = 1
 
             # Atualizar estatísticas (thread-safe)
-            # NOTA: Na versão anterior, apenas NEXT_CHUNK e APLICA_A eram
-            # contabilizados em relationships_created. Agora contabilizamos
-            # todos os relacionamentos criados (HAS_ARTIGO, BELONGS_TO,
-            # NEXT_CHUNK, REGULAMENTA, APLICA_A).
-            def _inc_stats():
-                stats.normas_created += 1
-                stats.artigos_created += artigos_count
-                stats.chunks_created += chunks_count
-                stats.temas_created += temas_count
-                stats.orgaos_created += orgao_count
-                stats.relationships_created += (
-                    next_chunk_count  # NEXT_CHUNK
-                    + artigos_count  # HAS_ARTIGO
-                    + chunks_count  # BELONGS_TO
-                    + temas_count  # REGULAMENTA
-                    + orgao_count  # APLICA_A
-                )
-
             if stats_lock:
                 with stats_lock:
-                    _inc_stats()
+                    self._apply_write_stats(
+                        stats,
+                        artigos_count,
+                        chunks_count,
+                        next_chunk_count,
+                        temas_count,
+                        orgao_count,
+                    )
             else:
-                _inc_stats()
+                self._apply_write_stats(
+                    stats,
+                    artigos_count,
+                    chunks_count,
+                    next_chunk_count,
+                    temas_count,
+                    orgao_count,
+                )
 
         except Exception:
             logger.exception("Erro ao escrever norma")
@@ -761,12 +749,11 @@ class Neo4jWriter:
             Dict mapping número do artigo -> {texto, titulo, incisos, alineas}
         """
         artigos = {}
-
         current_article = None
-        current_text = []
-        current_titulo = None
-        current_incisos = []
-        current_alineas = []
+        current_text: list[str] = []
+        current_titulo: str | None = None
+        current_incisos: list[str] = []
+        current_alineas: list[str] = []
 
         for line in texto.split("\n"):
             line = line.strip()
@@ -778,52 +765,98 @@ class Neo4jWriter:
 
             if art_match or par_match:
                 if current_article is not None:
-                    artigos[current_article] = {
-                        "texto": " ".join(current_text).strip(),
-                        "titulo": current_titulo,
-                        "incisos": current_incisos if current_incisos else None,
-                        "alineas": current_alineas if current_alineas else None,
-                    }
-                    current_text = []
-                    current_titulo = None
-                    current_incisos = []
-                    current_alineas = []
+                    artigos[current_article] = cls._build_article_entry(
+                        current_text, current_titulo, current_incisos, current_alineas
+                    )
+                current_text, current_titulo = [], None
+                current_incisos, current_alineas = [], []
 
-                if art_match:
-                    current_article = art_match.group(1)
-                elif par_match:
-                    current_article = f"§{par_match.group(1)}"
-                else:
-                    current_article = None
-
+                current_article = cls._resolve_article_id(art_match, par_match)
                 if art_match and art_match.group(2):
-                    full_content = art_match.group(2)
-                    if " - " in full_content:
-                        parts = full_content.split(" - ", 1)
-                        current_titulo = parts[0].strip()
-                        current_text.append(parts[1])
-                    else:
-                        current_text.append(full_content)
+                    current_titulo, current_text = cls._parse_article_title(
+                        art_match.group(2), current_text
+                    )
             elif current_article is not None:
-                inciso_match = cls._INCISO_REGEX.match(line)
-                alinea_match = cls._ALINEA_REGEX.match(line)
-
-                if inciso_match:
-                    current_incisos.append(inciso_match.group(2))
-                elif alinea_match:
-                    current_alineas.append(alinea_match.group(1))
-                else:
-                    current_text.append(line)
+                cls._append_article_line(
+                    line, current_text, current_incisos, current_alineas
+                )
 
         if current_article is not None and current_text:
-            artigos[current_article] = {
-                "texto": " ".join(current_text).strip(),
-                "titulo": current_titulo,
-                "incisos": current_incisos if current_incisos else None,
-                "alineas": current_alineas if current_alineas else None,
-            }
+            artigos[current_article] = cls._build_article_entry(
+                current_text, current_titulo, current_incisos, current_alineas
+            )
 
         return artigos
+
+    @staticmethod
+    def _build_article_entry(
+        current_text: list[str],
+        current_titulo: str | None,
+        current_incisos: list[str],
+        current_alineas: list[str],
+    ) -> dict:
+        """Constrói o dict de um artigo a partir dos acumuladores."""
+        return {
+            "texto": " ".join(current_text).strip(),
+            "titulo": current_titulo,
+            "incisos": current_incisos if current_incisos else None,
+            "alineas": current_alineas if current_alineas else None,
+        }
+
+    @staticmethod
+    def _resolve_article_id(
+        art_match: re.Match | None, par_match: re.Match | None
+    ) -> str | None:
+        """Resolve o identificador do artigo/parágrafo a partir do match."""
+        if art_match:
+            return art_match.group(1)
+        if par_match:
+            return f"§{par_match.group(1)}"
+        return None
+
+    @classmethod
+    def _parse_article_title(
+        cls, full_content: str, current_text: list[str]
+    ) -> tuple[str | None, list[str]]:
+        """Extrai título do conteúdo do artigo e retorna (titulo, text)."""
+        if " - " in full_content:
+            parts = full_content.split(" - ", 1)
+            return parts[0].strip(), [parts[1]]
+        return None, [full_content]
+
+    @classmethod
+    def _append_article_line(
+        cls,
+        line: str,
+        current_text: list[str],
+        current_incisos: list[str],
+        current_alineas: list[str],
+    ) -> None:
+        """Classifica e anexa uma linha ao conteúdo do artigo atual."""
+        inciso_match = cls._INCISO_REGEX.match(line)
+        alinea_match = cls._ALINEA_REGEX.match(line)
+
+        if inciso_match:
+            current_incisos.append(inciso_match.group(2))
+        elif alinea_match:
+            current_alineas.append(alinea_match.group(1))
+        else:
+            current_text.append(line)
+
+    @staticmethod
+    def _split_long_paragraph(para: str, chunk_size: int):
+        """Split a paragraph longer than chunk_size into sentence-level chunks."""
+        result = []
+        sentences = re.split(r"(?<=[.!?])\n?\n?", para)
+        current = ""
+        for sent in sentences:
+            if len(current) + len(sent) + 1 <= chunk_size:
+                current += sent + " "
+            else:
+                if current:
+                    result.append(current.strip())
+                current = sent + " "
+        return result, current
 
     @staticmethod
     def _split_into_chunks(texto: str, chunk_size: int = 500) -> list[str]:
@@ -841,29 +874,25 @@ class Neo4jWriter:
             return []
 
         chunks = []
-
         paragraphs = re.split(r"\n\n+", texto)
         current_chunk = ""
 
         for para in paragraphs:
             if len(current_chunk) + len(para) + 2 <= chunk_size:
                 current_chunk += para + "\n\n"
-            else:
-                if current_chunk:
-                    chunks.append(current_chunk.strip())
+                continue
 
-                if len(para) > chunk_size:
-                    sentences = re.split(r"(?<=[.!?])\n?\n?", para)
-                    current_chunk = ""
-                    for sent in sentences:
-                        if len(current_chunk) + len(sent) + 1 <= chunk_size:
-                            current_chunk += sent + " "
-                        else:
-                            if current_chunk:
-                                chunks.append(current_chunk.strip())
-                            current_chunk = sent + " "
-                else:
-                    current_chunk = para + "\n\n"
+            # Current chunk is full: flush and start new
+            if current_chunk:
+                chunks.append(current_chunk.strip())
+
+            if len(para) > chunk_size:
+                sent_chunks, current_chunk = Neo4jWriter._split_long_paragraph(
+                    para, chunk_size
+                )
+                chunks.extend(sent_chunks)
+            else:
+                current_chunk = para + "\n\n"
 
         if current_chunk.strip():
             chunks.append(current_chunk.strip())
@@ -1053,6 +1082,68 @@ class MigrationPipeline:
     # Verificacao de Sincronizacao OpenSearch <-> Neo4j
     # ------------------------------------------------------------------
 
+    def _get_neo4j_count(self) -> tuple[int, str | None]:
+        """Query Neo4j for Norma count. Returns (count, error_message)."""
+        try:
+            with self.neo4j_writer.driver.session() as session:
+                result = session.run(
+                    cast(Query, "MATCH (n:Norma) RETURN count(n) as total")
+                )
+                record = result.single()
+                return (record["total"] if record else 0), None
+        except Exception as e:
+            logger.exception("  ❌ Erro ao consultar Neo4j")
+            return 0, str(e)
+
+    def _verify_sample_doc(self, session, doc: dict) -> dict:
+        """Verify a single sample document against Neo4j. Returns sample_entry."""
+        source = doc.get("_source", {})
+        id_norma = source.get("id_norma") or doc.get("_id")
+
+        result = session.run(
+            cast(
+                Query,
+                "MATCH (n:Norma {id_norma: $id_norma}) "
+                "RETURN n.ementa AS ementa, n.tipo AS tipo, n.orgao AS orgao",
+            ),
+            {"id_norma": id_norma},
+        )
+        record = result.single()
+
+        entry = {
+            "id_norma": id_norma,
+            "exists_in_neo4j": record is not None,
+            "fields_match": False,
+        }
+
+        if record is None:
+            logger.debug(f"    ❌ {id_norma}: nao encontrado no Neo4j")
+            return entry
+
+        os_ementa = (source.get("ementa") or "").strip()
+        os_tipo = (source.get("tipo") or "").strip()
+        os_orgao = (source.get("orgao") or "").strip()
+        neo4j_ementa = (record.get("ementa") or "").strip()
+        neo4j_tipo = (record.get("tipo") or "").strip()
+        neo4j_orgao = (record.get("orgao") or "").strip()
+
+        fields_match = (
+            os_ementa == neo4j_ementa
+            and os_tipo == neo4j_tipo
+            and os_orgao == neo4j_orgao
+        )
+        entry["fields_match"] = fields_match
+
+        if fields_match:
+            logger.debug(f"    ✅ {id_norma}: OK (ementa, tipo, orgao coincidem)")
+        else:
+            logger.debug(
+                f"    ⚠️  {id_norma}: campos divergem "
+                f"(OS: tipo={os_tipo}, orgao={os_orgao} | "
+                f"N4j: tipo={neo4j_tipo}, orgao={neo4j_orgao})"
+            )
+        return entry
+
     def check_sync(self) -> tuple[bool, dict]:
         """
         Verifica a sincronizacao entre os dados do OpenSearch e Neo4j.
@@ -1084,16 +1175,8 @@ class MigrationPipeline:
         os_count = self.os_client.get_total_docs()
         logger.info(f"  📊 OpenSearch ({self.os_client.index}): {os_count} documentos")
 
-        neo4j_count = 0
-        try:
-            with self.neo4j_writer.driver.session() as session:
-                result = session.run(
-                    cast(Query, "MATCH (n:Norma) RETURN count(n) as total")
-                )
-                record = result.single()
-                neo4j_count = record["total"] if record else 0
-        except Exception as e:
-            logger.exception("  ❌ Erro ao consultar Neo4j")
+        neo4j_count, neo4j_error = self._get_neo4j_count()
+        if neo4j_error:
             return (
                 False,
                 {
@@ -1103,7 +1186,7 @@ class MigrationPipeline:
                     "sample_ok": 0,
                     "sample_results": [],
                     "sync_percentage": 0.0,
-                    "error": str(e),
+                    "error": neo4j_error,
                 },
             )
 
@@ -1158,56 +1241,10 @@ class MigrationPipeline:
         sample_ok = 0
         with self.neo4j_writer.driver.session() as session:
             for doc in sample_docs:
-                source = doc.get("_source", {})
-                id_norma = source.get("id_norma") or doc.get("_id")
-
-                result = session.run(
-                    cast(
-                        Query,
-                        "MATCH (n:Norma {id_norma: $id_norma}) "
-                        "RETURN n.ementa AS ementa, n.tipo AS tipo, n.orgao AS orgao",
-                    ),
-                    {"id_norma": id_norma},
-                )
-                record = result.single()
-
-                sample_entry = {
-                    "id_norma": id_norma,
-                    "exists_in_neo4j": record is not None,
-                    "fields_match": False,
-                }
-
-                if record is not None:
-                    os_ementa = (source.get("ementa") or "").strip()
-                    os_tipo = (source.get("tipo") or "").strip()
-                    os_orgao = (source.get("orgao") or "").strip()
-
-                    neo4j_ementa = (record.get("ementa") or "").strip()
-                    neo4j_tipo = (record.get("tipo") or "").strip()
-                    neo4j_orgao = (record.get("orgao") or "").strip()
-
-                    fields_match = (
-                        os_ementa == neo4j_ementa
-                        and os_tipo == neo4j_tipo
-                        and os_orgao == neo4j_orgao
-                    )
-                    sample_entry["fields_match"] = fields_match
-
-                    if fields_match:
-                        sample_ok += 1
-                        logger.debug(
-                            f"    ✅ {id_norma}: OK (ementa, tipo, orgao coincidem)"
-                        )
-                    else:
-                        logger.debug(
-                            f"    ⚠️  {id_norma}: campos divergem "
-                            f"(OS: tipo={os_tipo}, orgao={os_orgao} | "
-                            f"N4j: tipo={neo4j_tipo}, orgao={neo4j_orgao})"
-                        )
-                else:
-                    logger.debug(f"    ❌ {id_norma}: nao encontrado no Neo4j")
-
-                details["sample_results"].append(sample_entry)
+                entry = self._verify_sample_doc(session, doc)
+                if entry["fields_match"]:
+                    sample_ok += 1
+                details["sample_results"].append(entry)
 
         details["sample_ok"] = sample_ok
         details["sync_percentage"] = (
@@ -1345,6 +1382,47 @@ class MigrationPipeline:
     # Pipeline Principal com Producer-Consumer
     # ------------------------------------------------------------------
 
+    def _prepare_doc_data(self, doc: dict) -> dict:
+        """Prepare document data dict from raw OpenSearch doc."""
+        doc_data = {
+            "_id": doc["_id"],
+            "_source": doc.get("_source", {}),
+            "sort": doc.get("sort"),
+        }
+        if not doc_data["_source"].get("id_norma"):
+            doc_data["_source"]["id_norma"] = doc["_id"]
+        return doc_data
+
+    def _flush_batch(
+        self,
+        batch,
+        effective_checkpoint,
+        use_embeddings,
+        total_processed,
+        total_docs,
+        current_batch_size,
+    ):
+        """Process a full batch, save checkpoint, log progress.
+        Returns updated total_processed."""
+        batch_ok = self._process_batch_adaptive(batch, use_embeddings)
+        total_processed += len(batch)
+
+        if batch_ok and effective_checkpoint and batch:
+            last_sort = batch[-1].get("sort")
+            if last_sort:
+                effective_checkpoint.save_progress(last_sort)
+
+        batch.clear()
+
+        if total_docs > 0:
+            pct = 100 * total_processed / total_docs
+            logger.info(
+                f"📈 Progresso: {total_processed}/{total_docs} ({pct:.1f}%) "
+                f"| Batch adaptativo: {current_batch_size}"
+            )
+
+        return total_processed
+
     def run(
         self,
         create_indexes: bool = True,
@@ -1443,59 +1521,33 @@ class MigrationPipeline:
 
         while not producer_done.is_set() or not doc_queue.empty():
             try:
-                # Timeout de 1s para verificar periodicamente se producer terminou
                 doc = doc_queue.get(timeout=1.0)
             except Empty:
-                # Fila vazia mas producer ainda rodando → continua esperando
                 continue
 
-            # Prepara dados do documento
-            doc_data = {
-                "_id": doc["_id"],
-                "_source": doc.get("_source", {}),
-                "sort": doc.get("sort"),
-            }
+            batch.append(self._prepare_doc_data(doc))
 
-            # Se não tem id_norma, usar _id
-            if not doc_data["_source"].get("id_norma"):
-                doc_data["_source"]["id_norma"] = doc["_id"]
-
-            batch.append(doc_data)
-
-            # Verifica se o batch atingiu o tamanho adaptativo
             current_batch_size = self._get_adaptive_batch_size()
             if len(batch) >= current_batch_size:
-                batch_ok = self._process_batch_adaptive(batch, use_embeddings)
-                total_processed += len(batch)
-
-                # Após processamento bem-sucedido, salvar checkpoint de progresso
-                if batch_ok and effective_checkpoint and batch:
-                    last_doc = batch[-1]
-                    last_sort = last_doc.get("sort")
-                    if last_sort:
-                        effective_checkpoint.save_progress(last_sort)
-
-                batch = []
-
-                # Log de progresso
-                if total_docs > 0:
-                    pct = 100 * total_processed / total_docs
-                    logger.info(
-                        f"📈 Progresso: {total_processed}/{total_docs} ({pct:.1f}%) "
-                        f"| Batch adaptativo: {current_batch_size}"
-                    )
+                total_processed = self._flush_batch(
+                    batch,
+                    effective_checkpoint,
+                    use_embeddings,
+                    total_processed,
+                    total_docs,
+                    current_batch_size,
+                )
 
         # Processar lote final (restante)
         if batch:
-            batch_ok = self._process_batch_adaptive(batch, use_embeddings)
-            total_processed += len(batch)
-
-            # Após processamento bem-sucedido, salvar checkpoint de progresso
-            if batch_ok and effective_checkpoint:
-                last_doc = batch[-1]
-                last_sort = last_doc.get("sort")
-                if last_sort:
-                    effective_checkpoint.save_progress(last_sort)
+            total_processed = self._flush_batch(
+                batch,
+                effective_checkpoint,
+                use_embeddings,
+                total_processed,
+                total_docs,
+                self._get_adaptive_batch_size(),
+            )
 
         # Aguarda thread produtora finalizar
         producer.join(timeout=10)
@@ -1524,6 +1576,86 @@ class MigrationPipeline:
     # Processamento de Batch com todas as otimizações
     # ------------------------------------------------------------------
 
+    def _collect_embed_texts(self, batch, use_embeddings):
+        """Phase 1: Collect texts that need embedding from the batch.
+        Returns (textos, ementas, temas, text_indices, ementa_indices,
+                 tema_indices, cached_temas)."""
+        textos_para_embed, ementas_para_embed, temas_para_embed = [], [], []
+        doc_text_indices, doc_ementa_indices, doc_tema_indices = [], [], []
+        cached_temas: dict[int, list[str]] = {}
+
+        if not (use_embeddings and self.embedder):
+            return ([], [], [], [], [], [], cached_temas)
+
+        for i, doc in enumerate(batch):
+            norma_data = doc["_source"]
+
+            if not norma_data.get("vector") and norma_data.get("text"):
+                textos_para_embed.append(norma_data["text"][:1000])
+                doc_text_indices.append(i)
+
+            if not norma_data.get("ementa_embedding") and norma_data.get("ementa"):
+                ementas_para_embed.append(norma_data["ementa"][:500])
+                doc_ementa_indices.append(i)
+
+            temas_text = self.neo4j_writer._extract_temas(
+                norma_data.get("ementa", "") + " " + norma_data.get("text", "")
+            )
+            cached_temas[i] = temas_text
+            for tema in temas_text:
+                temas_para_embed.append(tema)
+                doc_tema_indices.append(i)
+
+        return (
+            textos_para_embed,
+            ementas_para_embed,
+            temas_para_embed,
+            doc_text_indices,
+            doc_ementa_indices,
+            doc_tema_indices,
+            cached_temas,
+        )
+
+    @staticmethod
+    def _safe_encode(embedder, texts):
+        """Encode texts with embedder, returning [None]*N on failure."""
+        if not embedder or not texts:
+            return []
+        try:
+            return embedder.encode(texts)
+        except Exception:
+            logger.exception("Erro ao gerar embeddings")
+            return [None] * len(texts)
+
+    @staticmethod
+    def _distribute_embeddings(
+        batch,
+        doc_text_indices,
+        texto_embeddings,
+        doc_ementa_indices,
+        ementa_embeddings,
+        doc_tema_indices,
+        temas_para_embed,
+        tema_embeddings,
+    ):
+        """Phase 3: Distribute generated embeddings back to batch documents."""
+        for idx, emb in zip(doc_text_indices, texto_embeddings, strict=True):
+            if emb is not None:
+                batch[idx]["_source"]["vector"] = emb
+
+        for idx, emb in zip(doc_ementa_indices, ementa_embeddings, strict=True):
+            if emb is not None:
+                batch[idx]["_source"]["ementa_embedding"] = emb
+
+        tema_emb_by_doc: dict[int, dict[str, list[float]]] = {}
+        for idx, tema, emb in zip(
+            doc_tema_indices, temas_para_embed, tema_embeddings, strict=True
+        ):
+            if emb is not None:
+                tema_emb_by_doc.setdefault(idx, {})[tema] = emb
+
+        return tema_emb_by_doc
+
     def _process_batch_adaptive(self, batch: list[dict], use_embeddings: bool) -> bool:
         """
         Processa um lote de documentos com:
@@ -1538,94 +1670,35 @@ class MigrationPipeline:
         batch_success = True
 
         try:
-            # =================================================================
             # Fase 1: Coletar textos que precisam de embedding
-            # =================================================================
-            textos_para_embed = []
-            ementas_para_embed = []
-            temas_para_embed = []
-            doc_text_indices = []
-            doc_ementa_indices = []
-            doc_tema_indices = []
-            cached_temas: dict[int, list[str]] = {}
+            (
+                textos_para_embed,
+                ementas_para_embed,
+                temas_para_embed,
+                doc_text_indices,
+                doc_ementa_indices,
+                doc_tema_indices,
+                cached_temas,
+            ) = self._collect_embed_texts(batch, use_embeddings)
 
-            if use_embeddings and self.embedder:
-                for i, doc in enumerate(batch):
-                    norma_data = doc["_source"]
+            # Fase 2: Gerar embeddings em batch
+            texto_embeddings = self._safe_encode(self.embedder, textos_para_embed)
+            ementa_embeddings = self._safe_encode(self.embedder, ementas_para_embed)
+            tema_embeddings = self._safe_encode(self.embedder, temas_para_embed)
 
-                    # Embedding do texto (se não tiver do OpenSearch)
-                    if not norma_data.get("vector") and norma_data.get("text"):
-                        textos_para_embed.append(norma_data["text"][:1000])
-                        doc_text_indices.append(i)
-
-                    # Embedding da ementa
-                    if not norma_data.get("ementa_embedding") and norma_data.get(
-                        "ementa"
-                    ):
-                        ementas_para_embed.append(norma_data["ementa"][:500])
-                        doc_ementa_indices.append(i)
-
-                    # Embedding dos temas (cache do resultado)
-                    temas_text = self.neo4j_writer._extract_temas(
-                        norma_data.get("ementa", "") + " " + norma_data.get("text", "")
-                    )
-                    cached_temas[i] = temas_text
-                    for tema in temas_text:
-                        temas_para_embed.append(tema)
-                        doc_tema_indices.append(i)
-
-            # =================================================================
-            # Fase 2: Gerar embeddings em batch único
-            # =================================================================
-            texto_embeddings = []
-            ementa_embeddings = []
-            tema_embeddings = []
-
-            if self.embedder and textos_para_embed:
-                try:
-                    texto_embeddings = self.embedder.encode(textos_para_embed)
-                except Exception:
-                    logger.exception("Erro ao gerar embeddings de texto")
-                    texto_embeddings = [None] * len(textos_para_embed)
-
-            if self.embedder and ementas_para_embed:
-                try:
-                    ementa_embeddings = self.embedder.encode(ementas_para_embed)
-                except Exception:
-                    logger.exception("Erro ao gerar embeddings de ementa")
-                    ementa_embeddings = [None] * len(ementas_para_embed)
-
-            if self.embedder and temas_para_embed:
-                try:
-                    tema_embeddings = self.embedder.encode(temas_para_embed)
-                except Exception:
-                    logger.exception("Erro ao gerar embeddings de temas")
-                    tema_embeddings = [None] * len(temas_para_embed)
-
-            # =================================================================
             # Fase 3: Distribuir embeddings de volta aos documentos
-            # =================================================================
-            for idx, emb in zip(doc_text_indices, texto_embeddings, strict=True):
-                if emb is not None:
-                    batch[idx]["_source"]["vector"] = emb
+            tema_emb_by_doc = self._distribute_embeddings(
+                batch,
+                doc_text_indices,
+                texto_embeddings,
+                doc_ementa_indices,
+                ementa_embeddings,
+                doc_tema_indices,
+                temas_para_embed,
+                tema_embeddings,
+            )
 
-            for idx, emb in zip(doc_ementa_indices, ementa_embeddings, strict=True):
-                if emb is not None:
-                    batch[idx]["_source"]["ementa_embedding"] = emb
-
-            # Agrupa embeddings de temas por documento
-            tema_emb_by_doc: dict[int, dict[str, list[float]]] = {}
-            for idx, tema, emb in zip(
-                doc_tema_indices, temas_para_embed, tema_embeddings, strict=True
-            ):
-                if emb is not None:
-                    if idx not in tema_emb_by_doc:
-                        tema_emb_by_doc[idx] = {}
-                    tema_emb_by_doc[idx][tema] = emb
-
-            # =================================================================
             # Fase 4: Escrever no Neo4j (OTIMIZAÇÃO 3: Paralelização)
-            # =================================================================
             self._write_batch_parallel(
                 batch, cached_temas, tema_emb_by_doc, use_embeddings
             )
@@ -1765,6 +1838,25 @@ class MigrationPipeline:
                     with stats_lock:
                         self.stats.errors += 1
 
+    def _fill_missing_tema_embeddings(self, idx, temas_text, tema_embs, use_embeddings):
+        """Fill missing tema embeddings via batch fallback encoding."""
+        if not use_embeddings or not self.embedder:
+            return
+        missing_temas = [t for t in temas_text if not tema_embs.get(t)]
+        if not missing_temas:
+            return
+        logger.warning(
+            f"⚠️  {len(missing_temas)} tema(s) sem embedding no batch "
+            f"para doc {idx} — gerando em lote (fallback)"
+        )
+        try:
+            missing_embs = self.embedder.encode(missing_temas)
+            for tema, emb in zip(missing_temas, missing_embs, strict=True):
+                if emb is not None:
+                    tema_embs[tema] = emb
+        except Exception as e:
+            logger.debug(f"Erro ao gerar embeddings de temas faltantes: {e}")
+
     def _prepare_and_write_norma(
         self,
         idx: int,
@@ -1809,32 +1901,7 @@ class MigrationPipeline:
         temas_data = {}
         tema_embs = tema_emb_by_doc.get(idx, {})
 
-        # OTIMIZAÇÃO: Coletar temas sem embedding e batch-encodar de uma vez
-        # em vez de chamar encode_single para cada tema (N requisições → 1)
-        missing_temas: list[str] = []
-        for tema in temas_text:
-            if not tema_embs.get(tema) and use_embeddings and self.embedder:
-                missing_temas.append(tema)
-
-        if missing_temas:
-            embedder = self.embedder
-            if embedder is None:
-                logger.warning(
-                    f"⚠️  {len(missing_temas)} tema(s) sem embedding, "
-                    f"mas embedder indisponível — pulando"
-                )
-            else:
-                logger.warning(
-                    f"⚠️  {len(missing_temas)} tema(s) sem embedding no batch "
-                    f"para doc {idx} — gerando em lote (fallback)"
-                )
-                try:
-                    missing_embs = embedder.encode(missing_temas)
-                    for tema, emb in zip(missing_temas, missing_embs, strict=True):
-                        if emb is not None:
-                            tema_embs[tema] = emb
-                except Exception as e:
-                    logger.debug(f"Erro ao gerar embeddings de temas faltantes: {e}")
+        self._fill_missing_tema_embeddings(idx, temas_text, tema_embs, use_embeddings)
 
         for tema in temas_text:
             temas_data[tema] = {

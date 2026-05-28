@@ -129,13 +129,12 @@ class Neo4jWriter:
 
     def create_indexes(self):
         """Cria índices e constraints no Neo4j."""
-        # Constraints de unicidade (simples)
-        indexes = [
-            ("norma_id_unique", "Norma", "id_norma", "unique"),
-            ("tema_nome_unique", "Tema", "nome", "unique"),
-            ("orgao_nome_unique", "Orgao", "nome", "unique"),
-            ("chunk_id_unique", "Chunk", "id", "unique"),
-            ("conceito_nome_unique", "Conceito", "nome", "unique"),
+        unique_constraints = [
+            ("norma_id_unique", "Norma", "id_norma"),
+            ("tema_nome_unique", "Tema", "nome"),
+            ("orgao_nome_unique", "Orgao", "nome"),
+            ("chunk_id_unique", "Chunk", "id"),
+            ("conceito_nome_unique", "Conceito", "nome"),
         ]
 
         btree_indexes = [
@@ -150,83 +149,93 @@ class Neo4jWriter:
         ]
 
         with self.driver.session() as session:
-            # Remove constraint de Artigo (apenas numero) - migração para composite key
-            try:
-                session.run("DROP CONSTRAINT artigo_numero_unique IF EXISTS")
-                logger.info("  🔄 Constraint antigo artigo_numero_unique removido")
-            except Exception:
-                logger.warning("Constraint não existia, ignorando")
-            # Criar constraints simples
-            for idx_name, label, prop, constraint_type in indexes:
-                try:
-                    if constraint_type == "unique":
-                        query = (
-                            f"CREATE CONSTRAINT {idx_name} IF NOT EXISTS "
-                            f"FOR (n:{label}) REQUIRE n.{prop} IS UNIQUE"
-                        )
-                        session.run(query)  # type: ignore[arg-type]
-                        logger.info(f"  ✅ Constraint criado: {idx_name}")
-                except Exception as e:
-                    if "AlreadyExists" in str(e) or "already exists" in str(e).lower():
-                        logger.info(f"  [INFO]  Constraint já existe: {idx_name}")
-                    else:
-                        logger.exception(f"  ❌ Erro ao criar {idx_name}")
+            self._drop_old_constraint(session)
+            self._create_unique_constraints(session, unique_constraints)
+            self._create_composite_constraint(session)
+            self._create_btree_indexes(session, btree_indexes)
+            self._create_vector_index(session)
 
-            # Constraint composto: Artigo deve ser único por (numero, norma_id)
-            # Permite que normas diferentes tenham artigos com o mesmo número
+    # ------------------------------------------------------------------
+    # Index creation helpers
+    # ------------------------------------------------------------------
+
+    def _drop_old_constraint(self, session) -> None:
+        """Remove constraint antiga de Artigo (apenas numero)."""
+        try:
+            session.run("DROP CONSTRAINT artigo_numero_unique IF EXISTS")
+            logger.info("  🔄 Constraint antigo artigo_numero_unique removido")
+        except Exception:
+            logger.warning("Constraint não existia, ignorando")
+
+    def _create_unique_constraints(self, session, constraints: list) -> None:
+        """Cria constraints de unicidade simples."""
+        for idx_name, label, prop in constraints:
             try:
-                session.run("""
-                    CREATE CONSTRAINT artigo_numero_norma_unique IF NOT EXISTS
-                    FOR (n:Artigo) REQUIRE (n.numero, n.norma_id) IS UNIQUE
-                """)
-                logger.info(
-                    "  ✅ Constraint composto criado: artigo_numero_norma_unique"
+                query = (
+                    f"CREATE CONSTRAINT {idx_name} IF NOT EXISTS "
+                    f"FOR (n:{label}) REQUIRE n.{prop} IS UNIQUE"
                 )
+                session.run(query)  # type: ignore[arg-type]
+                logger.info(f"  ✅ Constraint criado: {idx_name}")
             except Exception as e:
-                error_str = str(e).lower()
-                if "alreadyexists" in error_str or "already exists" in error_str:
-                    logger.info(
-                        "  [INFO]  Constraint composto já existe: "
-                        "artigo_numero_norma_unique"
-                    )
+                if "AlreadyExists" in str(e) or "already exists" in str(e).lower():
+                    logger.info(f"  [INFO]  Constraint já existe: {idx_name}")
                 else:
-                    logger.exception(
-                        "  ❌ Erro ao criar constraint compostoartigo_numero_norma_unique"
-                    )
+                    logger.exception(f"  ❌ Erro ao criar {idx_name}")
 
-            # Criar índices B-tree
-            for idx_name, label, prop in btree_indexes:
-                try:
-                    # Pylance false-positive: f-string produz str, mas Neo4j driver
-                    # aceita str normalmente em runtime
-                    query = (
-                        f"CREATE INDEX {idx_name} IF NOT EXISTS "
-                        f"FOR (n:{label}) ON (n.{prop})"
-                    )
-                    session.run(query)  # type: ignore[arg-type]
-                    logger.info(f"  ✅ Índice criado: {idx_name}")
-                except Exception as e:
-                    if "AlreadyExists" in str(e) or "already exists" in str(e).lower():
-                        logger.info(f"  [INFO]  Índice já existe: {idx_name}")
-                    else:
-                        logger.exception(f"  ❌ Erro ao criar {idx_name}")
+    def _create_composite_constraint(self, session) -> None:
+        """Cria constraint composto: Artigo único por (numero, norma_id)."""
+        try:
+            session.run("""
+                CREATE CONSTRAINT artigo_numero_norma_unique IF NOT EXISTS
+                FOR (n:Artigo) REQUIRE (n.numero, n.norma_id) IS UNIQUE
+            """)
+            logger.info("  ✅ Constraint composto criado: artigo_numero_norma_unique")
+        except Exception as e:
+            error_str = str(e).lower()
+            if "alreadyexists" in error_str or "already exists" in error_str:
+                logger.info(
+                    "  [INFO]  Constraint composto já existe: "
+                    "artigo_numero_norma_unique"
+                )
+            else:
+                logger.exception(
+                    "  ❌ Erro ao criar constraint composto artigo_numero_norma_unique"
+                )
 
-            # Criar índice vetorial para chunks
+    def _create_btree_indexes(self, session, indexes: list) -> None:
+        """Cria índices B-tree."""
+        for idx_name, label, prop in indexes:
             try:
-                session.run("""
-                    CREATE VECTOR INDEX chunk_embedding_index IF NOT EXISTS
-                    FOR (n:Chunk) ON (n.embedding)
-                    OPTIONS {indexConfig: {
-                        `vector.dimensions`: 1024,
-                        `vector.similarity_function`: "cosine"
-                    }}
-                """)
-                logger.info("  ✅ Índice vetorial criado: chunk_embedding_index")
+                query = (
+                    f"CREATE INDEX {idx_name} IF NOT EXISTS "
+                    f"FOR (n:{label}) ON (n.{prop})"
+                )
+                session.run(query)  # type: ignore[arg-type]
+                logger.info(f"  ✅ Índice criado: {idx_name}")
             except Exception as e:
-                if "already exists" in str(e).lower():
-                    logger.info("  [INFO]  Índice vetorial já existe")
+                if "AlreadyExists" in str(e) or "already exists" in str(e).lower():
+                    logger.info(f"  [INFO]  Índice já existe: {idx_name}")
                 else:
-                    logger.exception("  ❌ Erro ao criar índice vetorial")
+                    logger.exception(f"  ❌ Erro ao criar {idx_name}")
+
+    def _create_vector_index(self, session) -> None:
+        """Cria índice vetorial para chunks."""
+        try:
+            session.run("""
+                CREATE VECTOR INDEX chunk_embedding_index IF NOT EXISTS
+                FOR (n:Chunk) ON (n.embedding)
+                OPTIONS {indexConfig: {
+                    `vector.dimensions`: 1024,
+                    `vector.similarity_function`: "cosine"
+                }}
+            """)
+            logger.info("  ✅ Índice vetorial criado: chunk_embedding_index")
+        except Exception as e:
+            if "already exists" in str(e).lower():
+                logger.info("  [INFO]  Índice vetorial já existe")
+            else:
+                logger.exception("  ❌ Erro ao criar índice vetorial")
 
     def create_norma(
         self,

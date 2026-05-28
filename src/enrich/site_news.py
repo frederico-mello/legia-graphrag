@@ -323,6 +323,79 @@ def _ensure_vector_index(driver, index_name: str, label: str) -> None:
         print(f"  🧬 Indice vetorial '{index_name}' criado para {label}")
 
 
+def _count_nodes_without_embedding(session, label):
+    """Conta nos sem embedding para um label."""
+    result = session.run(
+        f"""
+        MATCH (c:{label})
+        WHERE c.content IS NOT NULL AND c.content <> ''
+          AND c.embedding IS NULL
+        RETURN count(c) AS count
+        """
+    )
+    record = list(result)
+    return record[0]["count"] if record else 0
+
+
+def _fetch_unembedded_nodes(session, label, last_id, batch_size):
+    """Busca batch de nos sem embedding via cursor-based pagination."""
+    result = session.run(
+        f"""
+        MATCH (c:{label})
+        WHERE c.content IS NOT NULL AND c.content <> ''
+          AND c.embedding IS NULL
+          AND c.id > $last_id
+        RETURN c.id AS chunk_id, c.content AS content
+        ORDER BY c.id
+        LIMIT $batch_size
+        """,
+        last_id=last_id,
+        batch_size=batch_size,
+    )
+    return list(result)
+
+
+def _prepare_and_update_embeddings(session, label, embedder, chunk_ids, contents):
+    """Gera embeddings e atualiza nos Neo4j via UNWIND.
+
+    Returns:
+        Tuple (updated_count, error_count).
+    """
+    embeddings = embedder.embed_batch(contents)
+
+    rows = []
+    errors = 0
+    for chunk_id, embedding in zip(chunk_ids, embeddings):
+        if embedding is None:
+            errors += 1
+            continue
+        rows.append(
+            {
+                "chunk_id": chunk_id,
+                "embedding": embedding,
+                "model": OLLAMA_EMBED_MODEL,
+            }
+        )
+
+    if rows:
+        result = session.run(
+            f"""
+            UNWIND $rows AS row
+            MATCH (c:{label} {{id: row.chunk_id}})
+            SET c.embedding = row.embedding,
+                c.embedding_model = row.model
+            RETURN count(c) AS updated
+            """,
+            {"rows": rows},
+        )
+        record = result.single()
+        updated = record["updated"] if record else 0
+    else:
+        updated = 0
+
+    return updated, errors
+
+
 def _generate_embeddings_for_label(
     driver,
     label: str,
@@ -342,53 +415,22 @@ def _generate_embeddings_for_label(
     """
     print(f"\n🧬 Gerando embeddings para {label}...")
 
-    # Conta nos sem embedding
     with driver.session() as session:
-        result = session.run(
-            f"""
-            MATCH (c:{label})
-            WHERE c.content IS NOT NULL AND c.content <> ''
-              AND c.embedding IS NULL
-            RETURN count(c) AS count
-            """
-        )
-        record = list(result)
-        total_pending = record[0]["count"] if record else 0
+        total_pending = _count_nodes_without_embedding(session, label)
 
-        if total_pending == 0:
-            print(f"  ✅ Todos os {label} ja possuem embedding")
-            return 0
+    if total_pending == 0:
+        print(f"  ✅ Todos os {label} ja possuem embedding")
+        return 0
 
-        print(f"  📊 {total_pending} nos {label} sem embedding")
+    print(f"  📊 {total_pending} nos {label} sem embedding")
 
     processed = 0
     errors = 0
     last_id = ""
 
-    UNWIND_UPDATE = f"""
-        UNWIND $rows AS row
-        MATCH (c:{label} {{id: row.chunk_id}})
-        SET c.embedding = row.embedding,
-            c.embedding_model = row.model
-        RETURN count(c) AS updated
-    """
-
     with driver.session() as session:
         while True:
-            # Busca batch de nos sem embedding
-            query = f"""
-            MATCH (c:{label})
-            WHERE c.content IS NOT NULL AND c.content <> ''
-              AND c.embedding IS NULL
-              AND c.id > $last_id
-            RETURN c.id AS chunk_id, c.content AS content
-            ORDER BY c.id
-            LIMIT $batch_size
-            """
-
-            result = session.run(query, last_id=last_id, batch_size=BATCH_SIZE)
-            records = list(result)
-
+            records = _fetch_unembedded_nodes(session, label, last_id, BATCH_SIZE)
             if not records:
                 break
 
@@ -396,28 +438,12 @@ def _generate_embeddings_for_label(
             contents = [r["content"] for r in records]
 
             try:
-                embeddings = embedder.embed_batch(contents)
-
-                rows = []
-                for chunk_id, embedding in zip(chunk_ids, embeddings):
-                    if embedding is None:
-                        errors += 1
-                        continue
-                    rows.append(
-                        {
-                            "chunk_id": chunk_id,
-                            "embedding": embedding,
-                            "model": OLLAMA_EMBED_MODEL,
-                        }
-                    )
-
-                if rows:
-                    result = session.run(UNWIND_UPDATE, {"rows": rows})
-                    record = result.single()
-                    updated = record["updated"] if record else 0
-                    processed += updated
-
-            except Exception as e:
+                updated, batch_errors = _prepare_and_update_embeddings(
+                    session, label, embedder, chunk_ids, contents
+                )
+                processed += updated
+                errors += batch_errors
+            except Exception:
                 logger.exception("Erro ao gerar embeddings para")
                 errors += len(records)
 

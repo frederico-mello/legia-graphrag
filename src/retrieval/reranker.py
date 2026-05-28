@@ -16,7 +16,7 @@ Uso:
 import json
 import logging
 import os
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 import requests
 
@@ -30,6 +30,94 @@ ZEROENTROPY_API_URL = os.getenv("ZEROENTROPY_API_URL", "https://api.zeroentropy.
 ZEROENTROPY_API_KEY = os.getenv("ZEROENTROPY_API_KEY", "")
 ZEROENTROPY_MODEL = os.getenv("ZEROENTROPY_RERANK_MODEL", "zerank-2")
 ZEROENTROPY_LATENCY = os.getenv("ZEROENTROPY_RERANK_LATENCY", "fast")
+
+
+def _extract_documents(
+    chunks: List[Dict[str, Any]],
+) -> Tuple[List[str], List[int]]:
+    """Extrai textos dos chunks e constroi o mapeamento indice->chunk.
+
+    Returns:
+        Tupla (documents, chunk_map) onde chunk_map[i] = indice original.
+    """
+    documents = []
+    chunk_map = []
+    for i, chunk in enumerate(chunks):
+        texto = chunk.get("texto") or chunk.get("content") or ""
+        if texto:
+            documents.append(texto)
+            chunk_map.append(i)
+    return documents, chunk_map
+
+
+def _call_rerank_api(
+    api_url: str,
+    headers: Dict[str, str],
+    payload: Dict[str, Any],
+    query: str,
+    doc_count: int,
+) -> Optional[Dict[str, Any]]:
+    """Chama a API de reranking e retorna os dados JSON, ou None em caso de erro."""
+    url = f"{api_url}/v1/models/rerank"
+    try:
+        logger.info(
+            f"Reranking {doc_count} documentos com Zerank-2 "
+            f"para query: '{query[:50]}...'"
+        )
+        response = requests.post(url, json=payload, headers=headers, timeout=60)
+        response.raise_for_status()
+        return response.json()
+    except requests.exceptions.Timeout:
+        logger.error("Timeout na requisição ao ZeroEntropy reranker")
+    except requests.exceptions.ConnectionError:
+        logger.exception("Erro de conexão com ZeroEntropy reranker")
+    except requests.exceptions.HTTPError as e:
+        logger.exception(
+            f"Erro HTTP no reranker: {e.response.status_code} - {e.response.text}"
+        )
+    except requests.exceptions.RequestException:
+        logger.exception("Erro na requisição ao ZeroEntropy reranker")
+    except json.JSONDecodeError:
+        logger.exception("Resposta inválida do ZeroEntropy reranker (JSON)")
+    except Exception:
+        logger.exception("Erro inesperado no reranker")
+    return None
+
+
+def _apply_rerank_scores(
+    chunks: List[Dict[str, Any]],
+    data: Dict[str, Any],
+    chunk_map: List[int],
+    top_k: int,
+) -> List[Dict[str, Any]]:
+    """Aplica scores de reranking aos chunks e retorna os top_k reordenados."""
+    results = data.get("results", [])
+    score_map = {}
+    for item in results:
+        idx = item.get("index")
+        score = item.get("relevance_score", 0.0)
+        if idx is not None and 0 <= idx < len(chunk_map):
+            score_map[chunk_map[idx]] = score
+
+    logger.info(
+        f"Reranking concluído: {len(results)} resultados "
+        f"(tokens: {data.get('total_tokens', 'N/A')}, "
+        f"latência: {data.get('actual_latency_mode', '?')})"
+    )
+
+    reranked = []
+    for i, chunk in enumerate(chunks):
+        new_chunk = chunk.copy()
+        new_chunk["rerank_score"] = score_map.get(i, 0.0)
+        new_chunk["original_rank"] = i + 1
+        reranked.append(new_chunk)
+
+    reranked.sort(key=lambda x: x.get("rerank_score", 0.0), reverse=True)
+
+    for rank, chunk in enumerate(reranked, 1):
+        chunk["rerank_rank"] = rank
+
+    return reranked[:top_k]
 
 
 class ZeroEntropyReranker:
@@ -111,21 +199,11 @@ class ZeroEntropyReranker:
         if not chunks:
             return []
 
-        # Extrai textos dos chunks
-        documents = []
-        chunk_map = []  # Mapeia índice -> chunk original
-
-        for i, chunk in enumerate(chunks):
-            texto = chunk.get("texto") or chunk.get("content") or ""
-            if texto:
-                documents.append(texto)
-                chunk_map.append(i)
-
+        documents, chunk_map = _extract_documents(chunks)
         if not documents:
             logger.warning("Nenhum documento válido para reranking")
             return chunks
 
-        # Prepara payload da requisição
         payload = {
             "model": self.model,
             "query": query,
@@ -134,84 +212,18 @@ class ZeroEntropyReranker:
             "latency": self.latency,
         }
 
-        url = f"{self.api_url}/v1/models/rerank"
-        headers = self._build_headers()
-
-        try:
-            logger.info(
-                f"Reranking {len(documents)} documentos com Zerank-2 "
-                f"para query: '{query[:50]}...'"
-            )
-            response = requests.post(
-                url,
-                json=payload,
-                headers=headers,
-                timeout=60,
-            )
-            response.raise_for_status()
-            data = response.json()
-
-        except requests.exceptions.Timeout:
-            logger.error("Timeout na requisição ao ZeroEntropy reranker")
-            return chunks
-
-        except requests.exceptions.ConnectionError:
-            logger.exception("Erro de conexão com ZeroEntropy reranker")
-            return chunks
-
-        except requests.exceptions.HTTPError as e:
-            logger.exception(
-                f"Erro HTTP no reranker: {e.response.status_code} - {e.response.text}"
-            )
-            return chunks
-
-        except requests.exceptions.RequestException:
-            logger.exception("Erro na requisição ao ZeroEntropy reranker")
-            return chunks
-
-        except json.JSONDecodeError:
-            logger.exception("Resposta inválida do ZeroEntropy reranker (JSON)")
-            return chunks
-
-        except Exception:
-            logger.exception("Erro inesperado no reranker")
-            return chunks
-
-        # Processa resultados do reranking
-        results = data.get("results", [])
-        score_map = {}  # índice original -> rerank_score
-
-        for item in results:
-            idx = item.get("index")
-            score = item.get("relevance_score", 0.0)
-            if idx is not None and 0 <= idx < len(chunk_map):
-                original_idx = chunk_map[idx]
-                score_map[original_idx] = score
-
-        logger.info(
-            f"Reranking concluído: {len(results)} resultados "
-            f"(tokens: {data.get('total_tokens', 'N/A')}, "
-            f"latência: {data.get('actual_latency_mode', '?')})"
+        data = _call_rerank_api(
+            self.api_url,
+            self._build_headers(),
+            payload,
+            query,
+            len(documents),
         )
 
-        # Constrói lista final com scores de reranking
-        # Preserva todos os campos originais dos chunks
-        reranked = []
-        for i, chunk in enumerate(chunks):
-            new_chunk = chunk.copy()
-            new_chunk["rerank_score"] = score_map.get(i, 0.0)
-            new_chunk["original_rank"] = i + 1
-            reranked.append(new_chunk)
+        if data is None:
+            return chunks
 
-        # Ordena por rerank_score decrescente
-        reranked.sort(key=lambda x: x.get("rerank_score", 0.0), reverse=True)
-
-        # Adiciona posição de reranking
-        for rank, chunk in enumerate(reranked, 1):
-            chunk["rerank_rank"] = rank
-
-        # Limita a top_k
-        return reranked[:top_k]
+        return _apply_rerank_scores(chunks, data, chunk_map, top_k)
 
     def is_configured(self) -> bool:
         """Retorna True se o reranker tem API key configurada."""

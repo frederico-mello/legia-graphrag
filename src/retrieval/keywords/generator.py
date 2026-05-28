@@ -69,7 +69,7 @@ def _format_history_context(chat_history: List[Dict[str, str]]) -> str:
         return ""
 
     lines = []
-    for i, msg in enumerate(chat_history):
+    for msg in chat_history:
         role = msg.get("role", "user")
         content = msg.get("content", "")
         if role == "user":
@@ -78,6 +78,32 @@ def _format_history_context(chat_history: List[Dict[str, str]]) -> str:
             lines.append(f"Assistente: {content}")
 
     return "\n".join(lines)
+
+
+def _parse_llm_json_response(content: str) -> Dict[str, List[str]]:
+    """Extrai e faz parse do JSON da resposta do LLM.
+
+    Trata respostas com code fences (```json...```) e extrai
+    o primeiro objeto JSON valido contendo 'keywords'.
+    """
+    content_clean = content.strip()
+
+    if content_clean.startswith("```"):
+        content_clean = content_clean.split("```")[1]
+        if content_clean.startswith("json"):
+            content_clean = content_clean[4:]
+        content_clean = content_clean.strip()
+
+    json_match = re.search(r'\{[^}]*"keywords"[^}]*\}', content_clean, re.DOTALL)
+    if json_match:
+        content_clean = json_match.group()
+    else:
+        start = content_clean.find("{")
+        end = content_clean.rfind("}")
+        if start != -1 and end != -1 and end > start:
+            content_clean = content_clean[start : end + 1]
+
+    return json.loads(content_clean)
 
 
 # =============================================================================
@@ -132,55 +158,13 @@ class KeywordGenerator:
         content = None  # Inicializado para evitar NameError no except
 
         try:
-            messages = [
-                {"role": "system", "content": KEYWORD_GENERATION_SYSTEM_PROMPT},
-            ]
-
-            if chat_history:
-                for msg in chat_history:
-                    role = msg.get("role", "user")
-                    content_text = msg.get("content", "")
-                    if role == "user":
-                        messages.append({"role": "user", "content": content_text})
-                    elif role == "assistant":
-                        messages.append({"role": "assistant", "content": content_text})
-
-                history_summary = _format_history_context(chat_history)
-                user_content = (
-                    f"Histórico da conversa:\n{history_summary}\n\n"
-                    f"Pergunta atual: {query}\n\n"
-                    "Extraia keywords considerando o contexto da conversa."
-                )
-            else:
-                user_content = KEYWORD_GENERATION_USER_PROMPT.format(query=query)
-
-            messages.append({"role": "user", "content": user_content})
-
+            messages = self._build_chat_messages(query, chat_history)
             response = self.llm.invoke(messages)
             content = (
                 response.content if hasattr(response, "content") else str(response)
             )
 
-            content_clean = content.strip()
-
-            if content_clean.startswith("```"):
-                content_clean = content_clean.split("```")[1]
-                if content_clean.startswith("json"):
-                    content_clean = content_clean[4:]
-                content_clean = content_clean.strip()
-
-            json_match = re.search(
-                r"\{[^}]*\"keywords\"[^}]*\}", content_clean, re.DOTALL
-            )
-            if json_match:
-                content_clean = json_match.group()
-            else:
-                start = content_clean.find("{")
-                end = content_clean.rfind("}")
-                if start != -1 and end != -1 and end > start:
-                    content_clean = content_clean[start : end + 1]
-
-            result = json.loads(content_clean)
+            result = _parse_llm_json_response(content)
 
             keywords = result.get("keywords", [])
             concepts = result.get("concepts", [])
@@ -201,9 +185,43 @@ class KeywordGenerator:
                 "[keywords] Failed to parse JSON: %s. Content: %s", e, content
             )
             return self._fallback_keywords(query)
-        except Exception as e:
+        except Exception:
             logger.exception("[keywords] Error generating keywords")
             return self._fallback_keywords(query)
+
+    def _build_chat_messages(
+        self,
+        query: str,
+        chat_history: Optional[List[Dict[str, str]]],
+    ) -> List[Dict[str, str]]:
+        """Constrói a lista de mensagens para o LLM incluindo historico."""
+        messages = [
+            {"role": "system", "content": KEYWORD_GENERATION_SYSTEM_PROMPT},
+        ]
+
+        if not chat_history:
+            messages.append(
+                {
+                    "role": "user",
+                    "content": KEYWORD_GENERATION_USER_PROMPT.format(query=query),
+                }
+            )
+            return messages
+
+        for msg in chat_history:
+            role = msg.get("role", "user")
+            content_text = msg.get("content", "")
+            if role in ("user", "assistant"):
+                messages.append({"role": role, "content": content_text})
+
+        history_summary = _format_history_context(chat_history)
+        user_content = (
+            f"Histórico da conversa:\n{history_summary}\n\n"
+            f"Pergunta atual: {query}\n\n"
+            "Extraia keywords considerando o contexto da conversa."
+        )
+        messages.append({"role": "user", "content": user_content})
+        return messages
 
     def _fallback_keywords(self, query: str) -> Dict[str, List[str]]:
         """
@@ -326,7 +344,7 @@ class KeywordGenerator:
         seen = set()
 
         for i in range(len(content_words) - 1):
-            bigram = f"{content_words[i]} {content_words[i+1]}"
+            bigram = f"{content_words[i]} {content_words[i + 1]}"
             if bigram not in seen:
                 keywords.append(bigram)
                 seen.add(bigram)

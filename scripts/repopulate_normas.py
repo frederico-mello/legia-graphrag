@@ -495,42 +495,16 @@ class RepopulatePipeline:
     # Verificação Prévia (check)
     # ------------------------------------------------------------------
 
-    def check(self, sample_size: int = 100) -> CheckResult:
-        """
-        Verifica se há necessidade real de repopulação comparando o estado
-        do Neo4j com a fonte de dados no OpenSearch.
-
-        Estratégia:
-            1. Conta nós Norma no Neo4j e chunks no OpenSearch
-            2. Verifica quantos nós Norma têm ementa/full_text preenchidos
-            3. Para volumes grandes (> sample_size*2), complementa com
-               amostragem aleatória de sample_size nós
-            4. Determina se a repopulação é necessária com base na
-               proporção de dados faltantes
-
-        Args:
-            sample_size: Quantidade de nós a amostrar para análise
-                          detalhada (usado apenas se total > sample_size*2)
-
-        Returns:
-            CheckResult com diagnóstico completo e flag synced
-        """
-        logger.info("=" * 60)
-        logger.info("VERIFICAÇÃO PRÉVIA: Estado Neo4j vs OpenSearch")
-        logger.info(f"  Parâmetros: sample_size={sample_size}")
-        logger.info("=" * 60)
-
+    @staticmethod
+    def _check_neo4j_counts():
+        """Step 1: Query Neo4j for Norma counts.
+        Returns (total, with_ementa, with_full_text, with_both, missing_both)."""
         from neo4j import GraphDatabase
 
-        # ------------------------------------------------------------------
-        # Passo 1: Contagem no Neo4j
-        # ------------------------------------------------------------------
         logger.info("[Check] Passo 1/4: Consultando contagens no Neo4j...")
         driver = GraphDatabase.driver(NEO4J_URI, auth=(NEO4J_USER, NEO4J_PASSWORD))
-
         try:
             with driver.session() as session:
-                # Contagem de Normas (total e com propriedades)
                 result = session.run("""
                     MATCH (n:Norma)
                     RETURN
@@ -564,153 +538,184 @@ class RepopulatePipeline:
                 with_both,
                 missing_both,
             )
-            logger.debug(
-                "[Check] DEBUG: Proporção ementa=%.1f%%, full_text=%.1f%%, "
-                "ambos=%.1f%%",
-                100 * with_ementa / max(neo4j_total, 1),
-                100 * with_full_text / max(neo4j_total, 1),
-                100 * with_both / max(neo4j_total, 1),
-            )
-
+            return neo4j_total, with_ementa, with_full_text, with_both, missing_both
         finally:
             driver.close()
 
-        # ------------------------------------------------------------------
-        # Passo 2: Contagem no OpenSearch
-        # ------------------------------------------------------------------
+    def _check_opensearch_count(self):
+        """Step 2: Query OpenSearch for chunk count."""
         logger.info("[Check] Passo 2/4: Consultando contagem no OpenSearch...")
         try:
             os_total = self.os_reader.get_total_docs()
             logger.info(
-                "[Check] OpenSearch (índice %s): %d chunks",
+                "[Check] OpenSearch (indice %s): %d chunks",
                 self.os_reader.index,
                 os_total,
             )
+            return os_total
         except Exception as e:
-            logger.warning("[Check] Não foi possível consultar OpenSearch: %s", e)
-            os_total = -1  # indisponível
+            logger.warning("[Check] Nao foi possivel consultar OpenSearch: %s", e)
+            return -1
 
-        # ------------------------------------------------------------------
-        # Passo 3: Amostragem (se volume for grande)
-        # ------------------------------------------------------------------
-        sample_data = None
-        if neo4j_total > sample_size * 2:
-            logger.info(
-                "[Check] Passo 3/4: Amostragem de %d nós aleatórios "
-                "(total=%d > limiar=%d)...",
-                sample_size,
-                neo4j_total,
-                sample_size * 2,
-            )
-            driver2 = GraphDatabase.driver(NEO4J_URI, auth=(NEO4J_USER, NEO4J_PASSWORD))
-            try:
-                with driver2.session() as session:
-                    sample_result = session.run(
-                        """
-                        MATCH (n:Norma)
-                        WITH n, rand() AS r
-                        ORDER BY r
-                        LIMIT $sample_size
-                        RETURN
-                            count(n) AS sampled,
-                            count(CASE WHEN n.ementa IS NOT NULL AND n.ementa <> ''
-                                  THEN 1 END) AS with_ementa,
-                            count(CASE WHEN n.full_text IS NOT NULL
-                                      AND n.full_text <> ''
-                                  THEN 1 END) AS with_full_text,
-                            count(CASE WHEN
-                                n.ementa IS NOT NULL AND n.ementa <> '' AND
-                                n.full_text IS NOT NULL AND n.full_text <> ''
-                            THEN 1 END) AS with_both
-                    """,
-                        {"sample_size": sample_size},
-                    )
-                    srec = sample_result.single()
-                    sampled = srec["sampled"] if srec else 0
-                    s_with_ementa = srec["with_ementa"] if srec else 0
-                    s_with_full_text = srec["with_full_text"] if srec else 0
-                    s_with_both = srec["with_both"] if srec else 0
-
-                sample_data = {
-                    "sampled": sampled,
-                    "with_ementa": s_with_ementa,
-                    "with_full_text": s_with_full_text,
-                    "with_both": s_with_both,
-                    "pct_with_ementa": 100 * s_with_ementa / max(sampled, 1),
-                    "pct_with_full_text": 100 * s_with_full_text / max(sampled, 1),
-                }
-                logger.info(
-                    "[Check] Amostra: %d nós — ementa=%.1f%%, full_text=%.1f%%",
-                    sampled,
-                    sample_data["pct_with_ementa"],
-                    sample_data["pct_with_full_text"],
-                )
-                logger.debug(
-                    "[Check] DEBUG amostra: with_ementa=%d, with_full_text=%d, "
-                    "with_both=%d",
-                    s_with_ementa,
-                    s_with_full_text,
-                    s_with_both,
-                )
-            finally:
-                driver2.close()
-        else:
+    @staticmethod
+    def _check_sample_data(neo4j_total, sample_size):
+        """Step 3: Sample random Norma nodes if volume is large.
+        Returns sample_data dict or None."""
+        if neo4j_total <= sample_size * 2:
             logger.info(
                 "[Check] Passo 3/4: Volume pequeno (%d <= %d), "
-                "amostragem desnecessária — usando contagem completa",
+                "amostragem desnecessaria — usando contagem completa",
                 neo4j_total,
                 sample_size * 2,
             )
+            return None
 
-        # ------------------------------------------------------------------
-        # Passo 4: Decisão
-        # ------------------------------------------------------------------
-        logger.info("[Check] Passo 4/4: Avaliando necessidade de repopulação...")
+        from neo4j import GraphDatabase
 
-        # Critérios para considerar "sincronizado":
-        #   (a) Nenhum nó sem dados (missing_both == 0)
-        #   (b) Se temos amostra, a proporção de faltantes é < 5%
-        #   (c) Se temos OpenSearch, a diferença de contagem não é drástica
+        logger.info(
+            "[Check] Passo 3/4: Amostragem de %d nos aleatorios "
+            "(total=%d > limiar=%d)...",
+            sample_size,
+            neo4j_total,
+            sample_size * 2,
+        )
+        driver = GraphDatabase.driver(NEO4J_URI, auth=(NEO4J_USER, NEO4J_PASSWORD))
+        try:
+            with driver.session() as session:
+                sample_result = session.run(
+                    """
+                    MATCH (n:Norma)
+                    WITH n, rand() AS r
+                    ORDER BY r
+                    LIMIT $sample_size
+                    RETURN
+                        count(n) AS sampled,
+                        count(CASE WHEN n.ementa IS NOT NULL AND n.ementa <> ''
+                              THEN 1 END) AS with_ementa,
+                        count(CASE WHEN n.full_text IS NOT NULL AND n.full_text <> ''
+                              THEN 1 END) AS with_full_text,
+                        count(CASE WHEN
+                            n.ementa IS NOT NULL AND n.ementa <> '' AND
+                            n.full_text IS NOT NULL AND n.full_text <> ''
+                        THEN 1 END) AS with_both
+                """,
+                    {"sample_size": sample_size},
+                )
+                srec = sample_result.single()
+                sampled = srec["sampled"] if srec else 0
+                s_with_ementa = srec["with_ementa"] if srec else 0
+                s_with_full_text = srec["with_full_text"] if srec else 0
+                s_with_both = srec["with_both"] if srec else 0
+
+            sample_data = {
+                "sampled": sampled,
+                "with_ementa": s_with_ementa,
+                "with_full_text": s_with_full_text,
+                "with_both": s_with_both,
+                "pct_with_ementa": 100 * s_with_ementa / max(sampled, 1),
+                "pct_with_full_text": 100 * s_with_full_text / max(sampled, 1),
+            }
+            logger.info(
+                "[Check] Amostra: %d nos — ementa=%.1f%%, full_text=%.1f%%",
+                sampled,
+                sample_data["pct_with_ementa"],
+                sample_data["pct_with_full_text"],
+            )
+            return sample_data
+        finally:
+            driver.close()
+
+    @staticmethod
+    def _evaluate_sync(neo4j_total, missing_both, sample_data):
+        """Step 4: Evaluate whether repopulation is needed.
+        Returns (synced, reasons_list)."""
+        logger.info("[Check] Passo 4/4: Avaliando necessidade de repopulacao...")
         synced = True
         reasons = []
 
         if neo4j_total == 0:
             synced = False
-            reasons.append("Nenhum nó Norma encontrado no Neo4j — banco vazio")
+            reasons.append("Nenhum no Norma encontrado no Neo4j — banco vazio")
         elif missing_both > 0:
             missing_pct = 100 * missing_both / neo4j_total
             if missing_pct > 5:
                 synced = False
                 reasons.append(
-                    f"{missing_both} nós ({missing_pct:.1f}%) sem ementa e "
+                    f"{missing_both} nos ({missing_pct:.1f}%) sem ementa e "
                     f"full_text — acima do limiar de 5%"
                 )
-            elif missing_both > 0:
+            else:
                 reasons.append(
-                    f"{missing_both} nós ({missing_pct:.1f}%) sem ementa e "
-                    f"full_text — dentro do limiar, mas recomendável atualizar"
+                    f"{missing_both} nos ({missing_pct:.1f}%) sem ementa e "
+                    f"full_text — dentro do limiar, mas recomendavel atualizar"
                 )
-                # Não marca como não sincronizado se < 5%, mas avisa
 
-        # Valida com amostra se disponível
         if sample_data and synced:
             if sample_data["pct_with_ementa"] < 95:
                 synced = False
                 reasons.append(
                     f"Amostra: apenas {sample_data['pct_with_ementa']:.1f}% "
-                    f"com ementa (mínimo 95%)"
+                    f"com ementa (minimo 95%)"
                 )
             if sample_data["pct_with_full_text"] < 95:
                 synced = False
                 reasons.append(
                     f"Amostra: apenas {sample_data['pct_with_full_text']:.1f}% "
-                    f"com full_text (mínimo 95%)"
+                    f"com full_text (minimo 95%)"
                 )
 
         if not reasons:
             reasons.append(
-                "Todos os nós Norma estão com ementa e full_text preenchidos"
+                "Todos os nos Norma estao com ementa e full_text preenchidos"
             )
+
+        return synced, reasons
+
+    def check(self, sample_size: int = 100) -> CheckResult:
+        """
+        Verifica se há necessidade real de repopulação comparando o estado
+        do Neo4j com a fonte de dados no OpenSearch.
+
+        Estratégia:
+            1. Conta nós Norma no Neo4j e chunks no OpenSearch
+            2. Verifica quantos nós Norma têm ementa/full_text preenchidos
+            3. Para volumes grandes (> sample_size*2), complementa com
+               amostragem aleatória de sample_size nós
+            4. Determina se a repopulação é necessária com base na
+               proporção de dados faltantes
+
+        Args:
+            sample_size: Quantidade de nós a amostrar para análise
+                          detalhada (usado apenas se total > sample_size*2)
+
+        Returns:
+            CheckResult com diagnóstico completo e flag synced
+        """
+        logger.info("=" * 60)
+        logger.info("VERIFICAÇÃO PRÉVIA: Estado Neo4j vs OpenSearch")
+        logger.info(f"  Parâmetros: sample_size={sample_size}")
+        logger.info("=" * 60)
+
+        # Passo 1: Contagem no Neo4j
+        neo4j_total, with_ementa, with_full_text, with_both, missing_both = (
+            self._check_neo4j_counts()
+        )
+
+        logger.debug(
+            "[Check] DEBUG: Proporção ementa=%.1f%%, full_text=%.1f%%, ambos=%.1f%%",
+            100 * with_ementa / max(neo4j_total, 1),
+            100 * with_full_text / max(neo4j_total, 1),
+            100 * with_both / max(neo4j_total, 1),
+        )
+
+        # Passo 2: Contagem no OpenSearch
+        os_total = self._check_opensearch_count()
+
+        # Passo 3: Amostragem (se volume for grande)
+        sample_data = self._check_sample_data(neo4j_total, sample_size)
+
+        # Passo 4: Decisão
+        synced, reasons = self._evaluate_sync(neo4j_total, missing_both, sample_data)
 
         reason_str = "; ".join(reasons)
 
@@ -738,6 +743,49 @@ class RepopulatePipeline:
     # ------------------------------------------------------------------
     # Métodos de Retry
     # ------------------------------------------------------------------
+
+    def _record_doc_error(self, doc_id, phase, last_exception):
+        """Record a document-level error after all retries exhausted."""
+        self.document_errors.append(
+            DocumentErrorRecord(
+                doc_id=doc_id,
+                batch_index=0,
+                phase=phase,
+                error_type=type(last_exception).__name__
+                if last_exception
+                else "Unknown",
+                error_message=str(last_exception)
+                if last_exception
+                else "Unknown error",
+                traceback=_format_exception(last_exception) if last_exception else "",
+                timestamp=_now_iso(),
+                retries_attempted=RETRY_MAX_ATTEMPTS,
+                final_status="failed",
+            )
+        )
+
+    def _record_batch_error(
+        self, batch_id, batch_size, phase, last_exception, docs_affected=None
+    ):
+        """Record a batch-level error after all retries exhausted."""
+        self.batch_errors.append(
+            BatchErrorRecord(
+                batch_id=batch_id,
+                batch_size=batch_size,
+                phase=phase,
+                error_type=type(last_exception).__name__
+                if last_exception
+                else "Unknown",
+                error_message=str(last_exception)
+                if last_exception
+                else "Unknown error",
+                traceback=_format_exception(last_exception) if last_exception else "",
+                timestamp=_now_iso(),
+                retries_attempted=RETRY_MAX_ATTEMPTS,
+                documents_affected=docs_affected if docs_affected is not None else [],
+                final_status="failed",
+            )
+        )
 
     def _retry_neo4j_update(
         self,
@@ -814,23 +862,7 @@ class RepopulatePipeline:
                     )
 
         # Registra erro estruturado
-        self.document_errors.append(
-            DocumentErrorRecord(
-                doc_id=doc_id,
-                batch_index=0,
-                phase="neo4j_update",
-                error_type=type(last_exception).__name__
-                if last_exception
-                else "Unknown",
-                error_message=str(last_exception)
-                if last_exception
-                else "Unknown error",
-                traceback=_format_exception(last_exception) if last_exception else "",
-                timestamp=_now_iso(),
-                retries_attempted=RETRY_MAX_ATTEMPTS,
-                final_status="failed",
-            )
-        )
+        self._record_doc_error(doc_id, "neo4j_update", last_exception)
         return False
 
     def _retry_embedding_generation(
@@ -899,23 +931,12 @@ class RepopulatePipeline:
                     )
 
         # Registra erro estruturado
-        self.batch_errors.append(
-            BatchErrorRecord(
-                batch_id=batch_id,
-                batch_size=len(ementas),
-                phase="embedding_generation",
-                error_type=type(last_exception).__name__
-                if last_exception
-                else "Unknown",
-                error_message=str(last_exception)
-                if last_exception
-                else "Unknown error",
-                traceback=_format_exception(last_exception) if last_exception else "",
-                timestamp=_now_iso(),
-                retries_attempted=RETRY_MAX_ATTEMPTS,
-                documents_affected=doc_ids.copy(),
-                final_status="failed",
-            )
+        self._record_batch_error(
+            batch_id,
+            len(ementas),
+            "embedding_generation",
+            last_exception,
+            doc_ids.copy(),
         )
         return None
 
@@ -1018,29 +1039,96 @@ class RepopulatePipeline:
                     )
 
         # Registra erro estruturado
-        self.batch_errors.append(
-            BatchErrorRecord(
-                batch_id=batch_id,
-                batch_size=len(docs_in_batch),
-                phase="embedding_save",
-                error_type=type(last_exception).__name__
-                if last_exception
-                else "Unknown",
-                error_message=str(last_exception)
-                if last_exception
-                else "Unknown error",
-                traceback=_format_exception(last_exception) if last_exception else "",
-                timestamp=_now_iso(),
-                retries_attempted=RETRY_MAX_ATTEMPTS,
-                documents_affected=docs_in_batch,
-                final_status="failed",
-            )
+        self._record_batch_error(
+            batch_id,
+            len(docs_in_batch),
+            "embedding_save",
+            last_exception,
+            docs_in_batch,
         )
         return 0
 
     # ------------------------------------------------------------------
     # Execução Principal
     # ------------------------------------------------------------------
+
+    def _handle_doc_error(self, doc_id, error):
+        """Record a fatal document processing error."""
+        logger.exception(
+            "  [ERRO FATAL] Processamento do doc %s abortado: %s", doc_id, error
+        )
+        logger.exception("  [TRACEBACK] doc=%s: %s", doc_id, _format_exception(error))
+        self.document_errors.append(
+            DocumentErrorRecord(
+                doc_id=doc_id,
+                batch_index=0,
+                phase="document_processing",
+                error_type=type(error).__name__,
+                error_message=str(error),
+                traceback=_format_exception(error),
+                timestamp=_now_iso(),
+                retries_attempted=0,
+                final_status="failed",
+            )
+        )
+
+    @staticmethod
+    def _log_progress(stats, total_docs):
+        """Log progress every 1000 docs."""
+        if stats["docs_processed"] % 1000 == 0:
+            progress_pct = 100 * stats["docs_processed"] / total_docs
+            logger.info(
+                f"  Progresso: {stats['docs_processed']}/{total_docs} "
+                f"({progress_pct:.1f}%) | "
+                f"OK: {stats['docs_succeeded']} | "
+                f"Not found: {stats['neo4j_not_found']} | "
+                f"Embeds: {stats['embeddings_generated']} | "
+                f"Errs: {stats['errors']}"
+            )
+
+    def _process_single_document(
+        self,
+        session,
+        doc_id,
+        chunks,
+        stats,
+        effective_checkpoint,
+        with_embeddings,
+        dry_run,
+        batch_ementas,
+    ):
+        """Process a single document: extract texts, update Neo4j, queue embeddings."""
+        ementa, full_text = build_document_texts(chunks)
+
+        if ementa:
+            stats["ementas_extracted"] += 1
+        if full_text:
+            stats["full_texts_built"] += 1
+
+        if dry_run:
+            stats["docs_processed"] += 1
+            stats["docs_succeeded"] += 1
+            if stats["docs_processed"] <= 3:
+                logger.info(f"  [DRY-RUN] idDocumento={doc_id}:")
+                logger.info(f"    ementa ({len(ementa)} chars): {ementa[:200]}...")
+                logger.info(
+                    f"    full_text ({len(full_text)} chars): {full_text[:200]}..."
+                )
+            return
+
+        update_success = self._retry_neo4j_update(session, doc_id, ementa, full_text)
+
+        if update_success:
+            stats["neo4j_updated"] += 1
+            stats["docs_succeeded"] += 1
+            if effective_checkpoint:
+                effective_checkpoint.save_doc_progress(doc_id)
+            if with_embeddings and ementa:
+                batch_ementas.append((doc_id, ementa))
+        elif self.document_errors and self.document_errors[-1].doc_id == doc_id:
+            stats["errors"] += 1
+        else:
+            stats["neo4j_not_found"] += 1
 
     def run(
         self,
@@ -1139,55 +1227,16 @@ class RepopulatePipeline:
                         stats["docs_processed"] += 1
                         continue
                     try:
-                        # Extrai ementa e full_text
-                        ementa, full_text = build_document_texts(chunks)
-
-                        if ementa:
-                            stats["ementas_extracted"] += 1
-                        if full_text:
-                            stats["full_texts_built"] += 1
-
-                        if dry_run:
-                            stats["docs_processed"] += 1
-                            stats["docs_succeeded"] += 1
-                            if stats["docs_processed"] <= 3:
-                                logger.info(f"  [DRY-RUN] idDocumento={doc_id}:")
-                                logger.info(
-                                    f"    ementa ({len(ementa)} chars): {ementa[:200]}..."
-                                )
-                                logger.info(
-                                    f"    full_text ({len(full_text)} chars): {full_text[:200]}..."
-                                )
-                            continue
-
-                        # Atualiza Neo4j com retry
-                        update_success = self._retry_neo4j_update(
-                            session, doc_id, ementa, full_text
+                        self._process_single_document(
+                            session,
+                            doc_id,
+                            chunks,
+                            stats,
+                            effective_checkpoint,
+                            with_embeddings,
+                            dry_run,
+                            batch_ementas,
                         )
-
-                        if update_success:
-                            stats["neo4j_updated"] += 1
-                            stats["docs_succeeded"] += 1
-
-                            # Salvar progresso para resume
-                            if effective_checkpoint:
-                                effective_checkpoint.save_doc_progress(doc_id)
-
-                            # Acumula para batch de embeddings (SÓ se Neo4j foi atualizado)
-                            if with_embeddings and ementa:
-                                batch_ementas.append((doc_id, ementa))
-                        else:
-                            # Pode ser "not found" (documento não existe no Neo4j)
-                            # ou falha após todos os retries
-                            if (
-                                self.document_errors
-                                and self.document_errors[-1].doc_id == doc_id
-                            ):
-                                # Falhou com retry — já registrado
-                                stats["errors"] += 1
-                            else:
-                                # Documento não encontrado no Neo4j
-                                stats["neo4j_not_found"] += 1
 
                         # Processa batch de embeddings
                         if len(batch_ementas) >= EMBEDDING_BATCH_SIZE and self.embedder:
@@ -1200,42 +1249,10 @@ class RepopulatePipeline:
                             batch_ementas = []
 
                         stats["docs_processed"] += 1
-
-                        # Log de progresso
-                        if stats["docs_processed"] % 1000 == 0:
-                            progress_pct = 100 * stats["docs_processed"] / total_docs
-                            logger.info(
-                                f"  Progresso: {stats['docs_processed']}/{total_docs} "
-                                f"({progress_pct:.1f}%) | "
-                                f"OK: {stats['docs_succeeded']} | "
-                                f"Not found: {stats['neo4j_not_found']} | "
-                                f"Embeds: {stats['embeddings_generated']} | "
-                                f"Errs: {stats['errors']}"
-                            )
+                        self._log_progress(stats, total_docs)
 
                     except Exception as e:
-                        # Erro inesperado no processamento do documento
-                        logger.exception(
-                            "  [ERRO FATAL] Processamento do doc %s abortado: %s",
-                            doc_id,
-                            e,
-                        )
-                        logger.exception(
-                            "  [TRACEBACK] doc=%s: %s", doc_id, _format_exception(e)
-                        )
-                        self.document_errors.append(
-                            DocumentErrorRecord(
-                                doc_id=doc_id,
-                                batch_index=0,
-                                phase="document_processing",
-                                error_type=type(e).__name__,
-                                error_message=str(e),
-                                traceback=_format_exception(e),
-                                timestamp=_now_iso(),
-                                retries_attempted=0,
-                                final_status="failed",
-                            )
-                        )
+                        self._handle_doc_error(doc_id, e)
                         stats["errors"] += 1
 
                 # Processa batch final de embeddings
@@ -1339,6 +1356,48 @@ class RepopulatePipeline:
         stats["errors"] += len(doc_ids)
         return False
 
+    def _print_definitive_failures(self):
+        """Print sections for docs and batches with definitive failures.
+        Returns (definitive_doc_failures, definitive_batch_failures)."""
+        definitive_doc_failures = [
+            e for e in self.document_errors if e.final_status == "failed"
+        ]
+        definitive_batch_failures = [
+            e for e in self.batch_errors if e.final_status == "failed"
+        ]
+
+        if definitive_doc_failures:
+            logger.info("")
+            logger.info("--- DOCUMENTOS COM FALHA DEFINITIVA ---")
+            for i, err in enumerate(definitive_doc_failures[:50], 1):
+                logger.info(
+                    f"  {i:>3}. doc_id={err.doc_id} | fase={err.phase} | "
+                    f"erro={err.error_type}: {err.error_message[:100]} | "
+                    f"retries={err.retries_attempted} | ts={err.timestamp}"
+                )
+            if len(definitive_doc_failures) > 50:
+                logger.info(
+                    f"  ... e mais {len(definitive_doc_failures) - 50} documentos "
+                    f"(consulte os logs acima para detalhes)"
+                )
+
+        if definitive_batch_failures:
+            logger.info("")
+            logger.info("--- BATCHES COM FALHA DEFINITIVA ---")
+            for i, err in enumerate(definitive_batch_failures, 1):
+                docs_str = ", ".join(err.documents_affected[:5])
+                if len(err.documents_affected) > 5:
+                    docs_str += f" ... +{len(err.documents_affected) - 5} docs"
+                logger.info(
+                    f"  Batch {err.batch_id}: {err.batch_size} docs | "
+                    f"fase={err.phase} | "
+                    f"erro={err.error_type}: {err.error_message[:100]} | "
+                    f"retries={err.retries_attempted} | ts={err.timestamp}"
+                )
+                logger.info(f"    Documentos afetados: [{docs_str}]")
+
+        return definitive_doc_failures, definitive_batch_failures
+
     def _print_final_report(self, stats: dict, dry_run: bool, total_docs: int):
         """
         Imprime relatório final detalhado com todos os erros,
@@ -1392,41 +1451,9 @@ class RepopulatePipeline:
         logger.info(f"  Batches com falha definitiva:     {failed_batches:>6}")
 
         # Lista de documentos com falha definitiva
-        definitive_doc_failures = [
-            e for e in self.document_errors if e.final_status == "failed"
-        ]
-        if definitive_doc_failures:
-            logger.info("")
-            logger.info("--- DOCUMENTOS COM FALHA DEFINITIVA ---")
-            for i, err in enumerate(definitive_doc_failures[:50], 1):
-                logger.info(
-                    f"  {i:>3}. doc_id={err.doc_id} | fase={err.phase} | "
-                    f"erro={err.error_type}: {err.error_message[:100]} | "
-                    f"retries={err.retries_attempted} | ts={err.timestamp}"
-                )
-            if len(definitive_doc_failures) > 50:
-                logger.info(
-                    f"  ... e mais {len(definitive_doc_failures) - 50} documentos "
-                    f"(consulte os logs acima para detalhes)"
-                )
-
-        # Lista de batches com falha definitiva
-        definitive_batch_failures = [
-            e for e in self.batch_errors if e.final_status == "failed"
-        ]
-        if definitive_batch_failures:
-            logger.info("")
-            logger.info("--- BATCHES COM FALHA DEFINITIVA ---")
-            for i, err in enumerate(definitive_batch_failures, 1):
-                docs_str = ", ".join(err.documents_affected[:5])
-                if len(err.documents_affected) > 5:
-                    docs_str += f" ... +{len(err.documents_affected) - 5} docs"
-                logger.info(
-                    f"  Batch {err.batch_id}: {err.batch_size} docs | "
-                    f"fase={err.phase} | erro={err.error_type}: {err.error_message[:100]} | "
-                    f"retries={err.retries_attempted} | ts={err.timestamp}"
-                )
-                logger.info(f"    Documentos afetados: [{docs_str}]")
+        definitive_doc_failures, definitive_batch_failures = (
+            self._print_definitive_failures()
+        )
 
         # Resumo final consolidado
         logger.info("")

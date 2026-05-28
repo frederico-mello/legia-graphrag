@@ -101,6 +101,161 @@ def _save_last_chunk_id(driver, chunk_id: str) -> None:
         logger.debug("Erro ao salvar checkpoint SIMILAR_TO: %s", e)
 
 
+def _get_initial_state(driver):
+    """Obtem estado inicial: contagens de relacionamentos existentes e chunks.
+
+    Returns:
+        (existing_count, total_chunks) ou (0, 0) em caso de erro.
+    """
+    with driver.session() as session:
+        try:
+            result = session.run("MATCH ()-[r:SIMILAR_TO]->() RETURN count(r) AS count")
+            existing = list(result)
+            existing_count = existing[0]["count"] if existing else 0
+        except Exception:
+            existing_count = 0
+
+        count_query = """
+        MATCH (c:Chunk)
+        WHERE c.embedding IS NOT NULL
+        RETURN count(c) AS total
+        """
+        result = session.run(count_query)
+        total_chunks = result.single()["total"]
+
+    print(f"  [INFO]  Relacionamentos SIMILAR_TO existentes: {existing_count}")
+    print(f"  🔍 Chunks com embedding: {total_chunks}")
+    return existing_count, total_chunks
+
+
+def _fetch_chunk_batch(driver, last_chunk_id, batch_size):
+    """Busca proximo batch de chunks usando cursor-based pagination.
+
+    Args:
+        driver: Driver do Neo4j.
+        last_chunk_id: ID do ultimo chunk processado (None = inicio).
+        batch_size: Limite de chunks a retornar.
+
+    Returns:
+        Lista de tuplas (chunk_id, embedding).
+    """
+    if last_chunk_id is None:
+        query = """
+        MATCH (c:Chunk)
+        WHERE c.embedding IS NOT NULL
+        RETURN c.id AS chunk_id, c.embedding AS embedding
+        ORDER BY c.id
+        LIMIT $limit
+        """
+        records, _, _ = driver.execute_query(query, limit=batch_size, database_="neo4j")
+    else:
+        query = """
+        MATCH (c:Chunk)
+        WHERE c.embedding IS NOT NULL AND c.id > $last_id
+        RETURN c.id AS chunk_id, c.embedding AS embedding
+        ORDER BY c.id
+        LIMIT $limit
+        """
+        records, _, _ = driver.execute_query(
+            query, last_id=last_chunk_id, limit=batch_size, database_="neo4j"
+        )
+
+    return [(r["chunk_id"], r["embedding"]) for r in records]
+
+
+def _collect_neighbors_for_chunk(
+    driver, chunk_id, embedding, threshold, neighbors_k, vector_index_name
+):
+    """Consulta o indice vetorial e coleta vizinhos similares para um chunk.
+
+    Args:
+        driver: Driver do Neo4j.
+        chunk_id: ID do chunk de origem.
+        embedding: Vetor de embedding do chunk.
+        threshold: Limiar minimo de similaridade.
+        neighbors_k: Quantos vizinhos buscar.
+        vector_index_name: Nome do indice vetorial.
+
+    Returns:
+        Lista de dicts {id1, id2, weight, sim} para batch insert.
+    """
+    pairs = []
+    try:
+        neighbors_result, _, _ = driver.execute_query(
+            """
+            CALL db.index.vector.queryNodes(
+                $vector_index_name, $top_k, $query_vector
+            )
+            YIELD node, score
+            WHERE node.id <> $chunk_id AND score >= $threshold
+            RETURN node.id AS neighbor_id, score
+            ORDER BY score DESC
+            """,
+            vector_index_name=vector_index_name,
+            top_k=neighbors_k,
+            query_vector=embedding,
+            chunk_id=chunk_id,
+            threshold=threshold,
+            database_="neo4j",
+        )
+
+        for neighbor in neighbors_result:
+            pairs.append(
+                {
+                    "id1": chunk_id,
+                    "id2": neighbor["neighbor_id"],
+                    "weight": WEIGHT_SIMILAR_TO,
+                    "sim": float(neighbor["score"]),
+                }
+            )
+    except Exception as e:
+        logger.debug("Erro ao consultar indice vetorial para chunk %s: %s", chunk_id, e)
+
+    return pairs
+
+
+def _flush_pairs_to_neo4j(driver, pair_batch, insert_batch_size):
+    """Insere pares acumulados no Neo4j em lote.
+
+    Args:
+        driver: Driver do Neo4j.
+        pair_batch: Lista de pares a inserir.
+        insert_batch_size: Quantos pares inserir por vez.
+
+    Returns:
+        (pares_criados, pares_restantes)
+    """
+    if len(pair_batch) < insert_batch_size:
+        return 0, pair_batch
+
+    pairs_to_insert = pair_batch[:insert_batch_size]
+    created = _batch_insert_similar_to(driver, pairs_to_insert)
+    remaining = pair_batch[insert_batch_size:]
+    return created, remaining
+
+
+def _log_chunk_progress(processed, total, total_created, start_time, force=False):
+    """Registra progresso do processamento de chunks.
+
+    Args:
+        processed: Numero de chunks processados.
+        total: Total de chunks.
+        total_created: Relacionamentos criados ate agora.
+        start_time: Timestamp de inicio.
+        force: Se True, imprime mesmo sem atingir intervalo.
+    """
+    if not force:
+        return
+    elapsed = time.time() - start_time
+    rate = processed / elapsed if elapsed > 0 else 0
+    eta = (total - processed) / rate if rate > 0 else 0
+    print(
+        f"  ⏳ Processados {processed}/{total} chunks, "
+        f"{total_created} relacionamentos | "
+        f"{rate:.0f} chunks/s | ETA: {eta / 60:.0f}min"
+    )
+
+
 def create_similar_to_relationships(
     driver,
     embedder=None,
@@ -122,7 +277,6 @@ def create_similar_to_relationships(
     Args:
         driver: Driver do Neo4j
         embedder: NAO USADO (mantido para compatibilidade).
-                  Embeddings sao lidos diretamente do indice vetorial.
         threshold: Limiar minimo de similaridade (0.0 a 1.0)
         max_pairs: Numero maximo de pares SIMILAR_TO a criar
         batch_size: Quantos chunks processar por batch
@@ -133,7 +287,6 @@ def create_similar_to_relationships(
     Returns:
         Numero de relacionamentos criados
     """
-    # Ignora embedder passado - usamos o indice vetorial do Neo4j
     _ = embedder
 
     print(
@@ -148,121 +301,42 @@ def create_similar_to_relationships(
     if last_processed_chunk_id is None:
         last_processed_chunk_id = _load_last_chunk_id(driver)
 
+    _, total_chunks = _get_initial_state(driver)
+
+    if total_chunks < 2:
+        print("  ⚠️ Necessario pelo menos 2 chunks com embedding")
+        return 0
+
     total_created = 0
     processed_chunks = 0
-    start_time = time.time()
-    last_checkpoint_save = processed_chunks
-
-    with driver.session() as session:
-        # Verifica relacionamentos existentes
-        try:
-            result = session.run("MATCH ()-[r:SIMILAR_TO]->() RETURN count(r) AS count")
-            existing = list(result)
-            existing_count = existing[0]["count"] if existing else 0
-            print(f"  [INFO]  Relacionamentos SIMILAR_TO existentes: {existing_count}")
-        except Exception:
-            existing_count = 0
-
-        # Conta total de chunks com embedding
-        count_query = """
-        MATCH (c:Chunk)
-        WHERE c.embedding IS NOT NULL
-        RETURN count(c) AS total
-        """
-        result = session.run(count_query)
-        total_chunks = result.single()["total"]
-        print(f"  🔍 Chunks com embedding: {total_chunks}")
-
-        if total_chunks < 2:
-            print("  ⚠️ Necessario pelo menos 2 chunks com embedding")
-            return 0
-
-    # Processa chunks em batches usando cursor-based pagination
-    # (WHERE id > $last_id em vez de SKIP/OFFSET)
     last_chunk_id = last_processed_chunk_id
-    exceeded_limit = False
-    pair_batch = []  # Acumula pares para insert em batch
+    last_checkpoint_save = 0
+    start_time = time.time()
+    pair_batch = []
     insert_batch_size = DEFAULT_PAIR_BATCH_SIZE
 
-    while not exceeded_limit:
-        # Busca proximo batch de chunks - USA CURSOR (WHERE id > last_id)
-        # Isso evita full scan - cada batch continua de onde parou
-        if last_chunk_id is None:
-            chunks_query = """
-            MATCH (c:Chunk)
-            WHERE c.embedding IS NOT NULL
-            RETURN c.id AS chunk_id, c.embedding AS embedding
-            ORDER BY c.id
-            LIMIT $limit
-            """
-            records, _, _ = driver.execute_query(
-                chunks_query, limit=batch_size, database_="neo4j"
-            )
-        else:
-            chunks_query = """
-            MATCH (c:Chunk)
-            WHERE c.embedding IS NOT NULL AND c.id > $last_id
-            RETURN c.id AS chunk_id, c.embedding AS embedding
-            ORDER BY c.id
-            LIMIT $limit
-            """
-            records, _, _ = driver.execute_query(
-                chunks_query, last_id=last_chunk_id, limit=batch_size, database_="neo4j"
-            )
-
-        batch = [(r["chunk_id"], r["embedding"]) for r in records]
-
+    while total_created < max_pairs:
+        batch = _fetch_chunk_batch(driver, last_chunk_id, batch_size)
         if not batch:
             break
 
-        # Processa cada chunk do batch - coleta vizinhos
         for chunk_id, embedding in batch:
-            if exceeded_limit:
+            if total_created >= max_pairs:
                 break
 
             if embedding is None:
                 continue
 
-            # Usa db.index.vector.queryNodes para encontrar vizinhos
-            try:
-                neighbors_result, _, _ = driver.execute_query(
-                    """
-                    CALL db.index.vector.queryNodes(
-                        $vector_index_name, $top_k, $query_vector
-                    )
-                    YIELD node, score
-                    WHERE node.id <> $chunk_id AND score >= $threshold
-                    RETURN node.id AS neighbor_id, score
-                    ORDER BY score DESC
-                    """,
-                    vector_index_name=vector_index_name,
-                    top_k=neighbors_k,
-                    query_vector=embedding,
-                    chunk_id=chunk_id,
-                    threshold=threshold,
-                    database_="neo4j",
-                )
-
-                for neighbor in neighbors_result:
-                    neighbor_id = neighbor["neighbor_id"]
-                    score = neighbor["score"]
-
-                    # Adiciona par na lista para batch insert
-                    pair_batch.append(
-                        {
-                            "id1": chunk_id,
-                            "id2": neighbor_id,
-                            "weight": WEIGHT_SIMILAR_TO,
-                            "sim": float(score),
-                        }
-                    )
-
-            except Exception as e:
-                logger.debug(
-                    "Erro ao consultar indice vetorial para chunk %s: %s",
-                    chunk_id,
-                    e,
-                )
+            # Coleta vizinhos via indice vetorial
+            neighbors = _collect_neighbors_for_chunk(
+                driver,
+                chunk_id,
+                embedding,
+                threshold,
+                neighbors_k,
+                vector_index_name,
+            )
+            pair_batch.extend(neighbors)
 
             processed_chunks += 1
             last_chunk_id = chunk_id
@@ -272,39 +346,27 @@ def create_similar_to_relationships(
                 _save_last_chunk_id(driver, last_chunk_id)
                 last_checkpoint_save = processed_chunks
 
-            # Quando acumuluou enough pairs, faz batch insert
-            if len(pair_batch) >= insert_batch_size:
-                pairs_to_insert = pair_batch[:insert_batch_size]
-                created = _batch_insert_similar_to(driver, pairs_to_insert)
+            # Flush de pares quando o batch acumula suficiente
+            created, pair_batch = _flush_pairs_to_neo4j(
+                driver, pair_batch, insert_batch_size
+            )
+            if created > 0:
                 total_created += created
-                pair_batch = pair_batch[insert_batch_size:]
-
-                if total_created >= max_pairs:
-                    exceeded_limit = True
-                    break
-
-                # Log de progresso
-                elapsed = time.time() - start_time
-                rate = processed_chunks / elapsed if elapsed > 0 else 0
-                eta = (total_chunks - processed_chunks) / rate if rate > 0 else 0
-                print(
-                    f"  ⏳ Processados {processed_chunks}/{total_chunks} chunks, "
-                    f"{total_created} relacionamentos | "
-                    f"{rate:.0f} chunks/s | ETA: {eta / 60:.0f}min"
+                _log_chunk_progress(
+                    processed_chunks,
+                    total_chunks,
+                    total_created,
+                    start_time,
+                    force=True,
                 )
 
-        # Apos processar todo batch, faz insert final se houver pares pendentes
-        if pair_batch and not exceeded_limit:
-            pairs_to_insert = pair_batch
-            created = _batch_insert_similar_to(driver, pairs_to_insert)
+        # Apos processar todo batch, flush final de pares pendentes
+        if pair_batch:
+            created = _batch_insert_similar_to(driver, pair_batch)
             total_created += created
             pair_batch = []
 
-        if total_created >= max_pairs:
-            exceeded_limit = True
-            break
-
-    if exceeded_limit:
+    if total_created >= max_pairs:
         print(f"  ⚠️ Limite de {max_pairs} relacionamentos atingido")
 
     # Concluido: limpa o checkpoint de progresso

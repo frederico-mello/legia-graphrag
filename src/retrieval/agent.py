@@ -16,7 +16,7 @@ Usage:
 """
 
 import logging
-from typing import Any, Literal, Optional, TypedDict
+from typing import Any, Literal, Optional, Tuple, TypedDict
 
 from langgraph.graph import END, StateGraph
 
@@ -418,6 +418,87 @@ def classify_query_node(state: RetrievalState) -> RetrievalState:
     return state
 
 
+def _do_vector_retrieval(
+    driver, embedder, query: str, vector_index_name: str, top_k: int
+) -> list:
+    """Realiza busca vetorial se embedder e driver estiverem disponiveis."""
+    from .hybrid import _vector_search
+
+    if not (embedder and driver):
+        return []
+    try:
+        query_embedding = embedder.embed_query(query)  # type: ignore[attr-defined]
+        if query_embedding:
+            chunks = _vector_search(
+                driver, vector_index_name, query_embedding, top_k=top_k
+            )
+            logger.info("[retrieve] Vector chunks: %d", len(chunks))
+            return chunks
+    except Exception as e:
+        logger.warning("[retrieve] Vector search failed: %s", e)
+    return []
+
+
+def _do_graph_retrieval(
+    driver, query: str, query_type: str, entities: list, top_k: int
+) -> Tuple[list, dict]:
+    """Realiza busca no grafo baseada no tipo de query."""
+    from .chunks import extract_chunks_from_graph
+    from .cypher_agent import execute_cypher_queries
+    from .entities import extract_semantic_terms, semantic_fallback
+
+    graph_chunks: list = []
+    graph_results: dict = {}
+
+    if query_type in ("norm_reference", "article", "theme") and entities and driver:
+        graph_results = execute_cypher_queries(driver, entities)
+        graph_chunks = extract_chunks_from_graph(graph_results)
+        logger.info("[retrieve] Graph chunks (%s): %d", query_type, len(graph_chunks))
+    elif query_type == "semantic":
+        semantic_terms = extract_semantic_terms(query)
+        if semantic_terms and driver:
+            graph_chunks, graph_results = semantic_fallback(
+                driver=driver,
+                query_text=query,
+                semantic_terms=semantic_terms,
+                top_k=top_k,
+            )
+            logger.info(
+                "[retrieve] Graph chunks (semantic fallback): %d", len(graph_chunks)
+            )
+
+    return graph_chunks, graph_results
+
+
+def _combine_and_rerank(
+    state: RetrievalState, query: str, vector_chunks: list, graph_chunks: list
+) -> None:
+    """Combina e rerankeia chunks vetoriais e do grafo."""
+    from .constants import DEFAULT_ALPHA, DEFAULT_BETA
+    from .ranking import rerank_hybrid
+
+    if not (vector_chunks or graph_chunks):
+        return
+
+    alpha = state.get("alpha", DEFAULT_ALPHA)
+    beta = state.get("beta", DEFAULT_BETA)
+    top_k = state.get("top_k", 10)
+    hybrid = rerank_hybrid(vector_chunks, graph_chunks, alpha, beta, top_k=top_k)
+
+    if hybrid:
+        from .reranker import get_reranker
+
+        zerank = get_reranker()
+        if zerank.is_configured():
+            hybrid = zerank.rerank(query=query, chunks=hybrid, top_k=top_k)
+            logger.info("[retrieve] Zerank-2 applied: %d chunks", len(hybrid))
+        else:
+            logger.debug("[retrieve] Zerank-2 not configured")
+
+    state["hybrid_chunks"] = hybrid
+    logger.info("[retrieve] Hybrid combined: %d chunks", len(hybrid))
+
+
 def retrieve_node(state: RetrievalState) -> RetrievalState:
     """
     Executes retrieval from vector index and/or graph based on query type.
@@ -429,13 +510,6 @@ def retrieve_node(state: RetrievalState) -> RetrievalState:
 
     Updates state with vector_chunks, graph_chunks, graph_results.
     """
-    from .chunks import extract_chunks_from_graph
-    from .constants import DEFAULT_ALPHA, DEFAULT_BETA
-    from .cypher_agent import execute_cypher_queries
-    from .entities import extract_semantic_terms, semantic_fallback
-    from .hybrid import _vector_search
-    from .ranking import rerank_hybrid
-
     driver = state.get("driver")
     embedder = state.get("embedder")
     vector_index_name = state.get("vector_index_name", "legia")
@@ -448,77 +522,18 @@ def retrieve_node(state: RetrievalState) -> RetrievalState:
 
     state["attempts"] = state.get("attempts", 0) + 1
 
-    # Get vector chunks if embedder available
-    vector_chunks: list = []
-    if embedder and driver:
-        try:
-            query_embedding = embedder.embed_query(query)  # type: ignore[attr-defined]
-            if query_embedding:
-                vector_chunks = _vector_search(
-                    driver,
-                    vector_index_name,
-                    query_embedding,
-                    top_k=top_k,
-                )
-                logger.info("[retrieve] Vector chunks: %d", len(vector_chunks))
-        except Exception as e:
-            logger.warning("[retrieve] Vector search failed: %s", e)
-
+    vector_chunks = _do_vector_retrieval(
+        driver, embedder, query, vector_index_name, top_k
+    )
     state["vector_chunks"] = vector_chunks
 
-    # Get graph chunks based on query type
-    graph_chunks: list = []
-    graph_results: dict = {}
-
-    if query_type in ("norm_reference", "article") and entities and driver:
-        # Direct Cypher queries for specific entities
-        graph_results = execute_cypher_queries(driver, entities)
-        graph_chunks = extract_chunks_from_graph(graph_results)
-        logger.info("[retrieve] Graph chunks (direct): %d", len(graph_chunks))
-
-    elif query_type == "theme" and entities and driver:
-        # Theme-based traversal
-        graph_results = execute_cypher_queries(driver, entities)
-        graph_chunks = extract_chunks_from_graph(graph_results)
-        logger.info("[retrieve] Graph chunks (theme): %d", len(graph_chunks))
-
-    elif query_type == "semantic":
-        # Semantic fallback for general queries
-        semantic_terms = extract_semantic_terms(query)
-        if semantic_terms and driver:
-            graph_chunks, graph_results = semantic_fallback(
-                driver=driver,
-                query_text=query,
-                semantic_terms=semantic_terms,
-                top_k=top_k,
-            )
-            logger.info(
-                "[retrieve] Graph chunks (semantic fallback): %d",
-                len(graph_chunks),
-            )
-
+    graph_chunks, graph_results = _do_graph_retrieval(
+        driver, query, query_type, entities, top_k
+    )
     state["graph_chunks"] = graph_chunks
     state["graph_results"] = graph_results
 
-    # Combine via reranking if both sources have results
-    if vector_chunks or graph_chunks:
-        alpha = state.get("alpha", DEFAULT_ALPHA)
-        beta = state.get("beta", DEFAULT_BETA)
-        hybrid = rerank_hybrid(vector_chunks, graph_chunks, alpha, beta, top_k=top_k)
-
-        # Aplicar Zerank-2 refinement se disponivel
-        if hybrid:
-            from .reranker import get_reranker
-
-            zerank = get_reranker()
-            if zerank.is_configured():
-                hybrid = zerank.rerank(query=query, chunks=hybrid, top_k=top_k)
-                logger.info("[retrieve] Zerank-2 applied: %d chunks", len(hybrid))
-            else:
-                logger.debug("[retrieve] Zerank-2 not configured")
-
-        state["hybrid_chunks"] = hybrid
-        logger.info("[retrieve] Hybrid combined: %d chunks", len(hybrid))
+    _combine_and_rerank(state, query, vector_chunks, graph_chunks)
 
     return state
 

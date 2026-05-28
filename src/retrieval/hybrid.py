@@ -225,6 +225,105 @@ def _rank_graph_only(graph_chunks: List[Dict], top_k: int) -> List[Dict]:
     return scored[:top_k]
 
 
+def _resolve_search_config(
+    search_source: Any, vector_index_name: str
+) -> Tuple[str, bool]:
+    """Resolve configuracao de busca baseada na fonte.
+
+    Returns:
+        Tuple de (effective_index, use_graph)
+    """
+    from src.retrieval.sources import SearchSource
+
+    if search_source is None:
+        return vector_index_name, True
+
+    source = (
+        search_source
+        if isinstance(search_source, SearchSource)
+        else SearchSource.from_string(str(search_source))
+    )
+    effective_index = source.vector_index_name() or vector_index_name
+    use_graph = source.use_graph()
+    return effective_index, use_graph
+
+
+def _do_vector_search_for_hybrid(
+    driver, embedder, query_text: str, effective_index: str, top_k: int
+) -> List[Dict]:
+    """Gera embedding e executa busca vetorial."""
+    try:
+        query_embedding = embedder.embed_query(query_text)
+        if query_embedding:
+            chunks = _vector_search(driver, effective_index, query_embedding, top_k)
+            logger.info("Chunks vetoriais: %d", len(chunks))
+            return chunks
+        logger.warning("Embedding da query vazio, pulando busca vetorial")
+    except Exception:
+        logger.exception("Falha ao gerar embedding da query")
+    return []
+
+
+def _do_graph_search_for_hybrid(
+    driver, query_text: str, entities: list, top_k: int
+) -> Tuple[List[Dict], Dict]:
+    """Executa busca no grafo com entidades extraidas."""
+    graph_chunks: List[Dict] = []
+    graph_results: Dict = {}
+
+    if entities:
+        if _entities_are_structured(entities):
+            logger.info(
+                "Usando path direto (sem LLM) para %d entidades estruturadas",
+                len(entities),
+            )
+            graph_results = execute_cypher_queries_direct(driver, entities)
+        else:
+            logger.info("Usando agente Cypher (LLM) para %d entidades", len(entities))
+            graph_results = execute_cypher_queries_agent(driver, entities)
+        graph_chunks = extract_chunks_from_graph(graph_results)
+    elif semantic_terms := extract_semantic_terms(query_text):
+        logger.info(
+            "Nenhuma entidade encontrada, executando fallback semantico com termos: %s",
+            semantic_terms,
+        )
+        graph_chunks, graph_results = semantic_fallback(
+            driver=driver,
+            query_text=query_text,
+            semantic_terms=semantic_terms,
+            top_k=top_k,
+        )
+
+    return graph_chunks, graph_results
+
+
+def _apply_hybrid_reranking(
+    query_text: str,
+    vector_chunks: List[Dict],
+    graph_chunks: List[Dict],
+    alpha: float,
+    beta: float,
+    top_k: int,
+) -> List[Dict]:
+    """Combina e rerankeia resultados com Zerank-2 opcional."""
+    reranked = rerank_hybrid(vector_chunks, graph_chunks, alpha, beta, top_k)
+    if not reranked:
+        return reranked
+
+    zerank_reranker = get_reranker()
+    if zerank_reranker.is_configured():
+        reranked = zerank_reranker.rerank(
+            query=query_text,
+            chunks=reranked,
+            top_k=top_k,
+        )
+        logger.info("[hybrid] Zerank-2 reranking aplicado: %d chunks", len(reranked))
+    else:
+        logger.debug("[hybrid] Zerank-2 nao configurado, pulando refinamento")
+
+    return reranked
+
+
 def hybrid_retrieve(
     driver,
     vector_index_name: str,
@@ -259,20 +358,9 @@ def hybrid_retrieve(
     Returns:
         Tuple de (chunks_rerankados, graph_results)
     """
-    from src.retrieval.sources import SearchSource
-
-    # Determina o índice a usar baseado na fonte
-    if search_source is not None:
-        source = (
-            search_source
-            if isinstance(search_source, SearchSource)
-            else SearchSource.from_string(str(search_source))
-        )
-        effective_index = source.vector_index_name() or vector_index_name
-        use_graph = source.use_graph()
-    else:
-        effective_index = vector_index_name
-        use_graph = True
+    effective_index, use_graph = _resolve_search_config(
+        search_source, vector_index_name
+    )
 
     logger.info(
         "Hybrid retrieve: query='%s...', top_k=%d, alpha=%.2f, beta=%.2f, index='%s', use_graph=%s",
@@ -284,84 +372,30 @@ def hybrid_retrieve(
         use_graph,
     )
 
-    # 1. Extracao de entidades
     entities = extract_entities(query_text)
     logger.info("Entidades extraidas: %s", entities)
 
-    # 2. Busca vetorial: gera embedding da query e consulta indice
-    vector_chunks: List[Dict] = []
-    try:
-        query_embedding = embedder.embed_query(query_text)
-        if query_embedding:
-            vector_chunks = _vector_search(
-                driver,
-                effective_index,
-                query_embedding,
-                top_k,
-            )
-        else:
-            logger.warning("Embedding da query vazio, pulando busca vetorial")
-    except Exception as e:
-        logger.exception("Falha ao gerar embedding da query")
+    vector_chunks = _do_vector_search_for_hybrid(
+        driver, embedder, query_text, effective_index, top_k
+    )
 
-    logger.info("Chunks vetoriais: %d", len(vector_chunks))
-
-    # 3. Busca por grafo (apenas se enabled pela fonte)
-    graph_results: Dict = {}
     graph_chunks: List[Dict] = []
+    graph_results: Dict = {}
     if use_graph:
-        if entities:
-            if _entities_are_structured(entities):
-                logger.info(
-                    "Usando path direto (sem LLM) para %d entidades estruturadas",
-                    len(entities),
-                )
-                graph_results = execute_cypher_queries_direct(driver, entities)
-            else:
-                logger.info(
-                    "Usando agente Cypher (LLM) para %d entidades", len(entities)
-                )
-                graph_results = execute_cypher_queries_agent(driver, entities)
-            graph_chunks = extract_chunks_from_graph(graph_results)
-        elif semantic_terms := extract_semantic_terms(query_text):
-            # FALLBACK SEMANTICO: quando nao ha entidades estruturais,
-            # usa termos semanticos para buscar no grafo via fulltext/temas/keywords
-            logger.info(
-                "Nenhuma entidade encontrada, executando fallback semantico com termos: %s",
-                semantic_terms,
-            )
-            graph_chunks, graph_results = semantic_fallback(
-                driver=driver,
-                query_text=query_text,
-                semantic_terms=semantic_terms,
-                top_k=top_k,
-            )
+        graph_chunks, graph_results = _do_graph_search_for_hybrid(
+            driver, query_text, entities, top_k
+        )
     else:
         logger.info("Busca por grafo desabilitada para esta fonte")
 
     logger.info("Chunks do grafo: %d", len(graph_chunks))
 
-    # 4. Se nao ha resultados de nenhuma fonte, retorna vazio
     if not vector_chunks and not graph_chunks:
         logger.warning("Nenhum resultado (vetorial ou grafo) encontrado")
         return [], {}
 
-    # 5. Reranking hibrido: combina scores vetoriais + grafo com pesos alpha/beta
-    reranked = rerank_hybrid(vector_chunks, graph_chunks, alpha, beta, top_k)
-
-    # 6. Refinamento com ZeroEntropy Zerank 2 (se disponivel)
-    if reranked:
-        zerank_reranker = get_reranker()
-        if zerank_reranker.is_configured():
-            reranked = zerank_reranker.rerank(
-                query=query_text,
-                chunks=reranked,
-                top_k=top_k,
-            )
-            logger.info(
-                "[hybrid] Zerank-2 reranking aplicado: %d chunks", len(reranked)
-            )
-        else:
-            logger.debug("[hybrid] Zerank-2 nao configurado, pulando refinamento")
+    reranked = _apply_hybrid_reranking(
+        query_text, vector_chunks, graph_chunks, alpha, beta, top_k
+    )
 
     return reranked, graph_results

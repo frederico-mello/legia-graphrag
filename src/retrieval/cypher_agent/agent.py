@@ -140,6 +140,88 @@ def _build_entities_prompt(entities: List[str]) -> str:
 
 
 # =============================================================================
+# Helpers para a função principal
+# =============================================================================
+
+
+def _normalize_llm_content(raw: Any) -> str:
+    """Normaliza o conteudo da resposta do LLM para string."""
+    if isinstance(raw, list):
+        parts: list[str] = []
+        for item in raw:
+            if isinstance(item, str):
+                parts.append(item)
+            elif isinstance(item, dict) and "text" in item:
+                parts.append(item["text"])
+            else:
+                parts.append(str(item))
+        return "\n".join(parts)
+    if raw is None:
+        return ""
+    return raw
+
+
+def _select_tools_via_llm(
+    llm: ChatOpenAI, entities: List[str], tools
+) -> Optional[List[str]]:
+    """Invoca o LLM para selecionar as tools apropriadas."""
+    entities_text = _build_entities_prompt(entities)
+    prompt = get_system_prompt_with_tools(tools)
+    messages = [
+        SystemMessage(content=prompt),
+        HumanMessage(
+            content=f"{entities_text}\n\nSelecione as tools apropriadas. Retorne JSON."
+        ),
+    ]
+    response = llm.invoke(messages)
+    raw = response.content if hasattr(response, "content") else str(response)
+    content = _normalize_llm_content(raw)
+    selected_tools = _parse_tool_selection(content)
+    logger.info("LLM selecionou %d tools: %s", len(selected_tools), selected_tools)
+    return selected_tools
+
+
+def _execute_tool_for_entity(
+    tool_name: str,
+    tool,
+    entity: str,
+    value: str,
+    aggregated: Dict[str, Any],
+) -> None:
+    """Executa uma tool para uma entidade e agrega os resultados."""
+    try:
+        tool_result_raw = tool.invoke({"value": value})
+        if isinstance(tool_result_raw, str):
+            tool_result = json.loads(tool_result_raw)
+        else:
+            tool_result = tool_result_raw
+
+        legacy = _convert_to_legacy_format(tool_name, tool_result)
+        for key, data in legacy.items():
+            if key in aggregated and isinstance(aggregated[key], list):
+                aggregated[key].extend(data)
+
+        aggregated["entity_scores"][entity] = {
+            "type": _infer_type_from_tool(tool_name),
+            "score": len(legacy.get(list(legacy.keys())[0] if legacy else "", [])),
+        }
+    except Exception:
+        logger.exception("Erro ao executar tool")
+
+
+def _create_empty_aggregated_result() -> Dict[str, Any]:
+    """Retorna um dict de resultados agregados vazio."""
+    return {
+        "article_connections": [],
+        "theme_norms": [],
+        "related_norms": [],
+        "applying_organs": [],
+        "expanded_graph": [],
+        "entity_scores": {},
+    }
+
+
+# =============================================================================
 # Função principal de execução
 # =============================================================================
 
@@ -167,16 +249,9 @@ def execute_cypher_queries_agent(
         Dict com resultados no mesmo formato do execute_cypher_queries original
     """
     if not entities:
-        return {
-            "article_connections": [],
-            "theme_norms": [],
-            "related_norms": [],
-            "applying_organs": [],
-            "expanded_graph": [],
-            "entity_scores": {},
-        }
+        return _create_empty_aggregated_result()
 
-    # 1. Cria LLM se necessário
+    # 1. Cria LLM se necessario
     if llm is None:
         try:
             llm = _create_llm()
@@ -188,38 +263,9 @@ def execute_cypher_queries_agent(
     tools = create_cypher_tools(driver)
     tools_by_name = {t.name: t for t in tools}
 
-    # 3. Prompt para LLM selecionar tools
-    entities_text = _build_entities_prompt(entities)
-    prompt = get_system_prompt_with_tools(tools)
-
-    messages = [
-        SystemMessage(content=prompt),
-        HumanMessage(
-            content=f"{entities_text}\n\nSelecione as tools apropriadas. Retorne JSON."
-        ),
-    ]
-
-    # 5. Invoca LLM para selecionar tools
+    # 3. LLM seleciona tools
     try:
-        response = llm.invoke(messages)
-        raw = response.content if hasattr(response, "content") else str(response)
-        # Normalize content to string: handle list of content blocks or strings
-        if isinstance(raw, list):
-            parts: list[str] = []
-            for item in raw:
-                if isinstance(item, str):
-                    parts.append(item)
-                elif isinstance(item, dict) and "text" in item:
-                    parts.append(item["text"])
-                else:
-                    parts.append(str(item))
-            content = "\n".join(parts)
-        elif raw is None:
-            content = ""
-        else:
-            content = raw
-        selected_tools = _parse_tool_selection(content)
-        logger.info("LLM selecionou %d tools: %s", len(selected_tools), selected_tools)
+        selected_tools = _select_tools_via_llm(llm, entities, tools)
     except Exception as e:
         logger.exception("Falha ao invocar LLM para seleção")
         return _empty_result(str(e))
@@ -228,54 +274,20 @@ def execute_cypher_queries_agent(
         logger.warning("LLM não selecionou nenhuma tool")
         return _empty_result("Nenhuma tool selecionada")
 
-    # 6. Executa cada tool selecionada
-    aggregated: Dict[str, Any] = {
-        "article_connections": [],
-        "theme_norms": [],
-        "related_norms": [],
-        "applying_organs": [],
-        "expanded_graph": [],
-        "entity_scores": {},
-    }
+    # 4. Executa cada tool para cada entidade
+    aggregated = _create_empty_aggregated_result()
 
     for entity in entities:
         parts = entity.split(":", 1)
         value = parts[-1].strip() if len(parts) > 1 else parts[0].strip()
         if not value:
             continue
-
         for tool_name in selected_tools:
             tool = tools_by_name.get(tool_name)
             if tool is None:
                 logger.warning("Tool desconhecida: %s", tool_name)
                 continue
-
-            try:
-                # Invoca a tool com o parâmetro apropriado
-                # (a tool infere qual parâmetro usar baseado no schema)
-                tool_result_raw = tool.invoke({"value": value})
-                # Parseia JSON de volta
-                if isinstance(tool_result_raw, str):
-                    tool_result = json.loads(tool_result_raw)
-                else:
-                    tool_result = tool_result_raw
-
-                # Converte para formato legado via result_key da query
-                legacy = _convert_to_legacy_format(tool_name, tool_result)
-                for key, data in legacy.items():
-                    if key in aggregated and isinstance(aggregated[key], list):
-                        aggregated[key].extend(data)
-
-                # Atualiza entity_scores
-                aggregated["entity_scores"][entity] = {
-                    "type": _infer_type_from_tool(tool_name),
-                    "score": len(
-                        legacy.get(list(legacy.keys())[0] if legacy else "", [])
-                    ),
-                }
-
-            except Exception as e:
-                logger.exception("Erro ao executar tool")
+            _execute_tool_for_entity(tool_name, tool, entity, value, aggregated)
 
     return aggregated
 

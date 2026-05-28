@@ -275,6 +275,46 @@ def create_graph_retrieval_step(
 # =============================================================================
 
 
+def _extract_result_label(result: Dict[str, Any]) -> str:
+    """Extrai o label (norma_tipo + norma_id) de um resultado."""
+    metadata = result.get("metadata", {})
+    norma_tipo = (
+        result.get("norma_tipo")
+        or result.get("tipo")
+        or metadata.get("norma_tipo")
+        or metadata.get("tipo")
+        or ""
+    )
+    norma_id = (
+        result.get("norma_id")
+        or metadata.get("id_norma")
+        or metadata.get("norma_id")
+        or ""
+    )
+    source = result.get("source", "unknown")
+    return f"{norma_tipo} {norma_id}".strip() if norma_tipo or norma_id else source
+
+
+def _format_single_result(
+    index: int, result: Dict[str, Any], include_graph_context: bool
+) -> List[str]:
+    """Formata um unico resultado em linhas de contexto."""
+    texto = result.get("texto", result.get("text", "Sem texto"))
+    truncated = texto[:1200]
+    suffix = "..." if len(texto) > 1200 else ""
+    label = _extract_result_label(result)
+    lines = [f"{index}. [{label}] {truncated}{suffix}"]
+    if include_graph_context:
+        hybrid_score = result.get("hybrid_score", 0.0)
+        vector_score = result.get("vector_score", 0.0)
+        graph_score = result.get("graph_score", 0.0)
+        lines.append(
+            f"   Score: {hybrid_score:.4f} "
+            f"(Vet: {vector_score:.4f}, Graf: {graph_score:.4f})"
+        )
+    return lines
+
+
 def create_format_context_step(
     include_graph_context: bool = True,
 ) -> Runnable:
@@ -295,40 +335,9 @@ def create_format_context_step(
         if not results:
             return "⚠️ Nenhum resultado encontrado para esta consulta."
 
-        lines = []
+        lines: List[str] = []
         for i, result in enumerate(results, 1):
-            texto = result.get("texto", result.get("text", "Sem texto"))
-            source = result.get("source", "unknown")
-            hybrid_score = result.get("hybrid_score", 0.0)
-            metadata = result.get("metadata", {})
-
-            norma_tipo = (
-                result.get("norma_tipo")
-                or result.get("tipo")
-                or metadata.get("norma_tipo")
-                or metadata.get("tipo")
-                or ""
-            )
-            norma_id = (
-                result.get("norma_id")
-                or metadata.get("id_norma")
-                or metadata.get("norma_id")
-                or ""
-            )
-
-            label = (
-                f"{norma_tipo} {norma_id}".strip() if norma_tipo or norma_id else source
-            )
-            truncated = texto[:1200]
-            suffix = "..." if len(texto) > 1200 else ""
-            lines.append(f"{i}. [{label}] {truncated}{suffix}")
-            if include_graph_context:
-                vector_score = result.get("vector_score", 0.0)
-                graph_score = result.get("graph_score", 0.0)
-                lines.append(
-                    f"   Score: {hybrid_score:.4f} "
-                    f"(Vet: {vector_score:.4f}, Graf: {graph_score:.4f})"
-                )
+            lines.extend(_format_single_result(i, result, include_graph_context))
 
         context = "\n".join(lines)
 
@@ -436,6 +445,60 @@ def create_generate_answer_step(
 # Step 6: Answer Validation
 # =============================================================================
 
+_HALLUCINATION_INDICATORS = [
+    "não sei",
+    "não tenho certeza",
+    "não encontrei",
+    "informação não disponível",
+    "com base no meu conhecimento",
+    "de acordo com a legislação geral",
+]
+
+
+def _check_hallucination_indicators(
+    answer_lower: str, validation: Dict[str, Any]
+) -> None:
+    """Verifica indicadores de hallucination na resposta."""
+    for indicator in _HALLUCINATION_INDICATORS:
+        if indicator in answer_lower:
+            validation["issues"].append(f"Indicador de hallucination: '{indicator}'")
+            validation["confidence"] = min(validation["confidence"], 0.5)
+            validation["should_regenerate"] = True
+
+
+def _check_norm_references(
+    answer_lower: str, context_lower: str, validation: Dict[str, Any]
+) -> None:
+    """Verifica se normas mencionadas na resposta estao no contexto."""
+    law_refs_in_answer = _extract_norm_refs(answer_lower)
+    law_refs_in_context = _extract_norm_refs(context_lower)
+    for ref in law_refs_in_answer:
+        found = any(ref in ctx_ref or ctx_ref in ref for ctx_ref in law_refs_in_context)
+        if not found:
+            validation["issues"].append(
+                f"Norma '{ref}' mencionada na resposta mas não está no contexto"
+            )
+            validation["should_regenerate"] = True
+
+
+def _check_context_and_scores(
+    context: str, results: list, min_context_length: int, validation: Dict[str, Any]
+) -> None:
+    """Ajusta confidence baseado no tamanho do contexto e scores de retrieval."""
+    if len(context) < min_context_length:
+        validation["confidence"] = min(validation["confidence"], 0.4)
+    elif len(context) > 500:
+        validation["confidence"] = min(validation["confidence"] * 1.1, 1.0)
+
+    if results:
+        scores = [r.get("hybrid_score", 0.0) for r in results]
+        avg_score = sum(scores) / len(scores)
+        if avg_score < 0.35:
+            validation["issues"].append(
+                f"Scores de retrieval muito baixos (media={avg_score:.3f})"
+            )
+            validation["confidence"] = min(validation["confidence"], 0.5)
+
 
 def create_validation_step(
     llm=None,
@@ -457,15 +520,6 @@ def create_validation_step(
         Runnable que adiciona "validation" ao state.
     """
 
-    HALLUCINATION_INDICATORS = [
-        "não sei",
-        "não tenho certeza",
-        "não encontrei",
-        "informação não disponível",
-        "com base no meu conhecimento",
-        "de acordo com a legislação geral",
-    ]
-
     def _validate(inputs: Dict[str, Any]) -> Dict[str, Any]:
         answer = inputs.get("answer", "")
         context = inputs.get("context_formatted", "")
@@ -485,44 +539,9 @@ def create_validation_step(
             validation["should_regenerate"] = True
             return {**inputs, "validation": validation}
 
-        answer_lower = answer.lower()
-        for indicator in HALLUCINATION_INDICATORS:
-            if indicator in answer_lower:
-                validation["issues"].append(
-                    f"Indicador de hallucination: '{indicator}'"
-                )
-                validation["confidence"] = min(validation["confidence"], 0.5)
-                validation["should_regenerate"] = True
-
-        context_lower = context.lower()
-        law_refs_in_answer = _extract_norm_refs(answer_lower)
-        law_refs_in_context = _extract_norm_refs(context_lower)
-
-        for ref in law_refs_in_answer:
-            found = False
-            for ctx_ref in law_refs_in_context:
-                if ref in ctx_ref or ctx_ref in ref:
-                    found = True
-                    break
-            if not found:
-                validation["issues"].append(
-                    f"Norma '{ref}' mencionada na resposta mas não está no contexto"
-                )
-                validation["should_regenerate"] = True
-
-        if len(context) < min_context_length:
-            validation["confidence"] = min(validation["confidence"], 0.4)
-        elif len(context) > 500:
-            validation["confidence"] = min(validation["confidence"] * 1.1, 1.0)
-
-        if results:
-            scores = [r.get("hybrid_score", 0.0) for r in results]
-            avg_score = sum(scores) / len(scores)
-            if avg_score < 0.35:
-                validation["issues"].append(
-                    f"Scores de retrieval muito baixos (media={avg_score:.3f})"
-                )
-                validation["confidence"] = min(validation["confidence"], 0.5)
+        _check_hallucination_indicators(answer.lower(), validation)
+        _check_norm_references(answer.lower(), context.lower(), validation)
+        _check_context_and_scores(context, results, min_context_length, validation)
 
         if validation["should_regenerate"]:
             validation["confidence"] = max(validation["confidence"], 0.3)
@@ -569,6 +588,47 @@ def _extract_norm_refs(text: str) -> set:
 # =============================================================================
 
 
+def _build_keywords_section(keywords: list, concepts: list) -> List[str]:
+    """Monta a secao de palavras-chave utilizadas."""
+    if not keywords and not concepts:
+        return []
+    parts = ["🔑 **Palavras-chave utilizadas:**\n"]
+    if keywords:
+        parts.append(f"   Keywords: {', '.join(keywords)}\n")
+    if concepts:
+        parts.append(f"   Conceitos: {', '.join(concepts)}\n")
+    parts.append("\n")
+    return parts
+
+
+def _build_results_section(results: list) -> List[str]:
+    """Monta a secao de resultados do grafo."""
+    parts = ["📊 **Contexto do Grafo:**\n"]
+    for i, result in enumerate(results, 1):
+        texto = result.get("texto", result.get("text", ""))
+        parts.append(f"{i}. [{result.get('source', '?')}] {texto}\n")
+        vector_score = result.get("vector_score", 0.0)
+        graph_score = result.get("graph_score", 0.0)
+        hybrid_score = result.get("hybrid_score", 0.0)
+        parts.append(
+            f"   Score: {hybrid_score:.4f} "
+            f"(Vet: {vector_score:.4f}, Graf: {graph_score:.4f})\n\n"
+        )
+    return parts
+
+
+def _build_metadata_section(metadata: dict, entities: list) -> List[str]:
+    """Monta a secao de metadados do grafo."""
+    parts = ["🔍 **Metadados do Grafo:**\n"]
+    if entities:
+        parts.append(f"   Entidades detectadas: {entities}\n")
+    queries_executadas = sum(
+        1 for v in metadata.values() if isinstance(v, list) and len(v) > 0
+    )
+    parts.append(f"   Queries executadas: {queries_executadas}\n")
+    return parts
+
+
 def create_context_assembly_step(
     include_graph_context: bool = True,
 ) -> Runnable:
@@ -586,40 +646,12 @@ def create_context_assembly_step(
         keywords = inputs.get("keywords", [])
         concepts = inputs.get("concepts", [])
 
-        parts = []
-
-        # Palavras-chave utilizadas no topo
-        if keywords or concepts:
-            parts.append("🔑 **Palavras-chave utilizadas:**\n")
-            if keywords:
-                parts.append(f"   Keywords: {', '.join(keywords)}\n")
-            if concepts:
-                parts.append(f"   Conceitos: {', '.join(concepts)}\n")
-            parts.append("\n")
-
+        parts: List[str] = []
+        parts.extend(_build_keywords_section(keywords, concepts))
         if include_graph_context and results:
-            parts.append("📊 **Contexto do Grafo:**\n")
-            for i, result in enumerate(results, 1):
-                texto = result.get("texto", result.get("text", ""))
-                parts.append(f"{i}. [{result.get('source', '?')}] {texto}\n")
-
-                vector_score = result.get("vector_score", 0.0)
-                graph_score = result.get("graph_score", 0.0)
-                hybrid_score = result.get("hybrid_score", 0.0)
-                parts.append(
-                    f"   Score: {hybrid_score:.4f} "
-                    f"(Vet: {vector_score:.4f}, Graf: {graph_score:.4f})\n\n"
-                )
-
+            parts.extend(_build_results_section(results))
         if metadata:
-            parts.append("🔍 **Metadados do Grafo:**\n")
-            if entities:
-                parts.append(f"   Entidades detectadas: {entities}\n")
-            # Conta tipos de queries executadas (keys com dados não-vazios)
-            queries_executadas = sum(
-                1 for k, v in metadata.items() if isinstance(v, list) and len(v) > 0
-            )
-            parts.append(f"   Queries executadas: {queries_executadas}\n")
+            parts.extend(_build_metadata_section(metadata, entities))
 
         return {**inputs, "context_raw": "".join(parts)}
 
@@ -711,6 +743,47 @@ def create_hybrid_pipeline(
     return pipeline
 
 
+def _build_regeneration_instruction(validation: Dict[str, Any]) -> str:
+    """Constrói a instrução extra para regeneração baseada nos issues de validação."""
+    if validation.get("issues"):
+        return (
+            "Importante: "
+            + ". ".join(validation["issues"][:2])
+            + ". Verifique se sua resposta está correta."
+        )
+    return "Por favor, reformule a resposta de forma mais precisa e completa."
+
+
+def _invoke_regeneration(
+    llm,
+    query: str,
+    context: str,
+    extra_instruction: str,
+    chat_history,
+    fallback_answer: str,
+) -> str:
+    """Invoca o LLM para regenerar a resposta."""
+    augmented_query = f"{query}\n\n[{extra_instruction}]"
+
+    from src.prompts import format_answer_prompt_with_history
+
+    prompt_value = format_answer_prompt_with_history(
+        context=context,
+        query=augmented_query,
+        chat_history=chat_history or [],
+    )
+
+    try:
+        from src.prompts import _to_llm_messages
+
+        llm_messages = _to_llm_messages(prompt_value)
+        response = llm.invoke(llm_messages)
+        return response.content if hasattr(response, "content") else str(response)
+    except Exception:
+        logger.exception("[pipeline] Regeneration error")
+        return fallback_answer
+
+
 def create_hybrid_pipeline_with_validation(
     driver,
     embedder,
@@ -790,39 +863,16 @@ def create_hybrid_pipeline_with_validation(
         inputs["_regeneration_attempts"] = attempts + 1
         query = inputs.get("query_sanitized", inputs.get("query", ""))
         context = inputs.get("context_formatted", "")
+        extra_instruction = _build_regeneration_instruction(validation)
 
-        if validation.get("issues"):
-            extra_instruction = (
-                "Importante: "
-                + ". ".join(validation["issues"][:2])
-                + ". Verifique se sua resposta está correta."
-            )
-        else:
-            extra_instruction = (
-                "Por favor, reformule a resposta de forma mais precisa e completa."
-            )
-
-        augmented_query = f"{query}\n\n[{extra_instruction}]"
-
-        from src.prompts import format_answer_prompt_with_history
-
-        prompt_value = format_answer_prompt_with_history(
-            context=context,
-            query=augmented_query,
-            chat_history=inputs.get("chat_history", chat_history) or [],
+        inputs["answer"] = _invoke_regeneration(
+            llm,
+            query,
+            context,
+            extra_instruction,
+            inputs.get("chat_history", chat_history),
+            inputs.get("answer", ""),
         )
-
-        try:
-            from src.prompts import _to_llm_messages
-
-            llm_messages = _to_llm_messages(prompt_value)
-            response = llm.invoke(llm_messages)
-            answer = response.content if hasattr(response, "content") else str(response)
-        except Exception:
-            logger.exception("[pipeline] Regeneration error")
-            answer = inputs.get("answer", "")
-
-        inputs["answer"] = answer
         return inputs
 
     class _ConditionalRegen(Runnable):

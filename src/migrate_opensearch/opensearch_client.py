@@ -9,6 +9,7 @@ Otimizacoes aplicadas:
 """
 
 import logging
+from typing import Generator, Optional
 
 from .config import OPENSEARCH_VERIFY_CERTS
 
@@ -90,6 +91,153 @@ class OpenSearchClient:
         result = self.client.search(index=self.index, body=query)
         return result["hits"]["hits"]
 
+    def _try_scroll_via_pit(
+        self,
+        batch_size: int,
+        scroll_timeout: str,
+        resume_sort: list | None,
+    ) -> Optional[Generator]:
+        """Tenta usar Point-In-Time (PIT) API para iterar sobre documentos.
+
+        Returns:
+            Generator yielding hits, or None if PIT is not available.
+        """
+        try:
+            pit = self.client.create_pit(
+                index=self.index, params={"keep_alive": scroll_timeout}
+            )
+            pit_id = pit["pit_id"]
+
+            def _generator():
+                search_after = resume_sort if resume_sort else None
+                total_fetched = 0
+
+                while True:
+                    query = {
+                        "query": {"match_all": {}},
+                        "size": batch_size,
+                        "pit": {"id": pit_id, "keep_alive": scroll_timeout},
+                        "sort": [{"_doc": "asc"}],
+                        "_source": self.source_fields,
+                    }
+                    if search_after:
+                        query["search_after"] = search_after
+
+                    result = self.client.search(body=query)
+                    hits = result["hits"]["hits"]
+
+                    if not hits:
+                        break
+
+                    for hit in hits:
+                        total_fetched += 1
+                        yield hit
+                        search_after = hit.get("sort")
+
+                # Fechar PIT
+                try:
+                    self.client.delete_pit(body={"pit_id": pit_id})
+                except Exception:
+                    pass
+
+                logger.info(
+                    f"Scroll concluido - total de {total_fetched} "
+                    f"documentos processados"
+                )
+
+            return _generator()
+
+        except Exception as e:
+            logger.warning(f"PIT API nao disponivel: {e}. Tentando search_after...")
+            return None
+
+    def _scroll_via_search_after(
+        self,
+        batch_size: int,
+        scroll_timeout: str,
+        resume_sort: list | None,
+    ):
+        """Fallback: search_after com possivel scroll API."""
+        sort_values = resume_sort if resume_sort else None
+
+        query = {
+            "query": {"match_all": {}},
+            "size": batch_size,
+            "sort": [{"_doc": "asc"}],
+            "_source": self.source_fields,
+        }
+        if sort_values:
+            query["search_after"] = sort_values
+
+        result = self.client.search(index=self.index, body=query)
+        hits = result["hits"]["hits"]
+
+        if not hits:
+            logger.info("Nenhum documento encontrado")
+            return
+
+        total_fetched = 0
+
+        # Se tem _scroll_id, usa scroll API
+        if "_scroll_id" in result:
+            yield from self._process_via_scroll(
+                hits, result["_scroll_id"], scroll_timeout, total_fetched
+            )
+            return
+
+        # search_after sem scroll_id (suporta resume)
+        yield from self._process_via_search_after_loop(
+            hits, batch_size, sort_values, total_fetched
+        )
+
+    def _process_via_scroll(self, hits, scroll_id, scroll_timeout, total_fetched):
+        """Processa documentos via scroll API."""
+        while hits:
+            for hit in hits:
+                total_fetched += 1
+                yield hit
+
+            result = self.client.scroll(
+                body={"scroll_id": scroll_id, "scroll": scroll_timeout}
+            )
+            if "_scroll_id" not in result:
+                break
+            scroll_id = result["_scroll_id"]
+            hits = result["hits"]["hits"]
+
+        try:
+            self.client.clear_scroll(scroll_id=scroll_id)
+        except Exception:
+            pass
+
+        logger.info(
+            f"Scroll concluido - total de {total_fetched} documentos processados"
+        )
+
+    def _process_via_search_after_loop(
+        self, hits, batch_size, sort_values, total_fetched
+    ):
+        """Processa documentos via search_after em loop."""
+        while hits:
+            for hit in hits:
+                total_fetched += 1
+                yield hit
+                sort_values = hit.get("sort")
+
+            query = {
+                "query": {"match_all": {}},
+                "size": batch_size,
+                "search_after": sort_values,
+                "sort": [{"_doc": "asc"}],
+                "_source": self.source_fields,
+            }
+            result = self.client.search(index=self.index, body=query)
+            hits = result["hits"]["hits"]
+
+        logger.info(
+            f"Scroll concluido - total de {total_fetched} documentos processados"
+        )
+
     def scroll_all(
         self,
         batch_size: int = 100,
@@ -110,118 +258,15 @@ class OpenSearchClient:
         Yields:
             Documentos do OpenSearch (dict com _id e _source)
         """
-        total_fetched = 0
-
-        # Tenta usar Point-In-Time (PIT) API - forma moderna do OpenSearch
-        try:
-            pit = self.client.create_pit(
-                index=self.index, params={"keep_alive": scroll_timeout}
-            )
-            pit_id = pit["pit_id"]
-
-            search_after = resume_sort if resume_sort else None
-
-            while True:
-                query = {
-                    "query": {"match_all": {}},
-                    "size": batch_size,
-                    "pit": {"id": pit_id, "keep_alive": scroll_timeout},
-                    "sort": [{"_doc": "asc"}],
-                    "_source": self.source_fields,
-                }
-
-                if search_after:
-                    query["search_after"] = search_after
-
-                result = self.client.search(body=query)
-                hits = result["hits"]["hits"]
-
-                if not hits:
-                    break
-
-                for hit in hits:
-                    total_fetched += 1
-                    yield hit
-                    search_after = hit.get("sort")
-
-                # OTIMIZACAO: PIT mantido vivo via keep_alive em cada search request.
-                # NAO recriamos o PIT — o keep_alive no pit object de cada query
-                # estende a vida do PIT automaticamente.
-
-            # Fechar PIT
-            try:
-                self.client.delete_pit(body={"pit_id": pit_id})
-            except Exception:
-                pass
-
-            logger.info(
-                f"Scroll concluido - total de {total_fetched} documentos processados"
-            )
+        # Tenta usar Point-In-Time (PIT) API primeiro
+        pit_generator = self._try_scroll_via_pit(
+            batch_size, scroll_timeout, resume_sort
+        )
+        if pit_generator is not None:
+            yield from pit_generator
             return
 
-        except Exception as e:
-            logger.warning(f"PIT API nao disponivel: {e}. Tentando search_after...")
-
-        # Fallback: search_after com sort
-        sort_values = resume_sort if resume_sort else None
-
-        query = {
-            "query": {"match_all": {}},
-            "size": batch_size,
-            "sort": [{"_doc": "asc"}],
-            "_source": self.source_fields,
-        }
-        if sort_values:
-            query["search_after"] = sort_values
-
-        result = self.client.search(index=self.index, body=query)
-        hits = result["hits"]["hits"]
-
-        if not hits:
-            logger.info("Nenhum documento encontrado")
-            return
-
-        # Verifica se _scroll_id existe
-        if "_scroll_id" in result:
-            # Nota: scroll API nao suporta resume_sort nativamente.
-            # Se resume_sort foi fornecido e caimos aqui, o resume pode
-            # refazer trabalho (mas MERGE garante idempotencia).
-            scroll_id = result["_scroll_id"]
-            while hits:
-                for hit in hits:
-                    total_fetched += 1
-                    yield hit
-
-                result = self.client.scroll(
-                    body={"scroll_id": scroll_id, "scroll": scroll_timeout}
-                )
-                if "_scroll_id" not in result:
-                    break
-                scroll_id = result["_scroll_id"]
-                hits = result["hits"]["hits"]
-
-            try:
-                self.client.clear_scroll(scroll_id=scroll_id)
-            except Exception:
-                pass
-        else:
-            # search_after sem scroll_id (suporta resume)
-            while hits:
-                for hit in hits:
-                    total_fetched += 1
-                    yield hit
-                    sort_values = hit.get("sort")
-
-                query = {
-                    "query": {"match_all": {}},
-                    "size": batch_size,
-                    "search_after": sort_values,
-                    "sort": [{"_doc": "asc"}],
-                    "_source": self.source_fields,
-                }
-                result = self.client.search(index=self.index, body=query)
-                hits = result["hits"]["hits"]
-
-        logger.info(
-            f"Scroll concluido - total de {total_fetched} documentos processados"
+        # Fallback: search_after com possivel scroll API
+        yield from self._scroll_via_search_after(
+            batch_size, scroll_timeout, resume_sort
         )
