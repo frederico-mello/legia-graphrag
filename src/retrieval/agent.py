@@ -11,7 +11,7 @@ Implements a multi-step reasoning graph that:
 Usage:
     from src.retrieval.agent import create_retrieval_agent, RetrievalState
 
-    agent = create_retrieval_agent(driver, embedder, llm)
+    agent = create_retrieval_agent()
     result = agent.invoke({"query": "normas de pós-graduação"})
 """
 
@@ -813,17 +813,7 @@ def should_regenerate(state: RetrievalState) -> Literal["generate", "__end__"]:
 # =============================================================================
 
 
-def create_retrieval_agent(
-    driver,
-    embedder,
-    llm=None,
-    vector_index_name: str = "legia",
-    max_attempts: int = 3,
-    top_k: int = 10,
-    alpha: float = 0.6,
-    beta: float = 0.4,
-    max_subqueries: int = 4,
-):
+def create_retrieval_agent(driver):
     """
     Creates a LangGraph retrieval agent with query decomposition.
 
@@ -854,14 +844,6 @@ def create_retrieval_agent(
 
     Args:
         driver: Neo4j driver instance.
-        embedder: Embedder instance (e.g., OpenRouterEmbedder).
-        llm: Optional LLM instance. If None, created internally.
-        vector_index_name: Name of the vector index in Neo4j.
-        max_attempts: Maximum retrieval attempts before giving up.
-        top_k: Number of results to retrieve per search.
-        alpha: Weight for vector search in hybrid retrieval.
-        beta: Weight for graph search in hybrid retrieval.
-        max_subqueries: Maximum number of sub-queries for decomposition.
 
     Returns:
         Compiled LangGraph agent (Runnable).
@@ -976,17 +958,7 @@ def run_retrieval_agent(
         Dict with keys: answer, confidence, hybrid_chunks, context, error,
         synthesized_answer, sub_results, sub_queries
     """
-    agent = create_retrieval_agent(
-        driver=driver,
-        embedder=embedder,
-        llm=llm,
-        vector_index_name=vector_index_name,
-        max_attempts=max_attempts,
-        top_k=top_k,
-        alpha=alpha,
-        beta=beta,
-        max_subqueries=max_subqueries,
-    )
+    agent = create_retrieval_agent(driver=driver)
 
     initial_state: RetrievalState = {
         "query": query,
