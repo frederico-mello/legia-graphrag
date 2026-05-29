@@ -4,7 +4,7 @@ Construção da UI em gr.Blocks para reutilização entre main.py e teste-gradio
 """
 
 import os
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Tuple
 
 import gradio as gr
 
@@ -36,25 +36,30 @@ def _normalize_sources(source: Any) -> List[SearchSource]:
     return [SearchSource.default()]
 
 
-def _convert_gradio_item(item: Any) -> Optional[Dict[str, str]]:
-    """Converte um item do historico do Gradio para o formato {role, content}.
+def _convert_gradio_item(item: Any) -> list[Dict[str, str]]:
+    """Converte um item do historico do Gradio para lista de mensagens {role, content}.
 
-    Suporta formato novo (dict) e antigo (tupla/list).
-    Retorna None se o item nao puder ser convertido.
+    Suporta tanto o formato novo (dict) quanto o antigo (tupla/list).
+    Retorna lista vazia se o item nao puder ser convertido.
     """
     # Gradio 6.x+ usa dicts com "role" e "content"
     if isinstance(item, dict):
         role = item.get("role", "user")
         content = item.get("content", "")
         if role in ("user", "assistant", "system"):
-            return {"role": role, "content": content}
-        return None
+            return [{"role": role, "content": content}]
+        return []
 
     # Formato antigo (tupla/list): (user_msg, assistant_msg)
     if isinstance(item, (list, tuple)):
-        return None  # Sinaliza que eh formato antigo (tratado pelo caller)
+        result = []
+        if len(item) >= 1 and item[0]:
+            result.append({"role": "user", "content": item[0]})
+        if len(item) >= 2 and item[1]:
+            result.append({"role": "assistant", "content": item[1]})
+        return result
 
-    return None
+    return []
 
 
 def _formatar_historico_gradio(history) -> list[ChatMessage]:
@@ -68,20 +73,7 @@ def _formatar_historico_gradio(history) -> list[ChatMessage]:
 
     mensagens = []
     for item in history:
-        converted = _convert_gradio_item(item)
-        if converted is not None:
-            # Formato novo (dict)
-            mensagens.append(converted)
-            continue
-
-        # Formato antigo (tupla/list)
-        if isinstance(item, (list, tuple)):
-            user_msg = item[0] if len(item) >= 1 else None
-            assistant_msg = item[1] if len(item) >= 2 else None
-            if user_msg:
-                mensagens.append({"role": "user", "content": user_msg})
-            if assistant_msg:
-                mensagens.append({"role": "assistant", "content": assistant_msg})
+        mensagens.extend(_convert_gradio_item(item))
 
     return mensagens
 
