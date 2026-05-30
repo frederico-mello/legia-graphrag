@@ -9,10 +9,13 @@ Implements a multi-step reasoning graph that:
 5. Generates answer with validation
 
 Usage:
-    from src.retrieval.agent import create_retrieval_agent, RetrievalState
+    from src.retrieval.agent import RetrievalState, run_retrieval_agent
 
-    agent = create_retrieval_agent()
-    result = agent.invoke({"query": "normas de pós-graduação"})
+    result = run_retrieval_agent(
+        query="normas de pós-graduação",
+        driver=neo4j_driver,
+        embedder=embedder_instance,
+    )
 """
 
 import logging
@@ -813,10 +816,13 @@ def should_regenerate(state: RetrievalState) -> Literal["generate", "__end__"]:
 # =============================================================================
 
 
-def create_retrieval_agent(driver):
+def create_retrieval_agent():
     """
     Creates a LangGraph retrieval agent with query decomposition.
 
+    All runtime configuration (driver, embedder, vector_index_name, alpha,
+    beta, top_k, llm, etc.) is injected via the RetrievalState dict at
+    invocation time — not at graph construction time.
 
     Graph structure:
         classify_query → decompose_query → [should_decompose_after_classify]
@@ -841,9 +847,6 @@ def create_retrieval_agent(driver):
         - decompose_query generates sub-queries
         - retrieve_parallel executes them in parallel
         - synthesize_answer combines results
-
-    Args:
-        driver: Neo4j driver instance.
 
     Returns:
         Compiled LangGraph agent (Runnable).
@@ -958,7 +961,7 @@ def run_retrieval_agent(
         Dict with keys: answer, confidence, hybrid_chunks, context, error,
         synthesized_answer, sub_results, sub_queries
     """
-    agent = create_retrieval_agent(driver=driver)
+    agent = create_retrieval_agent()
 
     initial_state: RetrievalState = {
         "query": query,

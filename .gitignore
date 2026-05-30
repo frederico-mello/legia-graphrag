@@ -48,5 +48,5 @@ node_modules
 package*
 pyproject.toml
 .opencode/plugins/emdash-notifications.js
-.codacy/codacy.yaml
-.gitignore
+/.codacy/codacy.yaml
+/.gitignore

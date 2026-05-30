@@ -137,7 +137,7 @@ def _get_ollama_base_url() -> str:
 
 
 OLLAMA_EMBED_MODEL = os.getenv("OLLAMA_EMBED_MODEL", "bge-m3:latest")
-OLLAMA_EMBED_DIMENSIONS = 1024  # bge-m3 produz embeddings de 1024 dimensões
+OLLAMA_EMBED_DIMENSIONS = int(os.getenv("OLLAMA_EMBED_DIMENSIONS", "1024"))
 # Limite de caracteres por chunk. O truncate=True da API ja protege contra
 # overflow de tokens; este limite serve para cache key e reducao de payload.
 # 7000 chars deixa margem para idiomas densos (ex.: CJK com ~1 token/char).
