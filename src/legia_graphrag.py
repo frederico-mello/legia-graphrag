@@ -4,7 +4,7 @@ import atexit
 import logging
 import os
 import threading
-from typing import TYPE_CHECKING, Dict, Literal, Optional, Sequence, TypedDict
+from typing import Dict, Literal, Optional, Sequence, TypedDict
 
 from src.constants import require_env
 from src.utils.sanitize import (  # noqa: F401 — re-exported for backwards compat
@@ -14,9 +14,6 @@ from src.utils.sanitize import (  # noqa: F401 — re-exported for backwards com
     sanitize_query,
     wrap_query_with_boundaries,
 )
-
-if TYPE_CHECKING:
-    pass
 
 
 class ChatMessage(TypedDict):

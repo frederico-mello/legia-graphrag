@@ -47,3 +47,5 @@ logs/
 node_modules
 package*
 pyproject.toml
+.zed/settings.json
+pyrightconfig.json
