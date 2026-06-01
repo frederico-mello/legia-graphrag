@@ -617,16 +617,6 @@ def cmd_query(args):
             pergunta=question,
             top_k=args.top_k,
         )
-    elif args.mode == "hybrid":
-        print(f'\n🔍 Consulta HÍBRIDA: "{question}"')
-        from src.legia_graphrag import query_hybrid_graphrag
-
-        resposta, _ = query_hybrid_graphrag(
-            pergunta=question,
-            top_k=args.top_k,
-            alpha=args.alpha,
-            beta=args.beta,
-        )
     else:
         print(f'\n🔍 Consulta HÍBRIDA: "{question}"')
         from src.legia_graphrag import query_hybrid_graphrag

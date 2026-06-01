@@ -137,11 +137,13 @@ def _get_ollama_base_url() -> str:
 
 
 OLLAMA_EMBED_MODEL = os.getenv("OLLAMA_EMBED_MODEL", "bge-m3:latest")
-OLLAMA_EMBED_DIMENSIONS = 1024  # bge-m3 produz embeddings de 1024 dimensões
+OLLAMA_EMBED_DIMENSIONS = int(os.getenv("OLLAMA_EMBED_DIMENSIONS", "1024"))
 # Limite de caracteres por chunk. O truncate=True da API ja protege contra
 # overflow de tokens; este limite serve para cache key e reducao de payload.
 # 7000 chars deixa margem para idiomas densos (ex.: CJK com ~1 token/char).
 EMBED_MAX_CHARS = 7000
+
+_JSON_CONTENT_TYPE = "application/json"
 
 # =============================================================================
 # Configuração do OpenRouter (fallback)
@@ -162,10 +164,10 @@ EMBED_SUB_BATCH_SIZE = int(os.getenv("EMBED_SUB_BATCH_SIZE", "100"))
 
 # Mapeamento de nomes de modelo OpenRouter -> Ollama para compatibilidade
 _MODEL_NAME_MAP = {
-    "baai/bge-m3": "bge-m3:latest",
-    "baai/bge-m3:latest": "bge-m3:latest",
-    "openai/text-embedding-3-small": "bge-m3:latest",
-    "openai/text-embedding-3-large": "bge-m3:latest",
+    "baai/bge-m3": OLLAMA_EMBED_MODEL,
+    "baai/bge-m3:latest": OLLAMA_EMBED_MODEL,
+    "openai/text-embedding-3-small": OLLAMA_EMBED_MODEL,
+    "openai/text-embedding-3-large": OLLAMA_EMBED_MODEL,
 }
 
 # Cache global compartilhado entre todas as instâncias de OllamaEmbedder
@@ -315,7 +317,7 @@ class OllamaEmbedder(_EmbedderBase):  # type: ignore[misc]
             req = urllib.request.Request(
                 self._embed_url,
                 data=payload,
-                headers={"Content-Type": "application/json"},
+                headers={"Content-Type": _JSON_CONTENT_TYPE},
                 method="POST",
             )
 
@@ -589,7 +591,7 @@ class OllamaEmbedder(_EmbedderBase):  # type: ignore[misc]
         req = urllib.request.Request(
             self._embed_url,
             data=payload,
-            headers={"Content-Type": "application/json"},
+            headers={"Content-Type": _JSON_CONTENT_TYPE},
             method="POST",
         )
 
@@ -639,7 +641,7 @@ class OllamaEmbedder(_EmbedderBase):  # type: ignore[misc]
             self._openrouter_url,
             data=payload,
             headers={
-                "Content-Type": "application/json",
+                "Content-Type": _JSON_CONTENT_TYPE,
                 "Authorization": f"Bearer {self._openrouter_api_key}",
             },
             method="POST",

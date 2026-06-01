@@ -49,3 +49,6 @@ package*
 pyproject.toml
 .zed/settings.json
 pyrightconfig.json
+.opencode/plugins/emdash-notifications.js
+/.codacy/codacy.yaml
+/.gitignore
