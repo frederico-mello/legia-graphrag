@@ -40,12 +40,41 @@ _RESOLVI_RE = re.compile(
     re.IGNORECASE,
 )
 
+# Pattern para siglas de orgaos/comites (ex: PROFNIT, EGD, NDSI, CDeP3, CEPE, CADA)
+# Requer pelo menos 2 letras, comeca com maiuscula, opcional digito final
+_ACRONYM_RE = re.compile(
+    r"\b([A-Z][A-Za-z]{1,6}\d?)\b",
+)
+
+# Pattern para Portaria/Resolucao Unesp-XXX, de data (ex: Portaria Unesp-469, de 25-7-2012)
+_PORTARIA_UNESP_RE = re.compile(
+    r"(?:portaria|resolu[cç][aã]o)\s+unesp[- ]?(\d+)\b",
+    re.IGNORECASE,
+)
+
+# Pattern para norma com data: "Lei X.Y/Z de 2023" ou "Portaria X de 25-7-2012"
+_NORM_WITH_DATE_RE = re.compile(
+    r"(?:portaria|resolu[cç][aã]o|lei|decreto|instru[cç][aã]o)\s+(?:n[\u00ba\u00b0]\.?\s+)?(\d+(?:[.,]\d+)*(?:/\d{4})?)\s*,?\s*(?:de\s+)?(\d{1,2}[-/]\d{1,2}[-/]\d{2,4})",
+    re.IGNORECASE,
+)
+
 # =============================================================================
-# Stopwords em português (para extração de termos semânticos)
+# Stopwords em portugues para extracao de termos semanticos.
+#
+# Fonte base: NLTK Portuguese stopwords (213 palavras)
+#   - Lista canonica de stopwords do portugues, amplamente utilizada
+#   - Fonte: nltk.corpus.stopwords.words('portuguese')
+#
+# Complementada com _DOMAIN_STOPWORDS:
+#   - Termos interrogativos, quantificadores, verbos de ligacao
+#   - Preposicoes e locucoes adicionais comuns em consultas legislativas
+#   - Palavras que poluem buscas fulltext sem agregar semantica
 # =============================================================================
-_STOPWORDS = frozenset(
+
+_NLTK_PT_STOPWORDS: frozenset[str] = frozenset(
     {
         "a",
+        "à",
         "ao",
         "aos",
         "aquela",
@@ -54,7 +83,7 @@ _STOPWORDS = frozenset(
         "aqueles",
         "aquilo",
         "as",
-        "ás",
+        "às",
         "até",
         "com",
         "como",
@@ -84,19 +113,29 @@ _STOPWORDS = frozenset(
         "esses",
         "esta",
         "está",
-        "estão",
         "estas",
         "estava",
         "estavam",
         "este",
+        "esteja",
+        "estejam",
+        "estejamos",
         "estes",
         "esteve",
         "estive",
         "estivemos",
+        "estiver",
+        "estivera",
         "estiveram",
+        "estiverem",
+        "estivermos",
         "estivesse",
         "estivessem",
+        "estivéramos",
+        "estivéssemos",
         "estou",
+        "estávamos",
+        "estão",
         "eu",
         "foi",
         "fomos",
@@ -106,9 +145,31 @@ _STOPWORDS = frozenset(
         "fosse",
         "fossem",
         "fui",
+        "fôramos",
+        "fôssemos",
         "há",
+        "haja",
+        "hajam",
+        "hajamos",
+        "havemos",
         "havia",
-        "haviam",
+        "hei",
+        "houve",
+        "houvemos",
+        "houver",
+        "houvera",
+        "houveram",
+        "houverei",
+        "houverem",
+        "houveremos",
+        "houveria",
+        "houveriam",
+        "houvermos",
+        "houvesse",
+        "houvessem",
+        "houvéramos",
+        "houvéssemos",
+        "hão",
         "isso",
         "isto",
         "já",
@@ -157,12 +218,16 @@ _STOPWORDS = frozenset(
         "se",
         "seja",
         "sejam",
+        "sejamos",
         "sem",
         "ser",
         "será",
         "serão",
+        "serei",
+        "seremos",
         "seria",
         "seriam",
+        "seríamos",
         "seu",
         "seus",
         "só",
@@ -174,22 +239,36 @@ _STOPWORDS = frozenset(
         "te",
         "tem",
         "tém",
-        "tendo",
+        "temos",
         "tenha",
         "tenham",
-        "temos",
+        "tenhamos",
         "tenho",
+        "tendo",
         "ter",
         "terá",
         "terão",
+        "terei",
+        "teremos",
         "teria",
         "teriam",
+        "teríamos",
+        "teu",
+        "teus",
+        "teve",
         "tinha",
-        "tiveram",
+        "tinham",
         "tive",
         "tivemos",
+        "tiver",
+        "tivera",
+        "tiveram",
+        "tiverem",
+        "tivermos",
         "tivesse",
         "tivessem",
+        "tivéramos",
+        "tivéssemos",
         "tu",
         "tua",
         "tuas",
@@ -198,6 +277,7 @@ _STOPWORDS = frozenset(
         "umas",
         "uns",
         "vai",
+        "vais",
         "vamos",
         "vão",
         "você",
@@ -209,6 +289,175 @@ _STOPWORDS = frozenset(
         "vossos",
     }
 )
+
+# Stopwords adicionais especificas do dominio legislativo.
+# Palavras que nao sao stopwords no portugues geral, mas poluem
+# buscas fulltext em consultas juridicas/legislativas.
+_DOMAIN_STOPWORDS: frozenset[str] = frozenset(
+    {
+        # Interrogativas e existenciais
+        "existe",
+        "existem",
+        "existir",
+        "existeu",
+        "existia",
+        "existiam",
+        "ha",
+        # Quantificadores e indefinidos
+        "algum",
+        "alguma",
+        "alguns",
+        "algumas",
+        "qualquer",
+        "quaisquer",
+        "nenhum",
+        "nenhuma",
+        "todo",
+        "toda",
+        "todos",
+        "todas",
+        "cada",
+        "outro",
+        "outra",
+        "outros",
+        "outras",
+        "varios",
+        "vários",
+        "varias",
+        "várias",
+        "certo",
+        "certa",
+        "certos",
+        "certas",
+        "tal",
+        "tais",
+        "tanto",
+        "tanta",
+        "tantos",
+        "tantas",
+        "pouco",
+        "pouca",
+        "poucos",
+        "poucas",
+        # Verbos de ligacao/relacao comuns em perguntas
+        "relacionado",
+        "relacionada",
+        "relacionados",
+        "relacionadas",
+        "referente",
+        "referentes",
+        "relativo",
+        "relativa",
+        "relativos",
+        "relativas",
+        "trata",
+        "tratam",
+        "tratar",
+        "tratando",
+        "refere",
+        "referem",
+        "referir",
+        "diz",
+        "dizer",
+        "dizem",
+        "dizia",
+        "diziam",
+        "disse",
+        "disseram",
+        "falar",
+        "falou",
+        "falaram",
+        "baseado",
+        "baseada",
+        "baseados",
+        "baseadas",
+        "envolve",
+        "envolvem",
+        "envolver",
+        "inclui",
+        "incluem",
+        "incluir",
+        "contem",
+        "contém",
+        "conter",
+        "possui",
+        "possuem",
+        "possuir",
+        "consiste",
+        "consistem",
+        "saber",
+        "sabe",
+        "sabem",
+        "soube",
+        "souberam",
+        "conhece",
+        "conhecem",
+        "conhecer",
+        "preciso",
+        "precisa",
+        "precisam",
+        "precisar",
+        # Preposicoes e locucoes adicionais
+        "sobre",
+        "acerca",
+        "durante",
+        "atraves",
+        "através",
+        "mediante",
+        "conforme",
+        "segundo",
+        "perante",
+        "exceto",
+        "salvo",
+        "fora",
+        "alem",
+        "além",
+        "antes",
+        "apos",
+        "após",
+        "enfim",
+        "portanto",
+        "porem",
+        "porém",
+        "todavia",
+        "contudo",
+        "entretanto",
+        "embora",
+        "enquanto",
+        "sempre",
+        "nunca",
+        "jamais",
+        "agora",
+        "hoje",
+        "ontem",
+        "amanha",
+        "amanhã",
+        "aqui",
+        "ali",
+        "la",
+        "lá",
+        "acola",
+        "acolá",
+        "nesse",
+        "nessa",
+        "nesses",
+        "nessas",
+        "neste",
+        "nesta",
+        "nestes",
+        "nestas",
+        "naquele",
+        "naquela",
+        "naqueles",
+        "naquelas",
+        # Extras da NLTK que nao estavam na lista original
+        "haviam",
+        "ás",
+    }
+)
+
+# Conjunto final: NLTK canonico + extensoes de dominio
+_STOPWORDS: frozenset[str] = _NLTK_PT_STOPWORDS | _DOMAIN_STOPWORDS
 
 
 def extract_semantic_terms(query: str) -> List[str]:
@@ -360,7 +609,52 @@ def _extract_norm_entities(query_lower: str) -> List[str]:
     for match in _RESOLVI_RE.finditer(query_lower):
         if match.group(1):
             entities.append(f"norma:{match.group(1)}")
+    # Portaria Unesp-XXX
+    for match in _PORTARIA_UNESP_RE.finditer(query_lower):
+        if match.group(1):
+            entities.append(f"norma:{match.group(1)}")
     return entities
+
+
+def _extract_acronym_entities(query: str) -> List[str]:
+    """Extrai siglas de orgaos/comites/programas (ex: PROFNIT, EGD, NDSI).
+
+    Apenas captura sequencias que parecem siglas:
+    - Comecam com maiuscula
+    - Tem 2-7 caracteres (letras + opcional digito final)
+    - Contem pelo menos 2 letras maiusculas (filtra palavras normais)
+    - Nao estao na blacklist
+    """
+    entities = []
+    seen = set()
+
+    for match in _ACRONYM_RE.finditer(query):
+        acronym = match.group(1)
+        # Filtra: precisa ter pelo menos 2 maiusculas (remove palavras comuns)
+        if sum(1 for c in acronym if c.isupper()) < 2:
+            continue
+        upper = acronym.upper()
+        if upper not in _IGNORED_ACRONYMS and upper not in seen:
+            entities.append(f"orgao:{upper}")
+            seen.add(upper)
+
+    return entities
+
+
+# Siglas comuns que NAO sao entidades do grafo (evita falsos positivos)
+_IGNORED_ACRONYMS = {
+    "UNESP",
+    "ENEM",
+    "CLT",
+    "RPPS",
+    "TEA",
+    "PDF",
+    "TI",
+    "RH",
+    "SP",
+    "RJ",
+    "MG",
+}
 
 
 def _extract_theme_entities(query_normalized: str) -> List[str]:
@@ -402,6 +696,7 @@ def extract_entities(query: str) -> List[str]:
     entities.extend(_extract_article_entities(query_lower))
     entities.extend(_extract_norm_entities(query_lower))
     entities.extend(_extract_theme_entities(query_normalized))
+    entities.extend(_extract_acronym_entities(query))
 
     unique_entities = _deduplicate_entities(entities)
     logger.debug(f"Entidades extraidas: {unique_entities}")
@@ -503,11 +798,21 @@ def verify_entity_type(
 
     try:
         with driver.session() as session:
-            query = f"""
-            MATCH (n:{safe_label})
-            WHERE n.{safe_prop} = $value
-            RETURN n LIMIT 1
-            """
+            # Para Temas, usa CONTAINS (match flexivel) porque os nomes
+            # no grafo sao frases completas (ex: "Museus e Colecoes"),
+            # enquanto a entidade extraida e uma palavra-chave ("museu").
+            if node_type == "Tema":
+                query = f"""
+                MATCH (n:{safe_label})
+                WHERE toLower(n.{safe_prop}) CONTAINS toLower($value)
+                RETURN n LIMIT 1
+                """
+            else:
+                query = f"""
+                MATCH (n:{safe_label})
+                WHERE n.{safe_prop} = $value
+                RETURN n LIMIT 1
+                """
             result = session.run(query, value=value)
             record = result.single()
             if record:
@@ -984,6 +1289,7 @@ def semantic_fallback(
     query_text: str,
     semantic_terms: List[str],
     top_k: int = DEFAULT_TOP_K,
+    keywords: List[str] | None = None,
 ) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     """
     Executa busca semântica fallback quando nenhuma entidade é encontrada.
@@ -1022,20 +1328,32 @@ def semantic_fallback(
         },
     }
 
-    # Se não há termos, retorna vazio
-    if not semantic_terms:
+    # Se nao ha termos e nao ha keywords, retorna vazio
+    if not semantic_terms and not keywords:
         logger.warning("semantic_fallback: sem termos para buscar")
         return [], metadata
+
+    # Mescla keywords do LLM (quando disponiveis) com termos semanticos.
+    # Keywords do LLM sao mais significativas (ex: "comite", "colecoes", "museus"),
+    # entao sao priorizadas nos best_terms para fulltext search.
+    if keywords:
+        logger.info(f"semantic_fallback: usando keywords do LLM: {keywords}")
+        # Adiciona keywords ao inicio dos termos para busca (prioridade maxima)
+        enriched_terms = list(keywords) + [
+            t for t in semantic_terms if t not in keywords
+        ]
+    else:
+        enriched_terms = list(semantic_terms)
 
     # 1. Full-text search em normas (prioriza bigramas sobre unigramas)
     #    Bigramas sao mais especificos (ex: "licenca premio") e evitam
     #    matches genericos como "direito" (curso de direito) ou "premio" (premio jabuti).
-    #    Separa bigramas (com espaco) de unigramas e pega ate 3 termos,
-    #    com preferencia para bigramas.
-    unigrams = [t for t in semantic_terms if " " not in t]
-    bigrams = [t for t in semantic_terms if " " in t]
-    # Prioridade: bigramas primeiro, completa com unigramas ate 3 termos
-    best_terms = (bigrams + unigrams)[:3]
+    #    Separa bigramas (com espaco) de unigramas e pega ate 5 termos,
+    #    com preferencia para bigramas e keywords do LLM.
+    unigrams = [t for t in enriched_terms if " " not in t]
+    bigrams = [t for t in enriched_terms if " " in t]
+    # Prioridade: bigramas primeiro, completa com unigramas ate 5 termos
+    best_terms = (bigrams + unigrams)[:5]
     logger.info(
         f"semantic_fallback: best_terms={best_terms} "
         f"(bigrams={bigrams}, unigrams={unigrams[:5]})"
@@ -1046,8 +1364,8 @@ def semantic_fallback(
     # pois depende de verificação de índice.
     with ThreadPoolExecutor(max_workers=3) as executor:
         f1 = executor.submit(fulltext_search_normas, driver, best_terms, top_k * 2)
-        f2 = executor.submit(search_norms_via_themes, driver, semantic_terms, top_k * 2)
-        f3 = executor.submit(search_by_keywords, driver, semantic_terms, top_k * 2)
+        f2 = executor.submit(search_norms_via_themes, driver, enriched_terms, top_k * 2)
+        f3 = executor.submit(search_by_keywords, driver, enriched_terms, top_k * 2)
 
         fulltext_results = f1.result()
         metadata["sources"]["fulltext"] = len(fulltext_results)
@@ -1060,7 +1378,7 @@ def semantic_fallback(
 
     # 4. Garante índice fulltext em chunks e busca chunks (executa após as 3 acima)
     _ensure_chunk_fulltext_index(driver)
-    chunk_results = search_chunks_fulltext(driver, semantic_terms, limit=top_k * 2)
+    chunk_results = search_chunks_fulltext(driver, enriched_terms, limit=top_k * 2)
     metadata["sources"]["chunk"] = len(chunk_results)
 
     # 5. Combina resultados (normas + chunks)
@@ -1083,7 +1401,7 @@ def semantic_fallback(
                 "graph_score": min(r.get("score", 0) / 20.0, 1.0)
                 if r.get("score")
                 else 0.3,
-                "matched_terms": semantic_terms,
+                "matched_terms": enriched_terms,
                 "tema": r.get("tema", None),
                 "keywords": r.get("keywords", []),
             }
@@ -1107,7 +1425,7 @@ def semantic_fallback(
                     "texto": r.get("texto", ""),
                     "source": "chunk",
                     "graph_score": normalized,
-                    "matched_terms": semantic_terms,
+                    "matched_terms": enriched_terms,
                     "norma_id": r.get("norma_id", ""),
                 }
             )

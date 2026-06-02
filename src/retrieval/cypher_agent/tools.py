@@ -24,6 +24,7 @@ from .queries import (
     NORMAS_POR_TIPO_ANO,
     NORMAS_RELACIONADAS,
     NORMS_POR_TEMA,
+    ORGAO_BY_SIGLA,
     ORGAOS_APLICADORES,
 )
 
@@ -225,15 +226,15 @@ def create_cypher_tools(driver):
 
     @tool
     def expanded_orgao_graph_tool(orgao: str, limit: int = 50) -> str:
-        """Expande o contexto a partir de um órgão (2 hops).
+        """Expande o contexto a partir de um orgao (2 hops).
 
-        Use quando o usuário mencionar:
+        Use quando o usuario mencionar:
         - "normas da UNESP"
-        - "regulamentação da Faculdade de Ciências"
-        - "quais normas se aplicam ao órgão X"
+        - "regulamentacao da Faculdade de Ciencias"
+        - "quais normas se aplicam ao orgao X"
 
         Args:
-            orgao: Nome do órgão
+            orgao: Nome do orgao
             limit: Limite de resultados (default: 50)
         """
         result = _execute_query(
@@ -241,6 +242,26 @@ def create_cypher_tools(driver):
             EXPANDED_ORGAO_GRAPH.query,
             {"orgao": orgao, "limit": limit},
             EXPANDED_ORGAO_GRAPH.result_key,
+        )
+        return json.dumps(result, ensure_ascii=False, indent=2)
+
+    @tool
+    def orgao_by_sigla_tool(sigla: str) -> str:
+        """Busca um orgao, comite ou programa pela sigla.
+
+        Use quando o usuario mencionar uma SIGLA:
+        - "O que e PROFNIT?"
+        - "Quem e o coordenador do EGD?"
+        - "Quem e responsavel pelo NDSI?"
+
+        Args:
+            sigla: Sigla do orgao/comite (ex: 'PROFNIT', 'EGD', 'NDSI')
+        """
+        result = _execute_query(
+            driver,
+            ORGAO_BY_SIGLA.query,
+            {"sigla": sigla},
+            ORGAO_BY_SIGLA.result_key,
         )
         return json.dumps(result, ensure_ascii=False, indent=2)
 
@@ -297,6 +318,7 @@ def create_cypher_tools(driver):
         normas_por_tipo_ano_tool,
         norms_por_tema_tool,
         expanded_orgao_graph_tool,
+        orgao_by_sigla_tool,
         fulltext_norma_tool,
         conceitos_relacionados_tool,
     ]

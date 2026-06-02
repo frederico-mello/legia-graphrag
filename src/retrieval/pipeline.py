@@ -198,6 +198,7 @@ def create_hybrid_retrieval_step(
 
     def _retrieve_and_assign(inputs: Dict[str, Any]) -> Dict[str, Any]:
         query = inputs.get("query_sanitized", "")
+        keywords = inputs.get("keywords", [])
 
         results, metadata = hybrid_retrieve(
             driver=driver,
@@ -208,6 +209,7 @@ def create_hybrid_retrieval_step(
             alpha=alpha,
             beta=beta,
             search_source=search_source,
+            keywords=keywords,
         )
 
         logger.info(
@@ -247,12 +249,14 @@ def create_graph_retrieval_step(
 
     def _retrieve_and_assign(inputs: Dict[str, Any]) -> Dict[str, Any]:
         query = inputs.get("query_sanitized", "")
+        keywords = inputs.get("keywords", [])
 
         results, metadata = graph_retrieve(
             driver=driver,
             query_text=query,
             top_k=top_k,
             search_source=search_source,
+            keywords=keywords,
         )
 
         logger.info(

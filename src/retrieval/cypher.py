@@ -68,9 +68,23 @@ def execute_cypher_queries(driver, entities: List[str]) -> Dict[str, Any]:
             }
 
         elif entity_type == "Tema":
+            # Busca normas via dois caminhos:
+            # 1. REGULAMENTA: Tema <-[:REGULAMENTA]-> Norma (direto)
+            # 2. DISCUTE_SOBRE: Tema <-[:DISCUTE_SOBRE]-> Chunk -[:BELONGS_TO]-> Norma (indireto)
             results["theme_norms"] = execute_cypher(
                 driver,
-                "MATCH (t:Tema)-[:REGULAMENTA]-(n:Norma) WHERE toLower(t.nome) =~ $tema_pattern RETURN n, t",
+                """
+                MATCH (t:Tema)
+                WHERE toLower(t.nome) =~ $tema_pattern
+                OPTIONAL MATCH (t)-[:REGULAMENTA]-(n1:Norma)
+                OPTIONAL MATCH (t)-[:DISCUTE_SOBRE]-(c:Chunk)-[:BELONGS_TO]-(n2:Norma)
+                WITH t, collect(DISTINCT n1) + collect(DISTINCT n2) AS normas
+                UNWIND normas AS n
+                WITH t, n
+                WHERE n IS NOT NULL
+                RETURN n, t
+                LIMIT 50
+                """,
                 {"tema_pattern": f".*{value}.*"},
             )
             results["entity_scores"][entity] = {
@@ -114,6 +128,6 @@ def execute_cypher(driver, query: str, params: Dict) -> List[Dict]:
                 records.append(record_dict)
             return records
 
-    except Exception as e:
+    except Exception:
         logger.exception("Erro ao executar query Cypher")
         return []

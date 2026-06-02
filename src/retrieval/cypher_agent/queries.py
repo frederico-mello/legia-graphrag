@@ -204,6 +204,26 @@ LIMIT $limit
 # Queries Genéricas / Fulltext
 # =============================================================================
 
+ORGAO_BY_SIGLA = CypherQuery(
+    name="orgao_by_sigla",
+    query="""
+MATCH (o:Orgao)
+WHERE toUpper(o.sigla) = toUpper($sigla)
+   OR toUpper(o.nome) CONTAINS toUpper($sigla)
+OPTIONAL MATCH (o)-[:APLICA_A]-(n:Norma)
+RETURN o.nome AS orgao_nome,
+       o.sigla AS orgao_sigla,
+       o.tipo AS orgao_tipo,
+       collect(DISTINCT n.id_norma)[0..5] AS normas_relacionadas
+""",
+    description="Busca um orgao/comite/programa pela sigla (ex: 'PROFNIT', 'EGD', 'NDSI')",
+    entity_type="Orgao",
+    params_schema={
+        "sigla": {"type": "string", "description": "Sigla do orgao (ex: 'PROFNIT')"},
+    },
+    result_key="orgao_by_sigla",
+)
+
 FULLTEXT_NORMA = CypherQuery(
     name="fulltext_norma",
     query="""
@@ -263,9 +283,10 @@ ALL_QUERIES = [
     NORMAS_POR_TIPO_ANO,
     # Tema
     NORMS_POR_TEMA,
-    # Órgão
+    # Orgao
     EXPANDED_ORGAO_GRAPH,
-    # Genéricas
+    ORGAO_BY_SIGLA,
+    # Genericas
     FULLTEXT_NORMA,
     CONCEITOS_RELACIONADOS,
 ]

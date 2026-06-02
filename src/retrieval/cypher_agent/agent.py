@@ -52,7 +52,6 @@ def _create_llm() -> ChatOpenAI:
         base_url=os.getenv("OPENROUTER_API_URL", "https://openrouter.ai/api/v1").rstrip(
             "/"
         ),
-        model_kwargs={"reasoning_trigger": CYPHER_AGENT_REASONING},
         default_headers={"HTTP-Referer": "Legia-GraphRAG"},
     )
 
@@ -321,6 +320,7 @@ def _infer_type_from_tool(tool_name: str) -> str:
         "normas_por_tipo_ano": "Norma",
         "norms_por_tema": "Tema",
         "expanded_orgao_graph": "Orgao",
+        "orgao_by_sigla": "Orgao",
         "fulltext_norma": "Norma",
         "conceitos_relacionados": "any",
     }

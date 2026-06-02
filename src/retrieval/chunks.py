@@ -35,9 +35,12 @@ def _extract_chunks_from_items(
 # Mapping: result_key -> (weight_key, default_weight)
 _CHUNK_EXTRACTION_MAP = {
     "article_connections": ("HAS_ARTIGO", 1.0),
+    "article_in_norma": ("HAS_ARTIGO", 1.0),
     "theme_norms": ("REGULAMENTA", 0.8),
     "related_norms": ("ALTERA", 0.6),
     "applying_organs": ("APLICA_A", 0.7),
+    "orgao_by_sigla": ("APLICA_A", 0.7),
+    "expanded_graph": ("APLICA_A", 0.7),
 }
 
 

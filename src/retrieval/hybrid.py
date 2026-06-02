@@ -30,6 +30,31 @@ def _entities_are_structured(entities: List[str]) -> bool:
     return True
 
 
+def _should_use_agent(entities: List[str]) -> bool:
+    """Decide se deve usar o agente LLM em vez do path direto.
+
+    O path direto faz queries Cypher fixas com match exato, o que
+    funciona bem para Artigo e Norma (IDs precisos). Para Tema e Orgao,
+    o agente LLM com ferramentas flexiveis (CONTAINS, fulltext) e mais eficaz.
+
+    Tambem usa o agente quando ha entidades de multiplos tipos (query complexa).
+    """
+    if not entities:
+        return False
+
+    entity_types = set()
+    for e in entities:
+        if ":" in e:
+            entity_types.add(e.split(":", 1)[0].lower())
+
+    # Se tem apenas artigo e/ou norma, path direto funciona bem
+    if entity_types <= {"artigo", "norma"}:
+        return False
+
+    # Tema ou Orgao: agente LLM (matching flexivel)
+    return True
+
+
 def _vector_search(
     driver, vector_index_name: str, query_embedding: List[float], top_k: int
 ) -> List[Dict]:
@@ -92,6 +117,7 @@ def graph_retrieve(
     query_text: str,
     top_k: int = DEFAULT_TOP_K,
     search_source: Any = None,
+    keywords: List[str] | None = None,
 ) -> Tuple[List[Dict], Dict]:
     """
     Realiza recuperacao puramente por grafo (sem busca vetorial).
@@ -141,16 +167,25 @@ def graph_retrieve(
     graph_chunks: List[Dict] = []
 
     if entities:
-        if _entities_are_structured(entities):
+        use_agent = _should_use_agent(entities)
+
+        if not use_agent:
             logger.info(
-                "Usando path direto (sem LLM) para %d entidades estruturadas",
+                "Usando path direto (sem LLM) para %d entidades",
                 len(entities),
             )
             graph_results = execute_cypher_queries_direct(driver, entities)
+            graph_chunks = extract_chunks_from_graph(graph_results)
+
+            # Fallback: path direto → agente
+            if not graph_chunks:
+                logger.info("Path direto vazio, tentando agente Cypher")
+                graph_results = execute_cypher_queries_agent(driver, entities)
+                graph_chunks = extract_chunks_from_graph(graph_results)
         else:
             logger.info("Usando agente Cypher (LLM) para %d entidades", len(entities))
             graph_results = execute_cypher_queries_agent(driver, entities)
-        graph_chunks = extract_chunks_from_graph(graph_results)
+            graph_chunks = extract_chunks_from_graph(graph_results)
     elif semantic_terms := extract_semantic_terms(query_text):
         logger.info(
             "Nenhuma entidade encontrada, executando fallback semantico com termos: %s",
@@ -161,6 +196,7 @@ def graph_retrieve(
             query_text=query_text,
             semantic_terms=semantic_terms,
             top_k=top_k,
+            keywords=keywords,
         )
 
     logger.info("Chunks do grafo: %d", len(graph_chunks))
@@ -265,34 +301,53 @@ def _do_vector_search_for_hybrid(
 
 
 def _do_graph_search_for_hybrid(
-    driver, query_text: str, entities: list, top_k: int
+    driver,
+    query_text: str,
+    entities: list,
+    top_k: int,
+    keywords: List[str] | None = None,
 ) -> Tuple[List[Dict], Dict]:
     """Executa busca no grafo com entidades extraidas."""
     graph_chunks: List[Dict] = []
     graph_results: Dict = {}
 
     if entities:
-        if _entities_are_structured(entities):
+        use_agent = _should_use_agent(entities)
+
+        if not use_agent:
             logger.info(
                 "Usando path direto (sem LLM) para %d entidades estruturadas",
                 len(entities),
             )
             graph_results = execute_cypher_queries_direct(driver, entities)
+            graph_chunks = extract_chunks_from_graph(graph_results)
+
+            if not graph_chunks:
+                logger.info(
+                    "Path direto nao retornou resultados, tentando agente Cypher"
+                )
+                graph_results = execute_cypher_queries_agent(driver, entities)
+                graph_chunks = extract_chunks_from_graph(graph_results)
         else:
             logger.info("Usando agente Cypher (LLM) para %d entidades", len(entities))
             graph_results = execute_cypher_queries_agent(driver, entities)
-        graph_chunks = extract_chunks_from_graph(graph_results)
-    elif semantic_terms := extract_semantic_terms(query_text):
-        logger.info(
-            "Nenhuma entidade encontrada, executando fallback semantico com termos: %s",
-            semantic_terms,
-        )
-        graph_chunks, graph_results = semantic_fallback(
-            driver=driver,
-            query_text=query_text,
-            semantic_terms=semantic_terms,
-            top_k=top_k,
-        )
+            graph_chunks = extract_chunks_from_graph(graph_results)
+
+    # Fallback semantico quando Cypher nao retorna resultados
+    if not graph_chunks:
+        semantic_terms = extract_semantic_terms(query_text)
+        if semantic_terms:
+            logger.info(
+                "Cypher nao retornou resultados, executando fallback semantico com termos: %s",
+                semantic_terms,
+            )
+            graph_chunks, graph_results = semantic_fallback(
+                driver=driver,
+                query_text=query_text,
+                semantic_terms=semantic_terms,
+                top_k=top_k,
+                keywords=keywords,
+            )
 
     return graph_chunks, graph_results
 
@@ -333,6 +388,7 @@ def hybrid_retrieve(
     alpha: float = DEFAULT_ALPHA,
     beta: float = DEFAULT_BETA,
     search_source: Any = None,
+    keywords: List[str] | None = None,
 ) -> Tuple[List[Dict], Dict]:
     """
     Realiza recuperacao hibrida (vector + graph) para uma consulta.
@@ -383,7 +439,7 @@ def hybrid_retrieve(
     graph_results: Dict = {}
     if use_graph:
         graph_chunks, graph_results = _do_graph_search_for_hybrid(
-            driver, query_text, entities, top_k
+            driver, query_text, entities, top_k, keywords
         )
     else:
         logger.info("Busca por grafo desabilitada para esta fonte")
