@@ -221,6 +221,20 @@ def rerank_hybrid(
     v_normalized = normalize_min_max(vector_scores, min_ref=0.5, max_ref=1.0)
     g_normalized = normalize_min_max(graph_avg_scores, min_ref=0.0, max_ref=1.0)
 
+    # Ajusta pesos quando apenas uma fonte tem resultados.
+    # Sem este ajuste, resultados so do grafo tem o score multiplicado
+    # por beta=0.4, caindo abaixo do limiar de relevancia mesmo quando
+    # sao altamente relevantes (ex: 0.85 * 0.4 = 0.34).
+    has_vector = len(vector_scores) > 0
+    has_graph = len(graph_avg_scores) > 0
+    effective_alpha = alpha if has_vector else 0.0
+    effective_beta = beta if has_graph else 0.0
+    # Redistribui o peso da fonte ausente para a fonte presente
+    if has_vector and not has_graph:
+        effective_alpha = 1.0
+    elif has_graph and not has_vector:
+        effective_beta = 1.0
+
     # Combina e deduplica por ID
     combined = {}
 
@@ -252,7 +266,10 @@ def rerank_hybrid(
 
     # Calcula score hibrido e aplica boost de autoridade da norma
     for chunk_id, data in combined.items():
-        base_score = alpha * data["vector_score"] + beta * data["graph_score"]
+        base_score = (
+            effective_alpha * data["vector_score"]
+            + effective_beta * data["graph_score"]
+        )
         authority_boost = _get_norma_tipo_boost(data["item"])
         data["hybrid_score"] = base_score * authority_boost
 

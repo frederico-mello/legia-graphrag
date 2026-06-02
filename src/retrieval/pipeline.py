@@ -406,8 +406,14 @@ def create_generate_answer_step(
             return {**inputs, "answer": answer, "graph_metadata": metadata}
 
         # Verifica qualidade dos resultados hibridos
+        # Usa apenas os top 10 resultados para calcular a media, evitando que
+        # resultados de baixa relevancia na cauda (quando top_k e grande, ex: 50)
+        # arrastem a media para baixo e causem falso negativo.
         if results:
-            avg_score = sum(r.get("hybrid_score", 0) for r in results) / len(results)
+            top_results = results[:10]
+            avg_score = sum(r.get("hybrid_score", 0) for r in top_results) / len(
+                top_results
+            )
             if avg_score < 0.3:
                 logger.info(
                     "[generate] Scores hibridos muito baixos (media=%.3f), "
@@ -495,7 +501,11 @@ def _check_context_and_scores(
         validation["confidence"] = min(validation["confidence"] * 1.1, 1.0)
 
     if results:
-        scores = [r.get("hybrid_score", 0.0) for r in results]
+        # Usa apenas os top 10 resultados para a media, evitando que
+        # a cauda longa de resultados pouco relevantes (top_k grande)
+        # arraste a media para baixo e cause falso negativo.
+        top_results = results[:10]
+        scores = [r.get("hybrid_score", 0.0) for r in top_results]
         avg_score = sum(scores) / len(scores)
         if avg_score < 0.35:
             validation["issues"].append(
