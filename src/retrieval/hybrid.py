@@ -11,7 +11,7 @@ from .constants import DEFAULT_ALPHA, DEFAULT_BETA, DEFAULT_TOP_K, MIN_VECTOR_SI
 from .cypher import execute_cypher_queries as execute_cypher_queries_direct
 from .cypher_agent import execute_cypher_queries as execute_cypher_queries_agent
 from .entities import extract_entities, extract_semantic_terms, semantic_fallback
-from .ranking import NORMA_TIPO_BOOST, rerank_hybrid
+from .ranking import NORMA_TIPO_BOOST, deduplicate_by_content, rerank_hybrid
 from .reranker import get_reranker
 
 logger = logging.getLogger(__name__)
@@ -132,7 +132,7 @@ def graph_retrieve(
         driver: Driver do Neo4J
         query_text: Texto da consulta
         top_k: Numero de resultados finais
-        search_source: SearchSource para determinar estratégia de busca
+        search_source: SearchSource para determinar estrategia de busca
 
     Returns:
         Tuple de (chunks_rerankados, graph_results)
@@ -177,7 +177,7 @@ def graph_retrieve(
             graph_results = execute_cypher_queries_direct(driver, entities)
             graph_chunks = extract_chunks_from_graph(graph_results)
 
-            # Fallback: path direto → agente
+            # Fallback: path direto -> agente
             if not graph_chunks:
                 logger.info("Path direto vazio, tentando agente Cypher")
                 graph_results = execute_cypher_queries_agent(driver, entities)
@@ -231,7 +231,7 @@ def _rank_graph_only(graph_chunks: List[Dict], top_k: int) -> List[Dict]:
         top_k: Numero de resultados
 
     Returns:
-        Lista de chunks ordenados por graph_score
+        Lista de chunks ordenados por graph_score, deduplicados por conteudo
     """
     scored = []
     for chunk in graph_chunks:
@@ -258,7 +258,11 @@ def _rank_graph_only(graph_chunks: List[Dict], top_k: int) -> List[Dict]:
         )
 
     scored.sort(key=lambda x: x["hybrid_score"], reverse=True)
-    return scored[:top_k]
+
+    # Deduplica por conteudo textual antes de retornar.
+    # Garante diversidade nos resultados mesmo quando multiplos
+    # chunks/normas diferentes possuem texto identico.
+    return deduplicate_by_content(scored, top_k)
 
 
 def _resolve_search_config(
@@ -409,7 +413,7 @@ def hybrid_retrieve(
         top_k: Numero de resultados finais
         alpha: Peso vetorial
         beta: Peso grafo
-        search_source: SearchSource para determinar estratégia de busca
+        search_source: SearchSource para determinar estrategia de busca
 
     Returns:
         Tuple de (chunks_rerankados, graph_results)

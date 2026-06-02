@@ -32,7 +32,12 @@ from .entities import (
 from .hybrid import graph_retrieve, hybrid_retrieve
 
 # Ranking
-from .ranking import calculate_graph_score, normalize_min_max, rerank_hybrid
+from .ranking import (
+    calculate_graph_score,
+    deduplicate_by_content,
+    normalize_min_max,
+    rerank_hybrid,
+)
 
 # Sources (fontes de busca)
 from .sources import SearchSource
@@ -56,6 +61,7 @@ __all__ = [
     "normalize_min_max",
     "calculate_graph_score",
     "rerank_hybrid",
+    "deduplicate_by_content",
     # Principal
     "graph_retrieve",
     "hybrid_retrieve",

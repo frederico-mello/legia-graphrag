@@ -2,6 +2,7 @@
 Reranking hibrido: normalizacao, score de grafo e combinacao ponderada.
 """
 
+import hashlib
 from typing import Dict, List
 
 from src.constants import RELATION_WEIGHTS
@@ -102,6 +103,79 @@ def _get_norma_tipo_boost(chunk: Dict) -> float:
     return NORMA_TIPO_BOOST.get(tipo, 1.0)
 
 
+def _text_key(chunk: Dict) -> str:
+    """Extrai chave de texto normalizada para deduplicacao por conteudo.
+
+    Usa 'texto' como campo principal (usado em todos os chunks do sistema),
+    com fallback para 'ementa' e 'content'. Remove espacos extras para
+    evitar que diferenças triviais de formatacao impeçam a deduplicacao.
+    """
+    texto = (
+        chunk.get("texto")
+        or chunk.get("text")
+        or chunk.get("ementa")
+        or chunk.get("content")
+        or ""
+    )
+    # Normaliza: strip e colapsa whitespace multiplo em espaco unico
+    normalized = " ".join(texto.strip().split())
+    return hashlib.md5(normalized.encode("utf-8")).hexdigest()
+
+
+def deduplicate_by_content(
+    chunks: List[Dict],
+    top_k: int = DEFAULT_TOP_K,
+) -> List[Dict]:
+    """
+    Remove chunks com conteudo textual duplicado, mantendo o de maior score.
+
+    Chunks com o mesmo texto (hash MD5) sao considerados duplicados.
+    O item com maior hybrid_score (ou graph_score como fallback) é mantido.
+
+    Esta deduplicacao complementa a deduplicacao por ID feita em rerank_hybrid,
+    cobrindo casos onde normas/chunks diferentes possuem texto identico
+    (ex: mesma ementa replicada, chunks com mesmo conteudo em normas diferentes).
+
+    Args:
+        chunks: Lista de chunks ja ranqueados (ordenados por score)
+        top_k: Numero maximo de resultados apos deduplicacao
+
+    Returns:
+        Lista de chunks unicos por conteudo, ate top_k itens
+    """
+    if not chunks:
+        return []
+
+    seen_hashes: Dict[str, Dict] = {}
+    unique: List[Dict] = []
+
+    for chunk in chunks:
+        content_hash = _text_key(chunk)
+        if not content_hash:
+            # Sem conteudo textual, mantem o chunk (nao da pra deduplicar)
+            unique.append(chunk)
+            continue
+
+        existing = seen_hashes.get(content_hash)
+        if existing is None:
+            seen_hashes[content_hash] = chunk
+            unique.append(chunk)
+        else:
+            # Mantem o de maior score
+            curr_score = chunk.get("hybrid_score", chunk.get("graph_score", 0.0))
+            exist_score = existing.get("hybrid_score", existing.get("graph_score", 0.0))
+            if curr_score > exist_score:
+                # Substitui no seen_hashes e em unique
+                seen_hashes[content_hash] = chunk
+                try:
+                    idx = unique.index(existing)
+                    unique[idx] = chunk
+                except ValueError:
+                    unique.append(chunk)
+
+    return unique[:top_k]
+
+
 def rerank_hybrid(
     vector_chunks: List[Dict],
     graph_chunks: List[Dict],
@@ -120,7 +194,7 @@ def rerank_hybrid(
         top_k: Numero final de resultados
 
     Returns:
-        Lista de dicts ordenados por score hibrido
+        Lista de dicts ordenados por score hibrido, deduplicados por conteudo
     """
     # Constroi dicts de scores
     vector_scores = {
@@ -147,7 +221,7 @@ def rerank_hybrid(
     v_normalized = normalize_min_max(vector_scores, min_ref=0.5, max_ref=1.0)
     g_normalized = normalize_min_max(graph_avg_scores, min_ref=0.0, max_ref=1.0)
 
-    # Combina e deduplica
+    # Combina e deduplica por ID
     combined = {}
 
     # Processa resultados vetoriais
@@ -182,14 +256,14 @@ def rerank_hybrid(
         authority_boost = _get_norma_tipo_boost(data["item"])
         data["hybrid_score"] = base_score * authority_boost
 
-    # Ordena e retorna top_k
+    # Ordena por score hibrido
     sorted_items = sorted(
         combined.values(), key=lambda x: x["hybrid_score"], reverse=True
     )
 
-    # Retorna os itens com scores completos
+    # Converte para lista de dicts (formato esperado pelo pipeline)
     result = []
-    for item in sorted_items[:top_k]:
+    for item in sorted_items:
         item_data = item["item"].copy()
         item_data["hybrid_score"] = round(item["hybrid_score"], 4)
         item_data["vector_score"] = round(item["vector_score"], 4)
@@ -197,4 +271,6 @@ def rerank_hybrid(
         item_data["source"] = item["source"]
         result.append(item_data)
 
-    return result
+    # Deduplica por conteudo textual (complementa a dedup por ID)
+    # Remove chunks com texto identico que possuem IDs diferentes
+    return deduplicate_by_content(result, top_k)

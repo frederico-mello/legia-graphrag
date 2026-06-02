@@ -58,6 +58,21 @@ _NORM_WITH_DATE_RE = re.compile(
     re.IGNORECASE,
 )
 
+# Pattern para anos de 4 digitos (1900-2099). Usado para detectar referencias
+# temporais explicitas em queries (ex: "Processo Seletivo 2024", "Lei de 1968")
+# e permitir filtragem/ranking temporal no pipeline de retrieval.
+_YEAR_TOKEN_RE = re.compile(r"\b(19\d{2}|20\d{2})\b")
+
+
+def _is_year_token(token: str) -> bool:
+    """Retorna True se o token for um ano de 4 digitos (1900-2099).
+
+    Usado por extract_semantic_terms para preservar referencias temporais
+    explicitas no conjunto de termos, em vez de descarta-las com
+    `not t.isdigit()`.
+    """
+    return bool(_YEAR_TOKEN_RE.fullmatch(token))
+
 # =============================================================================
 # Stopwords em portugues para extracao de termos semanticos.
 #
@@ -467,7 +482,10 @@ def extract_semantic_terms(query: str) -> List[str]:
     Quando nenhuma entidade é encontrada no grafo, esta função fornece
     termos semânticos derivados da consulta original para busca vetorial
     por similaridade. Inclui unigramas filtrados e bigramas de termos
-    consecutivos.
+    consecutivos. Tokens de 4 dígitos que correspondem a anos (1900-2099)
+    são preservados para que referencias temporais explicitas na query
+    (ex: "Processo Seletivo 2024") cheguem ao fulltext search e possam
+    ser usadas em filtros/ranking temporal downstream.
 
     Args:
         query: Texto da consulta do usuário.
@@ -486,9 +504,13 @@ def extract_semantic_terms(query: str) -> List[str]:
     tokens = re.split(r"[\s.,;:!?()\[\]{}]+", normalized)
     tokens = [t.strip() for t in tokens if t.strip()]
 
-    # Filtra: remove stopwords, tokens numéricos puros, e curtos (< 3 chars)
+    # Filtra: remove stopwords e tokens curtos (< 3 chars).
+    # Mantém anos de 4 dígitos (1900-2099) para preservar referencias
+    # temporais explicitas; demais tokens puramente numericos sao descartados.
     filtered = [
-        t for t in tokens if t not in _STOPWORDS and not t.isdigit() and len(t) >= 3
+        t
+        for t in tokens
+        if t not in _STOPWORDS and len(t) >= 3 and (not t.isdigit() or _is_year_token(t))
     ]
 
     # Cria bigramas de termos consecutivos
@@ -502,6 +524,45 @@ def extract_semantic_terms(query: str) -> List[str]:
 
     logger.debug(f"Termos semânticos extraídos: {all_terms}")
     return all_terms
+
+
+def _extract_year_tokens(query: str) -> List[str]:
+    """Extrai anos de 4 dígitos (1900-2099) de uma query.
+
+    Detecta referencias temporais explicitas que devem ser usadas para
+    filtragem/ranking temporal no pipeline de retrieval. Os anos
+    extraídos podem ser comparados com a propriedade ``ano`` dos nós
+    ``Norma`` no Neo4j para priorizar ou filtrar documentos.
+
+    Args:
+        query: Texto da consulta (pode ser None ou vazia).
+
+    Returns:
+        Lista de anos encontrados como strings de 4 dígitos, sem
+        duplicatas, na ordem em que aparecem na query. Retorna lista
+        vazia se nenhum ano for encontrado.
+
+    Examples:
+        >>> _extract_year_tokens("Processo Seletivo 2024")
+        ['2024']
+        >>> _extract_year_tokens("Leis de 1968 e 2024")
+        ['1968', '2024']
+        >>> _extract_year_tokens("sem ano")
+        []
+        >>> _extract_year_tokens("123 4567")
+        []
+    """
+    if not query:
+        return []
+    years: List[str] = []
+    seen: set = set()
+    for match in _YEAR_TOKEN_RE.finditer(query):
+        year = match.group(1)
+        if year not in seen:
+            years.append(year)
+            seen.add(year)
+    logger.debug("Anos extraídos da query: %s", years)
+    return years
 
 
 # Temas comuns do dominio legislativo (ATENCAO: so adicione temas
@@ -572,6 +633,21 @@ _COMMON_THEMES = [
     "documentos",
     "regimento",
     "regulamento",
+    # Processos seletivos e vestibulares (inclui Olimpíadas Científicas).
+    # Casam queries como "Processo Seletivo Olimpíadas Científicas 2024"
+    # ou "vestibular medicina" contra nós Tema do grafo.
+    "olimpiada",
+    "olimpíada",
+    "cientifica",
+    "científica",
+    "vestibular",
+    "selecao",
+    "seleção",
+    "seletivo",
+    "processo seletivo",
+    "candidatura",
+    "inscricao",
+    "inscrição",
 ]
 
 

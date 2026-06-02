@@ -21,6 +21,11 @@ from src.retrieval import (
     normalize_min_max,
     rerank_hybrid,
 )
+from src.retrieval.entities import (
+    _extract_year_tokens,
+    _is_year_token,
+    extract_semantic_terms,
+)
 
 
 class TestExtractEntities(unittest.TestCase):
@@ -57,6 +62,141 @@ class TestExtractEntities(unittest.TestCase):
         query = "Como voce esta hoje?"
         entities = extract_entities(query)
         self.assertEqual(entities, [])
+
+    def test_olimpiada_theme(self):
+        """Tema 'olimpiadas' deve ser reconhecido (Fix 6)."""
+        query = "Processo Seletivo Olimpiadas Cientificas 2024"
+        entities = extract_entities(query)
+        self.assertIn("tema:olimpiada", entities)
+
+    def test_cientifica_theme(self):
+        """Tema 'cientifica' deve ser reconhecido (Fix 6)."""
+        query = "Processo Seletivo Olimpiadas Cientificas 2024"
+        entities = extract_entities(query)
+        self.assertIn("tema:cientifica", entities)
+
+    def test_vestibular_theme(self):
+        """Tema 'vestibular' deve ser reconhecido (Fix 6)."""
+        query = "Regras do vestibular de medicina"
+        entities = extract_entities(query)
+        self.assertIn("tema:vestibular", entities)
+
+    def test_selecao_theme(self):
+        """Tema 'selecao' deve ser reconhecido (Fix 6)."""
+        query = "Processo de selecao de bolsistas"
+        entities = extract_entities(query)
+        self.assertIn("tema:selecao", entities)
+
+
+class TestExtractYearTokens(unittest.TestCase):
+    """Testes para _extract_year_tokens e _is_year_token (Fix 1)."""
+
+    def test_single_year(self):
+        """Extrai um único ano da query."""
+        self.assertEqual(_extract_year_tokens("Processo Seletivo 2024"), ["2024"])
+
+    def test_multiple_years(self):
+        """Extrai múltiplos anos na ordem de aparição."""
+        self.assertEqual(
+            _extract_year_tokens("Leis de 1968 e 2024"),
+            ["1968", "2024"],
+        )
+
+    def test_no_year(self):
+        """Retorna lista vazia quando não há ano."""
+        self.assertEqual(_extract_year_tokens("sem ano"), [])
+
+    def test_short_numbers_ignored(self):
+        """Números com menos de 4 dígitos são ignorados."""
+        self.assertEqual(_extract_year_tokens("artigo 12 inciso 3"), [])
+
+    def test_five_digit_ignored(self):
+        """Números com mais de 4 dígitos são ignorados."""
+        self.assertEqual(_extract_year_tokens("12345 45678"), [])
+
+    def test_3_digit_ignored(self):
+        """Números com 3 dígitos são ignorados (não é ano)."""
+        self.assertEqual(_extract_year_tokens("código 999 e 123"), [])
+
+    def test_out_of_range_ignored(self):
+        """Anos fora de 1900-2099 são ignorados."""
+        self.assertEqual(_extract_year_tokens("ano 1800 e 2200"), [])
+
+    def test_year_at_boundaries(self):
+        """Anos nos limites 1900 e 2099 são aceitos."""
+        self.assertEqual(_extract_year_tokens("desde 1900 ate 2099"), ["1900", "2099"])
+
+    def test_no_duplicates(self):
+        """Anos repetidos aparecem uma única vez."""
+        self.assertEqual(
+            _extract_year_tokens("Regras de 2024 aplicadas em 2024"),
+            ["2024"],
+        )
+
+    def test_empty_or_none(self):
+        """Strings vazias e None retornam lista vazia."""
+        self.assertEqual(_extract_year_tokens(""), [])
+        self.assertEqual(_extract_year_tokens(None), [])
+
+    def test_year_in_olimpiadas_query(self):
+        """Caso de uso real: 'Processo Seletivo Olimpíadas Científicas 2024'."""
+        years = _extract_year_tokens(
+            "Como é o processo ou formulário de candidatura no "
+            "Processo Seletivo Olimpíadas Científicas 2024?"
+        )
+        self.assertEqual(years, ["2024"])
+
+    def test_is_year_token_valid(self):
+        """_is_year_token reconhece anos válidos."""
+        self.assertTrue(_is_year_token("2024"))
+        self.assertTrue(_is_year_token("1900"))
+        self.assertTrue(_is_year_token("2099"))
+
+    def test_is_year_token_invalid(self):
+        """_is_year_token rejeita não-anos."""
+        self.assertFalse(_is_year_token("202"))  # 3 dígitos
+        self.assertFalse(_is_year_token("20245"))  # 5 dígitos
+        self.assertFalse(_is_year_token("abcd"))
+        self.assertFalse(_is_year_token(""))
+        self.assertFalse(_is_year_token("1800"))  # fora do range
+        self.assertFalse(_is_year_token("2200"))  # fora do range
+
+
+class TestExtractSemanticTermsYears(unittest.TestCase):
+    """Testes para preservacao de anos em extract_semantic_terms (Fix 1)."""
+
+    def test_year_preserved(self):
+        """Token de ano de 4 dígitos é preservado na lista de termos."""
+        terms = extract_semantic_terms("Processo Seletivo 2024")
+        self.assertIn("2024", terms)
+
+    def test_short_numbers_filtered(self):
+        """Números com menos de 4 dígitos continuam sendo filtrados."""
+        terms = extract_semantic_terms("artigo 12 de 2024")
+        # "12" removido, "2024" preservado
+        self.assertNotIn("12", terms)
+        self.assertIn("2024", terms)
+
+    def test_year_bigram_built(self):
+        """Bigrama envolvendo ano é construído."""
+        terms = extract_semantic_terms("Processo Seletivo 2024")
+        # O bigrama "seletivo 2024" deve aparecer
+        self.assertIn("seletivo 2024", terms)
+
+    def test_olimpiadas_query_terms(self):
+        """Caso real: termos extraídos preservam o ano."""
+        terms = extract_semantic_terms(
+            "Processo Seletivo Olimpíadas Científicas 2024"
+        )
+        # Ano presente
+        self.assertIn("2024", terms)
+        # Termos principais presentes (com acento removido)
+        self.assertIn("processo", terms)
+        self.assertIn("seletivo", terms)
+        self.assertIn("olimpiadas", terms)
+        self.assertIn("cientificas", terms)
+        # Bigrama "processo seletivo" presente
+        self.assertIn("processo seletivo", terms)
 
 
 class TestNormalizeMinMax(unittest.TestCase):
