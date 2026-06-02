@@ -88,6 +88,10 @@ def _parse_llm_json_response(content: str) -> Dict[str, List[str]]:
     """
     content_clean = content.strip()
 
+    # Normaliza respostas com chaves duplas (ex: DeepSeek retorna {{...}})
+    if content_clean.startswith("{{") and content_clean.endswith("}}"):
+        content_clean = content_clean[1:-1]
+
     if content_clean.startswith("```"):
         content_clean = content_clean.split("```")[1]
         if content_clean.startswith("json"):

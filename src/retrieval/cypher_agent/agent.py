@@ -189,7 +189,13 @@ def _execute_tool_for_entity(
 ) -> None:
     """Executa uma tool para uma entidade e agrega os resultados."""
     try:
-        tool_result_raw = tool.invoke({"value": value})
+        # Extrai o nome do primeiro parâmetro obrigatório do schema da tool
+        # (ex: 'artigo' para artigo_by_numero_tool, 'tema' para norms_por_tema_tool)
+        if hasattr(tool, "args_schema") and tool.args_schema is not None:
+            first_param = next(iter(tool.args_schema.model_fields))
+        else:
+            first_param = "value"
+        tool_result_raw = tool.invoke({first_param: value})
         if isinstance(tool_result_raw, str):
             tool_result = json.loads(tool_result_raw)
         else:
