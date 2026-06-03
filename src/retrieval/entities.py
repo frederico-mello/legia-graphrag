@@ -73,6 +73,7 @@ def _is_year_token(token: str) -> bool:
     """
     return bool(_YEAR_TOKEN_RE.fullmatch(token))
 
+
 # =============================================================================
 # Stopwords em portugues para extracao de termos semanticos.
 #
@@ -510,7 +511,9 @@ def extract_semantic_terms(query: str) -> List[str]:
     filtered = [
         t
         for t in tokens
-        if t not in _STOPWORDS and len(t) >= 3 and (not t.isdigit() or _is_year_token(t))
+        if t not in _STOPWORDS
+        and len(t) >= 3
+        and (not t.isdigit() or _is_year_token(t))
     ]
 
     # Cria bigramas de termos consecutivos
@@ -526,7 +529,7 @@ def extract_semantic_terms(query: str) -> List[str]:
     return all_terms
 
 
-def _extract_year_tokens(query: str) -> List[str]:
+def _extract_year_tokens(query: Optional[str]) -> List[str]:
     """Extrai anos de 4 dígitos (1900-2099) de uma query.
 
     Detecta referencias temporais explicitas que devem ser usadas para
