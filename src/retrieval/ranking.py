@@ -3,23 +3,26 @@ Reranking hibrido: normalizacao, score de grafo e combinacao ponderada.
 """
 
 import hashlib
-from typing import Dict, List
+from types import MappingProxyType
+from typing import Dict, List, Mapping
 
 from src.constants import RELATION_WEIGHTS
 
 from .constants import DEFAULT_ALPHA, DEFAULT_BETA, DEFAULT_TOP_K
 
-NORMA_TIPO_BOOST = {
-    "Lei": 1.3,
-    "Lei Complementar": 1.35,
-    "Decreto": 1.15,
-    "Decreto Lei": 1.15,
-    "Portaria": 1.0,
-    "Resolução": 1.0,
-    "Deliberação": 1.0,
-    "Resolução UNESP": 1.0,
-    "Portaria UNESP": 1.0,
-}
+NORMA_TIPO_BOOST: Mapping[str, float] = MappingProxyType(
+    {
+        "Lei": 1.3,
+        "Lei Complementar": 1.35,
+        "Decreto": 1.15,
+        "Decreto Lei": 1.15,
+        "Portaria": 1.0,
+        "Resolução": 1.0,
+        "Deliberação": 1.0,
+        "Resolução UNESP": 1.0,
+        "Portaria UNESP": 1.0,
+    }
+)
 
 
 def normalize_min_max(
@@ -206,12 +209,18 @@ def _merge_chunks(
     graph_chunks: List[Dict],
     v_normalized: Dict[str, float],
     g_normalized: Dict[str, float],
-) -> dict:
-    """Combina chunks vetoriais e do grafo em um dict unico, deduplicando por ID."""
-    combined = {}
+) -> Dict[str, Dict]:
+    """Combina chunks vetoriais e do grafo em um dict unico, deduplicando por ID.
+
+    Chunks sem a chave 'id' sao ignorados em silencio, refletindo a politica
+    ja aplicada ao construir `vector_scores` e `graph_scores` no caller.
+    """
+    combined: Dict[str, Dict] = {}
 
     for chunk in vector_chunks:
-        chunk_id = chunk["id"]
+        chunk_id = chunk.get("id", "")
+        if not chunk_id:
+            continue
         combined[chunk_id] = {
             "item": chunk,
             "vector_score": v_normalized.get(chunk_id, 0.0),
@@ -221,6 +230,8 @@ def _merge_chunks(
 
     for chunk in graph_chunks:
         chunk_id = chunk.get("id", "")
+        if not chunk_id:
+            continue
         if chunk_id in combined:
             combined[chunk_id]["graph_score"] = max(
                 combined[chunk_id]["graph_score"], g_normalized.get(chunk_id, 0.0)
@@ -238,12 +249,15 @@ def _merge_chunks(
 
 
 def _apply_hybrid_scores(
-    combined: dict,
+    combined: Dict[str, Dict],
     effective_alpha: float,
     effective_beta: float,
 ) -> None:
-    """Calcula score hibrido e aplica boost de autoridade da norma em cada chunk."""
-    for chunk_id, data in combined.items():
+    """Calcula score hibrido e aplica boost de autoridade da norma em cada chunk.
+
+    Mutates `combined` in place, adicionando a chave 'hybrid_score' em cada entry.
+    """
+    for data in combined.values():
         base_score = (
             effective_alpha * data["vector_score"]
             + effective_beta * data["graph_score"]
@@ -272,9 +286,12 @@ def rerank_hybrid(
     Returns:
         Lista de dicts ordenados por score hibrido, deduplicados por conteudo
     """
-    # Constroi dicts de scores
+    # Constroi dicts de scores. Chunks sem 'id' ou sem 'score' sao ignorados
+    # em silencio (politica consistente com a do grafo abaixo).
     vector_scores = {
-        chunk["id"]: chunk["score"] for chunk in vector_chunks if "score" in chunk
+        chunk["id"]: chunk["score"]
+        for chunk in vector_chunks
+        if chunk.get("id") and "score" in chunk
     }
     graph_scores = {}
 

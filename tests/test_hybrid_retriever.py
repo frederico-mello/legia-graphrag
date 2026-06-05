@@ -26,6 +26,12 @@ from src.retrieval.entities import (
     _is_year_token,
     extract_semantic_terms,
 )
+from src.retrieval.ranking import (
+    NORMA_TIPO_BOOST,
+    _apply_hybrid_scores,
+    _compute_effective_weights,
+    _merge_chunks,
+)
 
 
 class TestExtractEntities(unittest.TestCase):
@@ -255,6 +261,323 @@ class TestRerankHybrid(unittest.TestCase):
         ids = [r["id"] for r in result]
         self.assertEqual(ids[0], "a")
         self.assertEqual(ids[1], "b")
+
+    def test_source_field_vector_only(self):
+        """Chunks vindos apenas do vetor sao marcados como source='vector'."""
+        result = rerank_hybrid(
+            [{"id": "v1", "score": 0.9, "texto": "vetor 1"}],
+            [],
+            alpha=0.6, beta=0.4, top_k=3,
+        )
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["source"], "vector")
+
+    def test_source_field_graph_only(self):
+        """Chunks vindos apenas do grafo sao marcados como source='graph'."""
+        result = rerank_hybrid(
+            [],
+            [{"id": "g1", "graph_score": 0.8, "texto": "grafo 1"}],
+            alpha=0.6, beta=0.4, top_k=3,
+        )
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["source"], "graph")
+
+    def test_source_field_both(self):
+        """Chunks presentes em ambas as fontes sao marcados como source='both'."""
+        result = rerank_hybrid(
+            [{"id": "x", "score": 0.7, "texto": "compartilhado"}],
+            [{"id": "x", "graph_score": 0.5, "texto": "compartilhado"}],
+            alpha=0.6, beta=0.4, top_k=3,
+        )
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["source"], "both")
+
+    def test_only_graph_uses_full_weight(self):
+        """Caminho so-grafo: effective_beta=1.0 evita multiplicar por beta=0.4.
+
+        Sem o ajuste, um chunk com graph_score normalizado 1.0 cairia para
+        0.4. Com o ajuste, deve chegar a 1.0 antes do boost.
+        """
+        # 1 chunk no grafo com score maximo; precisa de mais 1 para
+        # que a normalizacao Min-Max nao colapse (range > 0).
+        result = rerank_hybrid(
+            [],
+            [
+                {"id": "a", "graph_score": 1.0, "texto": "alto"},
+                {"id": "b", "graph_score": 0.0, "texto": "baixo"},
+            ],
+            alpha=0.6, beta=0.4, top_k=2,
+        )
+        # Item com graph normalizado = 1.0 e boost padrao 1.0 => hybrid = 1.0
+        top = result[0]
+        self.assertEqual(top["id"], "a")
+        self.assertAlmostEqual(top["hybrid_score"], 1.0, places=4)
+
+    def test_only_vector_uses_full_weight(self):
+        """Caminho so-vetor: effective_alpha=1.0."""
+        result = rerank_hybrid(
+            [
+                {"id": "a", "score": 1.0, "texto": "alto"},
+                {"id": "b", "score": 0.0, "texto": "baixo"},
+            ],
+            [],
+            alpha=0.6, beta=0.4, top_k=2,
+        )
+        top = result[0]
+        self.assertEqual(top["id"], "a")
+        self.assertAlmostEqual(top["hybrid_score"], 1.0, places=4)
+
+    def test_both_empty_returns_empty(self):
+        """Sem entradas nas duas fontes, resultado e lista vazia."""
+        self.assertEqual(rerank_hybrid([], [], 0.6, 0.4, 3), [])
+
+    def test_authority_boost_applied(self):
+        """'Lei Complementar' recebe boost 1.35 quando aparece so no grafo."""
+        # Sem boost, graph normalizado max=1.0 daria hybrid=1.0.
+        # Com boost 1.35, hybrid=1.35.
+        result = rerank_hybrid(
+            [],
+            [
+                {"id": "lc", "graph_score": 1.0,
+                 "norma_tipo": "Lei Complementar", "texto": "lc"},
+                {"id": "x", "graph_score": 0.0, "texto": "x"},
+            ],
+            alpha=0.6, beta=0.4, top_k=2,
+        )
+        top = result[0]
+        self.assertEqual(top["id"], "lc")
+        self.assertAlmostEqual(top["hybrid_score"], 1.35, places=4)
+
+    def test_chunk_without_id_is_skipped(self):
+        """Chunks sem 'id' sao ignorados sem levantar excecao."""
+        # Mistura: 1 valido + 2 malformados. Nenhum deles deve quebrar.
+        vector_chunks = [
+            {"id": "ok", "score": 0.9, "texto": "valido"},
+            {"score": 0.5, "texto": "sem id"},
+            {"id": "", "score": 0.5, "texto": "id vazio"},
+        ]
+        graph_chunks = [
+            {"graph_score": 0.5, "texto": "grafo sem id"},
+        ]
+        result = rerank_hybrid(
+            vector_chunks, graph_chunks, alpha=0.6, beta=0.4, top_k=5,
+        )
+        ids = [r["id"] for r in result]
+        self.assertEqual(ids, ["ok"])
+
+    def test_content_dedup_within_rerank(self):
+        """Chunks com IDs diferentes mas mesmo texto sao deduplicados."""
+        result = rerank_hybrid(
+            [
+                {"id": "norma-A", "score": 0.9,
+                 "texto": "Ementa duplicada identica"},
+            ],
+            [
+                {"id": "norma-B", "graph_score": 0.7,
+                 "texto": "Ementa duplicada identica"},
+            ],
+            alpha=0.6, beta=0.4, top_k=5,
+        )
+        # Mantem o de maior hybrid_score (norma-A, que tem ambos os scores)
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["id"], "norma-A")
+
+    def test_top_k_respected(self):
+        """top_k limita o resultado final."""
+        vector_chunks = [
+            {"id": f"v{i}", "score": 1.0 - i * 0.1, "texto": f"texto v{i}"}
+            for i in range(5)
+        ]
+        result = rerank_hybrid(
+            vector_chunks, [], alpha=0.6, beta=0.4, top_k=2,
+        )
+        self.assertEqual(len(result), 2)
+
+
+class TestComputeEffectiveWeights(unittest.TestCase):
+    """Testes para _compute_effective_weights."""
+
+    def test_both_empty(self):
+        """Sem entradas, ambos os pesos sao zero."""
+        self.assertEqual(_compute_effective_weights({}, {}, 0.6, 0.4), (0.0, 0.0))
+
+    def test_only_vector_redistributes_to_alpha(self):
+        """Com apenas vetor, alpha e promovido a 1.0 e beta a 0.0."""
+        self.assertEqual(
+            _compute_effective_weights({"a": 0.8}, {}, 0.6, 0.4),
+            (1.0, 0.0),
+        )
+
+    def test_only_graph_redistributes_to_beta(self):
+        """Com apenas grafo, beta e promovido a 1.0 e alpha a 0.0."""
+        self.assertEqual(
+            _compute_effective_weights({}, {"b": 0.8}, 0.6, 0.4),
+            (0.0, 1.0),
+        )
+
+    def test_both_present_keeps_provided_weights(self):
+        """Com ambas as fontes, pesos originais sao preservados."""
+        self.assertEqual(
+            _compute_effective_weights({"a": 0.8}, {"b": 0.8}, 0.6, 0.4),
+            (0.6, 0.4),
+        )
+
+    def test_custom_weights_preserved(self):
+        """Pesos customizados (nao default) sao preservados quando ambos presentes."""
+        self.assertEqual(
+            _compute_effective_weights({"a": 0.5}, {"b": 0.5}, 0.7, 0.3),
+            (0.7, 0.3),
+        )
+
+
+class TestMergeChunks(unittest.TestCase):
+    """Testes para _merge_chunks."""
+
+    def test_source_label_vector_only(self):
+        """Chunk presente apenas no vetor recebe source='vector'."""
+        combined = _merge_chunks(
+            [{"id": "v1", "score": 0.9, "texto": "v1"}],
+            [],
+            {"v1": 1.0}, {},
+        )
+        self.assertEqual(combined["v1"]["source"], "vector")
+        self.assertEqual(combined["v1"]["vector_score"], 1.0)
+        self.assertEqual(combined["v1"]["graph_score"], 0.0)
+
+    def test_source_label_graph_only(self):
+        """Chunk presente apenas no grafo recebe source='graph'."""
+        combined = _merge_chunks(
+            [],
+            [{"id": "g1", "graph_score": 0.7, "texto": "g1"}],
+            {}, {"g1": 0.7},
+        )
+        self.assertEqual(combined["g1"]["source"], "graph")
+        self.assertEqual(combined["g1"]["vector_score"], 0.0)
+        self.assertEqual(combined["g1"]["graph_score"], 0.7)
+
+    def test_source_label_both(self):
+        """Chunk presente nas duas fontes recebe source='both'."""
+        combined = _merge_chunks(
+            [{"id": "x", "score": 0.8, "texto": "x"}],
+            [{"id": "x", "graph_score": 0.6, "texto": "x"}],
+            {"x": 0.8}, {"x": 0.6},
+        )
+        self.assertEqual(combined["x"]["source"], "both")
+        self.assertEqual(combined["x"]["vector_score"], 0.8)
+        self.assertEqual(combined["x"]["graph_score"], 0.6)
+
+    def test_graph_takes_max_when_overlapping(self):
+        """Quando o mesmo id aparece varias vezes no grafo, usa o max."""
+        combined = _merge_chunks(
+            [{"id": "x", "score": 0.8, "texto": "x"}],
+            [
+                {"id": "x", "graph_score": 0.4, "texto": "x"},
+                {"id": "x", "graph_score": 0.9, "texto": "x"},
+                {"id": "x", "graph_score": 0.2, "texto": "x"},
+            ],
+            {"x": 0.8}, {"x": 0.9},
+        )
+        self.assertEqual(combined["x"]["graph_score"], 0.9)
+        self.assertEqual(combined["x"]["source"], "both")
+
+    def test_missing_id_in_vector_is_skipped(self):
+        """Vector chunk sem 'id' e ignorado silenciosamente."""
+        combined = _merge_chunks(
+            [
+                {"score": 0.9, "texto": "sem id"},
+                {"id": "", "score": 0.5, "texto": "id vazio"},
+                {"id": "ok", "score": 0.7, "texto": "valido"},
+            ],
+            [],
+            {"ok": 0.7}, {},
+        )
+        self.assertEqual(list(combined.keys()), ["ok"])
+
+    def test_missing_id_in_graph_is_skipped(self):
+        """Graph chunk sem 'id' e ignorado silenciosamente."""
+        combined = _merge_chunks(
+            [],
+            [
+                {"graph_score": 0.5, "texto": "sem id"},
+                {"id": "g1", "graph_score": 0.7, "texto": "g1"},
+            ],
+            {}, {"g1": 0.7},
+        )
+        self.assertEqual(list(combined.keys()), ["g1"])
+
+    def test_returns_empty_when_both_empty(self):
+        """Sem entradas, retorna dict vazio."""
+        self.assertEqual(_merge_chunks([], [], {}, {}), {})
+
+
+class TestApplyHybridScores(unittest.TestCase):
+    """Testes para _apply_hybrid_scores."""
+
+    def test_adds_hybrid_score_to_each_entry(self):
+        """Apos chamada, cada entry tem a chave 'hybrid_score'."""
+        combined = {
+            "a": {
+                "item": {"id": "a", "texto": "a"},
+                "vector_score": 0.5, "graph_score": 0.0, "source": "vector",
+            },
+            "b": {
+                "item": {"id": "b", "texto": "b"},
+                "vector_score": 0.0, "graph_score": 0.5, "source": "graph",
+            },
+        }
+        _apply_hybrid_scores(combined, 0.6, 0.4)
+        self.assertIn("hybrid_score", combined["a"])
+        self.assertIn("hybrid_score", combined["b"])
+        # a: 0.6*0.5 + 0.4*0.0 = 0.30
+        # b: 0.6*0.0 + 0.4*0.5 = 0.20
+        self.assertAlmostEqual(combined["a"]["hybrid_score"], 0.30, places=4)
+        self.assertAlmostEqual(combined["b"]["hybrid_score"], 0.20, places=4)
+
+    def test_authority_boost_multiplies_base_score(self):
+        """'Lei Complementar' (boost 1.35) e aplicado sobre o base_score."""
+        combined = {
+            "lc": {
+                "item": {"id": "lc", "norma_tipo": "Lei Complementar",
+                          "texto": "lc"},
+                "vector_score": 0.0, "graph_score": 1.0, "source": "graph",
+            },
+        }
+        _apply_hybrid_scores(combined, 0.6, 1.0)
+        # base = 0*0 + 1*1 = 1.0; boost = 1.35
+        self.assertAlmostEqual(combined["lc"]["hybrid_score"], 1.35, places=4)
+
+    def test_no_boost_for_unknown_tipo(self):
+        """Tipo desconhecido recebe boost 1.0 (sem efeito)."""
+        combined = {
+            "u": {
+                "item": {"id": "u", "norma_tipo": "Desconhecido", "texto": "u"},
+                "vector_score": 1.0, "graph_score": 0.0, "source": "vector",
+            },
+        }
+        _apply_hybrid_scores(combined, 1.0, 0.0)
+        self.assertAlmostEqual(combined["u"]["hybrid_score"], 1.0, places=4)
+
+    def test_zero_weights_produce_zero_score(self):
+        """Com alpha=0 e beta=0, hybrid_score e 0 para qualquer entrada."""
+        combined = {
+            "a": {
+                "item": {"id": "a", "texto": "a"},
+                "vector_score": 0.9, "graph_score": 0.9, "source": "both",
+            },
+        }
+        _apply_hybrid_scores(combined, 0.0, 0.0)
+        self.assertAlmostEqual(combined["a"]["hybrid_score"], 0.0, places=4)
+
+    def test_empty_combined_is_noop(self):
+        """Aplicar sobre dict vazio nao levanta excecao."""
+        combined: dict = {}
+        _apply_hybrid_scores(combined, 0.6, 0.4)
+        self.assertEqual(combined, {})
+
+    def test_norma_tipo_boost_is_immutable(self):
+        """NORMA_TIPO_BOOST nao pode ser mutado externamente."""
+        with self.assertRaises(TypeError):
+            NORMA_TIPO_BOOST["NovoTipo"] = 1.5
 
 
 class TestExtractChunksFromGraph(unittest.TestCase):
