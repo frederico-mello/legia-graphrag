@@ -176,6 +176,82 @@ def deduplicate_by_content(
     return unique[:top_k]
 
 
+def _compute_effective_weights(
+    vector_scores: Dict[str, float],
+    graph_avg_scores: Dict[str, float],
+    alpha: float,
+    beta: float,
+) -> tuple[float, float]:
+    """Ajusta pesos alpha/beta quando apenas uma fonte tem resultados.
+
+    Sem este ajuste, resultados so do grafo tem o score multiplicado
+    por beta=0.4, caindo abaixo do limiar de relevancia mesmo quando
+    sao altamente relevantes (ex: 0.85 * 0.4 = 0.34).
+    """
+    has_vector = len(vector_scores) > 0
+    has_graph = len(graph_avg_scores) > 0
+    effective_alpha = alpha if has_vector else 0.0
+    effective_beta = beta if has_graph else 0.0
+
+    if has_vector and not has_graph:
+        effective_alpha = 1.0
+    elif has_graph and not has_vector:
+        effective_beta = 1.0
+
+    return effective_alpha, effective_beta
+
+
+def _merge_chunks(
+    vector_chunks: List[Dict],
+    graph_chunks: List[Dict],
+    v_normalized: Dict[str, float],
+    g_normalized: Dict[str, float],
+) -> dict:
+    """Combina chunks vetoriais e do grafo em um dict unico, deduplicando por ID."""
+    combined = {}
+
+    for chunk in vector_chunks:
+        chunk_id = chunk["id"]
+        combined[chunk_id] = {
+            "item": chunk,
+            "vector_score": v_normalized.get(chunk_id, 0.0),
+            "graph_score": g_normalized.get(chunk_id, 0.0),
+            "source": "vector",
+        }
+
+    for chunk in graph_chunks:
+        chunk_id = chunk.get("id", "")
+        if chunk_id in combined:
+            combined[chunk_id]["graph_score"] = max(
+                combined[chunk_id]["graph_score"], g_normalized.get(chunk_id, 0.0)
+            )
+            combined[chunk_id]["source"] = "both"
+        else:
+            combined[chunk_id] = {
+                "item": chunk,
+                "vector_score": v_normalized.get(chunk_id, 0.0),
+                "graph_score": g_normalized.get(chunk_id, 0.0),
+                "source": "graph",
+            }
+
+    return combined
+
+
+def _apply_hybrid_scores(
+    combined: dict,
+    effective_alpha: float,
+    effective_beta: float,
+) -> None:
+    """Calcula score hibrido e aplica boost de autoridade da norma em cada chunk."""
+    for chunk_id, data in combined.items():
+        base_score = (
+            effective_alpha * data["vector_score"]
+            + effective_beta * data["graph_score"]
+        )
+        authority_boost = _get_norma_tipo_boost(data["item"])
+        data["hybrid_score"] = base_score * authority_boost
+
+
 def rerank_hybrid(
     vector_chunks: List[Dict],
     graph_chunks: List[Dict],
@@ -221,57 +297,13 @@ def rerank_hybrid(
     v_normalized = normalize_min_max(vector_scores, min_ref=0.5, max_ref=1.0)
     g_normalized = normalize_min_max(graph_avg_scores, min_ref=0.0, max_ref=1.0)
 
-    # Ajusta pesos quando apenas uma fonte tem resultados.
-    # Sem este ajuste, resultados so do grafo tem o score multiplicado
-    # por beta=0.4, caindo abaixo do limiar de relevancia mesmo quando
-    # sao altamente relevantes (ex: 0.85 * 0.4 = 0.34).
-    has_vector = len(vector_scores) > 0
-    has_graph = len(graph_avg_scores) > 0
-    effective_alpha = alpha if has_vector else 0.0
-    effective_beta = beta if has_graph else 0.0
-    # Redistribui o peso da fonte ausente para a fonte presente
-    if has_vector and not has_graph:
-        effective_alpha = 1.0
-    elif has_graph and not has_vector:
-        effective_beta = 1.0
+    effective_alpha, effective_beta = _compute_effective_weights(
+        vector_scores, graph_avg_scores, alpha, beta
+    )
 
-    # Combina e deduplica por ID
-    combined = {}
+    combined = _merge_chunks(vector_chunks, graph_chunks, v_normalized, g_normalized)
 
-    # Processa resultados vetoriais
-    for chunk in vector_chunks:
-        chunk_id = chunk["id"]
-        combined[chunk_id] = {
-            "item": chunk,
-            "vector_score": v_normalized.get(chunk_id, 0.0),
-            "graph_score": g_normalized.get(chunk_id, 0.0),
-            "source": "vector",
-        }
-
-    # Processa resultados do grafo
-    for chunk in graph_chunks:
-        chunk_id = chunk.get("id", "")
-        if chunk_id in combined:
-            combined[chunk_id]["graph_score"] = max(
-                combined[chunk_id]["graph_score"], g_normalized.get(chunk_id, 0.0)
-            )
-            combined[chunk_id]["source"] = "both"
-        else:
-            combined[chunk_id] = {
-                "item": chunk,
-                "vector_score": v_normalized.get(chunk_id, 0.0),
-                "graph_score": g_normalized.get(chunk_id, 0.0),
-                "source": "graph",
-            }
-
-    # Calcula score hibrido e aplica boost de autoridade da norma
-    for chunk_id, data in combined.items():
-        base_score = (
-            effective_alpha * data["vector_score"]
-            + effective_beta * data["graph_score"]
-        )
-        authority_boost = _get_norma_tipo_boost(data["item"])
-        data["hybrid_score"] = base_score * authority_boost
+    _apply_hybrid_scores(combined, effective_alpha, effective_beta)
 
     # Ordena por score hibrido
     sorted_items = sorted(
