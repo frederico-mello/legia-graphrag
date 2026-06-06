@@ -14,7 +14,7 @@ import os
 from dotenv import load_dotenv
 from neo4j import GraphDatabase
 
-from src.constants import require_env
+from src.constants import CHECKPOINT_STATUS_HELP_TEXT, require_env
 from src.embedder import (
     OLLAMA_EMBED_MODEL,
     OllamaEmbedder,
@@ -402,7 +402,7 @@ def main(_args: argparse.Namespace | None = None):
         parser.add_argument(
             "--status",
             action="store_true",
-            help="Apenas exibir status do checkpoint e sair",
+            help=CHECKPOINT_STATUS_HELP_TEXT,
         )
         args = parser.parse_args()
 

@@ -16,7 +16,7 @@ from dotenv import load_dotenv
 from neo4j import GraphDatabase
 
 from src.checkpoint import CheckpointManager
-from src.constants import require_env
+from src.constants import CHECKPOINT_STATUS_HELP_TEXT, require_env
 
 from .discute import create_discute_sobre_relationships
 from .mentions import create_mentions_relationships
@@ -136,7 +136,7 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--status",
         action="store_true",
-        help="Apenas exibir status do checkpoint e sair",
+        help=CHECKPOINT_STATUS_HELP_TEXT,
     )
     return parser.parse_args()
 
@@ -149,9 +149,9 @@ def _import_embedder() -> Optional[object]:
         api_key = os.getenv("OPENROUTER_API_KEY", "")
         if not api_key:
             return None
-        print("  🧠 Usando embedder (Ollama) para SIMILAR_TO...")
+        print("  🧠 Usando embedder para SIMILAR_TO...")
         return get_embedder()
-    except (ImportError, Exception) as e:
+    except Exception as e:
         logger.debug("Embedder nao disponivel: %s", e)
         return None
 
@@ -275,6 +275,7 @@ def main(_args: argparse.Namespace | None = None):
 
     except Exception:
         logger.exception("Erro durante a criacao de relacionamentos")
+        raise
     finally:
         if driver is not None:
             driver.close()

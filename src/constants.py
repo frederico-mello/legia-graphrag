@@ -145,3 +145,10 @@ def validate_neo4j_property(prop: str) -> str:
             f"Propriedades permitidas: {sorted(ALLOWED_NEO4J_PROPERTIES)}"
         )
     return prop
+
+
+# Texto de ajuda do argumento --force usado em múltiplos subcomandos da CLI
+FORCAR_REEXECUCAO_HELP_TEXT = "Forçar re-execução de todas as etapas (ignora checkpoint)"
+
+# Texto de ajuda do argumento --status usado em múltiplos subcomandos da CLI
+CHECKPOINT_STATUS_HELP_TEXT = "Apenas exibir status do checkpoint e sair"
