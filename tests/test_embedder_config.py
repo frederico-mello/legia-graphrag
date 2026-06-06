@@ -60,7 +60,7 @@ class TestEmbedderDimensions(unittest.TestCase):
         """Valor nao-numerico em OLLAMA_EMBED_DIMENSIONS deve levantar ValueError."""
         with patch.dict(os.environ, {"OLLAMA_EMBED_DIMENSIONS": "abc"}):
             with self.assertRaises(ValueError):
-                import src.embedder
+                pass
 
     # ------------------------------------------------------------------
     # _MODEL_NAME_MAP

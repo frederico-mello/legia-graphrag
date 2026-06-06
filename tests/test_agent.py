@@ -88,6 +88,7 @@ class TestCreateRetrievalAgentContract(unittest.TestCase):
         sem argumentos quando a funcao ainda os exigir."""
         doc = ast.get_docstring(self._tree)
         self.assertIsNotNone(doc, "Modulo deve ter docstring")
+        assert doc is not None  # type narrowing for type-checker
         # O exemplo deve usar run_retrieval_agent com driver e embedder,
         # nao create_retrieval_agent() vazio.
         self.assertIn("run_retrieval_agent", doc)
