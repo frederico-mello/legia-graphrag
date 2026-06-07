@@ -151,7 +151,7 @@ def _import_embedder() -> Optional[object]:
             return None
         print("  🧠 Usando embedder (Ollama) para SIMILAR_TO...")
         return get_embedder()
-    except (ImportError, Exception) as e:
+    except Exception as e:
         logger.debug("Embedder nao disponivel: %s", e)
         return None
 
