@@ -181,7 +181,8 @@ def respond(
 
 def build_ui():
     """Constrói a interface Gradio (gr.Blocks) com todos os componentes."""
-    with gr.Blocks(title="Legia GraphRAG - Busca Inteligente") as demo:
+    theme = gr.themes.Soft(primary_hue="blue")
+    with gr.Blocks(title="Legia GraphRAG - Busca Inteligente", theme=theme) as demo:
         gr.Markdown("# 🔍 Legia GraphRAG - Busca Inteligente")
         gr.Markdown(
             "💬 **Chatbot com contexto de conversa**\n\n"
