@@ -37,6 +37,7 @@ ENV/
 *.log
 *.roo
 opensearch.json
+logs/
 
 
 #Ignore vscode AI rules
@@ -45,3 +46,9 @@ opensearch.json
 #Context7
 node_modules
 package*
+pyproject.toml
+.zed/settings.json
+pyrightconfig.json
+.opencode/plugins/emdash-notifications.js
+/.codacy/codacy.yaml
+/.gitignore

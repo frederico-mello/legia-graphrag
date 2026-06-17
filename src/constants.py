@@ -14,17 +14,14 @@ RELATION_WEIGHTS = {
     "BELONGS_TO": 1.0,
     "NEXT_CHUNK": 0.3,
     "GENERATES": 1.0,
-    
     # Entre normas
     "ALTERA": 0.8,
     "REVOGA": 0.9,
     "SUPERSEEDS": 0.7,
     "RELATED_TO": 0.4,
-    
     # Regulatórios
     "REGULAMENTA": 0.8,
     "APLICA_A": 0.6,
-    
     # Semânticos
     "DISCUTE_SOBRE": 0.7,
     "MENTIONS": 0.5,
@@ -47,26 +44,61 @@ def require_env(var_name: str) -> str:
     value = os.getenv(var_name)
     if not value:
         print(f"\n❌ ERRO: Variavel de ambiente {var_name} nao configurada.")
-        print(f"   Defina no arquivo .env ou no ambiente do sistema.\n")
+        print("   Defina no arquivo .env ou no ambiente do sistema.\n")
         sys.exit(1)
     return value
 
 
 # Whitelist de labels Neo4j para queries Cypher dinamicas
 # Previne Cypher Injection quando labels sao interpoladas em queries
-ALLOWED_NEO4J_LABELS = frozenset({
-    "Norma", "Artigo", "Tema", "Orgao", "Chunk", "Conceito",
-    "Document", "Keyword", "Documento",
-})
+ALLOWED_NEO4J_LABELS = frozenset(
+    {
+        "Norma",
+        "Artigo",
+        "Tema",
+        "Orgao",
+        "Chunk",
+        "SiteChunk",
+        "NewsChunk",
+        "Conceito",
+        "Document",
+        "Keyword",
+        "Documento",
+        "Checkpoint",
+    }
+)
 
 # Whitelist de propriedades Neo4j para queries Cypher dinamicas
-ALLOWED_NEO4J_PROPERTIES = frozenset({
-    "id_norma", "numero", "nome", "id", "content", "text",
-    "embedding", "split", "norma_id", "chunk_id", "sigla",
-    "categoria", "tipo", "data", "orgao", "ementa", "full_text",
-    "definicao", "descricao", "termo", "titulo", "texto",
-    "ano", "nivel", "created_at", "chunk_type",
-})
+ALLOWED_NEO4J_PROPERTIES = frozenset(
+    {
+        "id_norma",
+        "numero",
+        "nome",
+        "id",
+        "content",
+        "text",
+        "embedding",
+        "split",
+        "norma_id",
+        "chunk_id",
+        "sigla",
+        "categoria",
+        "tipo",
+        "data",
+        "orgao",
+        "ementa",
+        "full_text",
+        "definicao",
+        "descricao",
+        "termo",
+        "titulo",
+        "texto",
+        "ano",
+        "nivel",
+        "created_at",
+        "chunk_type",
+    }
+)
 
 
 def validate_neo4j_label(label: str) -> str:

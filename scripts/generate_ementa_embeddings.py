@@ -20,34 +20,32 @@ Dependências:
     - Ollama com bge-m3:latest
 """
 
-import os
-import sys
 import argparse
 import logging
+import os
 import time
-from typing import List, Tuple, Optional
+
+from src.constants import require_env
 
 logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s'
+    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
 )
 logger = logging.getLogger(__name__)
 
 try:
     from dotenv import load_dotenv
+
     load_dotenv()
 except ImportError:
     pass
-
-from src.constants import require_env
 
 # ============================================================================
 # Configurações
 # ============================================================================
 
-NEO4J_URI = os.getenv('NEO4J_URI', 'neo4j://localhost:7687')
-NEO4J_USER = os.getenv('NEO4J_USER', 'neo4j')
-NEO4J_PASSWORD = require_env('NEO4J_PASSWORD')
+NEO4J_URI = os.getenv("NEO4J_URI", "neo4j://localhost:7687")
+NEO4J_USER = os.getenv("NEO4J_USER", "neo4j")
+NEO4J_PASSWORD = require_env("NEO4J_PASSWORD")
 
 # Intervalos para métricas de throughput
 THROUGHPUT_LOG_INTERVAL_ITEMS = 1000
@@ -58,16 +56,18 @@ THROUGHPUT_LOG_INTERVAL_SECONDS = 30
 # Embedder
 # ============================================================================
 
+
 class OllamaEmbedderWrapper:
     """Wrapper leve para o OllamaEmbedder."""
 
     def __init__(self):
         from src.embedder import OllamaEmbedder
+
         self.embedder = OllamaEmbedder()
         self.dimension = self.embedder.dimension
-        logger.info(f'Embedder Ollama: {self.embedder.model_name}, {self.dimension}d')
+        logger.info(f"Embedder Ollama: {self.embedder.model_name}, {self.dimension}d")
 
-    def embed_batch(self, texts: List[str]) -> List[Optional[List[float]]]:
+    def embed_batch(self, texts: list[str]) -> list[list[float] | None]:
         """Gera embeddings para uma lista de textos."""
         if not texts:
             return []
@@ -84,12 +84,12 @@ class OllamaEmbedderWrapper:
 
         try:
             embeddings = self.embedder.embed_batch(valid_texts)
-        except Exception as e:
-            logger.error(f'Erro ao gerar embeddings: {e}')
-            return [None] * len(texts)
+        except Exception:
+            logger.exception("Erro ao gerar embeddings")
+            raise
 
-        result: List[Optional[List[float]]] = [None] * len(texts)
-        for idx, emb in zip(valid_indices, embeddings):
+        result: list[list[float] | None] = [None] * len(texts)
+        for idx, emb in zip(valid_indices, embeddings, strict=True):
             result[idx] = emb
 
         return result
@@ -98,6 +98,7 @@ class OllamaEmbedderWrapper:
 # ============================================================================
 # Métricas de Throughput
 # ============================================================================
+
 
 class ThroughputTracker:
     """Rastreia métricas de items/segundo e faz log periódico."""
@@ -122,13 +123,17 @@ class ThroughputTracker:
         )
 
         if should_log and items_since_log > 0:
-            rate_recent = items_since_log / elapsed_since_log if elapsed_since_log > 0 else 0
-            rate_overall = self.total_processed / elapsed_total if elapsed_total > 0 else 0
+            rate_recent = (
+                items_since_log / elapsed_since_log if elapsed_since_log > 0 else 0
+            )
+            rate_overall = (
+                self.total_processed / elapsed_total if elapsed_total > 0 else 0
+            )
             logger.info(
-                f'📊 Throughput: {self.total_processed} itens processados | '
-                f'{rate_recent:.1f} itens/s (recente) | '
-                f'{rate_overall:.1f} itens/s (média geral) | '
-                f'{elapsed_total:.0f}s decorridos'
+                f"📊 Throughput: {self.total_processed} itens processados | "
+                f"{rate_recent:.1f} itens/s (recente) | "
+                f"{rate_overall:.1f} itens/s (média geral) | "
+                f"{elapsed_total:.0f}s decorridos"
             )
             self.last_log_time = now
             self.last_log_count = self.total_processed
@@ -137,17 +142,77 @@ class ThroughputTracker:
         """Retorna resumo final do throughput."""
         elapsed = time.time() - self.start_time
         rate = self.total_processed / elapsed if elapsed > 0 else 0
-        return (
-            f'{self.total_processed} itens em {elapsed:.1f}s '
-            f'({rate:.1f} itens/s)'
-        )
+        return f"{self.total_processed} itens em {elapsed:.1f}s ({rate:.1f} itens/s)"
 
 
 # ============================================================================
 # Pipeline
 # ============================================================================
 
-def generate_embeddings(batch_size: int = 500, limit: Optional[int] = None):
+
+def _fetch_pending_batch(session, offset: int, limit: int):
+    """Busca um lote de normas pendentes de embedding."""
+    result = session.run(
+        """
+        MATCH (n:Norma)
+        WHERE n.ementa IS NOT NULL AND n.ementa <> ""
+          AND n.ementa_embedding IS NULL
+        RETURN n.id_documento AS id_documento, n.ementa AS ementa
+        ORDER BY n.id_documento
+        SKIP $offset LIMIT $limit
+    """,
+        offset=offset,
+        limit=limit,
+    )
+    records = list(result)
+    if not records:
+        return [], []
+    doc_ids = [r["id_documento"] for r in records]
+    ementas = [r["ementa"] for r in records]
+    return doc_ids, ementas
+
+
+def _build_update_rows(
+    doc_ids: list, embeddings: list, stats: dict
+) -> tuple[list[dict], int]:
+    """Constrói lista de rows para UNWIND e conta atualizações."""
+    rows = []
+    updated_count = 0
+    for doc_id, embedding in zip(doc_ids, embeddings, strict=True):
+        if embedding is None:
+            stats["skipped"] += 1
+            continue
+        rows.append({"id_documento": doc_id, "embedding": embedding})
+        updated_count += 1
+    return rows, updated_count
+
+
+def _update_neo4j_batch(driver, rows: list[dict], expected: int, stats: dict) -> int:
+    """Atualiza Neo4j via UNWIND e retorna número de registros atualizados."""
+    update_query = """
+        UNWIND $rows AS row
+        MATCH (n:Norma {id_documento: row.id_documento})
+        SET n.ementa_embedding = row.embedding
+        RETURN count(n) AS updated
+    """
+    try:
+        with driver.session() as write_session:
+            result = write_session.run(update_query, {"rows": rows})
+            record = result.single()
+            actually_updated = record["updated"] if record else 0
+            if actually_updated != expected:
+                logger.warning(
+                    f"  ⚠️  UNWIND: esperado {expected} updates, "
+                    f"realizado {actually_updated}"
+                )
+            return actually_updated
+    except Exception:
+        logger.exception("Erro no UNWIND batch update")
+        stats["errors"] += expected
+        return 0
+
+
+def generate_embeddings(batch_size: int = 500, limit: int | None = None):
     """
     Gera embeddings de ementa para todas as Normas que ainda não têm.
 
@@ -164,122 +229,80 @@ def generate_embeddings(batch_size: int = 500, limit: Optional[int] = None):
 
     # Conta quantas faltam
     with driver.session() as session:
-        result = session.run('''
+        result = session.run("""
             MATCH (n:Norma)
             WHERE n.ementa IS NOT NULL AND n.ementa <> ""
               AND n.ementa_embedding IS NULL
             RETURN count(n) AS pending
-        ''')
+        """)
         record = result.single()
-        pending = record['pending'] if record else 0
-        logger.info(f'Normas pendentes de embedding: {pending}')
+        pending = record["pending"] if record else 0
+        logger.info(f"Normas pendentes de embedding: {pending}")
 
     if limit:
-        logger.info(f'Limitado a {limit} Normas')
+        logger.info(f"Limitado a {limit} Normas")
 
-    stats = {'processed': 0, 'embedded': 0, 'errors': 0, 'skipped': 0}
+    stats = {"processed": 0, "embedded": 0, "errors": 0, "skipped": 0}
     offset = 0
     fetch_size = batch_size
     throughput = ThroughputTracker()
 
-    # Query de update com UNWIND para batch insert no Neo4j
-    UPDATE_QUERY = '''
-        UNWIND $rows AS row
-        MATCH (n:Norma {id_documento: row.id_documento})
-        SET n.ementa_embedding = row.embedding
-        RETURN count(n) AS updated
-    '''
-
     while True:
         with driver.session() as session:
-            result = session.run('''
-                MATCH (n:Norma)
-                WHERE n.ementa IS NOT NULL AND n.ementa <> ""
-                  AND n.ementa_embedding IS NULL
-                RETURN n.id_documento AS id_documento, n.ementa AS ementa
-                ORDER BY n.id_documento
-                SKIP $offset LIMIT $limit
-            ''', offset=offset, limit=fetch_size)
+            doc_ids, ementas = _fetch_pending_batch(session, offset, fetch_size)
 
-            records = list(result)
-            if not records:
-                break
+        if not doc_ids:
+            break
 
-            doc_ids = [r['id_documento'] for r in records]
-            ementas = [r['ementa'] for r in records]
+        logger.info(
+            f"Gerando embeddings para lote de {len(ementas)} ementas "
+            f"(offset={offset})..."
+        )
+        t0 = time.time()
 
-            logger.info(
-                f'Gerando embeddings para lote de {len(ementas)} ementas '
-                f'(offset={offset})...'
-            )
-            t0 = time.time()
+        embeddings = embedder.embed_batch(ementas)
 
-            embeddings = embedder.embed_batch(ementas)
+        t1 = time.time()
+        elapsed = max(t1 - t0, 0.001)
+        logger.info(
+            f"  Embeddings gerados em {elapsed:.1f}s "
+            f"({len(ementas) / elapsed:.0f} ementas/s)"
+        )
 
-            t1 = time.time()
-            elapsed = max(t1 - t0, 0.001)  # evita divisão por zero
-            logger.info(
-                f'  Embeddings gerados em {elapsed:.1f}s '
-                f'({len(ementas) / elapsed:.0f} ementas/s)'
-            )
+        # Atualiza Neo4j via UNWIND (batch único em vez de N transações)
+        rows, updated_count = _build_update_rows(doc_ids, embeddings, stats)
 
-            # Atualiza Neo4j via UNWIND (batch único em vez de N transações)
-            rows = []
-            updated_count = 0
-            for doc_id, embedding in zip(doc_ids, embeddings):
-                if embedding is None:
-                    stats['skipped'] += 1
-                    continue
-                rows.append({
-                    'id_documento': doc_id,
-                    'embedding': embedding,
-                })
-                updated_count += 1
+        if rows:
+            _update_neo4j_batch(driver, rows, updated_count, stats)
 
-            if rows:
-                try:
-                    with driver.session() as write_session:
-                        result = write_session.run(UPDATE_QUERY, {'rows': rows})
-                        record = result.single()
-                        actually_updated = record['updated'] if record else 0
-                        if actually_updated != updated_count:
-                            logger.warning(
-                                f'  ⚠️  UNWIND: esperado {updated_count} updates, '
-                                f'realizado {actually_updated}'
-                            )
-                except Exception as e:
-                    logger.error(f'Erro no UNWIND batch update: {e}')
-                    stats['errors'] += updated_count
-                    updated_count = 0
+        stats["processed"] += len(doc_ids)
+        stats["embedded"] += updated_count
 
-            stats['processed'] += len(records)
-            stats['embedded'] += updated_count
+        # Métricas de throughput
+        throughput.update(updated_count)
 
-            # Métricas de throughput
-            throughput.update(updated_count)
+        pct = 100 * stats["processed"] / pending if pending > 0 else 100
+        logger.info(
+            f"  Progresso: {stats['processed']}/{pending} ({pct:.1f}%) | "
+            f"Embedded: {stats['embedded']} | Erros: {stats['errors']}"
+        )
 
-            pct = 100 * stats['processed'] / pending if pending > 0 else 100
-            logger.info(
-                f'  Progresso: {stats["processed"]}/{pending} ({pct:.1f}%) | '
-                f'Embedded: {stats["embedded"]} | Erros: {stats["errors"]}'
-            )
+        if limit and stats["processed"] >= limit:
+            break
 
-            if limit and stats['processed'] >= limit:
-                break
-
-            offset += fetch_size
+        offset += fetch_size
 
     driver.close()
 
-    logger.info('=' * 60)
-    logger.info('RESUMO DOS EMBEDDINGS')
-    logger.info('=' * 60)
-    logger.info(f'  Processadas: {stats["processed"]}')
-    logger.info(f'  Embeddings gerados: {stats["embedded"]}')
-    logger.info(f'  Pulados (ementa vazia): {stats["skipped"]}')
-    logger.info(f'  Erros: {stats["errors"]}')
-    logger.info(f'  Throughput: {throughput.summary()}')
-    logger.info('=' * 60)
+    logger.info("=" * 60)
+    logger.info("RESUMO DOS EMBEDDINGS")
+    logger.info("=" * 60)
+    logger.info(f"  Processadas: {stats['processed']}")
+    logger.info(f"  Embeddings gerados: {stats['embedded']}")
+    logger.info(f"  Pulados (ementa vazia): {stats['skipped']}")
+    logger.info(f"  Erros: {stats['errors']}")
+    logger.info(f"  Throughput: {throughput.summary()}")
+    logger.info("=" * 60)
 
     return stats
 
@@ -288,21 +311,22 @@ def generate_embeddings(batch_size: int = 500, limit: Optional[int] = None):
 # Main
 # ============================================================================
 
+
 def main():
     parser = argparse.ArgumentParser(
-        description='Gera embeddings de ementa para Normas no Neo4j usando Ollama'
+        description="Gera embeddings de ementa para Normas no Neo4j usando Ollama"
     )
     parser.add_argument(
-        '--batch-size',
+        "--batch-size",
         type=int,
         default=500,
-        help='Tamanho do lote para Ollama (padrão: 500)'
+        help="Tamanho do lote para Ollama (padrão: 500)",
     )
     parser.add_argument(
-        '--limit',
+        "--limit",
         type=int,
         default=None,
-        help='Limitar número de Normas a processar (para teste)'
+        help="Limitar número de Normas a processar (para teste)",
     )
 
     args = parser.parse_args()
@@ -310,5 +334,5 @@ def main():
     generate_embeddings(batch_size=args.batch_size, limit=args.limit)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

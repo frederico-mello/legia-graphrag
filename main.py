@@ -97,7 +97,7 @@ consultas e interface Gradio, sem necessidade de conhecer detalhes internos.
    OPENSEARCH_INDEX    — Índice OpenSearch (default: leg20)
    OLLAMA_EMBED_MODEL  — Modelo Ollama (default: bge-m3:latest)
    EMBEDDING_MODEL     — Nome do modelo de embedding (default: BAAI/bge-m3)
-   LLM_MODEL           — Modelo LLM OpenRouter (default: qwen/qwen3.6-plus)
+   LLM_MODEL           — Modelo LLM (de LLM_MODEL no .env, ex: moonshotai/kimi-k2.6)
    HYBRID_ALPHA        — Peso vetorial na busca híbrida (default: 0.6)
    HYBRID_BETA         — Peso do grafo na busca híbrida (default: 0.4)
 -----------------------------------------------------------------------------
@@ -111,6 +111,7 @@ import sys
 # Carrega .env ANTES de qualquer outro import que dependa de variáveis
 try:
     from dotenv import load_dotenv
+
     load_dotenv()
 except ImportError:
     print("⚠️  python-dotenv não instalado — variáveis devem ser carregadas manualmente")
@@ -122,14 +123,20 @@ logging.basicConfig(
 )
 logger = logging.getLogger("legia.main")
 
+# Suprime warnings de notificações do Neo4j (ex.: propriedade inexistente)
+# que já são tratados via coalesce() nas queries de checkpoint
+logging.getLogger("neo4j").setLevel(logging.ERROR)
+
 
 # =============================================================================
 # Helpers
 # =============================================================================
 
+
 def _require_env(var_name: str) -> str:
     """Exige variável de ambiente, abortando se ausente/vazia."""
     from src.constants import require_env
+
     return require_env(var_name)
 
 
@@ -142,30 +149,35 @@ def _check_neo4j_connection(driver) -> bool:
             result = session.run(Query("RETURN 1 AS ok"))
             record = result.single()
             return record is not None and record["ok"] == 1
-    except Exception as e:
-        logger.error("Falha na conexão com Neo4j: %s", e)
+    except Exception:
+        logger.exception("Falha na conexão com Neo4j")
         return False
 
 
 def _create_neo4j_driver():
     """Cria e retorna um driver Neo4j usando variáveis de ambiente."""
-    from neo4j import GraphDatabase
     from urllib.parse import urlparse
+
+    from neo4j import GraphDatabase
 
     uri = os.getenv("NEO4J_URI", "bolt://127.0.0.1:7687")
     user = os.getenv("NEO4J_USER", "neo4j")
     password = _require_env("NEO4J_PASSWORD")
 
-    scheme = urlparse(uri).scheme if '://' in uri else 'desconhecido'
+    scheme = urlparse(uri).scheme if "://" in uri else "desconhecido"
     logger.info("Conectando ao Neo4j: %s (esquema: %s)", uri, scheme)
-    
-    if scheme.endswith('+s'):
-        logger.warning("⚠️  Esquema com SSL (+s) detectado. Se houver erro 'Unable to retrieve "
-                       "routing information', troque para bolt:// ou neo4j:// (sem +s).")
+
+    if scheme.endswith("+s"):
+        logger.warning(
+            "⚠️  Esquema com SSL (+s) detectado. "
+            "Se houver erro 'Unable to retrieve "
+            "routing information', troque para "
+            "bolt:// ou neo4j:// (sem +s)."
+        )
 
     driver = GraphDatabase.driver(uri, auth=(user, password))
     logger.info("Driver Neo4j criado: %s (esquema: %s)", type(driver).__name__, scheme)
-    
+
     if not _check_neo4j_connection(driver):
         driver.close()
         sys.exit(1)
@@ -175,6 +187,68 @@ def _create_neo4j_driver():
 # =============================================================================
 # Subcomando: migrate
 # =============================================================================
+
+
+def _setup_checkpoint_and_early_exit(driver, checkpoint_name, steps, args, label):
+    """Initialize checkpoint and handle --status, --reset, --force, and
+    pipeline-completed checks. Returns (checkpoint, should_continue)."""
+    from src.checkpoint import CheckpointManager
+
+    checkpoint = CheckpointManager(driver, checkpoint_name, steps)
+    checkpoint.init()
+
+    if args.status:
+        checkpoint.print_status(label)
+        return checkpoint, False
+
+    if args.reset:
+        print("\n🔄 Resetando checkpoint...")
+        checkpoint.reset()
+    elif args.force:
+        print("\n⚡ Modo forçado: resetando checkpoint para reexecutar todas as etapas")
+        checkpoint.reset()
+
+    if checkpoint.is_pipeline_completed() and not args.force:
+        print(
+            f"\n📦 {label} já concluída! Use --force para reexecutar "
+            "ou --reset para começar do zero."
+        )
+        checkpoint.print_status(label)
+        return checkpoint, False
+
+    return checkpoint, True
+
+
+def _run_indexes_only(pipeline, checkpoint, embedding_dim):
+    """Handle --create-indexes-only mode: create indexes and exit."""
+    print("Modo: Criar apenas índices")
+    if checkpoint.is_step_done("indexes_created"):
+        print("  ⏭️  Índices já criados - pulando...")
+    else:
+        pipeline.neo4j_writer.create_indexes(embedding_dim)
+        checkpoint.mark_step_done("indexes_created")
+        print("  ✅ Índices criados!")
+    pipeline.neo4j_writer.close()
+    print("\n✅ Índices criados com sucesso.")
+
+
+def _run_full_migration(pipeline, checkpoint, steps, args):
+    """Run the full migration pipeline and mark all steps complete."""
+    stats = pipeline.run(
+        create_indexes=not args.skip_indexes,
+        use_embeddings=args.with_embeddings,
+        checkpoint=checkpoint,
+    )
+    pipeline.neo4j_writer.close()
+
+    for step in steps:
+        if not checkpoint.is_step_done(step):
+            checkpoint.mark_step_done(step)
+    checkpoint.mark_completed()
+
+    if stats and (stats.normas_created > 0 or stats.batches_processed > 0):
+        print("\n✅ Migração concluída.")
+
 
 def cmd_migrate(args):
     """
@@ -187,44 +261,96 @@ def cmd_migrate(args):
     print("🚀 MIGRAÇÃO: OpenSearch → Neo4j")
     print("=" * 60)
 
-    from scripts.migrate_opensearch_to_neo4j import MigrationPipeline, BATCH_SIZE, EMBEDDING_DIMENSION
     from scripts.migrate_opensearch_to_neo4j import (
-        NEO4J_URI, NEO4J_USER, NEO4J_PASSWORD,
-        OPENSEARCH_URI, OPENSEARCH_USER, OPENSEARCH_PASSWORD, OPENSEARCH_INDEX,
+        BATCH_SIZE,
+        EMBEDDING_DIMENSION,
+        NEO4J_PASSWORD,
+        NEO4J_URI,
+        NEO4J_USER,
+        OPENSEARCH_INDEX,
+        OPENSEARCH_PASSWORD,
+        OPENSEARCH_URI,
+        OPENSEARCH_USER,
+        MigrationPipeline,
     )
 
-    pipeline = MigrationPipeline(
-        os_uri=OPENSEARCH_URI,
-        os_user=OPENSEARCH_USER,
-        os_password=OPENSEARCH_PASSWORD,
-        os_index=OPENSEARCH_INDEX,
-        neo4j_uri=NEO4J_URI,
-        neo4j_user=NEO4J_USER,
-        neo4j_password=NEO4J_PASSWORD,
-        batch_size=args.batch_size or BATCH_SIZE,
-    )
+    MIGRATION_STEPS = [
+        "indexes_created",
+        "normas_migrated",
+        "chunks_migrated",
+        "artigos_migrated",
+        "temas_migrated",
+        "relationships_created",
+    ]
 
-    if args.create_indexes_only:
-        print("Modo: Criar apenas índices")
-        pipeline.neo4j_writer.create_indexes(EMBEDDING_DIMENSION)
-        pipeline.neo4j_writer.close()
-        print("\n✅ Índices criados com sucesso.")
-    else:
-        stats = pipeline.run(
-            create_indexes=not args.skip_indexes,
-            use_embeddings=args.with_embeddings,
+    driver = _create_neo4j_driver()
+    try:
+        checkpoint, should_continue = _setup_checkpoint_and_early_exit(
+            driver, "migration_v1", MIGRATION_STEPS, args, "Migração"
+        )
+        if not should_continue:
+            return
+
+        pipeline = MigrationPipeline(
+            os_uri=OPENSEARCH_URI,
+            os_user=OPENSEARCH_USER,
+            os_password=OPENSEARCH_PASSWORD,
+            os_index=OPENSEARCH_INDEX,
+            neo4j_uri=NEO4J_URI,
+            neo4j_user=NEO4J_USER,
+            neo4j_password=NEO4J_PASSWORD,
+            batch_size=args.batch_size or BATCH_SIZE,
         )
 
-        pipeline.neo4j_writer.close()
+        if args.create_indexes_only:
+            _run_indexes_only(pipeline, checkpoint, EMBEDDING_DIMENSION)
+        else:
+            _run_full_migration(pipeline, checkpoint, MIGRATION_STEPS, args)
 
-        # So exibe mensagem de conclusao se a migracao foi executada
-        if stats and (stats.normas_created > 0 or stats.batches_processed > 0):
-            print("\n✅ Migração concluída.")
+        checkpoint.print_status("Migração")
+    finally:
+        driver.close()
 
 
 # =============================================================================
 # Subcomando: repopulate
 # =============================================================================
+
+
+def _cmd_repopulate_verify(pipeline, checkpoint, args, _log):
+    """Run verification step for repopulate. Returns False if user cancels."""
+    if checkpoint.is_step_done("verification_done"):
+        print("  ⏭️  Verificação já realizada - pulando...")
+        return True
+
+    check_result = pipeline.check(sample_size=args.sample_size)
+    print("\n" + check_result.display())
+
+    if args.check_only:
+        print("\n✅ Verificacao previa concluida (--check-only).")
+        return False
+
+    if check_result.synced:
+        _log.info(
+            "Verificacao indica que os nos estao sincronizados. "
+            "Use --skip-check para forcar repopulacao."
+        )
+        print(
+            "\nOs dados parecem estar sincronizados. "
+            "Deseja executar a repopulacao mesmo assim? [s/N] "
+        )
+        try:
+            resposta = input().strip().lower()
+        except (EOFError, KeyboardInterrupt):
+            resposta = "n"
+        if resposta not in ("s", "sim", "y", "yes"):
+            print("Repopulacao cancelada.")
+            return False
+        _log.info("Forcando repopulacao apesar da verificacao...")
+
+    checkpoint.mark_step_done("verification_done")
+    return True
+
 
 def cmd_repopulate(args):
     """
@@ -237,49 +363,57 @@ def cmd_repopulate(args):
     print("🔄 REPOPULAÇÃO: ementa + full_text (OpenSearch → Neo4j)")
     print("=" * 60)
 
-    from scripts.repopulate_normas import RepopulatePipeline
     import logging
+
+    from scripts.repopulate_normas import RepopulatePipeline
+
+    REPOPULATE_STEPS = [
+        "verification_done",
+        "ementa_repopulated",
+        "full_text_repopulated",
+        "embeddings_generated",
+    ]
+
     _log = logging.getLogger(__name__)
 
-    pipeline = RepopulatePipeline(batch_size=args.batch_size)
-
-    # Verificacao previa (a menos que --skip-check)
-    if not args.skip_check:
-        check_result = pipeline.check(sample_size=args.sample_size)
-        print("\n" + check_result.display())
-
-        if args.check_only:
-            print("\n✅ Verificacao previa concluida (--check-only).")
+    driver = _create_neo4j_driver()
+    try:
+        checkpoint, should_continue = _setup_checkpoint_and_early_exit(
+            driver, "repopulate_v1", REPOPULATE_STEPS, args, "Repopulação"
+        )
+        if not should_continue:
             return
 
-        if check_result.synced:
-            _log.info(
-                'Verificacao indica que os nos estao sincronizados. '
-                'Use --skip-check para forcar repopulacao.'
-            )
-            print(
-                '\nOs dados parecem estar sincronizados. '
-                'Deseja executar a repopulacao mesmo assim? [s/N] '
-            )
-            try:
-                resposta = input().strip().lower()
-            except (EOFError, KeyboardInterrupt):
-                resposta = 'n'
-            if resposta not in ('s', 'sim', 'y', 'yes'):
-                print('Repopulacao cancelada.')
-                return
-            _log.info('Forcando repopulacao apesar da verificacao...')
+        pipeline = RepopulatePipeline(batch_size=args.batch_size)
 
-    pipeline.run(
-        dry_run=args.dry_run,
-        with_embeddings=not args.no_embeddings,
-    )
-    print("\n✅ Repopulação concluída.")
+        if not args.skip_check:
+            if not _cmd_repopulate_verify(pipeline, checkpoint, args, _log):
+                return
+        elif not checkpoint.is_step_done("verification_done"):
+            checkpoint.mark_step_done("verification_done")
+
+        pipeline.run(
+            dry_run=args.dry_run,
+            with_embeddings=not args.no_embeddings,
+            checkpoint=checkpoint,
+        )
+
+        checkpoint.mark_step_done("ementa_repopulated")
+        checkpoint.mark_step_done("full_text_repopulated")
+        if not args.no_embeddings:
+            checkpoint.mark_step_done("embeddings_generated")
+        checkpoint.mark_completed()
+
+        print("\n✅ Repopulação concluída.")
+        checkpoint.print_status("Repopulação")
+    finally:
+        driver.close()
 
 
 # =============================================================================
 # Subcomando: enrich
 # =============================================================================
+
 
 def cmd_enrich(args):
     """
@@ -293,26 +427,15 @@ def cmd_enrich(args):
     print("🧠 ENRIQUECIMENTO: Artigos, Temas, Keywords, Embeddings")
     print("=" * 60)
 
-    # Simula os argumentos que enrich.cli.main() espera
-    sys.argv = [
-        "enrich.cli",
-    ]
-    if args.skip_embeddings:
-        sys.argv.append("--skip-embeddings")
-    if args.skip_articles:
-        sys.argv.append("--skip-articles")
-    if args.skip_keywords:
-        sys.argv.append("--skip-keywords")
-    if args.skip_norma_relationships:
-        sys.argv.append("--skip-norma-relationships")
-
     from src.enrich.cli import main as enrich_main
-    enrich_main()
+
+    enrich_main(args)
 
 
 # =============================================================================
 # Subcomando: semantic
 # =============================================================================
+
 
 def cmd_semantic(args):
     """
@@ -326,23 +449,60 @@ def cmd_semantic(args):
     print("🔗 RELACIONAMENTOS SEMÂNTICOS: DISCUTE_SOBRE, MENTIONS, SIMILAR_TO")
     print("=" * 60)
 
-    sys.argv = ["semantic.cli"]
-    if args.similarity_threshold is not None:
-        sys.argv.extend(["--similarity-threshold", str(args.similarity_threshold)])
-    if args.skip_discute_sobre:
-        sys.argv.append("--skip-discute-sobre")
-    if args.skip_mentions:
-        sys.argv.append("--skip-mentions")
-    if args.skip_similar_to:
-        sys.argv.append("--skip-similar-to")
-
     from src.semantic.cli import main as semantic_main
-    semantic_main()
+
+    semantic_main(args)
 
 
 # =============================================================================
 # Subcomando: embeddings
 # =============================================================================
+
+
+def _run_ementa_embedding(checkpoint, args):
+    """Generate ementa embeddings if not already done."""
+    if checkpoint.is_step_done("ementa_embeddings_generated"):
+        print("  ⏭️  Embeddings de ementa já gerados - pulando...")
+        return
+    from scripts.generate_ementa_embeddings import generate_embeddings
+
+    generate_embeddings(batch_size=args.batch_size, limit=args.limit)
+    checkpoint.mark_step_done("ementa_embeddings_generated")
+
+
+def _run_chunk_embedding(checkpoint, driver):
+    """Generate chunk embeddings if not already done."""
+    if checkpoint.is_step_done("chunk_embeddings_generated"):
+        print("  ⏭️  Embeddings de chunks já gerados - pulando...")
+        return
+    from src.embedder import OllamaEmbedder
+    from src.enrich.embeddings import generate_chunk_embeddings
+
+    embedder_obj = OllamaEmbedder()
+    generate_chunk_embeddings(driver, embedder_obj)
+    checkpoint.mark_step_done("chunk_embeddings_generated")
+
+
+def _run_tema_embedding(checkpoint, driver):
+    """Generate tema embeddings if not already done."""
+    if checkpoint.is_step_done("tema_embeddings_generated"):
+        print("  ⏭️  Embeddings de temas já gerados - pulando...")
+        return
+    from src.embedder import OllamaEmbedder
+    from src.enrich.embeddings import generate_tema_embeddings
+
+    embedder_obj = OllamaEmbedder()
+    generate_tema_embeddings(driver, embedder_obj)
+    checkpoint.mark_step_done("tema_embeddings_generated")
+
+
+def _run_all_embeddings(checkpoint, args, driver):
+    """Run all three embedding types sequentially."""
+    _run_ementa_embedding(checkpoint, args)
+    _run_chunk_embedding(checkpoint, driver)
+    _run_tema_embedding(checkpoint, driver)
+    checkpoint.mark_completed()
+
 
 def cmd_embeddings(args):
     """
@@ -356,78 +516,116 @@ def cmd_embeddings(args):
     print("🧬 GERAÇÃO DE EMBEDDINGS")
     print("=" * 60)
 
+    from src.checkpoint import CheckpointManager
+
+    EMBEDDINGS_STEPS = [
+        "ementa_embeddings_generated",
+        "chunk_embeddings_generated",
+        "tema_embeddings_generated",
+    ]
+
     embed_type = args.type
 
-    if embed_type == "ementa":
-        from scripts.generate_ementa_embeddings import generate_embeddings
-        generate_embeddings(
-            batch_size=args.batch_size,
-            limit=args.limit,
-        )
-    elif embed_type in ("chunks", "temas"):
-        driver = _create_neo4j_driver()
-        try:
-            from src.embedder import OllamaEmbedder
-            from src.enrich.embeddings import generate_chunk_embeddings, generate_tema_embeddings
+    driver = _create_neo4j_driver()
+    try:
+        checkpoint = CheckpointManager(driver, "embeddings_v1", EMBEDDINGS_STEPS)
+        checkpoint.init()
 
-            embedder = OllamaEmbedder()
-            if embed_type == "chunks":
-                generate_chunk_embeddings(driver, embedder)
-            else:
-                generate_tema_embeddings(driver, embedder)
-        finally:
-            driver.close()
-    elif embed_type == "all":
-        from scripts.generate_ementa_embeddings import generate_embeddings
+        if args.status:
+            checkpoint.print_status("Embeddings")
+            return
 
-        generate_embeddings(batch_size=args.batch_size, limit=args.limit)
+        if args.reset:
+            print("\n🔄 Resetando checkpoint...")
+            checkpoint.reset()
+        elif args.force:
+            print(
+                "\n⚡ Modo forçado: resetando checkpoint para reexecutar "
+                "todas as etapas"
+            )
+            checkpoint.reset()
 
-        driver = _create_neo4j_driver()
-        try:
-            from src.embedder import OllamaEmbedder
-            from src.enrich.embeddings import generate_chunk_embeddings, generate_tema_embeddings
+        if (
+            embed_type == "all"
+            and checkpoint.is_pipeline_completed()
+            and not args.force
+        ):
+            print(
+                "\n📦 Embeddings já concluídos! Use --force para reexecutar "
+                "ou --reset para começar do zero."
+            )
+            checkpoint.print_status("Embeddings")
+            return
 
-            embedder = OllamaEmbedder()
-            generate_chunk_embeddings(driver, embedder)
-            generate_tema_embeddings(driver, embedder)
-        finally:
-            driver.close()
+        if embed_type == "ementa":
+            _run_ementa_embedding(checkpoint, args)
+        elif embed_type == "chunks":
+            _run_chunk_embedding(checkpoint, driver)
+        elif embed_type == "temas":
+            _run_tema_embedding(checkpoint, driver)
+        elif embed_type == "all":
+            _run_all_embeddings(checkpoint, args, driver)
 
-    print(f"\n✅ Geração de embeddings ({embed_type}) concluída.")
+        print(f"\n✅ Geração de embeddings ({embed_type}) concluída.")
+        checkpoint.print_status("Embeddings")
+    finally:
+        driver.close()
 
 
 # =============================================================================
 # Subcomando: query
 # =============================================================================
 
+
 def cmd_query(args):
     """
     Executa uma consulta contra o grafo knowledge graph.
 
     Suporta modos:
-      - vector: busca vetorial pura (VectorRetriever do neo4j_graphrag)
       - hybrid: busca híbrida (vetorial + grafo Cypher)
+      - graph: busca puramente por grafo (sem vetor)
+      - agent: usa agente LangGraph com raciocínio multi-step
     """
     question = args.question
 
-    if args.mode == "hybrid":
-        print(f'\n🔍 Consulta HÍBRIDA: "{question}"')
-        from legia_graphrag import query_hybrid_graphrag
+    if getattr(args, "mode", None) == "agent":
+        print(f'\n🧠 Consulta com AGENTE LangGraph: "{question}"')
+        from src.legia_graphrag import query_with_agent
 
-        resposta = query_hybrid_graphrag(
+        resposta, contexto = query_with_agent(
             pergunta=question,
             top_k=args.top_k,
             alpha=args.alpha,
             beta=args.beta,
-            include_graph_context=True,
         )
-    else:
-        print(f'\n🔍 Consulta VETORIAL: "{question}"')
-        from legia_graphrag import query_neo4j_graphrag
+        print("\n" + "=" * 60)
+        print("💬 RESPOSTA:")
+        print("=" * 60)
+        print(resposta)
+        print("=" * 60)
+        if contexto:
+            print("\n📋 CONTEXTO:")
+            print(contexto)
+        print("=" * 60)
+        return
 
-        resposta = query_neo4j_graphrag(
+    if args.mode == "graph":
+        print(f'\n🕸️ Consulta por GRAFO: "{question}"')
+        from src.legia_graphrag import query_graph_graphrag
+
+        resposta, _ = query_graph_graphrag(
             pergunta=question,
             top_k=args.top_k,
+        )
+    else:
+        print(f'\n🔍 Consulta HÍBRIDA: "{question}"')
+        from src.legia_graphrag import query_hybrid_graphrag
+
+        resposta, _ = query_hybrid_graphrag(
+            pergunta=question,
+            top_k=args.top_k,
+            alpha=args.alpha,
+            beta=args.beta,
         )
 
     print("\n" + "=" * 60)
@@ -441,6 +639,7 @@ def cmd_query(args):
 # Subcomando: ui
 # =============================================================================
 
+
 def cmd_ui(args):
     """
     Inicia a interface Gradio do Legia GraphRAG.
@@ -451,13 +650,7 @@ def cmd_ui(args):
     print("🖥️  INICIANDO INTERFACE GRADIO")
     print("=" * 60)
 
-    import gradio as gr
-    from legia_graphrag import (
-        query_neo4j_graphrag,
-        query_hybrid_graphrag,
-        sanitize_query,
-    )
-    from src.rate_limiter import QUERY_LIMITER
+    from src.ui import build_ui
 
     # Configuração de autenticação (opcional)
     gradio_user = os.getenv("GRADIO_USER")
@@ -467,45 +660,7 @@ def cmd_ui(args):
         auth = (gradio_user, gradio_password)
         print(f"🔒 Autenticação Gradio: usuário '{gradio_user}'")
 
-    def respond(message, history, mode="vector"):
-        """Função de callback para o chat Gradio."""
-        try:
-            # Rate limiting (usa IP como client_id, mas Gradio não expõe IP facilmente)
-            client_id = "gradio-user"
-            if not QUERY_LIMITER.is_allowed(client_id):
-                remaining = QUERY_LIMITER.remaining(client_id)
-                return f"⚠️ Rate limit excedido. Tente novamente em breve. ({remaining} restantes)"
-
-            # Sanitiza input
-            message = sanitize_query(message)
-
-            # Escolhe modo de busca
-            if mode == "hybrid":
-                resposta = query_hybrid_graphrag(message, top_k=5)
-            else:
-                resposta = query_neo4j_graphrag(message, top_k=5)
-
-            return resposta
-        except ValueError as e:
-            return f"❌ Entrada inválida: {e}"
-        except Exception as e:
-            return f"❌ Erro: {e}"
-
-    # Cria interface Gradio com ChatInterface (formato moderno)
-    demo = gr.ChatInterface(
-        fn=respond,
-        title="Legia GraphRAG",
-        description=(
-            "Assistente de consulta a normas e legislação da UNESP. "
-            "Faça perguntas sobre resoluções, portarias, decretos e outras normas."
-        ),
-        examples=[
-            "Quais normas regulamentam estágio na UNESP?",
-            "Normas sobre pós-graduação",
-            "O que diz a resolução sobre extensão universitária?",
-        ],
-    )
-
+    demo = build_ui()
     print(f"\n🌐 Interface disponível em: http://localhost:{args.port}")
     demo.launch(
         server_port=args.port,
@@ -518,7 +673,8 @@ def cmd_ui(args):
 # Subcomando: status
 # =============================================================================
 
-def cmd_status(args):
+
+def cmd_status(_args):
     """
     Exibe o status atual do grafo Neo4j: contagens de nós, relacionamentos,
     índices e embeddings.
@@ -531,6 +687,7 @@ def cmd_status(args):
     try:
         with driver.session() as session:
             from typing import cast
+
             from neo4j import Query
 
             # Contagem de nós
@@ -577,7 +734,8 @@ def cmd_status(args):
                 "ALTERA": "MATCH ()-[r:ALTERA]->() RETURN count(r) AS count",
                 "REVOGA": "MATCH ()-[r:REVOGA]->() RETURN count(r) AS count",
                 "SUPERSEEDS": "MATCH ()-[r:SUPERSEEDS]->() RETURN count(r) AS count",
-                "DISCUTE_SOBRE": "MATCH ()-[r:DISCUTE_SOBRE]->() RETURN count(r) AS count",
+                "DISCUTE_SOBRE": "MATCH ()-[r:DISCUTE_SOBRE]->() "
+                "RETURN count(r) AS count",
                 "MENTIONS": "MATCH ()-[r:MENTIONS]->() RETURN count(r) AS count",
                 "SIMILAR_TO": "MATCH ()-[r:SIMILAR_TO]->() RETURN count(r) AS count",
             }
@@ -615,6 +773,7 @@ def cmd_status(args):
 # Subcomando: clear
 # =============================================================================
 
+
 def cmd_clear(args):
     """
     Remove todos os nós e relacionamentos do Neo4j.
@@ -636,6 +795,7 @@ def cmd_clear(args):
     try:
         with driver.session() as session:
             from neo4j import Query
+
             # Remove todos os relacionamentos primeiro, depois nós
             session.run(Query("MATCH ()-[r]->() DELETE r"))
             session.run(Query("MATCH (n) DELETE n"))
@@ -647,6 +807,7 @@ def cmd_clear(args):
 # =============================================================================
 # Parser Principal
 # =============================================================================
+
 
 def build_parser() -> argparse.ArgumentParser:
     """Constrói o parser de argumentos com todos os subcomandos."""
@@ -696,6 +857,21 @@ Exemplos:
         default=None,
         help="Tamanho do lote de migração (default: 50)",
     )
+    migrate_parser.add_argument(
+        "--force",
+        action="store_true",
+        help="Forçar re-execução de todas as etapas (ignora checkpoint)",
+    )
+    migrate_parser.add_argument(
+        "--reset",
+        action="store_true",
+        help="Resetar checkpoint e iniciar migração do zero",
+    )
+    migrate_parser.add_argument(
+        "--status",
+        action="store_true",
+        help="Apenas exibir status do checkpoint e sair",
+    )
     migrate_parser.set_defaults(func=cmd_migrate)
 
     # ---- repopulate ----
@@ -703,7 +879,7 @@ Exemplos:
         "repopulate",
         help="Repopular ementa e full_text nas Normas a partir do OpenSearch",
         description="Reextrai ementas e textos completos dos chunks do OpenSearch "
-                    "e atualiza os nós Norma no Neo4j",
+        "e atualiza os nós Norma no Neo4j",
     )
     repopulate_parser.add_argument(
         "--dry-run",
@@ -735,7 +911,22 @@ Exemplos:
     repopulate_parser.add_argument(
         "--skip-check",
         action="store_true",
-        help="Pula a verificacao previa e executa a repopulacao diretamente",
+        help="Pula a verificação prévia e executa a repopulação diretamente",
+    )
+    repopulate_parser.add_argument(
+        "--force",
+        action="store_true",
+        help="Forçar re-execução de todas as etapas (ignora checkpoint)",
+    )
+    repopulate_parser.add_argument(
+        "--reset",
+        action="store_true",
+        help="Resetar checkpoint e iniciar repopulação do zero",
+    )
+    repopulate_parser.add_argument(
+        "--status",
+        action="store_true",
+        help="Apenas exibir status do checkpoint e sair",
     )
     repopulate_parser.set_defaults(func=cmd_repopulate)
 
@@ -744,7 +935,7 @@ Exemplos:
         "enrich",
         help="Executar pipeline de enriquecimento do grafo",
         description="Cria artigos, temas, órgãos, keywords, relacionamentos "
-                    "Norma-Norma e embeddings de Chunks/Temas",
+        "Norma-Norma e embeddings de Chunks/Temas",
     )
     enrich_parser.add_argument(
         "--skip-embeddings",
@@ -757,6 +948,16 @@ Exemplos:
         help="Pular extração de artigos",
     )
     enrich_parser.add_argument(
+        "--skip-themes",
+        action="store_true",
+        help="Pular criação de temas",
+    )
+    enrich_parser.add_argument(
+        "--skip-orgaos",
+        action="store_true",
+        help="Pular criação de órgãos",
+    )
+    enrich_parser.add_argument(
         "--skip-keywords",
         action="store_true",
         help="Pular extração de keywords via TF-IDF",
@@ -766,13 +967,30 @@ Exemplos:
         action="store_true",
         help="Pular criação de relacionamentos Norma-Norma",
     )
+    enrich_parser.add_argument(
+        "--force",
+        action="store_true",
+        help="Forçar re-execução de todas as etapas (ignora checkpoint)",
+    )
+    enrich_parser.add_argument(
+        "--reset",
+        action="store_true",
+        help="Resetar checkpoint e iniciar pipeline do zero",
+    )
+    enrich_parser.add_argument(
+        "--status",
+        action="store_true",
+        help="Apenas exibir status do checkpoint e sair",
+    )
     enrich_parser.set_defaults(func=cmd_enrich)
 
     # ---- semantic ----
     semantic_parser = subparsers.add_parser(
         "semantic",
         help="Criar relacionamentos semânticos (DISCUTE_SOBRE, MENTIONS, SIMILAR_TO)",
-        description="Cria relacionamentos semânticos avançados entre entidades do grafo",
+        description=(
+            "Cria relacionamentos semânticos avançados entre entidades do grafo"
+        ),
     )
     semantic_parser.add_argument(
         "--similarity-threshold",
@@ -794,6 +1012,21 @@ Exemplos:
         "--skip-similar-to",
         action="store_true",
         help="Pular criação de SIMILAR_TO",
+    )
+    semantic_parser.add_argument(
+        "--force",
+        action="store_true",
+        help="Forçar re-execução de todas as etapas (ignora checkpoint)",
+    )
+    semantic_parser.add_argument(
+        "--reset",
+        action="store_true",
+        help="Resetar checkpoint e iniciar do zero",
+    )
+    semantic_parser.add_argument(
+        "--status",
+        action="store_true",
+        help="Apenas exibir status do checkpoint e sair",
     )
     semantic_parser.set_defaults(func=cmd_semantic)
 
@@ -821,6 +1054,21 @@ Exemplos:
         default=None,
         help="Limitar número de itens (para teste)",
     )
+    embeddings_parser.add_argument(
+        "--force",
+        action="store_true",
+        help="Forçar re-execução de todas as etapas (ignora checkpoint)",
+    )
+    embeddings_parser.add_argument(
+        "--reset",
+        action="store_true",
+        help="Resetar checkpoint e iniciar do zero",
+    )
+    embeddings_parser.add_argument(
+        "--status",
+        action="store_true",
+        help="Apenas exibir status do checkpoint e sair",
+    )
     embeddings_parser.set_defaults(func=cmd_embeddings)
 
     # ---- query ----
@@ -838,15 +1086,15 @@ Exemplos:
         dest="mode",
         action="store_const",
         const="hybrid",
-        default="vector",
-        help="Usar busca híbrida (vetorial + grafo) em vez de apenas vetorial",
+        default="hybrid",
+        help="Usar busca híbrida (vetorial + grafo, padrão)",
     )
     query_parser.add_argument(
-        "--vector",
+        "--graph",
         dest="mode",
         action="store_const",
-        const="vector",
-        help="Usar busca vetorial pura (padrão)",
+        const="graph",
+        help="Usar busca puramente por grafo (sem vetor)",
     )
     query_parser.add_argument(
         "--top-k",
@@ -865,6 +1113,13 @@ Exemplos:
         type=float,
         default=float(os.getenv("HYBRID_BETA", "0.4")),
         help="Peso do grafo na busca híbrida (default: 0.4)",
+    )
+    query_parser.add_argument(
+        "--agent",
+        dest="mode",
+        action="store_const",
+        const="agent",
+        help="Usar agente LangGraph com raciocínio multi-step",
     )
     query_parser.set_defaults(func=cmd_query)
 
@@ -914,6 +1169,7 @@ Exemplos:
 # =============================================================================
 # Main
 # =============================================================================
+
 
 def main():
     """Entry point principal — dispatcher para subcomandos."""

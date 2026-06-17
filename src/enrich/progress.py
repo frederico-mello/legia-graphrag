@@ -128,10 +128,10 @@ class ProgressBar:
 
         # Constroi linha base
         line = (
-            f"\r  [{bar}] {pct:5.1f}% | "
+            f"\r\033[K  [{bar}] {pct:5.1f}% | "
             f"{_format_count(processed)}/{_format_count(self.total)} | "
             f"{rate:.1f} {self.unit}/s | "
-            f"ETA: {eta_str}"
+            f"Elapsed: {elapsed_str} | ETA: {eta_str}"
         )
 
         # Adiciona erros se houver
@@ -156,7 +156,7 @@ class ProgressBar:
         elapsed_str = _format_duration(elapsed)
 
         # Limpa a linha da barra
-        print("\r" + " " * 120, end="\r")
+        print("\r\033[K", end="")
 
         # Resumo final
         summary = (
