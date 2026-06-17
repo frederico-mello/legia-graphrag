@@ -43,9 +43,9 @@ def search_vector(query: str, top_k: int = 5):
         result = query_neo4j_graphrag(query, top_k)
     except ValueError as e:
         return f"⚠️ Consulta invalida: {e}"
-        return f"💬 Resposta Vector GraphRAG:\n{result}"
     except Exception as e:
         return "⚠️ Erro na busca Vector. Verifique a conexao e as credenciais."
+    return result
 
 
 def search_hybrid(query: str, top_k: int = 5, alpha: float = 0.6, beta: float = 0.4):
@@ -66,9 +66,9 @@ def search_hybrid(query: str, top_k: int = 5, alpha: float = 0.6, beta: float = 
         result = query_hybrid_graphrag(query, top_k=top_k, alpha=alpha, beta=beta, include_graph_context=True)
     except ValueError as e:
         return f"⚠️ Consulta invalida: {e}"
-        return f"💬 Resposta Hybrid GraphRAG:\n{result}"
     except Exception as e:
         return "⚠️ Erro na busca Hybrid. Verifique a conexao e as credenciais."
+    return result
 
 
 # ============================================================================

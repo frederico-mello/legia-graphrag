@@ -26,7 +26,7 @@ NEO4J_URI = os.getenv("NEO4J_URI", "bolt://127.0.0.1:7687")
 NEO4J_USER = os.getenv("NEO4J_USER", "neo4j")
 NEO4J_PASSWORD = require_env("NEO4J_PASSWORD")
 OPENROUTER_API_KEY = require_env("OPENROUTER_API_KEY")
-VECTOR_INDEX_NAME = os.getenv("VECTOR_INDEX_NAME", "legia")
+VECTOR_INDEX_NAME = os.getenv("VECTOR_INDEX_NAME", "chunk_embedding_index")
 
 # Modelo de embeddings (usado tanto na ingestão quanto nas consultas)
 # Padrão: "BAAI/bge-m3" (1024 dimensões, suporta dense retrieval multi-lingual)

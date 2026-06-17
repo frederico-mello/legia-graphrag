@@ -1,7 +1,7 @@
 """
 Relacionamentos SIMILAR_TO (Chunk -> Chunk) via indice vetorial do Neo4j.
 
-Usa o indice vetorial 'legia' (ja existente nos Chunks) via
+Usa o indice vetorial 'chunk_embedding_index' (ja existente nos Chunks) via
 db.index.vector.queryNodes() para encontrar vizinhos proximos,
 evitando regenerar embeddings. Apenas relacionamentos com
 similaridade >= threshold sao criados.
@@ -63,7 +63,7 @@ def create_similar_to_relationships(
     max_pairs: int = DEFAULT_MAX_SIMILAR_PAIRS,
     batch_size: int = DEFAULT_CHUNK_BATCH_SIZE,
     neighbors_k: int = DEFAULT_NEIGHBORS_K,
-    vector_index_name: str = "legia",
+    vector_index_name: str = "chunk_embedding_index",
 ) -> int:
     """
     Cria relacionamentos SIMILAR_TO entre chunks usando indice vetorial.

@@ -5,7 +5,7 @@ import asyncio
 from typing import Any
 from dotenv import load_dotenv
 load_dotenv()
-from legia_graphrag import setup_neo4j_connection, OPENROUTER_API_KEY, OPENROUTER_API_URL
+from legia_graphrag import setup_neo4j_connection, OPENROUTER_API_KEY, OPENROUTER_API_URL, VECTOR_INDEX_NAME
 from neo4j_graphrag.retrievers import VectorRetriever
 from neo4j_graphrag.embeddings import OpenAIEmbeddings
 
@@ -25,7 +25,7 @@ embedder = OpenAIEmbeddings(
 driver = setup_neo4j_connection()
 
 # Inicializa o retriever com o índice correto
-retriever = VectorRetriever(driver, 'legia', embedder)
+retriever = VectorRetriever(driver, VECTOR_INDEX_NAME, embedder)
 
 # Teste: busca vetorial usando query_text (síncrono, não async)
 print("\n=== Teste VectorRetriever.search ===")

@@ -8,6 +8,8 @@ import os
 import unittest
 from unittest.mock import MagicMock, patch
 
+from legia_graphrag import VECTOR_INDEX_NAME
+
 # Adiciona o diretorio ao path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -176,7 +178,7 @@ class TestHybridRetrieveIntegration(unittest.TestCase):
         # Executa
         result_chunks, metadata = hybrid_retrieve(
             driver=None,  # Sera mockado
-            vector_index_name="legia",
+            vector_index_name=VECTOR_INDEX_NAME,
             embedder=None,
             query_text="O que diz o artigo 5?",
             top_k=5,
