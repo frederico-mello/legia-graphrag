@@ -127,6 +127,8 @@ logger = logging.getLogger("legia.main")
 # que já são tratados via coalesce() nas queries de checkpoint
 logging.getLogger("neo4j").setLevel(logging.ERROR)
 
+from src.constants import CHECKPOINT_STATUS_HELP_TEXT, FORCAR_REEXECUCAO_HELP_TEXT
+
 
 # =============================================================================
 # Helpers
@@ -860,7 +862,7 @@ Exemplos:
     migrate_parser.add_argument(
         "--force",
         action="store_true",
-        help="Forçar re-execução de todas as etapas (ignora checkpoint)",
+        help=FORCAR_REEXECUCAO_HELP_TEXT,
     )
     migrate_parser.add_argument(
         "--reset",
@@ -870,7 +872,7 @@ Exemplos:
     migrate_parser.add_argument(
         "--status",
         action="store_true",
-        help="Apenas exibir status do checkpoint e sair",
+        help=CHECKPOINT_STATUS_HELP_TEXT,
     )
     migrate_parser.set_defaults(func=cmd_migrate)
 
@@ -916,7 +918,7 @@ Exemplos:
     repopulate_parser.add_argument(
         "--force",
         action="store_true",
-        help="Forçar re-execução de todas as etapas (ignora checkpoint)",
+        help=FORCAR_REEXECUCAO_HELP_TEXT,
     )
     repopulate_parser.add_argument(
         "--reset",
@@ -926,7 +928,7 @@ Exemplos:
     repopulate_parser.add_argument(
         "--status",
         action="store_true",
-        help="Apenas exibir status do checkpoint e sair",
+        help=CHECKPOINT_STATUS_HELP_TEXT,
     )
     repopulate_parser.set_defaults(func=cmd_repopulate)
 
@@ -970,7 +972,7 @@ Exemplos:
     enrich_parser.add_argument(
         "--force",
         action="store_true",
-        help="Forçar re-execução de todas as etapas (ignora checkpoint)",
+        help=FORCAR_REEXECUCAO_HELP_TEXT,
     )
     enrich_parser.add_argument(
         "--reset",
@@ -980,7 +982,7 @@ Exemplos:
     enrich_parser.add_argument(
         "--status",
         action="store_true",
-        help="Apenas exibir status do checkpoint e sair",
+        help=CHECKPOINT_STATUS_HELP_TEXT,
     )
     enrich_parser.set_defaults(func=cmd_enrich)
 
@@ -1016,7 +1018,7 @@ Exemplos:
     semantic_parser.add_argument(
         "--force",
         action="store_true",
-        help="Forçar re-execução de todas as etapas (ignora checkpoint)",
+        help=FORCAR_REEXECUCAO_HELP_TEXT,
     )
     semantic_parser.add_argument(
         "--reset",
@@ -1026,7 +1028,7 @@ Exemplos:
     semantic_parser.add_argument(
         "--status",
         action="store_true",
-        help="Apenas exibir status do checkpoint e sair",
+        help=CHECKPOINT_STATUS_HELP_TEXT,
     )
     semantic_parser.set_defaults(func=cmd_semantic)
 
@@ -1057,7 +1059,7 @@ Exemplos:
     embeddings_parser.add_argument(
         "--force",
         action="store_true",
-        help="Forçar re-execução de todas as etapas (ignora checkpoint)",
+        help=FORCAR_REEXECUCAO_HELP_TEXT,
     )
     embeddings_parser.add_argument(
         "--reset",
@@ -1067,7 +1069,7 @@ Exemplos:
     embeddings_parser.add_argument(
         "--status",
         action="store_true",
-        help="Apenas exibir status do checkpoint e sair",
+        help=CHECKPOINT_STATUS_HELP_TEXT,
     )
     embeddings_parser.set_defaults(func=cmd_embeddings)
 
