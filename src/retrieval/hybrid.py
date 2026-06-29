@@ -112,6 +112,41 @@ def _vector_search(
         return []
 
 
+def _resolve_use_graph(search_source: Any) -> bool:
+    """Resolve se a busca por grafo esta habilitada conforme a fonte."""
+    from src.retrieval.sources import SearchSource
+
+    if search_source is None:
+        return True
+    source = (
+        search_source
+        if isinstance(search_source, SearchSource)
+        else SearchSource.from_string(str(search_source))
+    )
+    return source.use_graph()
+
+
+def _apply_graph_reranker(
+    reranked: List[Dict], query_text: str, top_k: int
+) -> List[Dict]:
+    """Aplica reranking opcional (Zerank-2) nos resultados do grafo."""
+    if not reranked:
+        return reranked
+
+    zerank_reranker = get_reranker()
+    if zerank_reranker.is_configured():
+        reranked = zerank_reranker.rerank(
+            query=query_text,
+            chunks=reranked,
+            top_k=top_k,
+        )
+        logger.info("[graph] Zerank-2 reranking aplicado: %d chunks", len(reranked))
+    else:
+        logger.debug("[graph] Zerank-2 nao configurado, pulando refinamento")
+
+    return reranked
+
+
 def graph_retrieve(
     driver,
     query_text: str,
@@ -137,17 +172,7 @@ def graph_retrieve(
     Returns:
         Tuple de (chunks_rerankados, graph_results)
     """
-    from src.retrieval.sources import SearchSource
-
-    if search_source is not None:
-        source = (
-            search_source
-            if isinstance(search_source, SearchSource)
-            else SearchSource.from_string(str(search_source))
-        )
-        use_graph = source.use_graph()
-    else:
-        use_graph = True
+    use_graph = _resolve_use_graph(search_source)
 
     logger.info(
         "Graph retrieve: query='%s...', top_k=%d, use_graph=%s",
@@ -163,41 +188,9 @@ def graph_retrieve(
     entities = extract_entities(query_text)
     logger.info("Entidades extraidas: %s", entities)
 
-    graph_results: Dict = {}
-    graph_chunks: List[Dict] = []
-
-    if entities:
-        use_agent = _should_use_agent(entities)
-
-        if not use_agent:
-            logger.info(
-                "Usando path direto (sem LLM) para %d entidades",
-                len(entities),
-            )
-            graph_results = execute_cypher_queries_direct(driver, entities)
-            graph_chunks = extract_chunks_from_graph(graph_results)
-
-            # Fallback: path direto -> agente
-            if not graph_chunks:
-                logger.info("Path direto vazio, tentando agente Cypher")
-                graph_results = execute_cypher_queries_agent(driver, entities)
-                graph_chunks = extract_chunks_from_graph(graph_results)
-        else:
-            logger.info("Usando agente Cypher (LLM) para %d entidades", len(entities))
-            graph_results = execute_cypher_queries_agent(driver, entities)
-            graph_chunks = extract_chunks_from_graph(graph_results)
-    elif semantic_terms := extract_semantic_terms(query_text):
-        logger.info(
-            "Nenhuma entidade encontrada, executando fallback semantico com termos: %s",
-            semantic_terms,
-        )
-        graph_chunks, graph_results = semantic_fallback(
-            driver=driver,
-            query_text=query_text,
-            semantic_terms=semantic_terms,
-            top_k=top_k,
-            keywords=keywords,
-        )
+    graph_chunks, graph_results = _do_graph_search_for_hybrid(
+        driver, query_text, entities, top_k, keywords
+    )
 
     logger.info("Chunks do grafo: %d", len(graph_chunks))
 
@@ -206,18 +199,7 @@ def graph_retrieve(
         return [], {}
 
     reranked = _rank_graph_only(graph_chunks, top_k)
-
-    if reranked:
-        zerank_reranker = get_reranker()
-        if zerank_reranker.is_configured():
-            reranked = zerank_reranker.rerank(
-                query=query_text,
-                chunks=reranked,
-                top_k=top_k,
-            )
-            logger.info("[graph] Zerank-2 reranking aplicado: %d chunks", len(reranked))
-        else:
-            logger.debug("[graph] Zerank-2 nao configurado, pulando refinamento")
+    reranked = _apply_graph_reranker(reranked, query_text, top_k)
 
     return reranked, graph_results
 
