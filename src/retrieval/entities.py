@@ -16,15 +16,30 @@ logger = logging.getLogger(__name__)
 # Padroes Regex compilados no nivel do modulo (compilados UMA vez, reusados)
 # =============================================================================
 
-# Padrao para artigos: artigo X, art. X, paragrafo X, par. X, alinea a, inciso I, § X
+# Prefixos de artigos (compartilhado entre regexes para reduzir complexidade)
+_ARTICLE_PREFIX = r"(?:artigo|art\.?|par[àa]grafo|par\.?|alínea|alinea|inciso|§)"
+
+# Pattern para artigos com numero: artigo X, art. X, § X, paragrafo 1
 _ARTICLE_RE = re.compile(
-    r"\b(?:artigo|art\.?|par[àa]grafo|par\.?|alínea|alinea|inciso|§)[s]?\s*(\d+|[a-df-z]|[ivxlcdm]+)\b",
+    rf"\b{_ARTICLE_PREFIX}s?\s*(\d+)\b",
     re.IGNORECASE,
 )
 
+# Pattern para artigos com numeral romano ou letra: inciso I, alinea a
+_ARTICLE_ROMAN_RE = re.compile(
+    rf"\b{_ARTICLE_PREFIX}s?\s*([a-df-z]|[ivxlcdm]+)\b",
+    re.IGNORECASE,
+)
+
+# Prefixos de tipos de norma (compartilhado para reduzir complexidade)
+_NORM_TYPE_PREFIX = r"(?:lei|decreto|portaria|resolu[cç]ao|instru[cç]ao|deliberaca[o])"
+
+# Sufixo opcional "nº" / "n."
+_NUMERO_SUFFIX = r"(?:n[\u00ba\u00b0]\.?\s+)?"
+
 # Pattern principal para Lei nº X.Y/Z e similares
 _NORM_RE = re.compile(
-    r"(?:lei|decreto|portaria|resolu[cç]ao|instru[cç]ao|deliberaca[o])\s+(?:n[\u00ba\u00b0]\.?\s+)?([\d]+\.[\d]+(?:\.[\d]+)?(?:/[\d]+)?)",
+    rf"{_NORM_TYPE_PREFIX}\s+{_NUMERO_SUFFIX}(\d+\.\d+(?:\.\d+)?(?:/\d+)?)",
     re.IGNORECASE,
 )
 
@@ -52,11 +67,6 @@ _PORTARIA_UNESP_RE = re.compile(
     re.IGNORECASE,
 )
 
-# Pattern para norma com data: "Lei X.Y/Z de 2023" ou "Portaria X de 25-7-2012"
-_NORM_WITH_DATE_RE = re.compile(
-    r"(?:portaria|resolu[cç][aã]o|lei|decreto|instru[cç][aã]o)\s+(?:n[\u00ba\u00b0]\.?\s+)?(\d+(?:[.,]\d+)*(?:/\d{4})?)\s*,?\s*(?:de\s+)?(\d{1,2}[-/]\d{1,2}[-/]\d{2,4})",
-    re.IGNORECASE,
-)
 
 # Pattern para anos de 4 digitos (1900-2099). Usado para detectar referencias
 # temporais explicitas em queries (ex: "Processo Seletivo 2024", "Lei de 1968")
@@ -667,6 +677,9 @@ def _extract_article_entities(query_lower: str) -> List[str]:
     """Extrai entidades de artigos (artigo X, art. X, paragrafo X, etc.)."""
     entities = []
     for match in _ARTICLE_RE.finditer(query_lower):
+        if match.group(1):
+            entities.append(f"artigo:{match.group(1)}")
+    for match in _ARTICLE_ROMAN_RE.finditer(query_lower):
         if match.group(1):
             entities.append(f"artigo:{match.group(1)}")
     return entities
