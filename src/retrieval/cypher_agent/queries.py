@@ -8,6 +8,9 @@ permitindo que o LLM do agente escolha a query apropriada.
 from dataclasses import dataclass, field
 from typing import Literal
 
+# Constante compartilhada para evitar duplicaÃ§Ã£o de literais (SonarCloud S1192)
+LIMIT_DESCRIPTION = "Limite de resultados"
+
 
 @dataclass
 class CypherQuery:
@@ -136,7 +139,7 @@ LIMIT $limit
             "description": "Tipo de norma (ex: 'Lei', 'Decreto')",
         },
         "ano": {"type": "integer", "description": "Ano da norma (ex: 1968)"},
-        "limit": {"type": "integer", "description": "Limite de resultados"},
+        "limit": {"type": "integer", "description": LIMIT_DESCRIPTION},
     },
     result_key="normas_por_tipo_ano",
 )
@@ -167,7 +170,7 @@ LIMIT $limit
             "type": "string",
             "description": "Nome ou descrição do tema (ex: 'pós-graduação')",
         },
-        "limit": {"type": "integer", "description": "Limite de resultados"},
+        "limit": {"type": "integer", "description": LIMIT_DESCRIPTION},
     },
     result_key="theme_norms",
 )
@@ -194,7 +197,7 @@ LIMIT $limit
     entity_type="Orgao",
     params_schema={
         "orgao": {"type": "string", "description": "Nome do órgão"},
-        "limit": {"type": "integer", "description": "Limite de resultados"},
+        "limit": {"type": "integer", "description": LIMIT_DESCRIPTION},
     },
     result_key="expanded_graph",
 )
@@ -241,7 +244,7 @@ ORDER BY text_score DESC
     entity_type="any",
     params_schema={
         "query": {"type": "string", "description": "Query de busca em texto livre"},
-        "limit": {"type": "integer", "description": "Limite de resultados"},
+        "limit": {"type": "integer", "description": LIMIT_DESCRIPTION},
     },
     result_key="fulltext_norms",
 )
@@ -262,7 +265,7 @@ LIMIT $limit
     entity_type="any",
     params_schema={
         "conceito": {"type": "string", "description": "Termo de busca do conceito"},
-        "limit": {"type": "integer", "description": "Limite de resultados"},
+        "limit": {"type": "integer", "description": LIMIT_DESCRIPTION},
     },
     result_key="conceitos",
 )

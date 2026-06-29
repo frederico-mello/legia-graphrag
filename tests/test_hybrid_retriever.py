@@ -6,6 +6,7 @@ Testa as funcoes do pacote retrieval/ isoladamente
 import os
 import sys
 import unittest
+from typing import cast
 from unittest.mock import patch
 
 from legia_graphrag import VECTOR_INDEX_NAME
@@ -193,9 +194,7 @@ class TestExtractSemanticTermsYears(unittest.TestCase):
 
     def test_olimpiadas_query_terms(self):
         """Caso real: termos extraídos preservam o ano."""
-        terms = extract_semantic_terms(
-            "Processo Seletivo Olimpíadas Científicas 2024"
-        )
+        terms = extract_semantic_terms("Processo Seletivo Olimpíadas Científicas 2024")
         # Ano presente
         self.assertIn("2024", terms)
         # Termos principais presentes (com acento removido)
@@ -269,7 +268,9 @@ class TestRerankHybrid(unittest.TestCase):
         result = rerank_hybrid(
             [{"id": "v1", "score": 0.9, "texto": "vetor 1"}],
             [],
-            alpha=0.6, beta=0.4, top_k=3,
+            alpha=0.6,
+            beta=0.4,
+            top_k=3,
         )
         self.assertEqual(len(result), 1)
         self.assertEqual(result[0]["source"], "vector")
@@ -279,7 +280,9 @@ class TestRerankHybrid(unittest.TestCase):
         result = rerank_hybrid(
             [],
             [{"id": "g1", "graph_score": 0.8, "texto": "grafo 1"}],
-            alpha=0.6, beta=0.4, top_k=3,
+            alpha=0.6,
+            beta=0.4,
+            top_k=3,
         )
         self.assertEqual(len(result), 1)
         self.assertEqual(result[0]["source"], "graph")
@@ -289,7 +292,9 @@ class TestRerankHybrid(unittest.TestCase):
         result = rerank_hybrid(
             [{"id": "x", "score": 0.7, "texto": "compartilhado"}],
             [{"id": "x", "graph_score": 0.5, "texto": "compartilhado"}],
-            alpha=0.6, beta=0.4, top_k=3,
+            alpha=0.6,
+            beta=0.4,
+            top_k=3,
         )
         self.assertEqual(len(result), 1)
         self.assertEqual(result[0]["source"], "both")
@@ -308,7 +313,9 @@ class TestRerankHybrid(unittest.TestCase):
                 {"id": "a", "graph_score": 1.0, "texto": "alto"},
                 {"id": "b", "graph_score": 0.0, "texto": "baixo"},
             ],
-            alpha=0.6, beta=0.4, top_k=2,
+            alpha=0.6,
+            beta=0.4,
+            top_k=2,
         )
         # Item com graph normalizado = 1.0 e boost padrao 1.0 => hybrid = 1.0
         top = result[0]
@@ -323,7 +330,9 @@ class TestRerankHybrid(unittest.TestCase):
                 {"id": "b", "score": 0.0, "texto": "baixo"},
             ],
             [],
-            alpha=0.6, beta=0.4, top_k=2,
+            alpha=0.6,
+            beta=0.4,
+            top_k=2,
         )
         top = result[0]
         self.assertEqual(top["id"], "a")
@@ -340,11 +349,17 @@ class TestRerankHybrid(unittest.TestCase):
         result = rerank_hybrid(
             [],
             [
-                {"id": "lc", "graph_score": 1.0,
-                 "norma_tipo": "Lei Complementar", "texto": "lc"},
+                {
+                    "id": "lc",
+                    "graph_score": 1.0,
+                    "norma_tipo": "Lei Complementar",
+                    "texto": "lc",
+                },
                 {"id": "x", "graph_score": 0.0, "texto": "x"},
             ],
-            alpha=0.6, beta=0.4, top_k=2,
+            alpha=0.6,
+            beta=0.4,
+            top_k=2,
         )
         top = result[0]
         self.assertEqual(top["id"], "lc")
@@ -362,7 +377,11 @@ class TestRerankHybrid(unittest.TestCase):
             {"graph_score": 0.5, "texto": "grafo sem id"},
         ]
         result = rerank_hybrid(
-            vector_chunks, graph_chunks, alpha=0.6, beta=0.4, top_k=5,
+            vector_chunks,
+            graph_chunks,
+            alpha=0.6,
+            beta=0.4,
+            top_k=5,
         )
         ids = [r["id"] for r in result]
         self.assertEqual(ids, ["ok"])
@@ -371,14 +390,18 @@ class TestRerankHybrid(unittest.TestCase):
         """Chunks com IDs diferentes mas mesmo texto sao deduplicados."""
         result = rerank_hybrid(
             [
-                {"id": "norma-A", "score": 0.9,
-                 "texto": "Ementa duplicada identica"},
+                {"id": "norma-A", "score": 0.9, "texto": "Ementa duplicada identica"},
             ],
             [
-                {"id": "norma-B", "graph_score": 0.7,
-                 "texto": "Ementa duplicada identica"},
+                {
+                    "id": "norma-B",
+                    "graph_score": 0.7,
+                    "texto": "Ementa duplicada identica",
+                },
             ],
-            alpha=0.6, beta=0.4, top_k=5,
+            alpha=0.6,
+            beta=0.4,
+            top_k=5,
         )
         # Mantem o de maior hybrid_score (norma-A, que tem ambos os scores)
         self.assertEqual(len(result), 1)
@@ -391,7 +414,11 @@ class TestRerankHybrid(unittest.TestCase):
             for i in range(5)
         ]
         result = rerank_hybrid(
-            vector_chunks, [], alpha=0.6, beta=0.4, top_k=2,
+            vector_chunks,
+            [],
+            alpha=0.6,
+            beta=0.4,
+            top_k=2,
         )
         self.assertEqual(len(result), 2)
 
@@ -440,7 +467,8 @@ class TestMergeChunks(unittest.TestCase):
         combined = _merge_chunks(
             [{"id": "v1", "score": 0.9, "texto": "v1"}],
             [],
-            {"v1": 1.0}, {},
+            {"v1": 1.0},
+            {},
         )
         self.assertEqual(combined["v1"]["source"], "vector")
         self.assertEqual(combined["v1"]["vector_score"], 1.0)
@@ -451,7 +479,8 @@ class TestMergeChunks(unittest.TestCase):
         combined = _merge_chunks(
             [],
             [{"id": "g1", "graph_score": 0.7, "texto": "g1"}],
-            {}, {"g1": 0.7},
+            {},
+            {"g1": 0.7},
         )
         self.assertEqual(combined["g1"]["source"], "graph")
         self.assertEqual(combined["g1"]["vector_score"], 0.0)
@@ -462,7 +491,8 @@ class TestMergeChunks(unittest.TestCase):
         combined = _merge_chunks(
             [{"id": "x", "score": 0.8, "texto": "x"}],
             [{"id": "x", "graph_score": 0.6, "texto": "x"}],
-            {"x": 0.8}, {"x": 0.6},
+            {"x": 0.8},
+            {"x": 0.6},
         )
         self.assertEqual(combined["x"]["source"], "both")
         self.assertEqual(combined["x"]["vector_score"], 0.8)
@@ -477,7 +507,8 @@ class TestMergeChunks(unittest.TestCase):
                 {"id": "x", "graph_score": 0.9, "texto": "x"},
                 {"id": "x", "graph_score": 0.2, "texto": "x"},
             ],
-            {"x": 0.8}, {"x": 0.9},
+            {"x": 0.8},
+            {"x": 0.9},
         )
         self.assertEqual(combined["x"]["graph_score"], 0.9)
         self.assertEqual(combined["x"]["source"], "both")
@@ -491,7 +522,8 @@ class TestMergeChunks(unittest.TestCase):
                 {"id": "ok", "score": 0.7, "texto": "valido"},
             ],
             [],
-            {"ok": 0.7}, {},
+            {"ok": 0.7},
+            {},
         )
         self.assertEqual(list(combined.keys()), ["ok"])
 
@@ -503,7 +535,8 @@ class TestMergeChunks(unittest.TestCase):
                 {"graph_score": 0.5, "texto": "sem id"},
                 {"id": "g1", "graph_score": 0.7, "texto": "g1"},
             ],
-            {}, {"g1": 0.7},
+            {},
+            {"g1": 0.7},
         )
         self.assertEqual(list(combined.keys()), ["g1"])
 
@@ -520,11 +553,15 @@ class TestApplyHybridScores(unittest.TestCase):
         combined = {
             "a": {
                 "item": {"id": "a", "texto": "a"},
-                "vector_score": 0.5, "graph_score": 0.0, "source": "vector",
+                "vector_score": 0.5,
+                "graph_score": 0.0,
+                "source": "vector",
             },
             "b": {
                 "item": {"id": "b", "texto": "b"},
-                "vector_score": 0.0, "graph_score": 0.5, "source": "graph",
+                "vector_score": 0.0,
+                "graph_score": 0.5,
+                "source": "graph",
             },
         }
         _apply_hybrid_scores(combined, 0.6, 0.4)
@@ -539,9 +576,10 @@ class TestApplyHybridScores(unittest.TestCase):
         """'Lei Complementar' (boost 1.35) e aplicado sobre o base_score."""
         combined = {
             "lc": {
-                "item": {"id": "lc", "norma_tipo": "Lei Complementar",
-                          "texto": "lc"},
-                "vector_score": 0.0, "graph_score": 1.0, "source": "graph",
+                "item": {"id": "lc", "norma_tipo": "Lei Complementar", "texto": "lc"},
+                "vector_score": 0.0,
+                "graph_score": 1.0,
+                "source": "graph",
             },
         }
         _apply_hybrid_scores(combined, 0.6, 1.0)
@@ -553,7 +591,9 @@ class TestApplyHybridScores(unittest.TestCase):
         combined = {
             "u": {
                 "item": {"id": "u", "norma_tipo": "Desconhecido", "texto": "u"},
-                "vector_score": 1.0, "graph_score": 0.0, "source": "vector",
+                "vector_score": 1.0,
+                "graph_score": 0.0,
+                "source": "vector",
             },
         }
         _apply_hybrid_scores(combined, 1.0, 0.0)
@@ -564,7 +604,9 @@ class TestApplyHybridScores(unittest.TestCase):
         combined = {
             "a": {
                 "item": {"id": "a", "texto": "a"},
-                "vector_score": 0.9, "graph_score": 0.9, "source": "both",
+                "vector_score": 0.9,
+                "graph_score": 0.9,
+                "source": "both",
             },
         }
         _apply_hybrid_scores(combined, 0.0, 0.0)
@@ -579,7 +621,8 @@ class TestApplyHybridScores(unittest.TestCase):
     def test_norma_tipo_boost_is_immutable(self):
         """NORMA_TIPO_BOOST nao pode ser mutado externamente."""
         with self.assertRaises(TypeError):
-            NORMA_TIPO_BOOST["NovoTipo"] = 1.5
+            _mutable = cast(dict, NORMA_TIPO_BOOST)
+            _mutable["NovoTipo"] = 1.5
 
 
 class TestExtractChunksFromGraph(unittest.TestCase):
