@@ -8,7 +8,7 @@ permitindo que o LLM do agente escolha a query apropriada.
 from dataclasses import dataclass, field
 from typing import Literal
 
-# Constante compartilhada para evitar duplicaÃ§Ã£o de literais (SonarCloud S1192)
+# Constante compartilhada para evitar duplicação de literais (SonarCloud S1192)
 LIMIT_DESCRIPTION = "Limite de resultados"
 
 
@@ -261,7 +261,7 @@ RETURN c.nome AS conceito_nome,
        c.categoria AS categoria
 LIMIT $limit
 """,
-    description="Busca conceitos relacionados a um termo no grafo de知识",
+    description="Busca conceitos relacionados a um termo no grafo de conhecimento",
     entity_type="any",
     params_schema={
         "conceito": {"type": "string", "description": "Termo de busca do conceito"},
