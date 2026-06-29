@@ -606,22 +606,8 @@ def query_hybrid_graphrag(
     """
     from src.embedder import get_embedder
     from src.retrieval.pipeline import create_hybrid_pipeline, run_hybrid_pipeline
-    from src.retrieval.sources import SearchSource
 
-    # Normaliza fontes para lista
-    if search_sources is None:
-        sources = [SearchSource.default()]
-    elif isinstance(search_sources, SearchSource):
-        sources = [search_sources]
-    elif isinstance(search_sources, str):
-        sources = [SearchSource.from_string(search_sources)]
-    elif isinstance(search_sources, list):
-        sources = [
-            SearchSource.from_string(s) if isinstance(s, str) else s
-            for s in search_sources
-        ]
-    else:
-        sources = [SearchSource.default()]
+    sources = _normalize_search_sources(search_sources)
 
     # Usa a primeira fonte para determinar o índice (multi-fontes em versão futura)
     primary_source = sources[0]
@@ -687,21 +673,8 @@ def query_graph_graphrag(
         String com a resposta formatada.
     """
     from src.retrieval.pipeline import create_graph_pipeline, run_graph_pipeline
-    from src.retrieval.sources import SearchSource
 
-    if search_sources is None:
-        sources = [SearchSource.default()]
-    elif isinstance(search_sources, SearchSource):
-        sources = [search_sources]
-    elif isinstance(search_sources, str):
-        sources = [SearchSource.from_string(search_sources)]
-    elif isinstance(search_sources, list):
-        sources = [
-            SearchSource.from_string(s) if isinstance(s, str) else s
-            for s in search_sources
-        ]
-    else:
-        sources = [SearchSource.default()]
+    sources = _normalize_search_sources(search_sources)
 
     llm = create_openrouter_llm()
     driver = get_neo4j_driver()
