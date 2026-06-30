@@ -113,9 +113,44 @@ def wrap_query_with_boundaries(query: str) -> str:
     )
 
 
+def resolve_safe_path(filename: str, base_dir: str | None = None) -> str:
+    """Canonicaliza e confina um path ao diretorio base (default: cwd).
+
+    Mitiga path traversal (SonarCloud pythonsecurity:S8707) em agentic
+    workflows, onde um LLM pode ser manipulado via prompt injection
+    para passar paths com `../` ou absolutos maliciosos via CLI.
+
+    Segue a ordem secure-by-design da regra S8707:
+        1. transform: os.path.join(base + sep, filename)
+        2. normalize: os.path.realpath
+        3. sanitize: startswith(base + sep)
+        4. use: retorna o canonical_path
+
+    Args:
+        filename: Path vindo de input externo (CLI, LLM, usuario).
+        base_dir: Diretorio base de confinamento. Default: cwd.
+
+    Returns:
+        Caminho canonico absoluto dentro do base_dir.
+
+    Raises:
+        ValueError: Se o path canonico escapar do base_dir.
+    """
+    base = os.path.realpath(base_dir if base_dir is not None else os.getcwd())
+    base_with_sep = base + os.sep
+    candidate = os.path.realpath(os.path.join(base_with_sep, filename))
+    if candidate != base and not candidate.startswith(base_with_sep):
+        raise ValueError(
+            f"Path fora do diretorio permitido: {filename!r} "
+            f"(base: {base})"
+        )
+    return candidate
+
+
 __all__ = [
     "sanitize_query",
     "wrap_query_with_boundaries",
+    "resolve_safe_path",
     "MAX_QUERY_LENGTH",
     "FORBIDDEN_PATTERNS",
     "PROMPT_INJECTION_PATTERNS",

@@ -48,6 +48,7 @@ from src.enrich.site_news import (
     ingest_external_chunks,
     validate_external_chunks,
 )
+from src.utils import resolve_safe_path
 
 load_dotenv()
 
@@ -165,7 +166,7 @@ def main():
         chunks = DEMO_NEWS_CHUNKS
     elif args.input:
         print(f"📂 Carregando dados de: {args.input}")
-        with open(args.input, encoding="utf-8") as f:
+        with open(resolve_safe_path(args.input), encoding="utf-8") as f:
             chunks = json.load(f)
     else:
         print("❌ ERRO: Forneca --input <arquivo.json> ou --demo")
