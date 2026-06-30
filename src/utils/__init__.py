@@ -8,6 +8,7 @@ from src.utils.sanitize import (
     FORBIDDEN_PATTERNS,
     MAX_QUERY_LENGTH,
     PROMPT_INJECTION_PATTERNS,
+    resolve_safe_path,
     sanitize_query,
     wrap_query_with_boundaries,
 )
@@ -15,7 +16,8 @@ from src.utils.sanitize import (
 __all__ = [
     "sanitize_query",
     "wrap_query_with_boundaries",
-    "MAX_QUERY_LENGTH",
+    "resolve_safe_path",
     "FORBIDDEN_PATTERNS",
+    "MAX_QUERY_LENGTH",
     "PROMPT_INJECTION_PATTERNS",
 ]
