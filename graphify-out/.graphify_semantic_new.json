@@ -1,0 +1,1103 @@
+{
+  "nodes": [
+    {
+      "id": "codacy_cli_config",
+      "label": "Codacy CLI Configuration",
+      "file_type": "document",
+      "source_file": "/home/frederico/workspace/legia-graphrag/.codacy/cli-config.yaml",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "codacy_tools_configs_languages_config",
+      "label": "Codacy Languages Tool Config",
+      "file_type": "document",
+      "source_file": "/home/frederico/workspace/legia-graphrag/.codacy/tools-configs/languages-config.yaml",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "codacy_tools_configs_semgrep",
+      "label": "Codacy Semgrep Security Rules",
+      "file_type": "document",
+      "source_file": "/home/frederico/workspace/legia-graphrag/.codacy/tools-configs/semgrep.yaml",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "opencode_commands_opsx_apply",
+      "label": "opsx-apply command",
+      "file_type": "document",
+      "source_file": "/home/frederico/workspace/legia-graphrag/.opencode/commands/opsx-apply.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "opencode_commands_opsx_archive",
+      "label": "opsx-archive command",
+      "file_type": "document",
+      "source_file": "/home/frederico/workspace/legia-graphrag/.opencode/commands/opsx-archive.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "opencode_commands_opsx_explore",
+      "label": "opsx-explore command",
+      "file_type": "document",
+      "source_file": "/home/frederico/workspace/legia-graphrag/.opencode/commands/opsx-explore.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "opencode_commands_opsx_propose",
+      "label": "opsx-propose command",
+      "file_type": "document",
+      "source_file": "/home/frederico/workspace/legia-graphrag/.opencode/commands/opsx-propose.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "opencode_commands_opsx_sync",
+      "label": "opsx-sync command",
+      "file_type": "document",
+      "source_file": "/home/frederico/workspace/legia-graphrag/.opencode/commands/opsx-sync.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "opencode_skills_openspec_apply_change_skill",
+      "label": "openspec-apply-change skill",
+      "file_type": "document",
+      "source_file": "/home/frederico/workspace/legia-graphrag/.opencode/skills/openspec-apply-change/SKILL.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": "openspec",
+      "contributor": null
+    },
+    {
+      "id": "opencode_skills_openspec_archive_change_skill",
+      "label": "openspec-archive-change skill",
+      "file_type": "document",
+      "source_file": "/home/frederico/workspace/legia-graphrag/.opencode/skills/openspec-archive-change/SKILL.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": "openspec",
+      "contributor": null
+    },
+    {
+      "id": "opencode_skills_openspec_explore_skill",
+      "label": "openspec-explore skill",
+      "file_type": "document",
+      "source_file": "/home/frederico/workspace/legia-graphrag/.opencode/skills/openspec-explore/SKILL.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": "openspec",
+      "contributor": null
+    },
+    {
+      "id": "opencode_skills_openspec_propose_skill",
+      "label": "openspec-propose skill",
+      "file_type": "document",
+      "source_file": "/home/frederico/workspace/legia-graphrag/.opencode/skills/openspec-propose/SKILL.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": "openspec",
+      "contributor": null
+    },
+    {
+      "id": "opencode_skills_openspec_sync_specs_skill",
+      "label": "openspec-sync-specs skill",
+      "file_type": "document",
+      "source_file": "/home/frederico/workspace/legia-graphrag/.opencode/skills/openspec-sync-specs/SKILL.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": "openspec",
+      "contributor": null
+    },
+    {
+      "id": "agents",
+      "label": "AGENTS.md project instructions",
+      "file_type": "document",
+      "source_file": "/home/frederico/workspace/legia-graphrag/AGENTS.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "concept_graphify",
+      "label": "graphify knowledge graph tool",
+      "file_type": "concept",
+      "source_file": "/home/frederico/workspace/legia-graphrag/AGENTS.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "concept_openspec",
+      "label": "OpenSpec spec-driven change workflow",
+      "file_type": "concept",
+      "source_file": "/home/frederico/workspace/legia-graphrag/.opencode/commands/opsx-propose.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": "openspec",
+      "contributor": null
+    },
+    {
+      "id": "concept_codacy",
+      "label": "Codacy code quality and security platform",
+      "file_type": "concept",
+      "source_file": "/home/frederico/workspace/legia-graphrag/.codacy/cli-config.yaml",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "concept_shadow_ai_detection",
+      "label": "Shadow AI Detection ruleset",
+      "file_type": "concept",
+      "source_file": "/home/frederico/workspace/legia-graphrag/.codacy/tools-configs/semgrep.yaml",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "docs_graph_schema_norma",
+      "label": "Norma Node Type",
+      "file_type": "concept",
+      "source_file": "/home/frederico/workspace/legia-graphrag/docs/graph-schema.md",
+      "source_location": "section 3.1",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "docs_graph_schema_artigo",
+      "label": "Artigo Node Type",
+      "file_type": "concept",
+      "source_file": "/home/frederico/workspace/legia-graphrag/docs/graph-schema.md",
+      "source_location": "section 3.2",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "docs_graph_schema_chunk",
+      "label": "Chunk Node Type",
+      "file_type": "concept",
+      "source_file": "/home/frederico/workspace/legia-graphrag/docs/graph-schema.md",
+      "source_location": "section 3.5",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "docs_graph_schema_tema",
+      "label": "Tema Node Type",
+      "file_type": "concept",
+      "source_file": "/home/frederico/workspace/legia-graphrag/docs/graph-schema.md",
+      "source_location": "section 3.3",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "docs_graph_schema_conceito",
+      "label": "Conceito Node Type",
+      "file_type": "concept",
+      "source_file": "/home/frederico/workspace/legia-graphrag/docs/graph-schema.md",
+      "source_location": "section 3.6",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "docs_graph_schema_orgao",
+      "label": "Orgao Node Type",
+      "file_type": "concept",
+      "source_file": "/home/frederico/workspace/legia-graphrag/docs/graph-schema.md",
+      "source_location": "section 3.4",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "docs_graph_schema_document_deprecated",
+      "label": "Document Node (Deprecated)",
+      "file_type": "rationale",
+      "source_file": "/home/frederico/workspace/legia-graphrag/docs/graph-schema.md",
+      "source_location": "section 11",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "docs_graph_schema_relation_weights",
+      "label": "RELATION_WEIGHTS Reranking Table",
+      "file_type": "concept",
+      "source_file": "/home/frederico/workspace/legia-graphrag/docs/graph-schema.md",
+      "source_location": "section 4.4",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "docs_graph_schema_migrationpipeline",
+      "label": "MigrationPipeline (OpenSearch -> Neo4j)",
+      "file_type": "code",
+      "source_file": "/home/frederico/workspace/legia-graphrag/docs/graph-schema.md",
+      "source_location": "section 7.3",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "docs_graph_schema_hybridretriever",
+      "label": "HybridRetriever (vector + graph)",
+      "file_type": "code",
+      "source_file": "/home/frederico/workspace/legia-graphrag/docs/graph-schema.md",
+      "source_location": "section 8.3",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "docs_graph_schema_bge_m3",
+      "label": "BAAI/bge-m3 Embedding Model (1024d)",
+      "file_type": "concept",
+      "source_file": "/home/frederico/workspace/legia-graphrag/docs/graph-schema.md",
+      "source_location": "section 1",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "docs_graph_schema_opensearch_leg20",
+      "label": "OpenSearch index leg20 (migration source)",
+      "file_type": "concept",
+      "source_file": "/home/frederico/workspace/legia-graphrag/docs/graph-schema.md",
+      "source_location": "section 1",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "docs_implementation_guide_opensearchclient",
+      "label": "OpenSearchClient (extractor)",
+      "file_type": "code",
+      "source_file": "/home/frederico/workspace/legia-graphrag/docs/implementation-guide.md",
+      "source_location": "section 5.3.1",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "docs_implementation_guide_neo4jwriter",
+      "label": "Neo4jWriter (loader)",
+      "file_type": "code",
+      "source_file": "/home/frederico/workspace/legia-graphrag/docs/implementation-guide.md",
+      "source_location": "section 5.3.2",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "docs_implementation_guide_migrationpipeline",
+      "label": "MigrationPipeline (orchestrator)",
+      "file_type": "code",
+      "source_file": "/home/frederico/workspace/legia-graphrag/docs/implementation-guide.md",
+      "source_location": "section 5.3.3",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "docs_implementation_guide_migrationstats",
+      "label": "MigrationStats dataclass",
+      "file_type": "code",
+      "source_file": "/home/frederico/workspace/legia-graphrag/docs/implementation-guide.md",
+      "source_location": "section 5.5",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "docs_implementation_guide_ollamaembedder",
+      "label": "OllamaEmbedder (canonical embedder)",
+      "file_type": "code",
+      "source_file": "/home/frederico/workspace/legia-graphrag/docs/implementation-guide.md",
+      "source_location": "section 6.5",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "docs_implementation_guide_hybridretrieve",
+      "label": "hybrid_retrieve() function",
+      "file_type": "code",
+      "source_file": "/home/frederico/workspace/legia-graphrag/docs/implementation-guide.md",
+      "source_location": "section 8.2",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "docs_implementation_guide_alpha_beta_weights",
+      "label": "Hybrid alpha/beta weighting (DEFAULT_ALPHA=0.6, DEFAULT_BETA=0.4)",
+      "file_type": "rationale",
+      "source_file": "/home/frederico/workspace/legia-graphrag/docs/implementation-guide.md",
+      "source_location": "section 8.5",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "docs_implementation_log_implementation_log",
+      "label": "Implementation Log (GraphRAG Legia)",
+      "file_type": "document",
+      "source_file": "/home/frederico/workspace/legia-graphrag/docs/implementation-log.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": "2026-04-30",
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "docs_implementation_log_keywords_oom_fix",
+      "label": "Keywords TF-IDF OOM fix (sample 10k chunks)",
+      "file_type": "rationale",
+      "source_file": "/home/frederico/workspace/legia-graphrag/docs/implementation-log.md",
+      "source_location": "section 3.3",
+      "source_url": null,
+      "captured_at": "2026-04-30",
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "docs_implementation_log_similar_to_vector_index_fix",
+      "label": "SIMILAR_TO refactored to use Neo4j vector index (O(n^2) -> O(n*k))",
+      "file_type": "rationale",
+      "source_file": "/home/frederico/workspace/legia-graphrag/docs/implementation-log.md",
+      "source_location": "section 8.2",
+      "source_url": null,
+      "captured_at": "2026-04-30",
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "openspec_changes_archive_fix_path_injection_ingest_news_design_resolve_safe_path",
+      "label": "resolve_safe_path() design",
+      "file_type": "concept",
+      "source_file": "/home/frederico/workspace/legia-graphrag/openspec/changes/archive/fix-path-injection-ingest-news/design.md",
+      "source_location": "Decisions 2-4",
+      "source_url": null,
+      "captured_at": "2026-06-29",
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "openspec_changes_archive_fix_path_injection_ingest_news_design_s8707",
+      "label": "SonarCloud pythonsecurity:S8707 (path traversal)",
+      "file_type": "concept",
+      "source_file": "/home/frederico/workspace/legia-graphrag/openspec/changes/archive/fix-path-injection-ingest-news/design.md",
+      "source_location": "Context",
+      "source_url": null,
+      "captured_at": "2026-06-29",
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "openspec_changes_archive_fix_path_injection_ingest_news_design_cwd_base_rationale",
+      "label": "Decision: base dir = os.getcwd() (vs PROJECT_ROOT)",
+      "file_type": "rationale",
+      "source_file": "/home/frederico/workspace/legia-graphrag/openspec/changes/archive/fix-path-injection-ingest-news/design.md",
+      "source_location": "Decision 1",
+      "source_url": null,
+      "captured_at": "2026-06-29",
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "openspec_changes_archive_fix_path_injection_ingest_news_proposal_safe_path_resolution",
+      "label": "safe-path-resolution capability (proposal)",
+      "file_type": "concept",
+      "source_file": "/home/frederico/workspace/legia-graphrag/openspec/changes/archive/fix-path-injection-ingest-news/proposal.md",
+      "source_location": "Capabilities",
+      "source_url": null,
+      "captured_at": "2026-06-29",
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "openspec_changes_archive_fix_path_injection_ingest_news_specs_safe_path_resolution_spec_resolve_safe_path",
+      "label": "resolve_safe_path() requirement (change spec)",
+      "file_type": "concept",
+      "source_file": "/home/frederico/workspace/legia-graphrag/openspec/changes/archive/fix-path-injection-ingest-news/specs/safe-path-resolution/spec.md",
+      "source_location": "ADDED Requirements",
+      "source_url": null,
+      "captured_at": "2026-06-29",
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "openspec_changes_archive_fix_path_injection_ingest_news_tasks",
+      "label": "Tasks: fix-path-injection-ingest-news",
+      "file_type": "document",
+      "source_file": "/home/frederico/workspace/legia-graphrag/openspec/changes/archive/fix-path-injection-ingest-news/tasks.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": "2026-06-29",
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "openspec_specs_safe_path_resolution_spec_resolve_safe_path",
+      "label": "resolve_safe_path() canonical spec",
+      "file_type": "concept",
+      "source_file": "/home/frederico/workspace/legia-graphrag/openspec/specs/safe-path-resolution/spec.md",
+      "source_location": "Requirements",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "openspec_config_spec_driven_schema",
+      "label": "OpenSpec spec-driven schema config",
+      "file_type": "concept",
+      "source_file": "/home/frederico/workspace/legia-graphrag/openspec/config.yaml",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "requirements_txt_neo4j_graphrag",
+      "label": "neo4j-graphrag dependency",
+      "file_type": "concept",
+      "source_file": "/home/frederico/workspace/legia-graphrag/requirements.txt",
+      "source_location": "line 6",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "requirements_txt_langgraph",
+      "label": "langgraph dependency (multi-agent orchestration)",
+      "file_type": "concept",
+      "source_file": "/home/frederico/workspace/legia-graphrag/requirements.txt",
+      "source_location": "line 16",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "requirements_txt_langchain",
+      "label": "langchain / langchain-core / langchain-community",
+      "file_type": "concept",
+      "source_file": "/home/frederico/workspace/legia-graphrag/requirements.txt",
+      "source_location": "lines 12-19",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    }
+  ],
+  "edges": [
+    {
+      "source": "codacy_cli_config",
+      "target": "concept_codacy",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "/home/frederico/workspace/legia-graphrag/.codacy/cli-config.yaml",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "codacy_tools_configs_languages_config",
+      "target": "concept_codacy",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "/home/frederico/workspace/legia-graphrag/.codacy/tools-configs/languages-config.yaml",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "codacy_tools_configs_semgrep",
+      "target": "concept_codacy",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "/home/frederico/workspace/legia-graphrag/.codacy/tools-configs/semgrep.yaml",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "codacy_cli_config",
+      "target": "codacy_tools_configs_languages_config",
+      "relation": "references",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "/home/frederico/workspace/legia-graphrag/.codacy/cli-config.yaml",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "codacy_cli_config",
+      "target": "codacy_tools_configs_semgrep",
+      "relation": "references",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "/home/frederico/workspace/legia-graphrag/.codacy/cli-config.yaml",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "codacy_tools_configs_semgrep",
+      "target": "concept_shadow_ai_detection",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "/home/frederico/workspace/legia-graphrag/.codacy/tools-configs/semgrep.yaml",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "opencode_commands_opsx_apply",
+      "target": "opencode_skills_openspec_apply_change_skill",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "/home/frederico/workspace/legia-graphrag/.opencode/commands/opsx-apply.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "opencode_commands_opsx_archive",
+      "target": "opencode_skills_openspec_archive_change_skill",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "/home/frederico/workspace/legia-graphrag/.opencode/commands/opsx-archive.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "opencode_commands_opsx_explore",
+      "target": "opencode_skills_openspec_explore_skill",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "/home/frederico/workspace/legia-graphrag/.opencode/commands/opsx-explore.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "opencode_commands_opsx_propose",
+      "target": "opencode_skills_openspec_propose_skill",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "/home/frederico/workspace/legia-graphrag/.opencode/commands/opsx-propose.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "opencode_commands_opsx_sync",
+      "target": "opencode_skills_openspec_sync_specs_skill",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "/home/frederico/workspace/legia-graphrag/.opencode/commands/opsx-sync.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "opencode_commands_opsx_propose",
+      "target": "opencode_commands_opsx_apply",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "/home/frederico/workspace/legia-graphrag/.opencode/commands/opsx-propose.md",
+      "source_location": "line 12: When ready to implement, run /opsx-apply",
+      "weight": 1.0
+    },
+    {
+      "source": "opencode_commands_opsx_apply",
+      "target": "opencode_commands_opsx_archive",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "/home/frederico/workspace/legia-graphrag/.opencode/commands/opsx-apply.md",
+      "source_location": "line 111: You can archive this change with /opsx-archive",
+      "weight": 1.0
+    },
+    {
+      "source": "opencode_commands_opsx_archive",
+      "target": "opencode_skills_openspec_sync_specs_skill",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "/home/frederico/workspace/legia-graphrag/.opencode/commands/opsx-archive.md",
+      "source_location": "line 59: Use Skill tool to invoke openspec-sync-specs",
+      "weight": 1.0
+    },
+    {
+      "source": "opencode_commands_opsx_archive",
+      "target": "opencode_commands_opsx_sync",
+      "relation": "references",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "/home/frederico/workspace/legia-graphrag/.opencode/commands/opsx-archive.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "agents",
+      "target": "concept_graphify",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "/home/frederico/workspace/legia-graphrag/AGENTS.md",
+      "source_location": "line 5: use the installed graphify skill",
+      "weight": 1.0
+    },
+    {
+      "source": "opencode_commands_opsx_propose",
+      "target": "concept_openspec",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "/home/frederico/workspace/legia-graphrag/.opencode/commands/opsx-propose.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "opencode_commands_opsx_apply",
+      "target": "concept_openspec",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "/home/frederico/workspace/legia-graphrag/.opencode/commands/opsx-apply.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "opencode_commands_opsx_sync",
+      "target": "concept_openspec",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "/home/frederico/workspace/legia-graphrag/.opencode/commands/opsx-sync.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "opencode_commands_opsx_explore",
+      "target": "concept_openspec",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "/home/frederico/workspace/legia-graphrag/.opencode/commands/opsx-explore.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "opencode_commands_opsx_archive",
+      "target": "concept_openspec",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "/home/frederico/workspace/legia-graphrag/.opencode/commands/opsx-archive.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "opencode_skills_openspec_propose_skill",
+      "target": "opencode_skills_openspec_apply_change_skill",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "/home/frederico/workspace/legia-graphrag/.opencode/skills/openspec-propose/SKILL.md",
+      "source_location": "line 19: When ready to implement, run /opsx-apply",
+      "weight": 1.0
+    },
+    {
+      "source": "opencode_skills_openspec_apply_change_skill",
+      "target": "opencode_skills_openspec_archive_change_skill",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "/home/frederico/workspace/legia-graphrag/.opencode/skills/openspec-apply-change/SKILL.md",
+      "source_location": "line 118: Ready to archive this change",
+      "weight": 1.0
+    },
+    {
+      "source": "opencode_skills_openspec_archive_change_skill",
+      "target": "opencode_skills_openspec_sync_specs_skill",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "/home/frederico/workspace/legia-graphrag/.opencode/skills/openspec-archive-change/SKILL.md",
+      "source_location": "line 66: Use Skill tool to invoke openspec-sync-specs",
+      "weight": 1.0
+    },
+    {
+      "source": "opencode_skills_openspec_explore_skill",
+      "target": "opencode_skills_openspec_propose_skill",
+      "relation": "references",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "/home/frederico/workspace/legia-graphrag/.opencode/skills/openspec-explore/SKILL.md",
+      "source_location": "explore flows into proposal",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_implementation_guide_migrationpipeline",
+      "target": "docs_graph_schema_migrationpipeline",
+      "relation": "semantically_similar_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "/home/frederico/workspace/legia-graphrag/docs/implementation-guide.md",
+      "source_location": "section 5.3.3",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_implementation_guide_hybridretrieve",
+      "target": "docs_graph_schema_hybridretriever",
+      "relation": "semantically_similar_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "/home/frederico/workspace/legia-graphrag/docs/implementation-guide.md",
+      "source_location": "section 8.2",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_implementation_guide_opensearchclient",
+      "target": "docs_graph_schema_opensearch_leg20",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "/home/frederico/workspace/legia-graphrag/docs/implementation-guide.md",
+      "source_location": "section 5.3.1",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_implementation_guide_neo4jwriter",
+      "target": "docs_graph_schema_norma",
+      "relation": "implements",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "/home/frederico/workspace/legia-graphrag/docs/implementation-guide.md",
+      "source_location": "section 5.3.2",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_implementation_guide_migrationpipeline",
+      "target": "docs_implementation_guide_opensearchclient",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "/home/frederico/workspace/legia-graphrag/docs/implementation-guide.md",
+      "source_location": "section 5.3.3",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_implementation_guide_migrationpipeline",
+      "target": "docs_implementation_guide_neo4jwriter",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "/home/frederico/workspace/legia-graphrag/docs/implementation-guide.md",
+      "source_location": "section 5.3.3",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_implementation_guide_migrationpipeline",
+      "target": "docs_implementation_guide_migrationstats",
+      "relation": "shares_data_with",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "/home/frederico/workspace/legia-graphrag/docs/implementation-guide.md",
+      "source_location": "section 5.3.3",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_implementation_guide_ollamaembedder",
+      "target": "docs_graph_schema_bge_m3",
+      "relation": "implements",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "/home/frederico/workspace/legia-graphrag/docs/implementation-guide.md",
+      "source_location": "section 6.5",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_implementation_log_implementation_log",
+      "target": "docs_implementation_guide_migrationpipeline",
+      "relation": "cites",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "/home/frederico/workspace/legia-graphrag/docs/implementation-log.md",
+      "source_location": "section 1",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_implementation_log_similar_to_vector_index_fix",
+      "target": "docs_graph_schema_hybridretriever",
+      "relation": "rationale_for",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "/home/frederico/workspace/legia-graphrag/docs/implementation-log.md",
+      "source_location": "section 8.2",
+      "weight": 1.0
+    },
+    {
+      "source": "openspec_changes_archive_fix_path_injection_ingest_news_design_resolve_safe_path",
+      "target": "openspec_changes_archive_fix_path_injection_ingest_news_design_s8707",
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "/home/frederico/workspace/legia-graphrag/openspec/changes/archive/fix-path-injection-ingest-news/design.md",
+      "source_location": "Context",
+      "weight": 1.0
+    },
+    {
+      "source": "openspec_changes_archive_fix_path_injection_ingest_news_proposal_safe_path_resolution",
+      "target": "openspec_changes_archive_fix_path_injection_ingest_news_design_resolve_safe_path",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "/home/frederico/workspace/legia-graphrag/openspec/changes/archive/fix-path-injection-ingest-news/proposal.md",
+      "source_location": "What Changes",
+      "weight": 1.0
+    },
+    {
+      "source": "openspec_changes_archive_fix_path_injection_ingest_news_specs_safe_path_resolution_spec_resolve_safe_path",
+      "target": "openspec_changes_archive_fix_path_injection_ingest_news_design_resolve_safe_path",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "/home/frederico/workspace/legia-graphrag/openspec/changes/archive/fix-path-injection-ingest-news/specs/safe-path-resolution/spec.md",
+      "source_location": "ADDED Requirements",
+      "weight": 1.0
+    },
+    {
+      "source": "openspec_changes_archive_fix_path_injection_ingest_news_specs_safe_path_resolution_spec_resolve_safe_path",
+      "target": "openspec_specs_safe_path_resolution_spec_resolve_safe_path",
+      "relation": "semantically_similar_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "/home/frederico/workspace/legia-graphrag/openspec/changes/archive/fix-path-injection-ingest-news/specs/safe-path-resolution/spec.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "openspec_changes_archive_fix_path_injection_ingest_news_tasks",
+      "target": "openspec_changes_archive_fix_path_injection_ingest_news_design_resolve_safe_path",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "/home/frederico/workspace/legia-graphrag/openspec/changes/archive/fix-path-injection-ingest-news/tasks.md",
+      "source_location": "section 1",
+      "weight": 1.0
+    },
+    {
+      "source": "openspec_changes_archive_fix_path_injection_ingest_news_design_cwd_base_rationale",
+      "target": "openspec_changes_archive_fix_path_injection_ingest_news_design_resolve_safe_path",
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "/home/frederico/workspace/legia-graphrag/openspec/changes/archive/fix-path-injection-ingest-news/design.md",
+      "source_location": "Decision 1",
+      "weight": 1.0
+    },
+    {
+      "source": "openspec_specs_safe_path_resolution_spec_resolve_safe_path",
+      "target": "openspec_config_spec_driven_schema",
+      "relation": "references",
+      "confidence": "INFERRED",
+      "confidence_score": 0.75,
+      "source_file": "/home/frederico/workspace/legia-graphrag/openspec/specs/safe-path-resolution/spec.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "requirements_txt_neo4j_graphrag",
+      "target": "docs_implementation_guide_hybridretrieve",
+      "relation": "references",
+      "confidence": "INFERRED",
+      "confidence_score": 0.75,
+      "source_file": "/home/frederico/workspace/legia-graphrag/requirements.txt",
+      "source_location": "line 6",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_graph_schema_document_deprecated",
+      "target": "docs_graph_schema_norma",
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "/home/frederico/workspace/legia-graphrag/docs/graph-schema.md",
+      "source_location": "section 11",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_graph_schema_relation_weights",
+      "target": "docs_graph_schema_hybridretriever",
+      "relation": "shares_data_with",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "/home/frederico/workspace/legia-graphrag/docs/graph-schema.md",
+      "source_location": "section 4.4",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_implementation_guide_alpha_beta_weights",
+      "target": "docs_graph_schema_hybridretriever",
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "/home/frederico/workspace/legia-graphrag/docs/implementation-guide.md",
+      "source_location": "section 8.5",
+      "weight": 1.0
+    }
+  ],
+  "hyperedges": [
+    {
+      "id": "openspec_change_lifecycle",
+      "label": "OpenSpec Change Lifecycle",
+      "nodes": [
+        "opencode_commands_opsx_propose",
+        "opencode_commands_opsx_apply",
+        "opencode_commands_opsx_sync",
+        "opencode_commands_opsx_archive"
+      ],
+      "relation": "form",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "/home/frederico/workspace/legia-graphrag/.opencode/commands/opsx-propose.md"
+    },
+    {
+      "id": "codacy_python_toolchain",
+      "label": "Codacy Python Toolchain",
+      "nodes": [
+        "codacy_tools_configs_languages_config",
+        "concept_codacy"
+      ],
+      "relation": "implement",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "/home/frederico/workspace/legia-graphrag/.codacy/tools-configs/languages-config.yaml"
+    },
+    {
+      "id": "graphrag_data_model",
+      "label": "GraphRAG Core Data Model",
+      "nodes": [
+        "docs_graph_schema_norma",
+        "docs_graph_schema_artigo",
+        "docs_graph_schema_chunk",
+        "docs_graph_schema_tema",
+        "docs_graph_schema_conceito",
+        "docs_graph_schema_orgao"
+      ],
+      "relation": "participate_in",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "/home/frederico/workspace/legia-graphrag/docs/graph-schema.md"
+    },
+    {
+      "id": "opensearch_neo4j_migration_pipeline",
+      "label": "OpenSearch -> Neo4j Migration Pipeline",
+      "nodes": [
+        "docs_graph_schema_opensearch_leg20",
+        "docs_implementation_guide_opensearchclient",
+        "docs_implementation_guide_neo4jwriter",
+        "docs_implementation_guide_migrationpipeline",
+        "docs_implementation_guide_migrationstats"
+      ],
+      "relation": "participate_in",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "/home/frederico/workspace/legia-graphrag/docs/implementation-guide.md"
+    },
+    {
+      "id": "safe_path_resolution_change",
+      "label": "fix-path-injection-ingest-news Change Bundle",
+      "nodes": [
+        "openspec_changes_archive_fix_path_injection_ingest_news_proposal_safe_path_resolution",
+        "openspec_changes_archive_fix_path_injection_ingest_news_design_resolve_safe_path",
+        "openspec_changes_archive_fix_path_injection_ingest_news_specs_safe_path_resolution_spec_resolve_safe_path",
+        "openspec_changes_archive_fix_path_injection_ingest_news_tasks",
+        "openspec_specs_safe_path_resolution_spec_resolve_safe_path"
+      ],
+      "relation": "implement",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "/home/frederico/workspace/legia-graphrag/openspec/changes/archive/fix-path-injection-ingest-news/proposal.md"
+    }
+  ],
+  "input_tokens": 0,
+  "output_tokens": 0
+}
