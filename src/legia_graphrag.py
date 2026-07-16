@@ -152,17 +152,20 @@ atexit.register(close_neo4j_driver)
 # DEPRECATED: Mantido para compatibilidade.
 # Use: from src.config import get_llm
 def create_openrouter_llm(model_name: str | None = None, temperature: float = 0.0):
-    """Cria um LLM configurado para OpenRouter.
+    """Cria um LLM configurado pelo LLM_PROVIDER do .env.
 
     DEPRECATED: Use get_llm() de src.config em vez disso.
     Mantido apenas para compatibilidade com código legacy.
+    Default provider: "openrouter".
 
     Se model_name não for passado, usa LLM_MODEL do .env.
     """
-    from src.config import get_llm
+    from src.config import get_llm, get_llm_config
+
+    provider = get_llm_config().provider
 
     return get_llm(
-        provider="openrouter", model_name=model_name, temperature=temperature
+        provider=provider, model_name=model_name, temperature=temperature
     )
 
 
@@ -582,7 +585,7 @@ def query_hybrid_graphrag(
     include_graph_context: bool = True,
     chat_history: list[ChatMessage] | None = None,
     search_sources: list | None = None,
-) -> tuple[str, str]:
+) -> tuple[str, str, dict]:
     """Query híbrido no Neo4J + OpenRouter combinando Vector e Graph (Cypher) retrieval.
 
     Esta função executa tanto busca vetorial quanto queries Cypher no grafo,
@@ -602,7 +605,9 @@ def query_hybrid_graphrag(
             Se None, usa o padrão (legislacao).
 
     Returns:
-        String com a resposta formatada.
+        Tuple (resposta, context_raw, graph_metadata). graph_metadata
+        e o dict com metricas em tempo real (entities, tools, norms,
+        densidade do subgrafo).
     """
     from src.embedder import get_embedder
     from src.retrieval.pipeline import create_hybrid_pipeline, run_hybrid_pipeline
@@ -639,9 +644,11 @@ def query_hybrid_graphrag(
         chat_history=chat_history_dicts,
     )
 
-    resposta, context_raw = run_hybrid_pipeline(pipeline, pergunta, chat_history_dicts)
+    resposta, context_raw, graph_metadata = run_hybrid_pipeline(
+        pipeline, pergunta, chat_history_dicts
+    )
 
-    return resposta, context_raw
+    return resposta, context_raw, graph_metadata
 
 
 # ============================================================================
@@ -654,7 +661,7 @@ def query_graph_graphrag(
     top_k: int = 10,
     chat_history: list[ChatMessage] | None = None,
     search_sources: list | None = None,
-) -> tuple[str, str]:
+) -> tuple[str, str, dict]:
     """Query puramente por grafo no Neo4J + OpenRouter (sem busca vetorial).
 
     Esta função executa apenas queries Cypher no grafo, sem busca vetorial,
@@ -670,7 +677,9 @@ def query_graph_graphrag(
             Se None, usa o padrão (legislacao).
 
     Returns:
-        String com a resposta formatada.
+        Tuple (resposta, context_raw, graph_metadata). graph_metadata
+        e o dict com metricas em tempo real (entities, tools, norms,
+        densidade do subgrafo).
     """
     from src.retrieval.pipeline import create_graph_pipeline, run_graph_pipeline
 
@@ -695,9 +704,11 @@ def query_graph_graphrag(
         chat_history=chat_history_dicts,
     )
 
-    resposta, context_raw = run_graph_pipeline(pipeline, pergunta, chat_history_dicts)
+    resposta, context_raw, graph_metadata = run_graph_pipeline(
+        pipeline, pergunta, chat_history_dicts
+    )
 
-    return resposta, context_raw
+    return resposta, context_raw, graph_metadata
 
 
 def main_hybrid():
@@ -705,7 +716,7 @@ def main_hybrid():
     print("\n🚀 Executando Hybrid GraphRAG...")
 
     # Query de teste
-    resposta, _ = query_hybrid_graphrag(
+    resposta, _, _ = query_hybrid_graphrag(
         pergunta="Quais normas regulamentam estágio na UNESP?",
         top_k=5,
         alpha=0.6,
@@ -722,7 +733,7 @@ if __name__ == "__main__":
     main_hybrid()
 
     print("\n📌 Executando modo Graph GraphRAG...")
-    resposta_graph, _ = query_graph_graphrag("Normas sobre estágio UNESP", top_k=5)
+    resposta_graph, _, _ = query_graph_graphrag("Normas sobre estágio UNESP", top_k=5)
     print("💬 Resposta Graph GraphRAG:")
     print(resposta_graph)
 

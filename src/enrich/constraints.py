@@ -15,10 +15,10 @@ def create_constraints(driver):
     print("\n🔧 Criando constraints de unicidade...")
 
     constraints = [
-        "CREATE CONSTRAINT IF NOT EXISTS FOR n:Norma ASSERT n.id_norma IS UNIQUE",
-        "CREATE CONSTRAINT IF NOT EXISTS FOR n:Artigo ASSERT n.numero IS UNIQUE",
-        "CREATE CONSTRAINT IF NOT EXISTS FOR n:Tema ASSERT n.nome IS UNIQUE",
-        "CREATE CONSTRAINT IF NOT EXISTS FOR n:Orgao ASSERT n.nome IS UNIQUE",
+        "CREATE CONSTRAINT IF NOT EXISTS FOR (n:Norma) REQUIRE n.id_norma IS UNIQUE",
+        "CREATE CONSTRAINT IF NOT EXISTS FOR (n:Artigo) REQUIRE (n.id_norma, n.numero) IS NODE KEY",
+        "CREATE CONSTRAINT IF NOT EXISTS FOR (n:Tema) REQUIRE n.nome IS UNIQUE",
+        "CREATE CONSTRAINT IF NOT EXISTS FOR (n:Orgao) REQUIRE n.nome IS UNIQUE",
     ]
 
     with driver.session() as session:

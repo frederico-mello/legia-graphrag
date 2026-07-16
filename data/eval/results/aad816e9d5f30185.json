@@ -1,0 +1,63 @@
+{
+  "cache_key": "aad816e9d5f301859eb969334417c5d48c7af0af290b273458a8c65c79850881",
+  "config": {
+    "question": "é preciso registro em órgão para ASSISTENTE TÉCNICO ADMINISTRATIVO I ?",
+    "alpha": 1.0,
+    "beta": 0.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156447418900
+  },
+  "output": {
+    "answer": "Erro ao gerar resposta: Error code: 429 - {'error': {'message': 'Esta chave de API atingiu seu limite de gastos de R$ 5.00 (período: mensal). Gasto atual: R$ 5.01.', 'type': 'rate_limit_error', 'param': None, 'code': 'api_key_spending_limit_exceeded'}}",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: preciso registro, registro órgão, órgão assistente, assistente técnico, técnico administrativo\n\n📊 **Contexto do Grafo:**\n1. [vector] Concurso para Servidor Técnico-Administrativo - Data: 16/02/2016\n\nOportunidade é no Câmpus da da Unesp em São João da Boa Vista\n\nCâmpus: São João da Boa Vista Unidade: Câmpus Experimental de São João da Boa Vista Regional: 1 (Bauru, Rio Claro, Ourinhos e São João da Boa Vista) Função: Assistente Administrativo I Quantidade de vaga(s): 1 Requisito(s): Ensino Médio completo Regime de trabalho: 40 horas semanais Regime jurídico: CLT Início das inscrições: 15/02/2016 Término das inscrições: 11/03/2016 Contato: Disque Vunesp (11) 3874-6300 Nº Edital: 05/2016 – PRAd – Unificado Data de publicação no DOE: 02/02/2016 Link para o Edital: http://www.vunesp.com.br/VNSP1601/\n\n   Score: 0.5911 (Vet: 0.5911, Graf: 0.0000)\n\n2. [vector] Concursos para Servidor Técnico-Administrativo - Data: 09/12/2015\n\nVagas no interior do Estado de São Paulo\n\nCâmpus: Araraquara Unidade: Faculdade de Ciências e Letras Regional: 6 – Araraquara e Jaboticabal Função: Assistente Administrativo I Quantidade de vaga (s): 1 Requisito(s): Ensino Médio completo Regime de trabalho: 40 horas semanais Regime jurídico: CLT Início das inscrições: 07/12/2015 Término das inscrições: 05/01/2016 Contato: Disque Vunesp (11) 3874-6300 Nº Edital: 16/2015 – PRAd – Unificado Data de publicação no DOE: 01/12/2015 Link para o Edital: http://www.vunesp.com.br/VNSP1416/\n\n   Score: 0.5848 (Vet: 0.5848, Graf: 0.0000)\n\n3. [vector] Concursos para Servidor Técnico-Administrativo - Data: 09/12/2015\n\nVagas no interior do Estado de São Paulo\n\nCâmpus: Itapeva Unidade: Câmpus Experimental de Itapeva Regional: 2 – Botucatu, Itapeva e Sorocaba Função: Assistente de Suporte Acadêmico I Quantidade de vaga (s): 1 Requisito(s): Ensino Médio completo Regime de trabalho: 40 horas semanais Regime jurídico: CLT Início das inscrições: 07/12/2015 Término das inscrições: 05/01/2016 Contato: Disque Vunesp (11) 3874-6300 Nº Edital: 16/2015 – PRAd – Unificado Data de publicação no DOE: 01/12/2015 Link para o Edital: http://www.vunesp.com.br/VNSP1416/\n\n   Score: 0.6015 (Vet: 0.6015, Graf: 0.0000)\n\n4. [vector] Concursos para servidor técnico-administrativo - Data: 02/09/2015\n\nOportunidades são nas unidades de Ilha Solteira e Ourinhos da Unesp\n\n Câmpus: Ourinhos Unidade: Câmpus Experimental de Ourinhos Regional: 1 (Bauru, Rio Claro, Ourinhos, São João da Boa Vista) Função: Assistente de Suporte Acadêmico I Quantidade de vaga (s): 1 Requisito (s): Ensino Médio completo Regime de trabalho: 40 horas semanais Regime jurídico: CLT Inicio das inscrições: 31/08/2015 Término das inscrições: 21/09/2015 Contato: Disque Vunesp (11) 3874-6300 Nº Edital: 12/2015 – PRAd – Unificado Data de publicação no DOE: 22/08/2015 Link para o Edital: http://www.vunesp.com.br/VNSP1413/\n\n   Score: 0.5986 (Vet: 0.5986, Graf: 0.0000)\n\n5. [vector] Edital Auxílio aos Biotérios - Bolsista Responsável Técnico - RT - Data: 22/05/2017\n\nInscrições dias 23 e 24 de maio\n\n -Cargos e ? ou Funções na área administrativa Pública e? ou Privada (0,10 pontos cada)\n\n   Score: 0.5656 (Vet: 0.5656, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['artigo:a']\n   Queries executadas: 1\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 7.841701600002125,
+    "latency_total_s": 7.841862799949013,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "artigo:a"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:54:35Z"
+  }
+}

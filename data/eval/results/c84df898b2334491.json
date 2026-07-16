@@ -1,0 +1,73 @@
+{
+  "cache_key": "c84df898b2334491e3097b1cc3a542c79b5a9b36ecc1c7e6ec8bd4c7d4c8ce91",
+  "config": {
+    "question": "Quais requisitos mínimos para participação e recebimento de bolsa na função de Supervisor?",
+    "alpha": 1.0,
+    "beta": 0.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Conforme a **Portaria CAPES nº 90, de 25 de março de 2024**, que dispõe sobre o regulamento do Programa Institucional de Bolsa de Iniciação à Docência (PIBID), os requisitos mínimos para participação e recebimento de bolsa na função de Supervisor são:\n\n1. Ser aprovado no processo seletivo do PIBID realizado pela Instituição de Ensino Superior (IES);\n2. Possuir diploma de licenciatura em área do conhecimento correspondente à área do Subprojeto (com exceções previstas para subprojetos específicos, como os interdisciplinares ou de computação);\n3. Possuir experiência mínima de 2 (dois) anos no magistério da educação básica;\n4. Ser Docente efetivo na Escola Parceira que abrigará o Subprojeto, atuando em sala de aula na área, modalidade ou etapa correspondente ao curso que compõe o Subprojeto;\n5. Possuir disponibilidade de tempo para se dedicar às atividades relacionadas à sua função no PIBID.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: bolsa supervisor, requisitos mínimos, participação bolsa\n   Conceitos: supervisão, bolsa de estudo\n\n📊 **Contexto do Grafo:**\n1. [both] PORTARIA CAPES Nº 90, DE 25 DE MARÇO DE 2024\n\nDispõe sobre o regulamento do Programa Institucional de Bolsa de Iniciação à Docência - PIBID.\n\n\nArt. 45. São requisitos mínimos para participação e recebimento de bolsa na \nfunção de Supervisor: \nI - ser aprovado no processo seletivo do PIBID realizado pela IES; \nII - possuir diploma de licenciatura em área do conhecimento correspondente à \nárea do Subprojeto, exceto para os Subprojetos mencionados nos § 2º a §6; \nIII - possuir experiência mínima de 2 (dois) anos no magistério da educação básica; \nIV - ser Docente efetivo na Escola Parceira que abrigará o Subprojeto, atuando em \nsala de aula na área, modalidade ou etapa correspondente ao curso que compõe o \nSubprojeto; e \nV - possuir disponibilidade de tempo para se dedicar às atividades relacionadas à \nsua função no PIBID. \n§ 1º Nos Subprojetos interdisciplinares a formação em licenciatura do Supervisor \ndeverá ser em uma das áreas que compõem o Subprojeto. \n§ 2º Nos Subprojetos de computação o Supervisor poderá possuir licenciatura em \nárea diversa, desde que esteja atuando em projetos ou atividades de informática na Escola \nParceira. \n§ 3º Nos Subprojetos de Educação Indígena, Educação do Campo ou Educação \nQuilombola, o Supervisor poderá possuir licenciatura em área diversa, desde que esteja \natuando em Escola Parceira indígena, do campo ou quilombola, respectivamente. \n§ 4º Nos Subprojetos de Formação Técnica e Profissional, o Supervisor poderá \npossuir licenciatura em área diversa, desde que esteja atuando em Escola Parceira que ofereça \ncurso técnico de Ensino Médio. \n§ 5º Nos Subprojetos de Educação Especial Inclusiva, de Libras ou de Educação \nBilíngue de Surdos, o Supervisor poderá possuir licenciatura em área diversa, desde que atue \nno atendimento do público da educação especial, no ensino de Libras, ou na educação bilíngue \nde surdos, respectivamente. \n§ 6º Nos Subprojetos de Educação de Jovens e Adultos (EJA) o Supervisor poderá \nter licenciatura em área diversa, desde que ministre aulas em turma(s) dessa modalidade. \n\n   Score: 0.7584 (Vet: 0.7584, Graf: 1.0000)\n\n2. [vector] PORTARIA CAPES Nº 90, DE 25 DE MARÇO DE 2024\n\nDispõe sobre o regulamento do Programa Institucional de Bolsa de Iniciação à Docência - PIBID.\n\n\nArt. 51. São atribuições do Supervisor: \nI - acompanhar, supervisionar e avaliar as atividades dos bolsistas de iniciação à \ndocência na Escola Parceira, zelando pelo cumprimento do que foi planejado junto ao \nCoordenador de Área responsável; \nII - orientar, juntamente com o Coordenador de Área, a elaboração de relatórios, \nrelatos de experiência ou outros registros de atividades dos bolsistas de iniciação à docência; \nIII - auxiliar na elaboração de materiais didático-pedagógicos a serem utilizados \nno desenvolvimento das atividades do Subprojeto; \nIV - informar o Coordenador de Área sobre a frequência e a participação dos \nbolsistas de iniciação à docência nas atividades desenvolvidas na Escola Parceira; \nV - informar ao Coordenador de Área situações que possam implicar o \ncancelamento ou a suspensão da bolsa do discente; \nVI - reunir-se periodicamente com os bolsistas de iniciação à docência e com os \noutros Supervisores do Núcleo, para planejamento, estudo, socialização de conhecimentos e \ncompartilhamento de experiências; \nVII - participar das atividades de acompanhamento e de avaliação do Projeto \nInstitucional, colaborando com o aperfeiçoamento do Programa; \nVIII - participar de reuniões, seminários e atividades relacionadas ao PIBID, \nquando convocado pela IES ou pela CAPES; \nIX - elaborar relatório com as atividades executadas na Escola Parceira, a fim de \ncompor a prestação de contas da IES; e \nX - manter-se atualizado em relação às normas e às orientações da CAPES quanto \nao PIBID. \n\n   Score: 0.6194 (Vet: 0.6194, Graf: 0.0000)\n\n3. [vector] RESOLUÇÃO UNESP Nº 50, DE 02 DE JULHO DE 2019.\n\nDispõe sobre a criação, a organização e o funcionamento de Unidades Auxiliares.\n\n\n<strong>Seção VI</strong>\n\n<strong>Da Supervisão</strong>\n\n<strong>Artigo 15 –</strong> A supervisão será exercida pelo supervisor, auxiliado pelo vice-supervisor, que o substituirá em suas ausências e impedimentos legais, ambos docentes ou pesquisadores da Unesp, portadores de, no mínimo, título de doutor.\n\n<strong>§ 1º </strong><strong>–</strong> O Supervisor e o Vice-supervisor serão designados de acordo com as normas estabelecidas pelo Regimento da Unidade Auxiliar e deverão ser docentes ou pesquisadores credenciados junto à Unidade Auxiliar, portadores de título de doutor e com experiência na área de conhecimento da Unidade.\n\n<strong>§ 2º </strong><strong>–</strong> O Supervisor e o Vice-supervisor terão mandatos de dois anos, sendo permitida uma recondução.\n\n<strong>§ 3º </strong><strong>–</strong> O mandato do Supervisor e do Vice-supervisor serão coincidentes com o início do mandato do Diretor da Unidade Universitária ou do Coordenador executivo do Câmpus Experimental sede ou, quando for o caso, coincidente com o término do mandato do Diretor da Unidade Universitária ou do Coordenador executivo do Câmpus Experimental sede.\n\n<strong>§ 4º </strong>– Após a posse, o Supervisor deverá encaminhar, no prazo de 30 dias, o Plano de Gestão, contendo as metas, para aprovação pela Congregação da Unidade Universitária ou pelo Conselho Diretor do Câmpus Experimental sede.\n\n<a href=\"/legislacao-web?docid=13\">(Alterado pela Resolução 13/2021)</a>\n   Score: 0.5608 (Vet: 0.5608, Graf: 0.0000)\n\n4. [vector] Seleção de Bolsistas Pesquisadores - Data: 08/01/2016\n\nInscrições prorrogadas até 17 de janeiro\n\nSão requisitos para a inscrição: pertencer ao quadro docente, ativo ou inativo, da Unesp; possuir, no mínimo, o título de doutor; e não estar vinculado a nenhum projeto (de formação, de pesquisa ou de extensão) remunerado por bolsa ou prestação de serviços (apresentar declaração de que não assumirá durante o desenvolvimento do Curso de Pedagogia semipresencial). \n\n   Score: 0.5758 (Vet: 0.5758, Graf: 0.0000)\n\n5. [both] PORTARIA CAPES Nº 90, DE 25 DE MARÇO DE 2024\n\nDispõe sobre o regulamento do Programa Institucional de Bolsa de Iniciação à Docência - PIBID.\n\n\nArt. 46. São requisitos mínimos para participação e recebimento de bolsa de \niniciação à docência: \nI - estar regularmente matriculado em curso de licenciatura participante do \nSubprojeto da IES responsável pelo Projeto Institucional; \n \n \n \n \n14 \n \n \nAssociação Brasileira de Mantenedoras de Ensino Superior \nSHN Quadra 01, Bloco F, Entrada A, Conjunto A, 9º andar -  \nEdifício Vision Work & Live, Asa Norte – Brasília/DF CEP: 70.701-060 \nTelefone: (61) 3961-9832 - E-mail: abmes@abmes.org.br - Website: www.abmes.org.br \nII - ser aprovado em processo seletivo realizado pela IES; \nIII - possuir bom desempenho acadêmico, evidenciado pelo histórico escolar, \nconsoante as normas da IES; e \nIV - possuir disponibilidade de tempo para se dedicar às atividades do PIBID, \nconforme carga horária mensal estabelecida em edital. \n\n   Score: 0.5955 (Vet: 0.5955, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['artigo:a', 'tema:bolsa']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [
+      "Portaria 90/2024"
+    ],
+    "cited_norms_context": [
+      "Resolução 13/2021",
+      "Resolução 50/2019",
+      "Portaria 90/2024"
+    ],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 10.583341300021857,
+    "latency_total_s": 10.583665700047277,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "artigo:a",
+        "tema:bolsa"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "artigo_by_numero_tool",
+        "norms_por_tema_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:44:46Z"
+  }
+}

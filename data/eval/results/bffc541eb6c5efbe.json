@@ -1,0 +1,74 @@
+{
+  "cache_key": "bffc541eb6c5efbe247e1b3960fa1d18bd798a74613e22514eebbdfe36b31f4d",
+  "config": {
+    "question": "Quais documentos são necessários apresentar para solicitar auxílio acadêmico da Prograd?",
+    "alpha": 0.6,
+    "beta": 0.4,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "A base de legislação da UNESP consultada não contém uma lista específica e detalhada dos documentos exigidos para a solicitação do auxílio acadêmico da PROGRAD. \n\nNo entanto, com base nas normas disponíveis, é possível sintetizar o procedimento geral que estava em vigor:\n\nConforme a **Resolução UNESP Nº 40, de 05 de junho de 2024** e o **Edital nº 01/2018-PROGRAD**, a concessão do Auxílio Acadêmico é coordenada pela Pró-Reitoria de Graduação (PROGRAD) e ocorre por meio de **editais específicos**. \n\nComo a exigência de documentos é tipicamente definida e detalhada em cada edital de abertura, os documentos necessários podem variar a cada processo seletivo. \n\n**Para obter a lista exata de documentos exigidos**, recomendo consultar diretamente o edital do ano vigente ou o site oficial da universidade, que são as fontes mais atualizadas:\n*   **Site da PROGRAD:** [www.unesp.br/portal#!/prograd/auxilio-academico/](http://www.unesp.br/portal#!/prograd/auxilio-academico/)\n*   **Página de Editais da UNESP:** [https://www2.unesp.br/portal#!/prograd/editais/editais-abertos](https://www2.unesp.br/portal#!/prograd/editais/editais-abertos)",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: auxílio acadêmico, documentos necessários, processo de solicitação, pró-reitoria de graduação\n   Conceitos: benefício estudantil, assistência estudantil\n\n📊 **Contexto do Grafo:**\n1. [vector] PROGRAD torna público o Edital nº 01/2018 - Data: 05/04/2018\n\nPROGRAD - Auxílios Acadêmicos\n\nA Pró-Reitoria de Graduação torna público o Edital nº 01/2018-PROGRAD e convoca os alunos(as) interessados(as) a apresentarem propostas para recebimento de auxílio acadêmico para o desenvolvimento de atividades acadêmicas e para a participação em eventos acadêmicos de ensino e de extensão, científicos ou tecnológicos no âmbito da Graduação da Unesp, em conformidade com a Resolução Unesp nº 02/2018. https://www2.unesp.br/portal#!/prograd/editais/editais-abertos Acesse RESOLUÇÃO UNESP Nº 02, DE 03 DE JANEIRO DE 2018 aqui. \n\n   Score: 0.4035 (Vet: 0.6725, Graf: 0.0000)\n\n2. [graph] Carta de Serviços - Data: 09/04/2024\n\n\n\nAuxilio Acadêmico - RESOLUÇÃO UNESP Nº 02, DE 03 DE JANEIRO DE 2018 \nEstabelece normas para a concessão de Auxílio Acadêmico, coordenado pela Pró- \nReitoria de Graduação. \nResolução na íntegra no site: www.unesp.br/portal#!/prograd/auxilio-academico/\n   Score: 0.4000 (Vet: 0.0000, Graf: 1.0000)\n\n3. [graph] RESOLUÇÃO UNESP Nº 04, DE 06 DE JANEIRO DE 2017.\n\nEstabelece normas para a concessão de Auxílio Acadêmico, coordenado pela Pró-Reitoria de Extensão Universitária (PROEX), Pró-Reitoria de Graduação (PROGRAD) e Pró-Reitoria de Pesquisa (PROPE).\n\nArtigo 7° - A concessão do Auxílio Acadêmico será coordenada pela Pró-Reitoria de Extensão Universitária – PROEX, Pró-Reitoria de Graduação – PROGRAD e pela Pró-Reitoria de Pesquisa – PROPe.\n\n§ 1° - A implementação do Auxilio Acadêmico será realizada pela Pró-Reitoria pertinente (PROEX, PROGRAD ou PROPe), considerando-se a disponibilidade financeira.\n\n§ 2° - Os recursos financeiros para atendimento do Auxílio Acadêmico deverão estar previstos no orçamento da PROEX, PROGRAD e PROPe.\n   Score: 0.4000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [graph] RESOLUÇÃO UNESP Nº 40, DE 05 DE JUNHO DE 2024.\n\nEstabelece normas para a concessão de Auxílio Acadêmico, coordenado pela Pró-Reitoria de Graduação - Prograd.\n\n<strong>Artigo 7º -</strong> A concessão do Auxílio Acadêmico será coordenada pela Pró-reitoria de Graduação - Prograd por meio de edital específico.\n\n<strong>§ 1º -</strong> A implementação do Auxílio Acadêmico será realizada pela Pró-reitoria de Graduação - Prograd considerando-se a disponibilidade financeira.\n\n<strong>§ 2º -</strong> Os recursos financeiros para atendimento do Auxílio Acadêmico deverão estar previstos no orçamento da Pró-reitoria de Graduação - Prograd.\n   Score: 0.4000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] Estabelece normas para a concessão de Auxílio Acadêmico, coordenado pela Pró-Reitoria de Extensão Universitária (PROEX), Pró-Reitoria de Graduação (PROGRAD) e Pró-Reitoria de Pesquisa (PROPE).\n   Score: 0.4000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['artigo:a', 'tema:documentos']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [
+      "Resolução 40/2024"
+    ],
+    "cited_norms_context": [
+      "Resolução 02/2018",
+      "Resolução 04/2017",
+      "Resolução 40/2024"
+    ],
+    "ground_truth_citations": [
+      "Resolução 40/2024"
+    ],
+    "metrics_from_answer": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "metrics_from_context": {
+      "tp": 1,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5
+    },
+    "metrics_from_union": {
+      "tp": 1,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5
+    },
+    "latency_retrieval_s": 10.714252899982966,
+    "latency_total_s": 10.71439510001801,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "artigo:a",
+        "tema:documentos"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "norms_por_tema_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:28:30Z"
+  }
+}

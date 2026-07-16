@@ -1,0 +1,72 @@
+{
+  "cache_key": "2f26ef8085b032ef833e4d477266d444b0634aeecb04bf347455c5267b239969",
+  "config": {
+    "question": "Mostre o artigo 26 da portaria unesp 101 de 2022",
+    "alpha": 1.0,
+    "beta": 0.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Não encontrei informações sobre a Portaria UNESP nº 101/2022 na base de legislação consultada. \n\nPara obter o texto oficial e atualizado desse normativo, sugiro consultar diretamente:\n- O site da UNESP (seção de Portarias ou Diário Oficial do Estado - DOE);\n- A Pró-Reitoria competente relacionada ao tema da portaria;\n- O repositório de normas internas da universidade. \n\nSe precisar de informações sobre portarias de outros anos ou temas diferentes, posso ajudar a pesquisar na base disponível.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: portaria unesp 101/2022, artigo 26\n\n📊 **Contexto do Grafo:**\n1. [vector] PORTARIA UNESP Nº 26, DE 26 DE FEVEREIRO DE 2021.\n\nDispõe sobre a composição da Comissão de Contratação Docente (CCD).\n\nArtigo 3º - Esta Portaria entra em vigor na data de sua publicação, revogadas as disposições em contrário.\n   Score: 0.6542 (Vet: 0.6542, Graf: 0.0000)\n\n2. [vector] PORTARIA UNESP Nº 26, DE 26 DE FEVEREIRO DE 2021.\n\nDispõe sobre a composição da Comissão de Contratação Docente (CCD).\n\n(Proc. 616-1989-RUNESP)\n\nPub. DOE nº 40, de 27/02/2021, p. 74\n\nFIM DO DOCUMENTO\n   Score: 0.6343 (Vet: 0.6343, Graf: 0.0000)\n\n3. [vector] PORTARIA UNESP Nº 76, DE 28 DE MAIO DE 2021.\n\nDispõe sobre a aplicação, no âmbito da Unesp, da Lei Geral de Proteção de Dados Pessoais – LGPD (Lei federal 13.709-2018).\n\nArtigo 10 - Esta portaria entra em vigor na data de sua publicação.\n   Score: 0.6355 (Vet: 0.6355, Graf: 0.0000)\n\n4. [vector] PORTARIA UNESP Nº 75, DE 27 DE MAIO DE 2021.\n\nRevoga a Portaria Unesp 487-2010 e dá nova redação ao artigo 22 da Portaria Unesp 6-2000.\n\nArtigo 2º - O artigo 22 da Portaria Unesp 6, de 7-1-2000, passa a vigorar com a seguinte redação:\n   Score: 0.6435 (Vet: 0.6435, Graf: 0.0000)\n\n5. [vector] Apresentação - Data: 26/10/2019\n\n\n\nPortaria Unesp nº 217 de 25 de junho de 2019\n   Score: 0.6395 (Vet: 0.6395, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['artigo:26', 'norma:101']\n   Queries executadas: 1\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Portaria 101/2022",
+      "Portaria 26/2021",
+      "Portaria 76/2021",
+      "Portaria 75/2021",
+      "Portaria 217/2019"
+    ],
+    "ground_truth_citations": [
+      "Portaria 101/2022"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 1,
+      "fp": 4,
+      "fn": 0,
+      "precision": 0.2,
+      "recall": 1.0,
+      "f1": 0.33333333333333337
+    },
+    "metrics_from_union": {
+      "tp": 1,
+      "fp": 4,
+      "fn": 0,
+      "precision": 0.2,
+      "recall": 1.0,
+      "f1": 0.33333333333333337
+    },
+    "latency_retrieval_s": 5.1778731000376865,
+    "latency_total_s": 5.177962299901992,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "artigo:26",
+        "norma:101"
+      ],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 40,
+      "norms_returned": 20,
+      "subgraph_density": 0.10526315789473684,
+      "fallback_used": null
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:44:24Z"
+  }
+}

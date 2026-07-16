@@ -1,0 +1,63 @@
+{
+  "cache_key": "03a9c1df14ad504f801bb008ef34bb7d558df1d414e3d6436c87ffd10e85a43e",
+  "config": {
+    "question": "Qual a equipe da secretaria geral?",
+    "alpha": 1.0,
+    "beta": 0.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "A equipe da Secretaria Geral da UNESP, conforme os documentos consultados (datados de 06/03/2025), é composta pelos seguintes grupos e membros:\n\n**Grupos Técnicos:**\n*   **Grupo Técnico de Informação e Documentação (GTID):**\n    *   Rosane Rodrigues de Barros Ribas\n    *   Diana Lumy Morimoto\n    *   Guilherme do Amaral\n    *   José André Teodoro Torres\n    *   Julia Dupim Hosino\n    *   Marcio Augusto de Souza Teixeira\n    *   Sandra Dantas dos Santos\n\n*   **Grupo Técnico de Registros Acadêmicos (GTRA):**\n    *   Vitor da Silva Palacios\n    *   Aline Cardoso de Castro\n    *   Ana Lúcia Gomes Santos\n    *   Monica Barbosa da Silva Arcanjo\n    *   Tania Aparecida de Morais Marques\n\n**Estagiários:**\n*   Ana Júlia Lopes Alves de Brito\n*   Rafael Oliveira de Souza\n\nAlém disso, a estrutura administrativa da Reitoria, definida pela Resolução UNESP nº 47/2019, estabelece que a Secretaria Geral é composta por quatro grupos técnicos: o GTID, o GTRA, o Grupo Técnico de Apoio às Atividades dos Colegiados Centrais (GTAACC) e o Grupo Técnico de Análise e Padronização de Documentos Normativos (GTAPD). Os contatos e nomes listados acima correspondem aos membros dos grupos GTID e GTRA.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: secretaria geral, equipe administrativa\n   Conceitos: estrutura organizacional\n\n📊 **Contexto do Grafo:**\n1. [vector] Equipe - Secretaria Geral - Data: 06/03/2025\n\n\n\nGrupo Técnico de Informação e Documentação - GTID\n \ngtid.reitoria@unesp.br \n \nRosane Rodrigues de Barros Ribas (11) 5627-0208 \nDiana Lumy Morimoto (11) 5627-0209 \n \n \nGuilherme do Amaral (11) 5627-0302 \nJosé André Teodoro Torres (11) 5627-0411 \nJulia Dupim Hosino (11) 5627-0624 \n \nMarcio Augusto de Souza Teixeira (11) 5627-0463 \n \nSandra Dantas dos Santos (11) 5627-0409\n   Score: 0.6103 (Vet: 0.6103, Graf: 0.0000)\n\n2. [vector] Equipe - Secretaria Geral - Data: 06/03/2025\n\n\n\nGrupo Técnico de Registros Acadêmicos - GTRA\n \ngra.reitoria@unesp.br \n \n \nVitor da Silva Palacios (11) 5627-0303 vitor.palacios@unesp.br \n \n \nAline Cardoso de Castro (11) 5627-0202 aline.castro@unesp.br \n \nAna Lúcia Gomes Santos (11) 5627-0304 ana.lg.santos@unesp.br \nMonica Barbosa da Silva Arcanjo (11) 5627-0204 monica.bs.arcanjo@unesp.br \n \n \nTania Aparecida de Morais Marques (11) 5627-0205 t.marques@unesp.br\n   Score: 0.5795 (Vet: 0.5795, Graf: 0.0000)\n\n3. [vector] RESOLUÇÃO UNESP Nº 47, DE 25 DE JUNHO DE 2019.\n\nFixa a estrutura administrativa da Reitoria\n\n\n<strong>DOCUMENTO DISPONÍVEL APENAS NA VERSÃO COMPILADA</strong>\n\n<strong>COMPILADO EM 03 DE OUTUBRO DE 2025</strong>\n\n<strong>Artigo 3º</strong> - A Secretaria Geral é composta por:\n\n<strong>I </strong>- Grupo Técnico de Apoio às Atividades dos Colegiados Centrais - GTAACC;\n\n<strong>II</strong> - Grupo Técnico de Informação e Documentação - GTID;\n\n<strong>III</strong> - Grupo Técnico de Registros Acadêmicos - GTRA;\n\n<strong>IV</strong> - Grupo Técnico de Análise e Padronização de Documentos Normativos - GTAPD.\n   Score: 0.6312 (Vet: 0.6312, Graf: 0.0000)\n\n4. [both] Equipe - Secretaria Geral - Data: 06/03/2025\n\n\n\nEstagiários\n \n Ana Júlia Lopes Alves de Brito (11) 5627-0548 alves.brito@unesp.br \n Rafael Oliveira de Souza (11) 5627-0325 rafael.o.souza@unesp.br\n   Score: 0.5793 (Vet: 0.5793, Graf: 1.0000)\n\n5. [vector] Secretaria Geral - Data: 05/10/2021\n\n\n\nAs atribuições da Secretaria Geral são as seguintes:\n Planejar, orientar e coordenar as atividades dos Órgãos Colegiados Superiores da universidade; Fornecer subsídios à autoridade competente quando da aplicação dos dispositivos estatutários e regimentais da universidade; Supervisionar as atividades de registro acadêmico.\n   Score: 0.5942 (Vet: 0.5942, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Resolução 47/2019"
+    ],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 9.241293400060385,
+    "latency_total_s": 9.241449399967678,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:46:48Z"
+  }
+}

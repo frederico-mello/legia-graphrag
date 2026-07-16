@@ -1,0 +1,67 @@
+{
+  "cache_key": "27a261fae1b1062042ebd0fefdf17424cc8aa741f6e9064d378f882a1829fe90",
+  "config": {
+    "question": "O que é o EGD?",
+    "alpha": 0.2,
+    "beta": 0.8,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "Não encontrei informações sobre o significado de \"EGD\" na base de legislação da UNESP. \n\nSugiro verificar se a sigla se refere a algum órgão, programa ou documento específico da UNESP consultando o site oficial da universidade (www.unesp.br) ou entrando em contato com a secretaria do campus ou curso de interesse.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: estágio dirigido, estágio supervisionado\n   Conceitos: estágio, educação\n\n📊 **Contexto do Grafo:**\n1. [graph] Mudança no estágio supervisionado na licenciatura - Data: 15/03/2018\n\nVeja na TV Unesp\n\nA professora Maria José Fernandes, chefe do departamento de Educação da Unesp em Bauru, é a convidada do Unesp Notícias desta quarta-feira (14/3). Ela comenta uma mudança ocorrida no atual modelo de estágio supervisionado nos cursos de licenciatura das instituições de ensino públicas e privadas. Algumas entidades acadêmicas se posicionam contrárias às mudanças, alegando que elas ameaçam a autonomia das universidades no momento de elaborarem os programas político-pedagógicos. Confira o posicionamento da Maria José em relação ao tema.\n   Score: 0.5019 (Vet: 0.0000, Graf: 0.6274)\n\n2. [graph] Estabelece a estrutura curricular do Curso de Engenharia de Alimentos do Instituto de Biociências, Letras e Ciências Exatas do Câmpus de São José do Rio Preto.\n\n<strong>Artigo 2º -</strong> O estudante deverá cumprir:\n\nI - 226 créditos (3.390 horas) em Disciplinas Obrigatórias;\n\nII - 29 créditos (435 horas) em Estágio Supervisionado;\n\nIII - 3 créditos (45 horas) em Atividades Complementares;\n\nIV - 4 créditos (60 horas) em Trabalho de Conclusão de Curso;\n\nV - 27 créditos (405 horas) em Atividades Curriculares de Extensão Universitária, sendo 195 horas inseridas no Estágio Supervisionado e 90 horas inseridas nas Disciplinas Obrigatórias.\n\n<strong>Parágrafo único -</strong> Os componentes curriculares obrigatórios do curso constam do Anexo à Resolução.\n   Score: 0.4699 (Vet: 0.0000, Graf: 0.5874)\n\n3. [graph] Estágio supervisionado e a realidade do trabalhador estudante - Data: 04/09/2015\n\nPesquisa é desenvolvida na área de Serviço Social da Unesp\n\nDia 30 de setembro, ANA FLÁVIA LUCA DE CASTRO apresenta, na Unesp de Franca, a dissertação de mestrado FORMAÇÃO PROFISSIONAL EM SERVIÇO SOCIAL: estágio supervisionado e a realidade do trabalhador estudante.\n   Score: 0.5366 (Vet: 0.0000, Graf: 0.6708)\n\n4. [graph] Estabelece a estrutura curricular do Curso de História da Faculdade de Ciências e Letras do Câmpus de Assis.\n\nMetodologias do Ensino de História e Estágio Supervisionado IV – 8\n   Score: 0.4735 (Vet: 0.0000, Graf: 0.5919)\n\n5. [graph] Concurso para professor Substituto na Unesp de Assis - Data: 19/07/2017\n\nInscrições até 24 de julho\n\nDisciplinas: “Prática de Ensino e Estágio Supervisionado de Língua e Literaturas Inglesas II”, “Prática de Ensino e Estágio Supervisionado de Língua e Literaturas Espanholas II”, “Prática de Ensino e Estágio Supervisionado de Língua e Literaturas Japonesas II”, “Prática de Ensino e Estágio Supervisionado de Língua e Literaturas Francesas II”, “Prática de Ensino e Estágio Supervisionado de Língua e Literaturas Alemãs II”, “Prática de Ensino e Estágio Supervisionado de Língua e Literaturas Italianas II”\n\n   Score: 0.4524 (Vet: 0.0000, Graf: 0.5655)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['orgao:EGD']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [],
+    "ground_truth_citations": [
+      "Portaria 63/2022"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 9.896497800014913,
+    "latency_total_s": 9.896696700016037,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "orgao:EGD"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "orgao_by_sigla_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:34:53Z"
+  }
+}

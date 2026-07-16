@@ -1,0 +1,67 @@
+{
+  "cache_key": "294db1c12c40c2bc9ead538ff772093e5360cabff1d615ba6f8eacd23af91448",
+  "config": {
+    "question": "Quem é o coordenador do CTINF?",
+    "alpha": 0.0,
+    "beta": 1.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "A base de legislação da UNESP consultada apresenta informações de diferentes períodos sobre a coordenação do CTInf (Coordenadoria de Tecnologia da Informação):\n\n*   **Ney Lemke**, professor do Instituto de Biociências de Botucatu (IB/Botucatu), consta como Coordenador do CTInf em documento datado de **31/08/2022**.\n*   Em um documento mais recente, datado de **17/03/2025**, há a indicação de outros coordenadores para setores específicos ligados ao CTInf:\n    *   **Prof. Dr. Denis Henrique Pinheiro Salvadeo** como Coordenador do \"Laboratório do Futuro\".\n    *   **Prof. Dr. Elmer Mateus Gennaro** como Coordenador do \"Escritório de Gestão de Dados da Unesp (EGD)\".\n\nPortanto, a informação mais recente encontrada na base aponta **Ney Lemke** como o Coordenador do CTInf, com registros de sua atuação até 2022. Para confirmar a gestão atual, recomenda-se consultar o site oficial da UNESP ou a Pró-Reitoria de Planejamento, Gestão e Finanças (PROPG).",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: coordenador CTINF, Comitê de Tecnologia da Informação, CTINF\n   Conceitos: coordenação, comitê técnico\n\n📊 **Contexto do Grafo:**\n1. [both] Composição - Data: 31/08/2022\n\n\n\nCoordenador do CTInf - Coordenadoria de Tecnologia da Informação \nNey Lemke - IB/Botucatu\n   Score: 0.8881 (Vet: 0.5227, Graf: 0.8881)\n\n2. [both] Equipe - CTINF - Data: 17/03/2025\n\n\n\nLaboratório do Futuro\n \nCoordenador \n \nProf. Dr. Denis Henrique Pinheiro Salvadeo \n(11) 5627-0584 \ndenis.salvadeo@unesp.br\n   Score: 0.8316 (Vet: 0.5043, Graf: 0.8316)\n\n3. [graph] Equipe - CTINF - Data: 17/03/2025\n\n\n\nEscritório de Gestão de Dados da Unesp - EGD \n\n \n \nCoordenador \n \nProf. Dr. Elmer Mateus Gennaro \n(11) 5627-0456 \nelmer.gennaro@unesp.br\n   Score: 0.8144 (Vet: 0.0000, Graf: 0.8144)\n\n4. [graph] Unesp seleciona alunos para receber notebooks para aulas remotas - Data: 23/04/2021\n\nEdital destinado a estudantes mais vulneráveis está com inscrições abertas até 10 de maio\n\n Para viabilizar o edital de inclusão digital, a CTInf fez todo o processo de especificação dos computadores e os editais de compra. “Além de dar o apoio técnico para a escolha das máquinas, a nossa Coordenadoria vai também ajudar no suporte ao uso”, diz o professor Ney Lemke, coordenador da CTInf.\n\n   Score: 0.8276 (Vet: 0.0000, Graf: 0.8276)\n\n5. [graph] CTInf - Data: 21/07/2021\n\n\n\nCoordenadoria de Tecnologia da Informação Código Processo \n Modelagem Formulário CTInf 2 Projeto FAPESP CTInf 3 SisMA CTInf 5 Solicitação de Sistemas CTInf 7 Solicitação de Correções e Manutenções de Sistemas CTInf 8 Solicitação de Serviços (Redes)\n   Score: 0.9559 (Vet: 0.0000, Graf: 0.9559)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['orgao:CTINF']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [],
+    "ground_truth_citations": [
+      "Portaria 24/2023"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 13.417710400070064,
+    "latency_total_s": 13.417805499979295,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "orgao:CTINF"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "orgao_by_sigla_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:43:05Z"
+  }
+}

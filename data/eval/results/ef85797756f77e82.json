@@ -1,0 +1,72 @@
+{
+  "cache_key": "ef85797756f77e82d2bdd90d4e95499a3537b8311d3841b2107f6a9ebfd181bd",
+  "config": {
+    "question": "O que devo fazer se me considero vítima de TROTE VIOLENTO ou se assisto a uma cena que desejo denunciar?",
+    "alpha": 0.8,
+    "beta": 0.2,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "A UNESP possui canais específicos para denúncia de trote violento. Conforme as normas institucionais, você pode realizar a denúncia através das seguintes vias:\n\n**Canais de Denúncia:**\n1. **Vice-Direção da Unidade** onde o fato ocorreu.\n2. **Ouvidoria Local** do seu respectivo câmpus.\n3. **Ouvidoria Central** da UNESP, pelo e-mail: ouvidoria@reitoria.unesp.br.\n4. **Página institucional específica:** A UNESP mantém uma página com contatos e informações sobre o combate ao trote violento, disponível em: http://unesp.br/disquetrote/\n\n**Sobre as punições:**\nÉ importante saber que o trote é **expressamente proibido** na UNESP. A punição para os infratores é regulamentada pela **Resolução UNESP nº 86, de 4 de novembro de 1999**, e varia conforme a gravidade do caso, podendo chegar à **expulsão** do estudante. \n\nA universidade também enfatiza ações de **Formação, Conscientização e Incentivo ao respeito aos Direitos Humanos** como parte de sua política de prevenção à violência.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: trote violento, violência no trote, denúncia de trote\n   Conceitos: violência, denúncia\n\n📊 **Contexto do Grafo:**\n1. [vector] Grupo de Prevenção da Violência estabelece áreas de atuação - Data: 22/03/2015\n\nFormação, Conscientização e Incentivo ao respeito aos Direitos Humanos são enfatizados\n\n Denúncias contra trote violento ou contra qualquer outra espécie de violência podem ser realizadas junto à vice-direção da Unidade, à Ouvidoria Local ou à Ouvidoria Central (ouvidoria@reitoria.unesp.br).\n\n   Score: 0.5037 (Vet: 0.6296, Graf: 0.0000)\n\n2. [both] Grupo de Prevenção da Violência estabelece áreas de atuação - Data: 22/03/2015\n\nFormação, Conscientização e Incentivo ao respeito aos Direitos Humanos são enfatizados\n\n Os contatos gerais para realizar denúncias contra trote violento estão em: http://unesp.br/disquetrote/\n\n   Score: 0.6991 (Vet: 0.6239, Graf: 1.0000)\n\n3. [both] Desconstruindo o Trote - Data: 08/02/2017\n\nUnesp participa da iniciativa\n\n Os contatos gerais para realizar denúncias contra trote violento estão em: http://unesp.br/disquetrote.\n\n   Score: 0.6739 (Vet: 0.5924, Graf: 1.0000)\n\n4. [both] A prevenção à violência na universidade na perspectiva do gestor - Data: 30/06/2015\n\nGrupo de Trabalho Prevenção da Violência realiza reunião em São Paulo, SP\n\n Os contatos gerais para realizar denúncias contra trote violento estão em: http://unesp.br/disquetrote/\n\n   Score: 0.6736 (Vet: 0.5920, Graf: 1.0000)\n\n5. [both] Sobre falecimento de aluno da Unesp - Data: 28/02/2015\n\nNota oficial da Universidade\n\n Especificamente no que diz respeito a festas envolvendo trote; na Unesp, o trote é expressamente proibido. A punição para os infratores, regulamentada pela Resolução Unesp nº 86, de 4 de novembro de 1999 (http://www.unesp.br/portal#!/ouvidoria_ses/legislacao4157/), varia conforme a gravidade do caso, podendo chegar à expulsão. Em outubro de 2014, na Faculdade de Medicina da Unesp – Câmpus de Botucatu, um aluno foi expulso do curso de Medicina por ter praticado trote violento. Denúncias contra trote violento ou contra qualquer outra espécie de violência podem ser realizadas junto à vice-direção da Unidade, à Ouvidoria Local ou à Ouvidoria Central (ouvidoria@reitoria.unesp.br).\n\n   Score: 0.6482 (Vet: 0.5602, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['orgao:TROTE']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [
+      "Resolução 86/1999"
+    ],
+    "cited_norms_context": [
+      "Resolução 86/1999"
+    ],
+    "ground_truth_citations": [
+      "Resolução 86/1999",
+      "Portaria 68/2022"
+    ],
+    "metrics_from_answer": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 1,
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1": 0.6666666666666666
+    },
+    "metrics_from_context": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 1,
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1": 0.6666666666666666
+    },
+    "metrics_from_union": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 1,
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1": 0.6666666666666666
+    },
+    "latency_retrieval_s": 18.50620569998864,
+    "latency_total_s": 18.506329199997708,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "orgao:TROTE"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "orgao_by_sigla_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:43:46Z"
+  }
+}

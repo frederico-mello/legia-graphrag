@@ -1,0 +1,69 @@
+{
+  "cache_key": "41d4ae18ca76665b9c263b1a397343da7aac5e7f836fe880546477baaa420785",
+  "config": {
+    "question": "Quais são as vagas para Processo Seletivo Unesp - ENEM 2023?",
+    "alpha": 0.4,
+    "beta": 0.6,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "A base de legislação da UNESP consultada não contém a lista específica de vagas para o Processo Seletivo Unesp-ENEM 2023. \n\nDe acordo com as notícias e normativas encontradas sobre o Processo Seletivo Unesp-ENEM 2023, a relação de cursos e vagas disponíveis para essa modalidade de ingresso foi divulgada apenas no momento da abertura das inscrições, através do site da Vunesp.\n\nPara obter a lista detalhada de vagas do ano de 2023, sugiro consultar as publicações oficiais da época no site da Fundação Vunesp (www.vunesp.com.br) ou no portal da Pró-Reitoria de Graduação (PROGRAD) da UNESP.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: processo seletivo unesp, enem 2023, vagas unesp, ingresso unesp\n   Conceitos: processo seletivo, vagas\n\n📊 **Contexto do Grafo:**\n1. [graph] Vunesp abre inscrições para ingresso na Unesp pela nota do Enem - Data: 02/03/2023\n\nComeçam no dia 3 as inscrições gratuitas para preencher vagas remanescentes na graduação\n\nO Vestibular 2023 da Universidade Estadual Paulista (Unesp) abrirá inscrições a partir das 16 horas desta sexta-feira, 3 de março, para preenchimento de vagas remanescentes por candidatos do Exame Nacional do Ensino Médio (Enem) de 2021 e de 2022. Todos que participaram destas duas edições do Enem podem se inscrever no Processo Seletivo Unesp-Enem 2023, sob responsabilidade da Vunesp. Não é necessário estar inscrito no Vestibular Unesp. A relação de cursos disponíveis para esta modalidade de ingresso será divulgada no momento da abertura das inscrições. O período para declarar interesse e concorrer a uma vaga na Unesp por este caminho vai até 7 de março, próxima terça-feira. O cadastramento será feito gratuitamente pelo site da Vunesp (www.vunesp.com.br). Veja a tabela de cursos e vagas do processo seletivo Unesp...\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n2. [graph] Inscrição para ingresso na Unesp via Enem encerra nesta quarta - Data: 16/06/2021\n\nCandidatos selecionados já poderão ser convocados para matrícula a partir de 17 de junho\n\nA Universidade Estadual Paulista (Unesp) encerrará nesta quarta-feira, 16 de junho, o prazo de inscrições para o Processo Seletivo Unesp-Enem 2021, destinado ao preenchimento de vagas remanescentes para candidatos do Exame Nacional do Ensino Médio (Enem) de 2019 ou de 2020. Esta modalidade de ingresso estende-se a todos os inscritos nos dois anos, mais de 10,8 milhões de candidatos.\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n3. [graph] Estabelece normas para o Processo Seletivo Unesp - ENEM 2023 e dá outras providências.\n\n\n<strong>DOS OBJETIVOS E CARACTERÍSTICAS</strong>\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [graph] Estabelece normas para o Processo Seletivo Unesp-Enem 2024 e dá outras providências.\n\n\nDA CHAMADA E MATRÍCULA\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] Estabelece normas para o Processo Seletivo Unesp-Enem 2021 e dá outras providências.\n\n\nDAS DISPOSIÇÕES FINAIS\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['artigo:a', 'tema:seletivo', 'tema:processo seletivo']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [],
+    "ground_truth_citations": [
+      "Resolução 21/2023"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 23.644285299931653,
+    "latency_total_s": 23.644428199972026,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "artigo:a",
+        "tema:seletivo",
+        "tema:processo seletivo"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "norms_por_tema_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:29:16Z"
+  }
+}

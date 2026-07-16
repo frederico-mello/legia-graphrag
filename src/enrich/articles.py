@@ -48,7 +48,8 @@ def _fetch_chunk_batch(session, offset, batch_size):
         """
         MATCH (c:Chunk)
         WHERE c.content IS NOT NULL AND c.content <> ''
-        RETURN c.id AS chunk_id, c.content AS content
+        OPTIONAL MATCH (c)-[:BELONGS_TO]->(n:Norma)
+        RETURN c.id AS chunk_id, c.content AS content, n.id_norma AS id_norma
         SKIP $offset
         LIMIT $batch_size
         """,
@@ -68,20 +69,19 @@ def _extract_articles_from_batch(records, created_articles):
     Returns:
         Lista de tuplas (chunk_id, art_num) para criacao em batch.
     """
-    chunk_ids = [r["chunk_id"] for r in records]
-    contents_map = {r["chunk_id"]: r["content"] for r in records}
-
     batch_articles = []
-    for chunk_id in chunk_ids:
-        content = contents_map.get(chunk_id)
+    for r in records:
+        chunk_id = r["chunk_id"]
+        content = r["content"]
+        id_norma = r.get("id_norma") or "unknown"
         if not content:
             continue
         artigos = extract_artigos_from_text(content)
         if not artigos:
             continue
         for art_num in artigos:
-            created_articles.add(art_num)
-            batch_articles.append((chunk_id, art_num))
+            created_articles.add((id_norma, art_num))
+            batch_articles.append((chunk_id, id_norma, art_num))
 
     return batch_articles
 
@@ -101,13 +101,13 @@ def _create_articles_and_relationships(session, batch_articles):
 
     try:
         pairs = [
-            {"chunk_id": chunk_id, "art_num": art_num}
-            for chunk_id, art_num in batch_articles
+            {"chunk_id": chunk_id, "id_norma": id_norma, "art_num": art_num}
+            for chunk_id, id_norma, art_num in batch_articles
         ]
         session.run(
             """
             UNWIND $pairs AS pair
-            MERGE (a:Artigo {numero: pair.art_num})
+            MERGE (a:Artigo {id_norma: pair.id_norma, numero: pair.art_num})
             WITH a, pair
             MATCH (c:Chunk {id: pair.chunk_id})
             MERGE (c)-[:HAS_ARTIGO]->(a)

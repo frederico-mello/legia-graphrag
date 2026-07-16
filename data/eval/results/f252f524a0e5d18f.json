@@ -1,0 +1,73 @@
+{
+  "cache_key": "f252f524a0e5d18f51813ceb26e62bde2e5c7e1085beea1e5ad3b2d286e293bf",
+  "config": {
+    "question": "Quais são as vagas para Processo Seletivo Unesp - ENEM 2023?",
+    "alpha": 0.8,
+    "beta": 0.2,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "A base de legislação da UNESP consultada não contém normas específicas para o Processo Seletivo Unesp - ENEM do ano atual. As informações abaixo referem-se ao Processo Seletivo Unesp - ENEM **2023**, conforme a Resolução UNESP nº 21, de 01 de fevereiro de 2023, e podem ter sofrido alterações desde então. Para informações atualizadas, consulte o site da Fundação Vunesp ou a Pró-Reitoria de Graduação (PROGRAD) da UNESP.\n\nDe acordo com a norma encontrada, as regras sobre as vagas para o Processo Seletivo Unesp - ENEM 2023 são as seguintes:\n\n**Sistemas de Inscrição:**\nO processo foi realizado por dois sistemas:\n1. **Sistema Universal (SU):** Todos os candidatos inscritos concorrem automaticamente por este sistema.\n2. **Sistema de Reserva de Vagas para Educação Básica Pública (SRVEBP):** Destinado a estudantes que cursaram integralmente o Ensino Médio em escolas públicas brasileiras.\n\n**Reserva de Vagas (Cotas):**\n* No mínimo **50% das vagas** de cada curso de graduação foram destinadas aos candidatos que atenderam aos critérios do Sistema de Reserva de Vagas para Educação Básica Pública.\n* Das vagas reservadas a este sistema (os 50%), **35% foram destinadas** aos candidatos autodeclarados Pretos, Pardos ou Indígenas (PPI).\n* As frações decorrentes do cálculo dessas vagas só foram arredondadas para o número inteiro subsequente quando o valor era maior ou igual a 5.\n* As vagas não preenchidas pelo sistema de reserva, por falta de classificados, foram transferidas e destinadas aos demais candidatos do Sistema Universal. \n\n**Critérios de Elegibilidade:**\nPara participar deste processo seletivo, o candidato precisava ter realizado o ENEM nos anos de 2021 ou 2022 e possuir Certificado de Conclusão do Ensino Médio ou da Educação de Jovens e Adultos.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: processo seletivo, Unesp, ENEM 2023, vagas de ingresso\n   Conceitos: seleção universitária\n\n📊 **Contexto do Grafo:**\n1. [vector] RESOLUÇÃO UNESP Nº 21, DE 01 DE FEVEREIRO DE 2023.\n\nEstabelece normas para o Processo Seletivo Unesp - ENEM 2023 e dá outras providências.\n\n\n<strong>DAS VAGAS</strong>\n\nArtigo 8º- Para cada curso de graduação serão destinadas, no mínimo, 50% das vagas oferecidas aos estudantes que tenham cursado integralmente o Ensino Médio em escolas públicas brasileiras ou a Educação de Jovens e Adultos em escolas públicas brasileiras.\n\n§ 1º - O Sistema de Reserva de Vagas para Educação Básica Pública é definido pela destinação de vagas à população específica, que atenda ao caput do artigo 8º.\n\n§ 2º - Das vagas destinadas ao Sistema de Reserva de Vagas para Educação Básica Pública, em cada curso, 35% serão destinadas aos candidatos autodeclarados Pretos, Pardos ou Indígenas.\n\n§ 3º - As frações decorrentes do cálculo do número de vagas, de que trata o § 2º, somente serão arredondadas para o número inteiro subsequente quando maiores ou iguais a 5.\n\n§ 4º - As vagas não preenchidas pelo Sistema de Reserva de Vagas para Educação Básica Pública no Processo Seletivo Unesp - ENEM 2023, por inexistência de classificados, serão destinadas aos demais candidatos, ainda não convocados, do Sistema Universal (SU), obedecendo-se à ordem decrescente da nota final no Processo Seletivo Unesp-ENEM 2023.\n   Score: 0.5783 (Vet: 0.7229, Graf: 0.0000)\n\n2. [vector] RESOLUÇÃO UNESP Nº 21, DE 01 DE FEVEREIRO DE 2023.\n\nEstabelece normas para o Processo Seletivo Unesp - ENEM 2023 e dá outras providências.\n\n\n<strong>DAS VAGAS</strong>\n\nArtigo 7º- O Processo Seletivo Unesp - ENEM 2023 será realizado por 2 sistemas de inscrição: o Sistema Universal (SU) e o Sistema de Reserva de Vagas para Educação Básica Pública (SRVEBP).\n\nParágrafo único - Todos os candidatos que se inscreverem para o Processo Seletivo Unesp-ENEM 2023 concorrerão pelo Sistema Universal, independentemente de atenderem às condições de inscrição no Sistema de Reserva de Vagas para Educação Básica Pública.\n   Score: 0.5814 (Vet: 0.7268, Graf: 0.0000)\n\n3. [vector] RESOLUÇÃO UNESP Nº 21, DE 01 DE FEVEREIRO DE 2023.\n\nEstabelece normas para o Processo Seletivo Unesp - ENEM 2023 e dá outras providências.\n\n\n<strong>DOS OBJETIVOS E CARACTERÍSTICAS</strong>\n\nArtigo 2º - O Processo Seletivo Unesp - ENEM 2023 está aberto a candidato:\n\nI - que tiver realizado o ENEM nos anos de 2021 ou 2022 (2 últimos anos);\n\nII - que seja portador de Certificado de Conclusão do Ensino Médio ou de Certificado de Conclusão da Educação de Jovens e Adultos.\n   Score: 0.5817 (Vet: 0.7271, Graf: 0.0000)\n\n4. [vector] RESOLUÇÃO UNESP Nº 21, DE 01 DE FEVEREIRO DE 2023.\n\nEstabelece normas para o Processo Seletivo Unesp - ENEM 2023 e dá outras providências.\n\n\n<strong>DAS PROVAS</strong>\n\nArtigo 5º - O ingresso nos cursos de graduação por meio do Processo Seletivo Unesp - ENEM 2023 será feito mediante processo classificatório, com aproveitamento dos candidatos até o limite das vagas disponíveis para cada curso, obedecidas as normas desta resolução.\n   Score: 0.5856 (Vet: 0.7320, Graf: 0.0000)\n\n5. [vector] RESOLUÇÃO UNESP Nº 21, DE 01 DE FEVEREIRO DE 2023.\n\nEstabelece normas para o Processo Seletivo Unesp - ENEM 2023 e dá outras providências.\n\n\n<strong>DAS PROVAS</strong>\n\nArtigo 4º - À Vunesp - Fundação para o Vestibular da Unesp, caberá a realização do Processo Seletivo Unesp - ENEM 2023, segundo as normas desta Resolução.\n\n§ 1º - A Fundação Vunesp divulgará, com a necessária antecedência, as datas de inscrição, bem como todas as informações relacionadas com o Processo Seletivo Unesp-ENEM 2023.\n\n§ 2º - O edital do processo seletivo estará disponível pela internet, nas páginas eletrônicas da Unesp e da Fundação Vunesp.\n\n§ 3º - O ingresso do candidato nos cursos que exigem provas de habilidades específicas será condicionado à aprovação nas mesmas, conforme edital constante no Manual do Candidato da Unesp.\n   Score: 0.5810 (Vet: 0.7262, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['artigo:a', 'tema:seletivo', 'tema:processo seletivo']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [
+      "Resolução 21/2023"
+    ],
+    "cited_norms_context": [
+      "Resolução 21/2023"
+    ],
+    "ground_truth_citations": [
+      "Resolução 21/2023"
+    ],
+    "metrics_from_answer": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "metrics_from_context": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "metrics_from_union": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "latency_retrieval_s": 15.165775200002827,
+    "latency_total_s": 15.16595789999701,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "artigo:a",
+        "tema:seletivo",
+        "tema:processo seletivo"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "norms_por_tema_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:29:25Z"
+  }
+}

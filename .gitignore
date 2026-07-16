@@ -39,6 +39,18 @@ ENV/
 opensearch.json
 logs/
 
+# OpenSpec config + temp run scripts
+.opencode/
+run_*.cmd
+
+# Graphify cache
+graphify-out/
+
+# Data (evaluation results, generated files)
+data/eval/*.log
+data/eval/norma_lookup.json
+data/eval/results/retrieval_*.json
+
 
 #Ignore vscode AI rules
 .github/instructions/codacy.instructions.md

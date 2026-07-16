@@ -1,0 +1,73 @@
+{
+  "cache_key": "434a0ab60ee1dc05d092ef951f4fef52fa9152061f2159f0b4491da0da3c75c3",
+  "config": {
+    "question": "Quais são as vagas para Processo Seletivo Unesp - ENEM 2023?",
+    "alpha": 0.6,
+    "beta": 0.4,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "A base de legislação da UNESP consultada não contém normas específicas para o Processo Seletivo Unesp - ENEM de outros anos. As informações abaixo referem-se ao **Processo Seletivo Unesp - ENEM 2023** (Resolução UNESP nº 21, de 01 de fevereiro de 2023) e podem ter sofrido alterações desde então.\n\nAs vagas do Processo Seletivo Unesp - ENEM 2023 são distribuídas da seguinte forma:\n\n1. **Sistemas de Inscrição:** \n   - **Sistema Universal (SU):** Todos os candidatos concorrem por este sistema.\n   - **Sistema de Reserva de Vagas para Educação Básica Pública (SRVEBP):** Destinado a estudantes que cursaram integralmente o Ensino Médio em escolas públicas brasileiras.\n\n2. **Reserva de Vagas (Cotas):**\n   - No mínimo **50% das vagas** de cada curso de graduação são destinadas aos candidatos que atendam aos critérios do SRVEBP (Art. 8º).\n   - Das vagas reservadas ao SRVEBP, **35%** são destinadas especificamente a candidatos **autodeclarados Pretos, Pardos ou Indígenas (PPI)** (Art. 8º, § 2º).\n   - As frações decorrentes do cálculo dessas vagas só são arredondadas para cima se forem maiores ou iguais a 5 (Art. 8º, § 3º).\n\n3. **Vagas Remanescentes:**\n   - As vagas do sistema de reserva que não forem preenchidas por falta de classificados retornam para a convocação de candidatos do Sistema Universal (Art. 8º, § 4º).\n\nPara obter a versão atualizada das normas e o número exato de vagas para processos seletivos de anos posteriores, sugiro consultar o site oficial da UNESP, a página da Fundação Vunesp ou o edital específico do ano desejado.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: vagas processo, processo seletivo, seletivo unesp, unesp enem, enem 2023\n\n📊 **Contexto do Grafo:**\n1. [vector] RESOLUÇÃO UNESP Nº 21, DE 01 DE FEVEREIRO DE 2023.\n\nEstabelece normas para o Processo Seletivo Unesp - ENEM 2023 e dá outras providências.\n\n\n<strong>DAS VAGAS</strong>\n\nArtigo 8º- Para cada curso de graduação serão destinadas, no mínimo, 50% das vagas oferecidas aos estudantes que tenham cursado integralmente o Ensino Médio em escolas públicas brasileiras ou a Educação de Jovens e Adultos em escolas públicas brasileiras.\n\n§ 1º - O Sistema de Reserva de Vagas para Educação Básica Pública é definido pela destinação de vagas à população específica, que atenda ao caput do artigo 8º.\n\n§ 2º - Das vagas destinadas ao Sistema de Reserva de Vagas para Educação Básica Pública, em cada curso, 35% serão destinadas aos candidatos autodeclarados Pretos, Pardos ou Indígenas.\n\n§ 3º - As frações decorrentes do cálculo do número de vagas, de que trata o § 2º, somente serão arredondadas para o número inteiro subsequente quando maiores ou iguais a 5.\n\n§ 4º - As vagas não preenchidas pelo Sistema de Reserva de Vagas para Educação Básica Pública no Processo Seletivo Unesp - ENEM 2023, por inexistência de classificados, serão destinadas aos demais candidatos, ainda não convocados, do Sistema Universal (SU), obedecendo-se à ordem decrescente da nota final no Processo Seletivo Unesp-ENEM 2023.\n   Score: 0.4338 (Vet: 0.7229, Graf: 0.0000)\n\n2. [vector] RESOLUÇÃO UNESP Nº 21, DE 01 DE FEVEREIRO DE 2023.\n\nEstabelece normas para o Processo Seletivo Unesp - ENEM 2023 e dá outras providências.\n\n\n<strong>DAS VAGAS</strong>\n\nArtigo 7º- O Processo Seletivo Unesp - ENEM 2023 será realizado por 2 sistemas de inscrição: o Sistema Universal (SU) e o Sistema de Reserva de Vagas para Educação Básica Pública (SRVEBP).\n\nParágrafo único - Todos os candidatos que se inscreverem para o Processo Seletivo Unesp-ENEM 2023 concorrerão pelo Sistema Universal, independentemente de atenderem às condições de inscrição no Sistema de Reserva de Vagas para Educação Básica Pública.\n   Score: 0.4361 (Vet: 0.7268, Graf: 0.0000)\n\n3. [vector] RESOLUÇÃO UNESP Nº 21, DE 01 DE FEVEREIRO DE 2023.\n\nEstabelece normas para o Processo Seletivo Unesp - ENEM 2023 e dá outras providências.\n\n\n<strong>DOS OBJETIVOS E CARACTERÍSTICAS</strong>\n\nArtigo 2º - O Processo Seletivo Unesp - ENEM 2023 está aberto a candidato:\n\nI - que tiver realizado o ENEM nos anos de 2021 ou 2022 (2 últimos anos);\n\nII - que seja portador de Certificado de Conclusão do Ensino Médio ou de Certificado de Conclusão da Educação de Jovens e Adultos.\n   Score: 0.4363 (Vet: 0.7271, Graf: 0.0000)\n\n4. [vector] RESOLUÇÃO UNESP Nº 21, DE 01 DE FEVEREIRO DE 2023.\n\nEstabelece normas para o Processo Seletivo Unesp - ENEM 2023 e dá outras providências.\n\n\n<strong>DAS PROVAS</strong>\n\nArtigo 5º - O ingresso nos cursos de graduação por meio do Processo Seletivo Unesp - ENEM 2023 será feito mediante processo classificatório, com aproveitamento dos candidatos até o limite das vagas disponíveis para cada curso, obedecidas as normas desta resolução.\n   Score: 0.4392 (Vet: 0.7320, Graf: 0.0000)\n\n5. [vector] RESOLUÇÃO UNESP Nº 21, DE 01 DE FEVEREIRO DE 2023.\n\nEstabelece normas para o Processo Seletivo Unesp - ENEM 2023 e dá outras providências.\n\n\n<strong>DAS PROVAS</strong>\n\nArtigo 4º - À Vunesp - Fundação para o Vestibular da Unesp, caberá a realização do Processo Seletivo Unesp - ENEM 2023, segundo as normas desta Resolução.\n\n§ 1º - A Fundação Vunesp divulgará, com a necessária antecedência, as datas de inscrição, bem como todas as informações relacionadas com o Processo Seletivo Unesp-ENEM 2023.\n\n§ 2º - O edital do processo seletivo estará disponível pela internet, nas páginas eletrônicas da Unesp e da Fundação Vunesp.\n\n§ 3º - O ingresso do candidato nos cursos que exigem provas de habilidades específicas será condicionado à aprovação nas mesmas, conforme edital constante no Manual do Candidato da Unesp.\n   Score: 0.4357 (Vet: 0.7262, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['artigo:a', 'tema:seletivo', 'tema:processo seletivo']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [
+      "Resolução 21/2023"
+    ],
+    "cited_norms_context": [
+      "Resolução 21/2023"
+    ],
+    "ground_truth_citations": [
+      "Resolução 21/2023"
+    ],
+    "metrics_from_answer": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "metrics_from_context": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "metrics_from_union": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "latency_retrieval_s": 13.675829200074077,
+    "latency_total_s": 13.67602229991462,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "artigo:a",
+        "tema:seletivo",
+        "tema:processo seletivo"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "norms_por_tema_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:29:10Z"
+  }
+}

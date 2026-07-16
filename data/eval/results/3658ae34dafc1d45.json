@@ -1,0 +1,72 @@
+{
+  "cache_key": "3658ae34dafc1d45bd1c3bed2e9dea87a40201b3d63598298377d2fe74d13edc",
+  "config": {
+    "question": "Quais documentos são necessários apresentar para solicitar auxílio acadêmico da Prograd?",
+    "alpha": 1.0,
+    "beta": 0.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "vector",
+    "replica": 1,
+    "seed": 1782818766037255101
+  },
+  "output": {
+    "answer": "Conforme a **Resolução UNESP nº 40, de 05 de junho de 2024**, o estudante contemplado deve apresentar à Pró‑Reitoria de Graduação (Prograd) os seguintes documentos, dentro do prazo de até **30 dias após a utilização do Auxílio Acadêmico**:\n\n| Documento | Descrição |\n|-----------|-----------|\n| **I** | Relatório circunstanciado das atividades realizadas, com ciência do docente orientador ou responsável pela supervisão da atividade; |\n| **II** | Prestação de contas do auxílio recebido; |\n| **III** | Quando a atividade for a participação em evento: comprovante de participação e apresentação do trabalho,  cópia do resumo apresentado contendo a filiação do(s) autor(es) à Unidade Universitária da UNESP; |\n| **IV** | Quando a atividade for a realização de curso ou atividades de campo: certificado de participação. |\n\nEsses documentos são exigidos para a **apresentação pós‑atividade** e permitem a avaliação e a regularização da concessão do auxílio. (Art. 8º da Resolução UNESP nº 40/2024).",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: auxílio acadêmico, programa Prograd, documentos necessários, solicitação de auxílio, requerimento acadêmico\n   Conceitos: auxílio, documentação\n\n📊 **Contexto do Grafo:**\n1. [vector] RESOLUÇÃO UNESP Nº 40, DE 05 DE JUNHO DE 2024.\n\nEstabelece normas para a concessão de Auxílio Acadêmico, coordenado pela Pró-Reitoria de Graduação - Prograd.\n\n<strong>Artigo 8º -</strong> Em até 30 (trinta) dias após a utilização do Auxílio Acadêmico, o estudante contemplado deverá apresentar à Pró-reitoria de Graduação - Prograd, para apreciação, os seguintes documentos:\n\n<strong>I -</strong> relatório circunstanciado das atividades realizadas, com a devida ciência do docente orientador ou responsável pela supervisão da atividade;\n\n<strong>II -</strong> a prestação de contas do auxílio recebido;\n\n<strong>III -</strong> quando da participação em evento, o comprovante de participação e apresentação do trabalho, cópia do resumo apresentado constando a filiação do(s) autor(es) à Unidade Universitária da Unesp;\n\n<strong>IV -</strong> quando da realização de curso ou atividades de campo, o certificado de participação.\n   Score: 0.7055 (Vet: 0.7055, Graf: 0.0000)\n\n2. [vector] RESOLUÇÃO UNESP Nº 40, DE 05 DE JUNHO DE 2024.\n\nEstabelece normas para a concessão de Auxílio Acadêmico, coordenado pela Pró-Reitoria de Graduação - Prograd.\n\n<strong>Artigo 6º -</strong> Após o recebimento da documentação citada no artigo 5º, a Pró-reitoria de Graduação - Prograd enviará mensagem eletrônica ao docente indicado, pelo estudante solicitante, como orientador ou responsável, e solicitará a anuência do docente quanto à participação do estudante.\n\n<strong>Parágrafo único -</strong> A anuência será manifestada pelo docente por meio de formulário eletrônico próprio, no prazo máximo de 10 (dez) dias corridos, a contar da data de envio da mensagem eletrônica.\n   Score: 0.6422 (Vet: 0.6422, Graf: 0.0000)\n\n3. [vector] RESOLUÇÃO UNESP Nº 40, DE 05 DE JUNHO DE 2024.\n\nEstabelece normas para a concessão de Auxílio Acadêmico, coordenado pela Pró-Reitoria de Graduação - Prograd.\n\n<strong>Artigo 2º -</strong> O Auxílio Acadêmico será concedido ao estudante para:\n\n<strong>I -</strong> apresentação de trabalho em evento;\n\n<strong>II -</strong> realização de curso de curta duração relacionado à sua área de formação e com inscrição independente de qualquer outro evento;\n\n<strong>III -</strong> execução de atividades de campo ou em instituições públicas e/ou privadas, que estejam correlacionadas com a área de formação.\n\n<strong>§ 1º -</strong> O Auxílio Acadêmico destinar-se-á à cobertura parcial ou integral de despesas relacionadas a taxa de inscrição, alimentação, hospedagem, transporte do estudante contemplado e seguro de vida, se couber.\n\n<strong>§ 2º -</strong> As despesas referentes à alimentação, hospedagem e transporte do estudante contemplado serão aprovadas somente mediante a comprovação de sua ocorrência durante o período da atividade acadêmica ou evento.\n   Score: 0.6368 (Vet: 0.6368, Graf: 0.0000)\n\n4. [vector] PROGRAD torna público o Edital nº 01/2018 - Data: 05/04/2018\n\nPROGRAD - Auxílios Acadêmicos\n\nA Pró-Reitoria de Graduação torna público o Edital nº 01/2018-PROGRAD e convoca os alunos(as) interessados(as) a apresentarem propostas para recebimento de auxílio acadêmico para o desenvolvimento de atividades acadêmicas e para a participação em eventos acadêmicos de ensino e de extensão, científicos ou tecnológicos no âmbito da Graduação da Unesp, em conformidade com a Resolução Unesp nº 02/2018. https://www2.unesp.br/portal#!/prograd/editais/editais-abertos Acesse RESOLUÇÃO UNESP Nº 02, DE 03 DE JANEIRO DE 2018 aqui. \n\n   Score: 0.6731 (Vet: 0.6731, Graf: 0.0000)\n\n5. [both] RESOLUÇÃO UNESP Nº 40, DE 05 DE JUNHO DE 2024.\n\nEstabelece normas para a concessão de Auxílio Acadêmico, coordenado pela Pró-Reitoria de Graduação - Prograd.\n\n<strong>Artigo 7º -</strong> A concessão do Auxílio Acadêmico será coordenada pela Pró-reitoria de Graduação - Prograd por meio de edital específico.\n\n<strong>§ 1º -</strong> A implementação do Auxílio Acadêmico será realizada pela Pró-reitoria de Graduação - Prograd considerando-se a disponibilidade financeira.\n\n<strong>§ 2º -</strong> Os recursos financeiros para atendimento do Auxílio Acadêmico deverão estar previstos no orçamento da Pró-reitoria de Graduação - Prograd.\n   Score: 0.6395 (Vet: 0.6395, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['artigo:a', 'tema:documentos']\n   Queries executadas: 1\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [],
+    "ground_truth_citations": [
+      "Resolução 40/2024"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 605.7302582999691,
+    "latency_total_s": 605.7304767000023,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities": [
+        "['artigo:a'",
+        "'tema:documentos']"
+      ],
+      "queries_executed": 1,
+      "keywords": [
+        "auxílio acadêmico",
+        "programa Prograd",
+        "documentos necessários",
+        "solicitação de auxílio",
+        "requerimento acadêmico"
+      ],
+      "concepts": [
+        "auxílio",
+        "documentação"
+      ]
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-06-30T15:31:47Z"
+  }
+}

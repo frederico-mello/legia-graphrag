@@ -103,12 +103,6 @@ def _parse_args() -> argparse.Namespace:
         help=f"Tamanho do batch de inserts UNWIND (default: {DEFAULT_PAIR_BATCH_SIZE})",
     )
     parser.add_argument(
-        "--last-chunk-id",
-        type=str,
-        default=None,
-        help="ID do ultimo chunk processado (para retomada)",
-    )
-    parser.add_argument(
         "--skip-discute-sobre",
         action="store_true",
         help="Pular criacao de DISCUTE_SOBRE",
@@ -121,7 +115,13 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--skip-similar-to",
         action="store_true",
-        help="Pular criacao de SIMILAR_TO",
+        help="Pular criação de SIMILAR_TO",
+    )
+    parser.add_argument(
+        "--last-chunk-id",
+        type=str,
+        default=None,
+        help="ID do ultimo chunk processado (para retomada)",
     )
     parser.add_argument(
         "--force",

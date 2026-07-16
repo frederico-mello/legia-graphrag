@@ -1,0 +1,71 @@
+{
+  "cache_key": "f0effc10b5b2881e3844558fd334b043a231f8fe402d9365faf0a406a9ab4efa",
+  "config": {
+    "question": "Quais são as vagas para Processo Seletivo Unesp - ENEM 2023?",
+    "alpha": 0.0,
+    "beta": 1.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "A base de legislação da UNESP consultada não contém a tabela específica de cursos e vagas para o Processo Seletivo Unesp-ENEM 2023. \n\nDe acordo com as notícias e normas encontradas referentes ao ano de 2023, a relação exata de cursos e o número de vagas disponíveis para esta modalidade de ingresso foram divulgados apenas no momento da abertura das inscrições, através do site da Vunesp.\n\nPara obter a lista detalhada de vagas do Processo Seletivo Unesp-ENEM 2023, a fonte oficial indicada é o site da Vunesp (www.vunesp.com.br), onde o edital e a tabela de vagas foram publicados.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: processo seletivo, vestibular unesp, enem 2023, vagas universitárias\n   Conceitos: ingresso, educação superior\n\n📊 **Contexto do Grafo:**\n1. [graph] Vunesp abre inscrições para ingresso na Unesp pela nota do Enem - Data: 02/03/2023\n\nComeçam no dia 3 as inscrições gratuitas para preencher vagas remanescentes na graduação\n\nO Vestibular 2023 da Universidade Estadual Paulista (Unesp) abrirá inscrições a partir das 16 horas desta sexta-feira, 3 de março, para preenchimento de vagas remanescentes por candidatos do Exame Nacional do Ensino Médio (Enem) de 2021 e de 2022. Todos que participaram destas duas edições do Enem podem se inscrever no Processo Seletivo Unesp-Enem 2023, sob responsabilidade da Vunesp. Não é necessário estar inscrito no Vestibular Unesp. A relação de cursos disponíveis para esta modalidade de ingresso será divulgada no momento da abertura das inscrições. O período para declarar interesse e concorrer a uma vaga na Unesp por este caminho vai até 7 de março, próxima terça-feira. O cadastramento será feito gratuitamente pelo site da Vunesp (www.vunesp.com.br). Veja a tabela de cursos e vagas do processo seletivo Unesp...\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n2. [graph] Estabelece normas para o Processo Seletivo Unesp - ENEM 2023 e dá outras providências.\n\n\n<strong>DOS OBJETIVOS E CARACTERÍSTICAS</strong>\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n3. [graph] Regulamenta os cursos e vagas disponíveis para o Processo Seletivo Unesp-Enem 2020.\n\nO Reitor da Universidade Estadual Paulista “Júlio de Mesquita Filho”, tendo em vista o inciso III do artigo 24 do Regimento Geral da Unesp, baixa a seguinte PORTARIA:\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [graph] Estabelece normas para o Processo Seletivo Unesp-Enem 2024 e dá outras providências.\n\n\nDA CHAMADA E MATRÍCULA\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] Estabelece normas para o Processo Seletivo Unesp-Enem 2021 e dá outras providências.\n\n\nDAS DISPOSIÇÕES FINAIS\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['artigo:a', 'tema:seletivo', 'tema:processo seletivo']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "regimento */0"
+    ],
+    "ground_truth_citations": [
+      "Resolução 21/2023"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 10.635649200063199,
+    "latency_total_s": 10.63576989993453,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "artigo:a",
+        "tema:seletivo",
+        "tema:processo seletivo"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "norms_por_tema_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:28:53Z"
+  }
+}

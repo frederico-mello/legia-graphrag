@@ -1,0 +1,69 @@
+{
+  "cache_key": "64a5d9f17ab234e69b3c3ff3b3b61ef05602ba86a106b2c39bb452e12664c9b1",
+  "config": {
+    "question": "O que é \"juntada irregular\"?",
+    "alpha": 0.2,
+    "beta": 0.8,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Não encontrei informações sobre o termo \"juntada irregular\" na base de legislação da UNESP. \n\nO contexto retornado menciona apenas o termo \"juntada de documentos\", que se refere ao procedimento regular e permitido de anexar provas e documentos em processos administrativos, como sindicâncias (conforme o Artigo 154 da Resolução UNESP nº 46/1995 e o Artigo 189 da Portaria UNESP nº 165/1981).\n\nPara obter uma definição precisa de \"juntada irregular\", sugiro consultar:\n1. O Código de Processo Civil (Lei Federal nº 13.105/2015), que trata de provas e juntadas processuais.\n2. A legislação administrativa estadual (Estatuto dos Funcionários Públicos do Estado de São Paulo - Lei nº 10.261/1968).\n3. O setor jurídico ou de recursos humanos da UNESP, que lida com a aplicação prática desses termos em processos reais.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: juntada irregular, juntada de documento\n   Conceitos: irregularidade processual, procedimento judicial\n\n📊 **Contexto do Grafo:**\n1. [graph] Manual da Graduação - Reconhecimento e Renovação do Reconhecimento de Cursos - Data: 06/01/2025\n\n\n\n1. juntada dos documentos pela Unidade Universitária (observação: não é necessária a tramitação e aprovação dos documentos nos colegiados locais da Unidade).\n   Score: 0.6678 (Vet: 0.0000, Graf: 0.8348)\n\n2. [graph] RESOLUÇÃO UNESP Nº 46, DE 12 DE JULHO DE 1995.\n\nBaixa o Estatuto dos Servidores Docentes do Ensino Superior e dos Pesquisadores da UNESP.\n\n\nCAPÍTULO II\n\nDa Sindicância Administrativa\n\n\nSEÇÃO II\n\nDas Proibições\n\nArtigo 154 - Na sindicância administrativa os envolvidos nos fatos serão ouvidos, sendo permitida a juntada de documentos indicativos e provas.\n   Score: 0.6006 (Vet: 0.0000, Graf: 0.7508)\n\n3. [graph] RESOLUÇÃO UNESP Nº 73, DE 27 DE NOVEMBRO DE 1985.\n\nDispõe sobre o Estatuto dos Servidores Técnicos e Administrativos do Centro Estadual de Educação Tecnológica \"Paula Souza\".\n\n\nCAPÍTULO II\n\n<strong>Da Sindicância Administrativa</strong>\n\nArtigo 188 – A sindicância administrativa não comporta o contraditório e tem caráter sigiloso, devendo serem ouvidos, no entanto, os envolvidos nos fatos.\n\nParágrafo único – Durante a sindicância será permitida juntada de documentos indicativos e provas.\n   Score: 0.5368 (Vet: 0.0000, Graf: 0.6710)\n\n4. [graph] PORTARIA UNESP Nº 165, DE 06 DE AGOSTO DE 1981.\n\nBaixa o Estatuto dos Servidores Técnicos e Administrativos da UNESP.\n\n\nCAPÍTULO II\n\nDa Sindicância Administrativa\n\n\nSEÇÃO II\n\nDas Proibições\n\nArtigo 189 – A sindicância administrativa não comporta o contraditório e tem caráter sigiloso, devendo ser ouvidos, no entanto, os envolvidos nos fatos.\n\nParágrafo único – Durante a sindicância será permitida juntada de documentos indicativos e provas.\n   Score: 0.5645 (Vet: 0.0000, Graf: 0.7056)\n\n5. [graph] Regularização de documentação de imóveis  - Data: 17/10/2017\n\nEmpresa Junior da Unesp ajuda moradores de Bauru\n\nCerca de 35 mil imóveis em Bauru estão com a documentação irregular segundo dados da Secretaria Municipal de Planejamento. E a empresa júnior da Faculdade de Engenharia da Unesp vem trabalhando para reduzir esse número. É que os alunos da Pro Júnior oferecem um serviço de regularização dos documentos e esclarecem todas as dúvidas dos proprietários. Veja reportagem na TV Unesp: https://www.youtube.com/watch?v=SZDFOAVwV08\n   Score: 0.3333 (Vet: 0.0000, Graf: 0.4166)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [
+      "Lei 10.261/1968",
+      "estatuto */0"
+    ],
+    "cited_norms_context": [
+      "Resolução 46/1995",
+      "Resolução 73/1985",
+      "Portaria 165/1981",
+      "estatuto */0"
+    ],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 4,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 5,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 30.778823400032707,
+    "latency_total_s": 30.778946200036444,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:48:33Z"
+  }
+}

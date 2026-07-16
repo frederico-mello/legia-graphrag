@@ -1,0 +1,68 @@
+{
+  "cache_key": "0bdf02015bf6692484df1208ad3626fab7b601d14fc60757c26555dde2648c8f",
+  "config": {
+    "question": "O que devo fazer se me considero vítima de TROTE VIOLENTO ou se assisto a uma cena que desejo denunciar?",
+    "alpha": 1.0,
+    "beta": 0.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Se você for vítima ou testemunha de trote violento na UNESP, as normas institucionais indicam os seguintes canais para realizar uma denúncia:\n\n**Canais de denúncia disponíveis:**\n1. **Vice-direção da Unidade** onde o fato ocorreu.\n2. **Ouvidoria Local** do respectivo campus.\n3. **Ouvidoria Central da UNESP**, pelo e-mail: ouvidoria@reitoria.unesp.br.\n4. **Página institucional específica:** A UNESP mantém uma página com contatos e informações sobre o combate ao trote violento, disponível em: http://unesp.br/disquetrote.\n\nAs iniciativas da universidade focam em **formação, conscientização e incentivo ao respeito aos Direitos Humanos**, contando com um Grupo de Trabalho de Prevenção da Violência para tratar dessas questões.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: trote violento, assédio moral, denúncia anônima, instituição de ensino\n   Conceitos: violência, denúncia\n\n📊 **Contexto do Grafo:**\n1. [vector] Grupo de Prevenção da Violência estabelece áreas de atuação - Data: 22/03/2015\n\nFormação, Conscientização e Incentivo ao respeito aos Direitos Humanos são enfatizados\n\n Denúncias contra trote violento ou contra qualquer outra espécie de violência podem ser realizadas junto à vice-direção da Unidade, à Ouvidoria Local ou à Ouvidoria Central (ouvidoria@reitoria.unesp.br).\n\n   Score: 0.6296 (Vet: 0.6296, Graf: 0.0000)\n\n2. [vector] A prevenção à violência na universidade na perspectiva do gestor - Data: 30/06/2015\n\nGrupo de Trabalho Prevenção da Violência realiza reunião em São Paulo, SP\n\n Denúncias contra trote violento ou contra qualquer outra espécie de violência podem ser realizadas junto à vice-direção da Unidade, à Ouvidoria Local ou à Ouvidoria Central (ouvidoria@reitoria.unesp.br).\n\n   Score: 0.6226 (Vet: 0.6226, Graf: 0.0000)\n\n3. [vector] Grupo de Prevenção da Violência estabelece áreas de atuação - Data: 22/03/2015\n\nFormação, Conscientização e Incentivo ao respeito aos Direitos Humanos são enfatizados\n\n Os contatos gerais para realizar denúncias contra trote violento estão em: http://unesp.br/disquetrote/\n\n   Score: 0.6239 (Vet: 0.6239, Graf: 0.0000)\n\n4. [both] Desconstruindo o Trote - Data: 08/02/2017\n\nUnesp participa da iniciativa\n\n Os contatos gerais para realizar denúncias contra trote violento estão em: http://unesp.br/disquetrote.\n\n   Score: 0.5924 (Vet: 0.5924, Graf: 1.0000)\n\n5. [vector] A prevenção à violência na universidade na perspectiva do gestor - Data: 30/06/2015\n\nGrupo de Trabalho Prevenção da Violência realiza reunião em São Paulo, SP\n\n Os contatos gerais para realizar denúncias contra trote violento estão em: http://unesp.br/disquetrote/\n\n   Score: 0.5920 (Vet: 0.5920, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['orgao:TROTE']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [],
+    "ground_truth_citations": [
+      "Resolução 86/1999",
+      "Portaria 68/2022"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 2,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 2,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 2,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 10.34813080006279,
+    "latency_total_s": 10.348255399963818,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "orgao:TROTE"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "expanded_orgao_graph_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:43:43Z"
+  }
+}

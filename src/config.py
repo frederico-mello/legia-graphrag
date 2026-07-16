@@ -169,6 +169,10 @@ def get_llm(**override_kwargs: Any) -> Any:
             api_key = os.getenv("OPENROUTER_API_KEY")
         elif provider == "openai":
             api_key = os.getenv("OPENAI_API_KEY")
+        elif provider == "inception":
+            api_key = os.getenv("INCEPTION_API_KEY")
+        elif provider == "maritaca":
+            api_key = os.getenv("MARITACA_API_KEY")
         elif provider == "anthropic":
             api_key = os.getenv("ANTHROPIC_API_KEY")
 

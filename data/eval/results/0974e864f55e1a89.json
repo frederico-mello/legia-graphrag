@@ -1,0 +1,66 @@
+{
+  "cache_key": "0974e864f55e1a8997b04dab9b3e6d57aab12bbb7336deed4c5e77150318a7e1",
+  "config": {
+    "question": "como registrar abono de permanência no sistema da folha de pagamento?",
+    "alpha": 1.0,
+    "beta": 0.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156447418900
+  },
+  "output": {
+    "answer": "Erro ao gerar resposta: Error code: 429 - {'error': {'message': 'Esta chave de API atingiu seu limite de gastos de R$ 5.00 (período: mensal). Gasto atual: R$ 5.01.', 'type': 'rate_limit_error', 'param': None, 'code': 'api_key_spending_limit_exceeded'}}",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: registrar abono, abono permanência, permanência sistema, sistema folha, folha pagamento\n\n📊 **Contexto do Grafo:**\n1. [both] Sobre divulgação nominal de lista de salários pela Folha de SP - Data: 20/09/2015\n\nSalário de outubro/2014 divulgado pelo veículo inclui abono de 28,6% referente ao dissídio\n\n Sobre os dados apresentados pela Folha cabe ainda ressaltar que a parcela variável contempla: abonos, verbas rescisórias, férias, adiantamento de 13º salário, 1/3 de férias, insalubridade (dos ativos), GR não incorporada, abono permanência e outras que ocorrem pontualmente, ou seja, que não se repete mensalmente ou podem ser retirados a qualquer momento do servidor, enquanto o salário contempla os vencimentos mensais, inclusive, qüinqüênios, sexta-parte, GR incorporada, insalubridade (dos inativos), ou seja, valores que não podem ser retirados do servidor (desde que não ultrapasse o teto do governador).\n\n   Score: 0.5447 (Vet: 0.5447, Graf: 1.0000)\n\n2. [vector] PORTARIA UNESP Nº 148, DE 23 DE DEZEMBRO DE 2021.\n\nEstabelece o enquadramento dos cargos e funções autárquicas da Unesp que farão jus ao abono de permanência e os respectivos valores para o exercício de 2022, nos termos do artigo 28, da Lei Complementar 1.354-2020.\n\nArtigo 2º - Para os cargos e funções autárquicas da Unesp, o abono de permanência corresponderá a 100% do valor da contribuição previdenciária, nos termos do art. 28, § 6º, 5, da Lei Complementar 1.354-2020.\n   Score: 0.5611 (Vet: 0.5611, Graf: 0.0000)\n\n3. [vector] PORTARIA UNESP Nº 121, DE 22 DE DEZEMBRO DE 2022.\n\nEstabelece o enquadramento dos cargos e funções autárquicas da Unesp que farão jus ao abono de permanência e os respectivos valores para o exercício de 2023, nos termos do artigo 28, da Lei Complementar 1.354-2020.\n\n<strong>Artigo 2º</strong> - Para os cargos e funções autárquicas da Unesp, o abono de permanência corresponderá a 100% do valor da contribuição previdenciária, nos termos do art. 28, § 6º, 5, da Lei Complementar 1.354-2020.\n   Score: 0.5576 (Vet: 0.5576, Graf: 0.0000)\n\n4. [vector] PORTARIA UNESP Nº 590, DE 26 DE NOVEMBRO DE 2007.\n\nDispõe sobre orientações complementares a serem adotadas para operacionalização de consignações em folha de pagamento por meio do Sistema de Gerenciamento de Consignatárias - eConsig, com base no Decreto Estadual nº 51.314/2006\n\nArtigo 5º - Compete às Entidades Consignatárias:\n\nI - cadastrar e conceder senhas derivadas aos usuários do sistema eConsig de acordo com o perfil da entidade;\n\nII - implantar, revalorizar, alterar e renegociar empréstimos, mensalidades e demais espécies no sistema eConsig, mediante preenchimento do formulário de autorização para descontos em folha de pagamento e, encaminhá-lo devidamente assinado pelo interessado à área de Recursos Humanos da Unidade de origem;\n\nIII - manter arquivada pelo prazo de 5(cinco) anos, toda a documentação comprobatória que deu origem à consignação em folha de pagamento, com suas respectivas autorizações, a qual poderá ser solicitada a qualquer momento pela UNESP;\n\nIV - encaminhar ofício à Coordenadoria de Recursos Humanos e às Unidades Universitárias, informando a base legal, antes de serem efetuadas revalorizações e alterações no Sistema eConsig;\n\nV - informar à Coordenadoria de Recursos Humanos a conta corrente aberta em nome da entidade consignatária, no Banco Nossa Caixa S.A, para crédito dos valores consignados em folha de pagamento;\n\nVI - ressarcir ao servidor valores eventualmente descontados indevidamente, no 1º (primeiro) dia útil após o crédito efetuado à entidade pela Unesp;\n\nVII - informar, quando solicitado pelo servidor, o valor do saldo devedor, no prazo de até 48 horas.\n   Score: 0.5294 (Vet: 0.5294, Graf: 0.0000)\n\n5. [vector] Sobre divulgação nominal de lista de salários pela Folha de SP - Data: 20/09/2015\n\nSalário de outubro/2014 divulgado pelo veículo inclui abono de 28,6% referente ao dissídio\n\nComo os valores mensais podem incorporar em cada mês vantagens que não fazem parte do salário (férias, abono, ações jurídicas, décimo-terceiro, aposentadoria compulsória, por exemplo), cada valor, para uma melhor análise, deve ser tratado caso a caso com a verificação de pelo menos três meses de recebimentos consecutivos.\n\n   Score: 0.5409 (Vet: 0.5409, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Lei Complementar 1/2000",
+      "Portaria 148/2021",
+      "Portaria 121/2022",
+      "Portaria 590/2007"
+    ],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 4,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 4,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 3.8233393999980763,
+    "latency_total_s": 3.8235233000013977,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:52:27Z"
+  }
+}

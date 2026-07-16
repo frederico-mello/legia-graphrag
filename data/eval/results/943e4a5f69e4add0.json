@@ -1,0 +1,77 @@
+{
+  "cache_key": "943e4a5f69e4add032fba55167f22f5eea9d3486e40921894fee2c2da0f6c44d",
+  "config": {
+    "question": "qual é o Regimento Geral - Artigo 47, inciso IV",
+    "alpha": 0.8,
+    "beta": 0.2,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Não encontrei informações sobre o Artigo 47, inciso IV, do Regimento Geral da UNESP na base de legislação consultada.\n\nO contexto disponível menciona o **Regimento Geral** apenas de forma indireta, citando os **artigos 161 e 162**, que tratam de infrações disciplinares do corpo discente (especificamente o inciso IV do art. 161, que define como infração \"praticar ato atentatório à integridade física e moral de pessoas ou aos bons costumes\"). \n\nPara localizar o Artigo 47, inciso IV, recomendo consultar diretamente o texto integral do **Regimento Geral da UNESP**, disponível no site institucional da universidade ou junto à Reitoria/Secretaria Geral.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: Regimento Geral, Artigo 47, inciso IV\n\n📊 **Contexto do Grafo:**\n1. [vector] Grupo  de Prevenção da Violência tem nova composição - Data: 22/05/2017\n\nEducação para a Diversidade é foco central\n\n - Regimento Geral: define condutas que podem ser praticadas pelos discentes e comina penas (artigos 161 e 162), sendo que relativamente ao tema tratado importa destacar o que estabelece o inciso IV do art. 161, no sentido de que constitui infração disciplinar do corpo discente praticar ato atentatório à integridade física e moral de pessoas ou aos bons costumes.\n\n   Score: 0.4118 (Vet: 0.5148, Graf: 0.0000)\n\n2. [vector] RESOLUÇÃO UNESP Nº 47, DE 17 DE JULHO DE 2024.\n\nAprova o Regimento Escolar dos Colégios Técnicos da Unesp.\n\n\n<strong>CAPÍTULO III</strong>\n\n<strong>Do Corpo Discente</strong>\n\n\n<strong>SEÇÃO II</strong>\n\n<strong>Dos Deveres</strong>\n\n<strong>Artigo 131 -</strong> São deveres dos discentes:\n\n<strong>I -</strong> contribuir em sua esfera de atuação, para o prestígio da Unidade Escolar;\n\n<strong>II -</strong> comparecer, pontualmente e de forma participante, às atividades que lhe forem atribuídas;\n\n<strong>III -</strong> obedecer às normas estabelecidas neste Regimento, no Código Disciplinar e às determinações superiores;\n\n<strong>IV -</strong> ter adequado comportamento social, tratando docentes, funcionários e colegas com civilidade e respeito;\n\n<strong>V -</strong> cooperar para a conservação do prédio da Unidade Escolar, móveis, equipamentos e material escolar, concorrendo também para a manutenção de boas condições de asseio das salas de aula e demais dependências;\n\n<strong>VI -</strong> observar probidade na execução de qualquer prova ou trabalho escolar;\n\n<strong>VII -</strong> submeter à aprovação dos superiores a realização de atividades de iniciativa pessoal ou de grupos, no âmbito da Unidade Escolar;\n\n<strong>VIII -</strong> observar as normas de prevenção de acidentes utilizando obrigatoriamente, quando for o caso, equipamento de segurança previsto;\n\n<strong>IX -</strong> seguir rigorosamente as regras e normas de segurança em ambientes de aulas práticas, laboratórios e oficinas;\n\n<strong>X -</strong> efetuar a limpeza dos equipamentos e ferramentas em que tenha trabalhado, assim como dos locais onde tenha efetuado o trabalho;\n\n<strong>XI -</strong> ressarcir a Unidade Escolar por eventuais danos materiais, em conformidade com o estabelecido pelas Normas e Gestão de Convivência;\n\n<strong>XII -</strong> apresentar-se com asseio, adequadamente trajado e uniformizado e quando for necessário devidamente identificado.\n   Score: 0.4189 (Vet: 0.5236, Graf: 0.0000)\n\n3. [vector] RESOLUÇÃO UNESP Nº 47, DE 17 DE JULHO DE 2024.\n\nAprova o Regimento Escolar dos Colégios Técnicos da Unesp.\n\n\n<strong>CAPÍTULO III</strong>\n\n<strong>Do Corpo Discente</strong>\n\n\n<strong>SEÇÃO I</strong>\n\n<strong>Dos Direitos</strong>\n\n<strong>Artigo 130 -</strong> São direitos dos estudantes:\n\n<strong>I -</strong> ter asseguradas as condições necessárias ao desenvolvimento de sua potencialidade na perspectiva social e individual;\n\n<strong>II -</strong> ter assegurado o respeito aos direitos da pessoa humana e às suas liberdades fundamentais;\n\n<strong>III -</strong> ter as asseguradas condições de aprendizagem devendo ser-lhes propiciada assistência por parte do docente e acesso aos recursos materiais e didáticos da Unidade Escolar;\n\n<strong>IV -</strong> recorrer dos resultados de avaliações bimestrais, avaliações de recuperação semestral e recuperação intensiva, obedecendo aos prazos legais constantes no Plano Escolar;\n\n<strong>V -</strong> formular petições ou representar sobre assuntos pertinentes à vida escolar;\n\n<strong>VI -</strong> reunir-se com seus colegas para organização de agremiações e campanhas de cunho educativo, nas condições aprovadas pela Direção da Unidade Escolar;\n\n<strong>VII -</strong> procurar o auxílio do Pedagogo ou Coordenadores ou da Direção para resolver as dificuldades no âmbito escolar.\n   Score: 0.4124 (Vet: 0.5155, Graf: 0.0000)\n\n4. [vector] RESOLUÇÃO UNESP Nº 47, DE 17 DE JULHO DE 2024.\n\nAprova o Regimento Escolar dos Colégios Técnicos da Unesp.\n\n\n<strong>CAPÍTULO IV</strong>\n\n<strong>Da Verificação do Rendimento Escolar</strong>\n\n\n<strong>SEÇÃO IV</strong>\n\n<strong>Do Processo de Retenção</strong>\n\n<strong>Artigo 88 -</strong> Será retido na série em que estiver cursando o estudante que obtiver:\n\n<strong>I -</strong> frequência inferior a 75% (setenta e cinco por cento) sem justificativa expressa do motivo da ausência, conforme a Lei de Diretrizes e Bases da Educação Nacional;\n\n<strong>II -</strong> média final inferior a 6,0 (seis), independentemente da frequência, em mais de quatro componentes curriculares para os cursos integrados ao Ensino Médio e em mais de três componentes curriculares para os cursos técnicos não integrados.\n   Score: 0.4102 (Vet: 0.5128, Graf: 0.0000)\n\n5. [vector] RESOLUÇÃO UNESP Nº 47, DE 17 DE JULHO DE 2024.\n\nAprova o Regimento Escolar dos Colégios Técnicos da Unesp.\n\n\n<strong>CAPÍTULO I</strong>\n\n<strong>Das Disposições Gerais</strong>\n\n\n<strong>SEÇÃO III</strong>\n\n<strong>Das Proibições</strong>\n\n<strong>Artigo 143 -</strong> Incorporam-se a este Regimento as determinações oriundas de dispositivos legais do sistema de ensino paulista ou de normas expedidas pela Unesp.\n   Score: 0.4096 (Vet: 0.5120, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['artigo:47', 'artigo:iv', 'tema:regimento', 'orgao:IV']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [
+      "regimento */0"
+    ],
+    "cited_norms_context": [
+      "Resolução 47/2024",
+      "regimento */0"
+    ],
+    "ground_truth_citations": [
+      "regimento */0"
+    ],
+    "metrics_from_answer": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "metrics_from_context": {
+      "tp": 1,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666
+    },
+    "metrics_from_union": {
+      "tp": 1,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666
+    },
+    "latency_retrieval_s": 15.361025999998674,
+    "latency_total_s": 15.361257799901068,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "artigo:47",
+        "artigo:iv",
+        "tema:regimento",
+        "orgao:IV"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "artigo_by_numero_tool",
+        "norms_por_tema_tool",
+        "expanded_orgao_graph_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:50:48Z"
+  }
+}

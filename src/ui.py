@@ -90,7 +90,7 @@ def _dispatch_query(
     """Executa a busca conforme o modo (Hybrid ou Graph).
 
     Returns:
-        Tupla (resposta, context_raw).
+        Tupla (resposta, context_raw, graph_metadata).
     """
     if mode == "Graph":
         return query_graph_graphrag(

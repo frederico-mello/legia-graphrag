@@ -1,0 +1,72 @@
+{
+  "cache_key": "374c35103d52255475c527b04f3b29c0e5ed726dce9b11e84d980038af4846ae",
+  "config": {
+    "question": "Quem se beneficia dos Centros de Convivência Infantil da Unesp?",
+    "alpha": 0.8,
+    "beta": 0.2,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "Os beneficiários diretos dos Centros de Convivência Infantil (CCIs) da UNESP são os **dependentes** (crianças) dos seguintes grupos da comunidade universitária, conforme a Resolução UNESP nº 52, de 07 de junho de 2023:\n\n**Prioridade Principal (mínimo de 75% das vagas):**\n*   Dependentes de servidores da UNESP, incluindo docentes, pesquisadores, técnico-administrativos do quadro permanente e professores substitutos.\n\n**Segunda Prioridade (até 25% das vagas):**\n*   Dependentes de discentes (alunos) de cursos de graduação e de pós-graduação *stricto sensu* (mestrado e doutorado) presenciais. Alunos de cursos a distância estão expressamente excluídos desta cota.\n\n**Vagas Remanescentes (após o preenchimento das cotas acima):**\n*   **Pós-doutorandos:** Seus dependentes podem ocupar as vagas que sobrarem da cota destinada aos discentes.\n*   **Funcionários de Fundações de Apoio:** Dependentes de funcionários das Fundações de Apoio conveniadas com a UNESP só podem ser admitidos se não houver nenhum servidor, discente ou pós-doutorando da Unesp em lista de espera.\n\nAlém disso, a norma prevê que, caso sobre alguma vaga da cota principal (75%), esta poderá ser destinada aos dependentes de discentes e pós-doutorandos que se enquadrem em situação de vulnerabilidade socioeconômica. \n\nDe forma mais ampla, a política dos CCIs também visa beneficiar a comunidade em geral por meio de projetos de intercâmbio social, cultural e educacional, e contribuir para a formação de profissionais e o desenvolvimento de pesquisas na Universidade.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: Centros de Convivência Infantil, Unesp, servidor público, dependente legal\n   Conceitos: beneficiário, assistência\n\n📊 **Contexto do Grafo:**\n1. [vector] RESOLUÇÃO UNESP Nº 52, DE 07 DE JUNHO DE 2023.\n\nDispõe sobre o Regimento dos Centros de Convivência Infantil da Unesp.\n\n\n<strong>SEÇÃO II</strong>\n\n<strong>Das Vagas</strong>\n\n<strong>Artigo 5º -</strong> Considerando o quadro geral de pessoal da Universidade, as vagas para os CCIs terão a seguinte proporção:\n\n<strong>I -</strong> para dependentes de servidores docentes, pesquisadores e técnico-administrativos do quadro permanente da Universidade e substitutos: pelo menos 75%;\n\n<strong>II -</strong> para dependentes de discentes de graduação e de pós-graduação stricto sensu: até 25%, exceto os de curso a distância;\n\n<strong>III -</strong> para dependentes de pós-doutorandos: vagas remanescentes das destinadas aos discentes;\n\n<strong>IV -</strong> para dependentes de funcionários das Fundações de Apoio da Unesp, com convênio vigente: vagas remanescentes desde que não existam servidores e/ou discentes e pós-doutorandos da Unesp em lista de espera.\n\n<strong>§ 1º -</strong> Havendo vaga remanescente referente ao inciso I, esta poderá ser destinada aos dependentes relacionados nos incisos II e III, desde que seus responsáveis estejam enquadrados em situação de vulnerabilidade socioeconômica conforme critérios vigentes da Coordenadoria de Permanência Estudantil (COPE).\n\n<strong>§ 2º -</strong> A distribuição de vagas referidas no § 1º se dará em conformidade com prazos e calendários definidos pela Administração Universitária de cada Unidade.\n\n<strong>§ 3º -</strong> As vagas referentes a inciso IV deverão ser revistas anualmente de modo a obedecer a proporção de vagas.\n   Score: 0.5203 (Vet: 0.6504, Graf: 0.0000)\n\n2. [vector] RESOLUÇÃO UNESP Nº 52, DE 07 DE JUNHO DE 2023.\n\nDispõe sobre o Regimento dos Centros de Convivência Infantil da Unesp.\n\n\n<strong>SEÇÃO I</strong>\n\n<strong>Dos Fins e Objetivos</strong>\n\n<strong>Artigo 2º -</strong> Os CCIs têm por objetivo:\n\n<strong>I -</strong> garantir os direitos fundamentais da criança, conforme legislação nacional e acordos internacionais;\n\n<strong>II -</strong> contribuir com o processo de construção de conhecimentos sobre a infância, a educação e suas instituições;\n\n<strong>III -</strong> contribuir com a formação de profissionais nas diversas áreas do saber da Universidade, por meio da criação, coordenação e manutenção de estágios, projetos de pesquisa e de extensão relacionados à infância;\n\n<strong>IV -</strong> elaborar, avaliar e executar projetos que visem ao intercâmbio social, cultural e educacional com a comunidade em geral.\n   Score: 0.5391 (Vet: 0.6738, Graf: 0.0000)\n\n3. [vector] Política para os Centros de Convivência Infantil da UNESP - Data: 17/07/2023\n\n\n\n\nA “Política para os Centros de Convivência Infantil da UNESP”, foi aprovada pelo Conselho Universitário, em 26/04/2007, propondo ir além da adequação dos CCIs à Lei nº 9.394/96, que estabelece as diretrizes e bases da educação infantil nacional, definindo a qualidade como critério essencial para sua implantação. \nDesta forma, a política aprovada para os CCIs da Unesp pauta-se na indissociabilidade do cuidar e educar e de acordo com os termos do artigo 4ª, das Diretrizes Curriculares Nacionais para a Educação Infantil - DCNEI, 2009, “considera que a criança, centro do planejamento curricular, é sujeito histórico e de direitos, que nas interações, relações e práticas cotidianas que vivencia, constrói sua identidade pessoal e coletiva, brinca, imagina, fantasia, deseja, aprende, observa, experimenta, narra, questiona e constrói sentidos sobre a natureza e sociedade, produzindo cultura”. \nAo projetá-la, objetivou-se oferecer condições para uma educação infantil que não antecipe, nem seja preparatória para o ensino fundamental, mas que apresente características próprias, respeitando a cultura da criança e suas diferenças, propiciando o seu desenvolvimento, planejando situações de interação com profissionais qualificados e favorecendo condições para que ela possa apropriar-se ativamente do seu entorno, com suas diferentes linguagens e expressões.\n   Score: 0.5198 (Vet: 0.6497, Graf: 0.0000)\n\n4. [vector] RESOLUÇÃO UNESP Nº 52, DE 07 DE JUNHO DE 2023.\n\nDispõe sobre o Regimento dos Centros de Convivência Infantil da Unesp.\n\n\n<strong>SEÇÃO VII</strong>\n\n<strong>Do Funcionamento</strong>\n\n<strong>FAIXA ETÁRIA</strong><strong> </strong><strong>N° DE CRIANÇAS POR GRUPO</strong><strong> </strong><strong>Nº DE AGENTE DE DESENVOLVIMENTO INFANTIL</strong>\n\n3 meses a 11 meses 5 1\n\n1 ano a 1 ano e 11 meses 8 1\n\n2 anos a 2 anos e 11 meses 12 1\n\n3 anos a 3 anos e 11 meses 15 1\n\n<strong>§ 1º -</strong> Além do quantitativo de profissionais fixado, cada CCI poderá contar com o acréscimo de 2 Agentes de Desenvolvimento Infantil que apoiarão e auxiliarão nos trabalhos de todos os agrupamentos, conforme necessidades objetivas de acordo com o previsto no artigo 4° e disponibilidade orçamentária.\n\n<strong>§ 2º -</strong> A formação de grupos de crianças obedecerá aos seguintes critérios:\n\n<strong>1.</strong> agrupamento homogêneo por faixa etária;\n\n<strong>2.</strong> agrupamento heterogêneo por faixa etária mista, que deverá:\n\n<strong>a)</strong> ocorrer em caso de número reduzido de criança de determinada faixa etária, com repercussão na razão adulto/criança; e\n\n<strong>b)</strong> ser previsto no planejamento de forma a interagir o conhecimento e as habilidades.\n\n<strong>§ 3º -</strong> Nos casos em que o CCI contar com a capacidade física menor do que a prevista para os grupos de criança definida no caput, a proporção adulto/criança será reajustada à realidade.\n   Score: 0.5254 (Vet: 0.6567, Graf: 0.0000)\n\n5. [vector] RESOLUÇÃO UNESP Nº 52, DE 07 DE JUNHO DE 2023.\n\nDispõe sobre o Regimento dos Centros de Convivência Infantil da Unesp.\n\n\n<strong>SEÇÃO I</strong>\n\n<strong>Dos Fins e Objetivos</strong>\n\n<strong>Artigo 3º -</strong> Para a criação e manutenção do CCI serão utilizados os seguintes parâmetros, considerando o pessoal técnico administrativo e docente:\n\n<strong>I -</strong> câmpus com até 1500 servidores, mínimo de 30 crianças;\n\n<strong>II -</strong> câmpus com até 750 servidores, mínimo de 25 crianças;\n\n<strong>III -</strong> câmpus com menos de 750 servidores, mínimo de 15 crianças.\n   Score: 0.5179 (Vet: 0.6474, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['tema:centro']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [
+      "Resolução 52/2023"
+    ],
+    "cited_norms_context": [
+      "Lei 9.394/1996",
+      "Resolução 52/2023"
+    ],
+    "ground_truth_citations": [
+      "Resolução 52/2023"
+    ],
+    "metrics_from_answer": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "metrics_from_context": {
+      "tp": 1,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666
+    },
+    "metrics_from_union": {
+      "tp": 1,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666
+    },
+    "latency_retrieval_s": 19.91895530000329,
+    "latency_total_s": 19.919227199978195,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "tema:centro"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "norms_por_tema_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:41:47Z"
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "cache_key": "a9f1fec9f804f84b020cc27e2b3aa59fb7307625cfc23041a7276dfb121a5555",
+  "config": {
+    "question": "O que é \"juntada irregular\"?",
+    "alpha": 0.4,
+    "beta": 0.6,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Não encontrei informações sobre o termo \"juntada irregular\" na base de legislação da UNESP. \n\nO contexto retornado menciona apenas o termo \"juntada de documentos\" em dois cenários distintos:\n1. **Procedimentos administrativos de cursos de graduação** (Manual da Graduação), onde a unidade deve realizar a juntada dos documentos para processos de reconhecimento de cursos.\n2. **Sindicância administrativa** (Portaria UNESP 165/1981 e Resolução UNESP 73/1985), onde é permitida a juntada de documentos indicativos e provas durante o processo.\n\nNenhum dos documentos consultados define ou menciona a expressão \"juntada irregular\". \n\nPara obter uma definição precisa, sugiro consultar:\n- O **Regulamento de Processos Administrativos** da UNESP ou da Administração Pública do Estado de São Paulo;\n- A **Lei Federal nº 9.784/1999** (Lei do Processo Administrativo Federal) ou a legislação estadual paulista equivalente;\n- O setor de **Protocolo** ou **Processos Administrativos** da sua unidade universitária.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: juntada irregular, juntada de documento\n   Conceitos: irregularidade processual, procedimento judicial\n\n📊 **Contexto do Grafo:**\n1. [graph] Manual da Graduação - Reconhecimento e Renovação do Reconhecimento de Cursos - Data: 06/01/2025\n\n\n\n1. juntada dos documentos pela Unidade Universitária (observação: não é necessária a tramitação e aprovação dos documentos nos colegiados locais da Unidade).\n   Score: 0.5009 (Vet: 0.0000, Graf: 0.8348)\n\n2. [graph] RESOLUÇÃO UNESP Nº 46, DE 12 DE JULHO DE 1995.\n\nBaixa o Estatuto dos Servidores Docentes do Ensino Superior e dos Pesquisadores da UNESP.\n\n\nCAPÍTULO II\n\nDa Sindicância Administrativa\n\n\nSEÇÃO II\n\nDas Proibições\n\nArtigo 154 - Na sindicância administrativa os envolvidos nos fatos serão ouvidos, sendo permitida a juntada de documentos indicativos e provas.\n   Score: 0.4505 (Vet: 0.0000, Graf: 0.7508)\n\n3. [graph] RESOLUÇÃO UNESP Nº 73, DE 27 DE NOVEMBRO DE 1985.\n\nDispõe sobre o Estatuto dos Servidores Técnicos e Administrativos do Centro Estadual de Educação Tecnológica \"Paula Souza\".\n\n\nCAPÍTULO II\n\n<strong>Da Sindicância Administrativa</strong>\n\nArtigo 188 – A sindicância administrativa não comporta o contraditório e tem caráter sigiloso, devendo serem ouvidos, no entanto, os envolvidos nos fatos.\n\nParágrafo único – Durante a sindicância será permitida juntada de documentos indicativos e provas.\n   Score: 0.4026 (Vet: 0.0000, Graf: 0.6710)\n\n4. [graph] PORTARIA UNESP Nº 165, DE 06 DE AGOSTO DE 1981.\n\nBaixa o Estatuto dos Servidores Técnicos e Administrativos da UNESP.\n\n\nCAPÍTULO II\n\nDa Sindicância Administrativa\n\n\nSEÇÃO II\n\nDas Proibições\n\nArtigo 189 – A sindicância administrativa não comporta o contraditório e tem caráter sigiloso, devendo ser ouvidos, no entanto, os envolvidos nos fatos.\n\nParágrafo único – Durante a sindicância será permitida juntada de documentos indicativos e provas.\n   Score: 0.4234 (Vet: 0.0000, Graf: 0.7056)\n\n5. [graph] Regularização de documentação de imóveis  - Data: 17/10/2017\n\nEmpresa Junior da Unesp ajuda moradores de Bauru\n\nCerca de 35 mil imóveis em Bauru estão com a documentação irregular segundo dados da Secretaria Municipal de Planejamento. E a empresa júnior da Faculdade de Engenharia da Unesp vem trabalhando para reduzir esse número. É que os alunos da Pro Júnior oferecem um serviço de regularização dos documentos e esclarecem todas as dúvidas dos proprietários. Veja reportagem na TV Unesp: https://www.youtube.com/watch?v=SZDFOAVwV08\n   Score: 0.2499 (Vet: 0.0000, Graf: 0.4166)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [
+      "Resolução 73/1985",
+      "Portaria 165/1981"
+    ],
+    "cited_norms_context": [
+      "Resolução 46/1995",
+      "Resolução 73/1985",
+      "Portaria 165/1981",
+      "estatuto */0"
+    ],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 4,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 4,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 6.099129099980928,
+    "latency_total_s": 6.099253699998371,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:48:10Z"
+  }
+}

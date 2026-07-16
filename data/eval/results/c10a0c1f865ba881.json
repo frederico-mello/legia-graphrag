@@ -1,0 +1,65 @@
+{
+  "cache_key": "c10a0c1f865ba88170cf5d164e3aba528620103ec7f37f983376a6b66ff5a600",
+  "config": {
+    "question": "Legislação sobre posse em cargo público",
+    "alpha": 1.0,
+    "beta": 0.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Erro ao gerar resposta: Error code: 429 - {'error': {'message': 'Esta chave de API atingiu seu limite de gastos de R$ 5.00 (período: mensal). Gasto atual: R$ 5.01.', 'type': 'rate_limit_error', 'param': None, 'code': 'api_key_spending_limit_exceeded'}}",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: legislação posse, posse cargo, cargo público, legislação, posse\n\n📊 **Contexto do Grafo:**\n1. [vector] LEI N° 10.261, DE 28 DE OUTUBRO DE 1968\n\nDispõe sobre o Estatuto dos Funcionários Públicos Civis do Estado\n\nArtigo 47 - São requisitos para a posse em cargo público: I - ser brasileiro; II - ter completado 18 (dezoito) anos de idade; III - estar em dia com as obrigações militares; IV - estar no gozo dos direitos políticos; V - ter boa conduta;\n\nVI - gozar de boa saúde, comprovada em inspeção realizada em órgão médico oficial; VI - gozar de boa saúde, comprovada em inspeção realizada por órgão médico oficial do Estado, para provimento de cargo efetivo, ou mediante apresentação de Atestado de Saúde Ocupacional, expedido por médico registrado no Conselho Regional correspondente, para provimento de cargo em comissão; (NR) - Inciso VI com redação dada pela Lei Complementar n° 1.123, de 01/07/2010.\n\nVII -\n\npossuir aptidão para o exercício do cargo; e\n\nVIII -\n\nter atendido às condições especiais prescritas para o cargo.\n\nParágrafo único -\n\nA deficiência da capacidade física, comprovadamente estacionária, não será considerada impedimento para a caracterização da capacidade psíquica e somática a que se refere o item VI deste artigo, desde que tal deficiência não impeça o desempenho normal das funções inerentes ao cargo de cujo provimento se trata.\n   Score: 0.6542 (Vet: 0.6542, Graf: 0.0000)\n\n2. [vector] LEI N° 10.261, DE 28 DE OUTUBRO DE 1968\n\nDispõe sobre o Estatuto dos Funcionários Públicos Civis do Estado\n\nArtigo 52 -\n\nA posse deverá verificar-se no prazo de 30 (trinta) dias, contados da data da publicação do ato de provimento do cargo, no órgão oficial.\n\n§ 1° -\n\nO prazo fixado neste artigo poderá ser prorrogado por mais 30 (trinta) dias, a requerimento do interessado.\n\n§ 2° -\n\nO prazo inicial para a posse do funcionário em férias ou licença, será contado da data em que voltar ao serviço.\n\n§ 3° -\n\nSe a posse não se der dentro do prazo, será tornado sem efeito o ato de provimento.\n\nArtigo 53 — A contagem do prazo a que se refere o artigo anterior, poderá ser suspensa até o máximo de 120 (cento e vinte) dias, a partir da data em que o funcionário apresentar guia ao órgão médico encarregado da inspeção até a data da expedição do certificado de sanidade e capacidade física, sempre que a inspeção médica exigir essa providência.\n   Score: 0.6242 (Vet: 0.6242, Graf: 0.0000)\n\n3. [vector] LEI N° 10.261, DE 28 DE OUTUBRO DE 1968\n\nDispõe sobre o Estatuto dos Funcionários Públicos Civis do Estado\n\nArtigo 51 -\n\nA autoridade que der posse deverá verificar, sob pena de responsabilidade, se foram satisfeitas as condições estabelecidas, em lei ou regulamento, para a investidura no cargo.\n   Score: 0.6248 (Vet: 0.6248, Graf: 0.0000)\n\n4. [vector] LEI N° 10.261, DE 28 DE OUTUBRO DE 1968\n\nDispõe sobre o Estatuto dos Funcionários Públicos Civis do Estado\n\nArtigo 50 -\n\nA posse poderá ser tomada por procuração quando se tratar de funcionário ausente do Estado, em comissão do Governo ou, em casos especiais, a critério da autoridade competente.\n   Score: 0.6372 (Vet: 0.6372, Graf: 0.0000)\n\n5. [vector] LEI N° 10.261, DE 28 DE OUTUBRO DE 1968\n\nDispõe sobre o Estatuto dos Funcionários Públicos Civis do Estado\n\nArtigo 49 -\n\nA posse verificar-se-á mediante a assinatura de termo em que o funcionário prometa cumprir fielmente os deveres do cargo.\n\nParágrafo único -\n\nO termo será lavrado em livro próprio e assinado pela autoridade que der posse.\n   Score: 0.6403 (Vet: 0.6403, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "estatuto */0"
+    ],
+    "ground_truth_citations": [
+      "estatuto */0"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "metrics_from_union": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "latency_retrieval_s": 3.953917699982412,
+    "latency_total_s": 3.9540829000761732,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:51:28Z"
+  }
+}

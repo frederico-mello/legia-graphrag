@@ -1,0 +1,65 @@
+{
+  "cache_key": "0d649533ff0260252e1452a8c966dedb363c6538ecb58abc73f331474b516e8d",
+  "config": {
+    "question": "Legislação sobre posse em cargo público",
+    "alpha": 0.2,
+    "beta": 0.8,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Erro ao gerar resposta: Error code: 429 - {'error': {'message': 'Esta chave de API atingiu seu limite de gastos de R$ 5.00 (período: mensal). Gasto atual: R$ 5.01.', 'type': 'rate_limit_error', 'param': None, 'code': 'api_key_spending_limit_exceeded'}}",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: legislação posse, posse cargo, cargo público, legislação, posse\n\n📊 **Contexto do Grafo:**\n1. [both] LEI N° 10.261, DE 28 DE OUTUBRO DE 1968\n\nDispõe sobre o Estatuto dos Funcionários Públicos Civis do Estado\n\nCAPÍTULO XII\n\nDa Posse\n\n\nArtigo 46 - Posse é o ato que investe o cidadão em cargo público.\n   Score: 0.9242 (Vet: 0.6210, Graf: 1.0000)\n\n2. [graph] LEI N° 10.261, DE 28 DE OUTUBRO DE 1968\n\nDispõe sobre o Estatuto dos Funcionários Públicos Civis do Estado\n\nTÍTULO I\n\nDisposições Preliminares\n\nArtigo 1° -\n\nEsta lei institui o regime jurídico dos funcionários públicos civis do Estado.\n\nParágrafo único -\n\nAs suas disposições, exceto no que colidirem com a legislação especial, aplicam-se aos funcionários dos 3 Poderes do Estado e aos do Tribunal de Contas do Estado.\n\nArtigo 2° -\n\nAs disposições desta lei não se aplicam aos empregados das autarquias, entidades paraestatais e serviços públicos de natureza industrial, ressalvada a situação daqueles que, por lei anterior, já tenham a qualidade de funcionário público.\n\nParágrafo único -\n\nOs direitos, vantagens e regalias dos funcionários públicos só poderão ser estendidos aos empregados das entidades a que se refere este artigo na forma e condições que a lei estabelecer.\n\nArtigo 3° -\n\nFuncionário público, para os fins deste Estatuto, é a pessoa legalmente investida em cargo público.\n\nArtigo 4° -\n\nCargo público é o conjunto de atribuições e responsabilidades cometidas a um funcionário.\n\nArtigo 5° -\n\nOs cargos públicos são isolados ou de carreira.\n\nArtigo 6° -\n\nAos cargos públicos serão atribuídos valores determinados por referências numéricas, seguidas de letras em ordem alfabética, indicadoras de graus.\n\nParágrafo único -\n\nO conjunto de referência e grau constitui o padrão do cargo.\n\nArtigo 7° -\n\nClasse é o conjunto de cargos da mesma denominação.\n\nArtigo 8° -\n\nCarreira é o conjunto de classes da mesma natureza de trabalho, escalonadas segundo o nível de complexidade e o grau de responsabilidade.\n\nArtigo 9° -\n\nQuadro é o conjunto de carreiras e de cargos isolados.\n\n\nArtigo 10 -\n\nÉ vedado atribuir ao funcionário serviços diversos dos inerentes ao seu cargo, exceto as funções de chefia e direção e as comissões legais.\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n3. [graph] LEI N° 10.261, DE 28 DE OUTUBRO DE 1968\n\nDispõe sobre o Estatuto dos Funcionários Públicos Civis do Estado\n\nArtigo 114 -\n\nÉ proibido, fora dos casos expressamente consignados neste Estatuto, ceder ou gravar vencimento, remuneração ou qualquer vantagem decorrente do exercício de cargo público.\n   Score: 0.6859 (Vet: 0.0000, Graf: 0.8574)\n\n4. [both] LEI N° 10.261, DE 28 DE OUTUBRO DE 1968\n\nDispõe sobre o Estatuto dos Funcionários Públicos Civis do Estado\n\nTÍTULO II\n\nDO PROVIMENTO, DO EXERCÍCIO E DA VACÂNCIA DOS CARGOS PÚBLICOS\n\n\nCAPÍTULO I\n\nDo Provimento\n\n\nArtigo 11 - Os cargos públicos serão providos por: I - nomeação; II - transferência; III - reintegração; IV - acesso; V - reversão; VI - aproveitamento; e VII - readmissão.\n   Score: 0.9195 (Vet: 0.5974, Graf: 1.0000)\n\n5. [graph] LEI N° 10.261, DE 28 DE OUTUBRO DE 1968\n\nDispõe sobre o Estatuto dos Funcionários Públicos Civis do Estado\n\nArtigo 178 -\n\nSomente depois do primeiro ano de exercício no serviço público, adquirirá o funcionário direito a férias.\n\nParágrafo único -\n\nSerá contado para efeito deste artigo o tempo de serviço prestado em outro cargo público, desde que entre a cessação do anterior e o início do subseqüente exercício não haja interrupção superior a 10 (dez) dias.\n   Score: 0.6140 (Vet: 0.0000, Graf: 0.7675)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "estatuto */0"
+    ],
+    "ground_truth_citations": [
+      "estatuto */0"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "metrics_from_union": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "latency_retrieval_s": 3.4916261999169365,
+    "latency_total_s": 3.4917907000053674,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:51:23Z"
+  }
+}

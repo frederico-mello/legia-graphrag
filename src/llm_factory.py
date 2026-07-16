@@ -34,6 +34,8 @@ class LLMFactoryError(ValueError):
 DEFAULT_BASE_URLS = {
     "openrouter": "https://openrouter.ai/api/v1",
     "openai": "https://api.openai.com/v1",
+    "inception": "https://api.inceptionlabs.ai/v1",
+    "maritaca": "https://chat.maritaca.ai/api/v1",
     "anthropic": "https://api.anthropic.com",
     "ollama": "http://localhost:11434",
 }
@@ -46,6 +48,80 @@ def _get_env(key: str, default: str = "") -> str:
     return os.environ.get(key, default)
 
 
+class DirectLLM:
+    """Minimal LLM wrapper for direct OpenAI-compatible API calls.
+
+    Bypasses neo4j_graphrag's OpenAILLM which is incompatible with
+    newer OpenAI SDK versions (> 2.20). Used for providers like
+    Inception that expose an OpenAI-compatible endpoint.
+    """
+
+    def __init__(
+        self,
+        model_name: str = "mercury-2",
+        api_key: str | None = None,
+        base_url: str | None = None,
+        **kwargs: Any,
+    ):
+        from openai import OpenAI
+
+        self.client = OpenAI(api_key=api_key, base_url=base_url)
+        self.model = model_name
+
+    def invoke(self, messages: Any) -> Any:
+        """LangChain-compatible invoke (sync)."""
+        from openai.types.chat import ChatCompletionMessage
+
+        msgs = self._to_messages(messages)
+
+        resp = self.client.chat.completions.create(
+            model=self.model,
+            messages=msgs,
+            temperature=0.0,
+            max_tokens=4096,
+        )
+        choice = resp.choices[0]
+        msg = choice.message
+        return ChatCompletionMessage(
+            role=msg.role, content=msg.content
+        )
+
+    async def ainvoke(self, messages: Any) -> Any:
+        """LangChain-compatible invoke (async)."""
+        from openai.types.chat import ChatCompletionMessage
+        import asyncio
+
+        msgs = self._to_messages(messages)
+
+        resp = await asyncio.to_thread(
+            self.client.chat.completions.create,
+            model=self.model,
+            messages=msgs,
+            temperature=0.0,
+            max_tokens=4096,
+        )
+        choice = resp.choices[0]
+        msg = choice.message
+        return ChatCompletionMessage(
+            role=msg.role, content=msg.content
+        )
+
+    def _to_messages(self, messages: Any) -> list[dict]:
+        """Converts various message formats to OpenAI-format dict list."""
+        if isinstance(messages, str):
+            return [{"role": "user", "content": messages}]
+        elif isinstance(messages, list):
+            return [
+                (
+                    {"role": m.type, "content": m.content}
+                    if hasattr(m, "type")
+                    else m
+                )
+                for m in messages
+            ]
+        else:
+            return [{"role": "user", "content": str(messages)}]
+
 class LLMFactory:
     """Factory para criar instâncias de LLM.
 
@@ -57,6 +133,8 @@ class LLMFactory:
     _PROVIDERS: dict[str, str] = {
         "openrouter": "OpenAILLM",
         "openai": "OpenAILLM",
+        "inception": "DirectLLM",
+        "maritaca": "DirectLLM",
         "anthropic": "AnthropicLLM",
         "ollama": "OllamaLLM",
     }
@@ -113,16 +191,19 @@ class LLMFactory:
             env_base_url_key = f"{provider.upper()}_BASE_URL"
             base_url = _get_env(env_base_url_key) or DEFAULT_BASE_URLS.get(provider)
 
-        # Importa a classe correta do neo4j_graphrag.llm
+        # Importa a classe correta do neo4j_graphrag.llm ou local
         llm_class_name = cls._PROVIDERS[provider]
-        try:
-            from neo4j_graphrag import llm as neo4j_llm
-
-            llm_class = getattr(neo4j_llm, llm_class_name)
-        except (ImportError, AttributeError) as e:
-            raise LLMFactoryError(
-                f"Não foi possível carregar {llm_class_name} do neo4j_graphrag: {e}"
-            ) from e
+        if llm_class_name == "DirectLLM":
+            # DirectLLM é definida localmente, não no neo4j_graphrag
+            llm_class = DirectLLM
+        else:
+            try:
+                from neo4j_graphrag import llm as neo4j_llm
+                llm_class = getattr(neo4j_llm, llm_class_name)
+            except (ImportError, AttributeError) as e:
+                raise LLMFactoryError(
+                    f"Não foi possível carregar {llm_class_name} do neo4j_graphrag: {e}"
+                ) from e
 
         # Prepara kwargs para o construtor específico
         init_kwargs = cls._build_init_kwargs(
@@ -169,6 +250,26 @@ class LLMFactory:
                 "model_params": {"temperature": temperature, "max_tokens": max_tokens},
                 "api_key": api_key,
                 "base_url": base_url,
+                **kwargs,
+            }
+
+        elif provider == "inception":
+            return {
+                "model_name": model_name,
+                "model_params": {"temperature": temperature, "max_tokens": max_tokens},
+                "api_key": api_key,
+                "base_url": base_url,
+                "rate_limit_handler": None,
+                **kwargs,
+            }
+
+        elif provider == "maritaca":
+            return {
+                "model_name": model_name,
+                "model_params": {"temperature": temperature, "max_tokens": max_tokens},
+                "api_key": api_key,
+                "base_url": base_url,
+                "rate_limit_handler": None,
                 **kwargs,
             }
 

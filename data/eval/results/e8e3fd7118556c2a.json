@@ -1,0 +1,75 @@
+{
+  "cache_key": "e8e3fd7118556c2aa3cc4500ad2e29fe12efbe799d9929c8e20db6602062da52",
+  "config": {
+    "question": "Como funciona o processo seletivo para os Centros de Convivência Infantil?",
+    "alpha": 0.0,
+    "beta": 1.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "A base de legislação da UNESP consultada não contém normas específicas para o processo seletivo dos Centros de Convivência Infantil (CCI) do ano de 2024 ou 2025. As informações abaixo referem-se à **Resolução UNESP nº 52, de 07 de junho de 2023**, que pode ter sofrido alterações desde então. Para obter a versão atualizada, consulte o site oficial da UNESP ou a Pró-Reitoria competente.\n\nDe acordo com a Resolução UNESP nº 52/2023, o funcionamento do processo seletivo é o seguinte:\n\n*   **Inscrições:** Podem ser feitas em qualquer época do ano, a menos que o CCI comunique o contrário.\n*   **Realização do Processo Seletivo:** A seleção para o preenchimento das vagas ocorre anualmente, no mês de setembro, ou a qualquer momento em caso de vacância (vaga aberta) ou vagas remanescentes.\n*   **Critérios de Classificação:** A classificação dos inscritos é feita com base nos dados informados e analisados nos incisos I e II do Artigo 29 do mesmo regimento. A norma especifica que esses critérios são avaliados **sem determinação de prioridade** entre eles.\n\nA operacionalização e as orientações detalhadas para a distribuição das vagas são complementadas pela Instrução CGP/PROPEG nº 03/2023.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: processo seletivo, seletivo centros, centros convivência, convivência infantil, processo\n\n📊 **Contexto do Grafo:**\n1. [both] RESOLUÇÃO UNESP Nº 52, DE 07 DE JUNHO DE 2023.\n\nDispõe sobre o Regimento dos Centros de Convivência Infantil da Unesp.\n\n\n<strong>SEÇÃO VIII</strong>\n\n<strong>Da Inscrição e Processo Seletivo</strong>\n\n<strong>Artigo 27 -</strong> O processo seletivo para a ocupação das vagas ocorrerá, anualmente, no mês de setembro ou quando houver vacância ou vaga remanescente, obedecendo-se o disposto no artigo 5º.\n   Score: 1.0000 (Vet: 0.6998, Graf: 1.0000)\n\n2. [both] RESOLUÇÃO UNESP Nº 52, DE 07 DE JUNHO DE 2023.\n\nDispõe sobre o Regimento dos Centros de Convivência Infantil da Unesp.\n\n\n<strong>SEÇÃO VIII</strong>\n\n<strong>Da Inscrição e Processo Seletivo</strong>\n\n<strong>Artigo 25 -</strong> A inscrição para obtenção de vagas ocorrerá em qualquer época do ano, desde que não haja comunicação contrária do CCI.\n   Score: 1.0000 (Vet: 0.6669, Graf: 1.0000)\n\n3. [both] RESOLUÇÃO UNESP Nº 52, DE 07 DE JUNHO DE 2023.\n\nDispõe sobre o Regimento dos Centros de Convivência Infantil da Unesp.\n\n\n<strong>SEÇÃO VIII</strong>\n\n<strong>Da Inscrição e Processo Seletivo</strong>\n\n<strong>Artigo 30 -</strong> Para a classificação serão utilizados os dados obtidos nos incisos I e II, do artigo 29, sem determinação de prioridade.\n   Score: 1.0000 (Vet: 0.6469, Graf: 1.0000)\n\n4. [graph] Política para os Centros de Convivência Infantil da UNESP - Data: 17/07/2023\n\n\n\nFundamentação: \n Política dos Centros de Convivência Infantil da Unesp Resolução UNESP nº 52/2023 - Dispõe sobre o Regimento dos Centros de Convivência Infantil da Unesp Instrução CGP/PROPEG nº 03/2023 - Dispõe sobre as orientações necessárias à operacionalização da distribuição de vagas dos Centros de Convivência Infantil, conforme disposto na Resolução UNESP nº 52/2023 Portaria Unesp nº 539, de 25 de novembro de 2015, que regulamenta o contraturno no âmbito dos CCIs da UNESP Manual de Procedimentos do Sistema de Matrículas - SISCCI\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] RESOLUÇÃO UNESP Nº 52, DE 07 DE JUNHO DE 2023.\n\nDispõe sobre o Regimento dos Centros de Convivência Infantil da Unesp.\n\n<strong>Artigo 1º -</strong> Fica aprovado o Regimento dos Centros de Convivência Infantil da Unesp, na forma do anexo a esta Resolução.\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['artigo:a', 'tema:centro', 'tema:seletivo', 'tema:processo seletivo']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [
+      "Resolução 52/2023"
+    ],
+    "cited_norms_context": [
+      "Resolução 52/2023",
+      "Portaria 539/2015"
+    ],
+    "ground_truth_citations": [
+      "Resolução 52/2023"
+    ],
+    "metrics_from_answer": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "metrics_from_context": {
+      "tp": 1,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666
+    },
+    "metrics_from_union": {
+      "tp": 1,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666
+    },
+    "latency_retrieval_s": 17.326701099984348,
+    "latency_total_s": 17.326829500030726,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "artigo:a",
+        "tema:centro",
+        "tema:seletivo",
+        "tema:processo seletivo"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "norms_por_tema_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:31:04Z"
+  }
+}

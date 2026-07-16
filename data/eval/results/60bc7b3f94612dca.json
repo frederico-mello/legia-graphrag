@@ -1,0 +1,70 @@
+{
+  "cache_key": "60bc7b3f94612dca7afcb232e0fcaae249f370a9c3f93fbbb446ac0c66378905",
+  "config": {
+    "question": "O que é PROFNIT ?",
+    "alpha": 0.0,
+    "beta": 1.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "O PROFNIT (Programa de Pós-graduação em Propriedade Intelectual e Transferência de Tecnologia para Inovação) é um curso de **mestrado profissional**, de caráter **interinstitucional em rede nacional**, oferecido pela Faculdade de Ciências Agronômicas (FCA) no câmpus da UNESP de Botucatu.\n\nO programa tem como foco a formação avançada na área de inovação, abrangendo temas como a proteção à propriedade intelectual e a transferência de tecnologia. \n\nPara a obtenção do título de mestre no PROFNIT, o aluno deve cumprir um total de créditos distribuídos da seguinte forma, conforme seu regulamento:\n*   **62 créditos** na elaboração da dissertação de mestrado ou trabalho equivalente;\n*   **24 créditos** em disciplinas obrigatórias e optativas do catálogo do programa (havendo a possibilidade de cursar disciplinas de outros programas da UNESP ou de outras instituições);\n*   **10 créditos** em atividades complementares.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: PROFNIT, mestrado profissional, propriedade intelectual, transferência de tecnologia\n   Conceitos: pós-graduação, inovação\n\n📊 **Contexto do Grafo:**\n1. [graph] Dispõe sobre a criação do Programa de Pós-graduação em Propriedade Intelectual e Transferência de Tecnologia para Inovação (PROFNIT), curso de mestrado profissional, interinstitucional em rede nacional, da Faculdade de Ciências Agronômicas, câmpus de Botucatu.\n\n<strong>Artigo 1º -</strong> Fica autorizada a criação do Programa de Pós-graduação em Propriedade Intelectual e Transferência de Tecnologia para Inovação (PROFNIT), curso de mestrado profissional, interinstitucional em rede nacional, da Faculdade de Ciências Agronômicas, câmpus de Botucatu.\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n2. [graph] Aprova o Regulamento do Programa de Pós-graduação em Propriedade Intelectual e Transferência de Tecnologia para Inovação (PROFNIT), curso de mestrado profissional, interinstitucional em rede nacional, da Faculdade de Ciências Agronômicas, câmpus de Botucatu.\n\n\n<strong>CAPÍTULO I<br />Dos Requisitos para Titulação</strong>\n\n<strong>Artigo 18 -</strong> Para a obtenção do título de mestre o aluno deverá integralizar o número de créditos para a conclusão do curso de mestrado conforme o estabelecido no RGPG e normas nacionais do PROFNIT, na seguinte proporção:\n\n<strong>I -</strong> 62 (sessenta e dois) créditos na elaboração da dissertação de mestrado ou de trabalho equivalente;\n\n<strong>II -</strong> 24 (vinte e quatro) créditos em disciplinas de acordo com o catálogo de disciplinas do PROFNIT; adicionalmente, poderão ser cursadas disciplinas de outros programas da UNESP e de instituições brasileiras ou estrangeiras;\n\n<strong>III -</strong> 10 (dez) créditos em atividades complementares,...\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n3. [graph] Unesp lança mestrado profissional focado na cultura da inovação e inaugura FabLab no câmpus de Botucatu  - Data: 17/03/2025\n\nNa FCA, foi lançado o Programa de Pós-Graduação em Propriedade Intelectual e Transferência de Tecnologia para a Inovação (ProfNIT) e, na Fazenda Lageado, inaugurado o FabLab no último dia 14\n\nNo dia 14 de março, a Fazenda Experimental Lageado, câmpus da Unesp em Botucatu, sediou dois eventos que colaboram para impulsionar a adesão da Universidade à cultura da inovação e do empreendedorismo como fatores para o desenvolvimento social.\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [graph] Dispõe sobre a proteção à propriedade intelectual e a transferência de tecnologia no âmbito da Unesp.\n\nO Pró-Reitor de Administração no exercício da Reitoria da Universidade Estadual Paulista “Julio de Mesquita Filho” – UNESP, no uso das atribuições legais que lhe foram conferidas pelo inciso IX do Artigo 24 do Regimento Geral, tendo em vista o deliberado pelo Conselho Universitário, em sessão de 28/06/2012, baixa a seguinte Resolução:\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] Unesp lança Guia Prático de Inovação - Data: 16/07/2015\n\nMaterial aborda os conceitos de propriedade intelectual e transferência de tecnologia\n\nA Agência Unesp de Inovação (AUIN) disponibiliza para download a primeira edição do Guia Prático de Inovação: Propriedade Intelectual e Transferência de Tecnologia. O material foi desenvolvido com intuito de orientar professores, estudantes e pesquisadores vinculados à universidade, sobre como proteger uma criação intelectual e comercializá-la.\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['orgao:PROFNIT']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "regimento */0"
+    ],
+    "ground_truth_citations": [
+      "Portaria 50/2024",
+      "Resolução 32/2024"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 2,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 2,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 2,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 9.623726599966176,
+    "latency_total_s": 9.623881599982269,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "orgao:PROFNIT"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "orgao_by_sigla_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:26:32Z"
+  }
+}

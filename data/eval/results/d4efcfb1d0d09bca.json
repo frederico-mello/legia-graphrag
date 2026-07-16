@@ -1,0 +1,74 @@
+{
+  "cache_key": "d4efcfb1d0d09bcae6ed698ca492d66f67b188f7232b7ad32a6ae489fe281ac3",
+  "config": {
+    "question": "Quem é a coordenadora do EGD?",
+    "alpha": 0.2,
+    "beta": 0.8,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "A base de legislação da UNESP consultada não contém normas específicas para a coordenação do EGD do ano corrente. As informações abaixo referem-se ao ano de 2025 e podem ter sofrido alterações.\n\nConforme a Portaria UNESP Nº 110, de 07 de agosto de 2025, o Coordenador do Escritório de Gestão de Dados (EGD) é o **Prof. Dr. Elmer Mateus Gennaro**, que também exerce a presidência do Conselho do EGD.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: EGD, coordenador EGD, gestão de desempenho\n   Conceitos: coordenação, estrutura organizacional\n\n📊 **Contexto do Grafo:**\n1. [both] PORTARIA UNESP Nº 110, DE 07 DE AGOSTO DE 2025.\n\nDispõe sobre a composição do Conselho do Escritório de Gestão de Dados da Unesp (EGD).\n\n<strong>Artigo 1º -</strong>Ficam designados os seguintes membros para compor o Conselho do Escritório de Gestão de Dados (EGD):\n\n- Prof. Dr. Elmer Mateus Gennaro - Coordenador do EGD;\n\n- Sr. Daniel Wayne Louro - Vice-coordenador do EGD;\n\n- Prof. Dr. Mário Hissamitsu Tarumoto - Pró-reitoria de Graduação;\n\n- Prof. Dr. José Alcides Gobbo Junior - Pró-reitoria de Pós-graduação;\n\n- Prof. Dr. Reginaldo Barboza da Silva - Pró-reitoria de Pesquisa;\n\n- Sra. Maira Mayumi Kamikabeya - Pró-reitoria de Extensão Universitária e Cultura;\n\n- Sr. Salomão Freire Rodrigues e Silva - Pró-reitoria de Planejamento Estratégico e Gestão;\n\n- Profa. Dra. Maria Cristina Pereira Lima - Pró-reitoria de Ações Afirmativas, Diversidade e Equidade;\n\n- Sra. Flavia Maria Bastos - Coordenadoria Geral de Bibliotecas;\n\n- Prof. Dr. Ney Lemke - Coordenadoria de Tecnologia da Informação;\n\n- Profa. Dra. Márcia A. S. Graminha - Faculdade de Ciências Farmacêuticas do câmpus de Araraquara.\n   Score: 0.8315 (Vet: 0.6101, Graf: 0.8869)\n\n2. [both] PORTARIA UNESP Nº 110, DE 07 DE AGOSTO DE 2025.\n\nDispõe sobre a composição do Conselho do Escritório de Gestão de Dados da Unesp (EGD).\n\n<strong>Artigo 2º -</strong>O Conselho será presidido pelo Coordenador do EGD, Prof. Dr. Elmer Mateus Gennaro, e a vice-presidência será exercida pelo Vice-coordenador do EGD, Sr. Daniel Wayne Louro.\n   Score: 0.9138 (Vet: 0.5690, Graf: 1.0000)\n\n3. [graph] PORTARIA UNESP Nº 68, DE 02 DE JULHO DE 2024.\n\nDispõe sobre alteração da Portaria Unesp nº 63, de 13 de julho de 2022, que \"Dispõe sobre a criação do Escritório de Gestão de Dados da Unesp (EGD)\".\n\n<strong>Artigo 1º -</strong> Os dispositivos abaixo especificados da Portaria Unesp nº 63, de 13 de julho de 2022, passam a vigorar com a seguinte redação:\n\n<strong>I -</strong> Artigo 2º, inciso IV:\n\n\"IV - coletar dados via o sistema de BI institucional ou outros mecanismos para avaliação do desempenho acadêmico da Universidade e outras avaliações que se fizerem necessárias;\"\n\n<strong>II -</strong> o Artigo 3º:\n\n\"Artigo 3º - O EGD é presidido por um(a) Coordenador(a) e um(a) Vice-coordenador(a), indicados(as) pelo(a) Vice-reitor(a), compondo a Coordenação do EGD.\n\nParágrafo único - A Coordenação será responsável:\n\n1. pela administração, gerenciamento e operacionalização do EGD;\n\n2. por assessorar a reitoria no atendimento de demandas da Universidade e da sociedade;\n\n3. por apresentar, anualmente, um plano de trabalho e relatório ao Conselho do EGD e à Vice-reitoria.\".\n\n<strong>III -</strong> o Artigo 4º:\n\n\"Artigo 4º - O EGD conta com um Conselho para auxiliar a Coordenação no desempenho de suas atividades, com a seguinte composição:\n\nI - Coordenador(a) do EGD, como Presidente do Conselho;\n\nII - Vice-coordenador(a) do EGD, como Vice-presidente do Conselho;\n\nIII - um(a) representante titular e um(a) suplente indicados(as) pela Pró-reitoria de Graduação;\n\nIV - um(a) representante titular e um(a) suplente indicados(as) pela Pró-reitoria de Pós-graduação;\n\nV - um(a) representante titular e um(a) suplente indicados(as) pela Pró-reitoria de Pesquisa;\n\nVI - um(a) representante titular e um(a) suplente indicados(as) pela Pró-reitoria de Extensão Universitária e Cultura;\n\nVII - um(a) representante titular e um(a) suplente indicados(as) pela Pró-reitoria de Planejamento Estratégico e Gestão;\n\nVIII - um(a) representante titular e um(a) suplente indicados(as) pela Coordenadoria Geral de Bibliotecas;\n\nIX - um(a) representante titular e um(a) suplente indicados(as) pela Coordenadoria de Tecnologia da Informação;\n\nX - um(a) representante titular e um(a) suplente dos Diretores ou Vice-Diretores indicados(as) pelos pares.\n\n§ 1º - Os mandatos dos(as) Conselheiros(as) serão de 2 anos, admitindo recondução sucessiva.\n\n§ 2º - Na vacância de algum Conselheiro antes do término do mandato, seja titular ou suplente, uma nova indicação deve ser feita em 45 dias, complementando o mandato vacante.\n\n§ 3º - O mandato dos membros do Conselho estará condicionado aos seus períodos de nomeação ou mandato nas Pró-reitorias, Coordenadorias ou Direção da(s) Unidade(s) Universitária(s).\".\n\n<strong>IV -</strong> o Artigo 5º:\n\n\"Artigo 5º - As atividades técnicas do EGD são realizadas por um Corpo Técnico, cujos membros são sugeridos por gestores da Reitoria, sob solicitação e indicação do(a) Coordenador(a) do EGD.\n\n§ 1º - O Corpo Técnico é composto por:\n\n1. servidores técnico-administrativos ou docentes da Universidade;\n\n2. prestadores de serviço vinculados por meio de convênios com outras organizações.\n\n§ 2º - O Corpo Técnico do EGD tem as seguintes atribuições, podendo haver outras de caráter técnico associadas às demandas do EGD:\n\n1. utilizar o sistema de BI institucional para realizar atividades necessárias ao atendimento das solicitações, bem como desenvolver meios de visualização e disponibilização dos resultados ao público de interesse;\n\n2. realizar levantamentos de dados/informações junto a públicos previamente definidos por meio de questionários ou instrumentos similares, bem como analisar e dar o devido encaminhamento aos resultados;\n\n3. garantir a uniformização e padronização dos dados institucionais;\n\n4. apresentar estratégias de comunicação com a comunidade interna e/ou externa para acesso a dados considerados de interesse pelo EGD, bem como contribuir com o desenvolvimento de meios de operacionalização para esse fim.\".\n\n<strong>V -</strong> o Artigo 6º:\n\n\"Artigo 6º - Esta Portaria entra em vigor na data de sua publicação, ficando revogadas as disposições em contrário.\".\n\n<strong>VI -</strong> Ficam suprimidos os Artigos 7º e 8º da Portaria Unesp nº 63/2022.\n   Score: 0.7304 (Vet: 0.0000, Graf: 0.9130)\n\n4. [both] PORTARIA UNESP Nº 98, DE 15 DE JULHO DE 2025.\n\nAltera a Portaria Unesp nº 63, de 13 de julho de 2022, que dispõe sobre a criação do Escritório de Gestão de Dados da Unesp (EGD).\n\n\"Artigo 4º - O EGD conta com um Conselho para auxiliar a Coordenação no desempenho de suas atividades, com a seguinte composição:\n\nI - Coordenador(a) do EGD, como Presidente do Conselho;\n\nII - Vice-coordenador(a) do EGD, como Vice-presidente do Conselho;\n\nIII - um(a) representante indicado(a) pela Pró-reitoria de Graduação;\n\nIV - um(a) representante indicado(a) pela Pró-reitoria de Pós-graduação;\n\nV - um(a) representante indicado(a) pela Pró-reitoria de Pesquisa;\n\nVI - um(a) representante indicado(a) pela Pró-reitoria de Extensão Universitária e Cultura;\n\nVII - um(a) representante indicado(a) pela Pró-reitoria de Planejamento Estratégico e Gestão;\n\nVIII - um(a) representante indicado(a) pela Pró-reitoria de Ações Afirmativas, Diversidade e Equidade;\n\nIX - um(a) representante indicado(a) pela Coordenadoria Geral de Bibliotecas;\n\nX - um(a) representante indicado(a) pela Coordenadoria de Tecnologia da Informação;\n\nXI - um(a) representante dos Diretores de Unidades Universitárias indicado(a) pelos pares”.\n   Score: 0.8639 (Vet: 0.5985, Graf: 0.9302)\n\n5. [both] PORTARIA UNESP Nº 63, DE 13 DE JULHO DE 2022.\n\nDispõe sobre a criação do Escritório de Gestão de Dados (EGD).\n\n<strong>Artigo 3º </strong>- O EGD é presidido por um(a) Coordenador(a) e um(a) Vice-coordenador(a), indicados(as) pelo(a) Vice-reitor(a), compondo a Coordenação do EGD.\n\n<strong>Parágrafo único </strong>- A Coordenação será responsável:\n\n<strong>1.</strong> pela administração, gerenciamento e operacionalização do EGD;\n\n<strong>2.</strong> por assessorar a reitoria no atendimento de demandas da Universidade e da sociedade;\n\n<strong>3.</strong> por apresentar, anualmente, um plano de trabalho e relatório ao Conselho do EGD e à Vice-reitoria.\n\n<a href=\"/legislacao-web?docid=68\">(Alterado pela Portaria 68/2024)</a>\n   Score: 0.9318 (Vet: 0.6588, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['orgao:EGD']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [
+      "Portaria 110/2025"
+    ],
+    "cited_norms_context": [
+      "Portaria 68/2024",
+      "Portaria 110/2025",
+      "Portaria 63/2022",
+      "Portaria 98/2025"
+    ],
+    "ground_truth_citations": [
+      "Portaria 75/2024"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 4,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 4,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 21.579701000009663,
+    "latency_total_s": 21.580025400035083,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "orgao:EGD"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "orgao_by_sigla_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:42:35Z"
+  }
+}

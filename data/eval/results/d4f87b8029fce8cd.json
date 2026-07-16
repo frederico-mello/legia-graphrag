@@ -1,0 +1,61 @@
+{
+  "cache_key": "d4f87b8029fce8cd960db72df489e461efd2d6e88e7c641b15284dd962c28cb5",
+  "config": {
+    "question": "onde baixo o sistema caged?",
+    "alpha": 0.0,
+    "beta": 1.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156447418900
+  },
+  "output": {
+    "answer": "Erro ao gerar resposta: Error code: 429 - {'error': {'message': 'Esta chave de API atingiu seu limite de gastos de R$ 5.00 (período: mensal). Gasto atual: R$ 5.01.', 'type': 'rate_limit_error', 'param': None, 'code': 'api_key_spending_limit_exceeded'}}",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: baixo sistema, sistema caged, baixo, sistema, caged\n\n📊 **Contexto do Grafo:**\n1. [graph] Uso e ocupação das terras no Baixo Curso do Rio Paranapanema - Data: 04/10/2016\n\nConflitos e potencialidades da aplicação do Código Florestal\n\nA metodologia envolveu a revisão bibliográfica sobre paisagem e o Sistema GTP (Geossistema-Território-Paisagem), além da legislação ambiental brasileira e corredores ecológicos.\n   Score: 0.5637 (Vet: 0.0000, Graf: 0.5637)\n\n2. [graph] Tratamento de esgoto de baixo custo em propriedades rurais - Data: 08/08/2016\n\nCurso será na Unesp de Botucatu, nos dias 30 e 31 de agosto\n\nNos dias 30 e 31 de agosto, acontece um curso sobre Implantação de Sistema de Tratamento de Esgoto de Baixo Custo em Propriedades Rurais, na Faculdade de Ciências Agronômicas (FCA) da Unesp, câmpus de Botucatu.\n   Score: 0.6201 (Vet: 0.0000, Graf: 0.6201)\n\n3. [graph] Sistema automotor para tração de cadeira de rodas - Data: 29/08/2016\n\nProjeto premiado foi transformado em Startup\n\nEgresso da Faculdade de Engenharia da Unesp de Guaratinguetá desenvolveu um sistema automotor de tração de baixo custo que permite cadeirantes enfrentarem um trecho de subida com até 40º de inclinação.\n   Score: 0.6084 (Vet: 0.0000, Graf: 0.6084)\n\n4. [graph] Unesp Bauru sediará curso sobre tratamento de esgoto - Data: 21/09/2016\n\nAula será no dia 5 de outubro com inscrições limitadas\n\nA Faculdade de Engenharia (FEB) da Unesp, Câmpus Bauru, receberá, no próximo dia 5, um curso sobre Implantação de Sistema de Tratamento de Esgoto de Baixo Custo em Propriedades Rurais.\n   Score: 0.5504 (Vet: 0.0000, Graf: 0.5504)\n\n5. [graph] Exemplo de sustentabilidade no campo - Data: 16/11/2016\n\nTecnologia utilizada é de baixo custo e já foi patenteada\n\nPesquisadores da Unesp criam sistema de baixo custo para reutilização da água. Um exemplo de sustentabilidade no campo: um sistema desenvolvido por pesquisadores da Unesp em Botucatu trata a água que iria para o ralo e a reutiliza na irrigação. A tecnologia utilizada é de baixo custo e já foi até patenteada.\n   Score: 0.6997 (Vet: 0.0000, Graf: 0.6997)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 4.66171629994642,
+    "latency_total_s": 4.661824699956924,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:52:37Z"
+  }
+}

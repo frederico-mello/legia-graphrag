@@ -200,7 +200,7 @@ def create_hybrid_retrieval_step(
         query = inputs.get("query_sanitized", "")
         keywords = inputs.get("keywords", [])
 
-        results, metadata = hybrid_retrieve(
+        results, metadata, graph_metadata = hybrid_retrieve(
             driver=driver,
             vector_index_name=vector_index_name,
             embedder=embedder,
@@ -223,7 +223,8 @@ def create_hybrid_retrieval_step(
         return {
             **inputs,
             "hybrid_results": results,
-            "graph_metadata": metadata,
+            "graph_metadata": graph_metadata,
+            "graph_results": metadata,
         }
 
     return _CustomRunnable(_retrieve_and_assign)
@@ -251,7 +252,7 @@ def create_graph_retrieval_step(
         query = inputs.get("query_sanitized", "")
         keywords = inputs.get("keywords", [])
 
-        results, metadata = graph_retrieve(
+        results, metadata, graph_metadata = graph_retrieve(
             driver=driver,
             query_text=query,
             top_k=top_k,
@@ -268,7 +269,8 @@ def create_graph_retrieval_step(
         return {
             **inputs,
             "hybrid_results": results,
-            "graph_metadata": metadata,
+            "graph_metadata": graph_metadata,
+            "graph_results": metadata,
         }
 
     return _CustomRunnable(_retrieve_and_assign)
@@ -982,17 +984,17 @@ def run_graph_pipeline(
     pipeline: Runnable,
     query: str,
     chat_history: Optional[Sequence[Dict[str, str]]] = None,
-) -> Tuple[str, str]:
+) -> Tuple[str, str, Dict[str, Any]]:
     """
-    Executa o pipeline de grafo e retorna tuple (answer, context).
+    Executa o pipeline de grafo e retorna tuple (answer, context, graph_metadata).
 
     Args:
         pipeline: LCEL pipeline criado por create_graph_pipeline
         query: Query do usuário
-        chat_history: Histórico da conversa
+        chat_history: Histórico de conversa
 
     Returns:
-        Tuple (resposta, contexto_raw).
+        Tuple (resposta, contexto_raw, graph_metadata).
     """
     return run_hybrid_pipeline(pipeline, query, chat_history)
 
@@ -1006,18 +1008,19 @@ def run_hybrid_pipeline(
     pipeline: Runnable,
     query: str,
     chat_history: Optional[Sequence[Dict[str, str]]] = None,
-) -> Tuple[str, str]:
+) -> Tuple[str, str, Dict[str, Any]]:
     """
-    Executa o pipeline e retorna tuple (answer, context) compatível com a API original.
+    Executa o pipeline e retorna tuple (answer, context, graph_metadata).
 
     Args:
         pipeline: LCEL pipeline criado por create_hybrid_pipeline
         query: Query do usuário
-        chat_history: Histórico da conversa no formato
-            [{"role": "user"|"assistant", "content": ...}, ...].
+        chat_history: Histórico de conversa no formato
+            [{"role": "user"|"assistant", "content": "..."}, ...].
 
     Returns:
-        Tuple (resposta, contexto_raw) no formato da função original.
+        Tuple (resposta, contexto_raw, graph_metadata). graph_metadata
+        e o dict com metricas em tempo real (entities, tools, norms).
     """
     inputs = {"query": query, "chat_history": chat_history or []}
 
@@ -1025,12 +1028,13 @@ def run_hybrid_pipeline(
         result = pipeline.invoke(inputs)
     except Exception as e:
         logger.exception("[pipeline] Erro na execução")
-        return f"Erro ao processar consulta: {e}", ""
+        return f"Erro ao processar consulta: {e}", "", {}
 
     answer = result.get("answer", "Sem resposta")
     context_raw = result.get("context_raw", result.get("context_formatted", ""))
+    graph_metadata = result.get("graph_metadata", {})
 
-    return answer, context_raw
+    return answer, context_raw, graph_metadata
 
 
 # =============================================================================
@@ -1042,7 +1046,7 @@ async def run_hybrid_pipeline_async(
     pipeline: Runnable,
     query: str,
     chat_history: Optional[Sequence[Dict[str, str]]] = None,
-) -> Tuple[str, str]:
+) -> Tuple[str, str, Dict[str, Any]]:
     """
     Executa o pipeline assincronamente.
 
@@ -1052,7 +1056,7 @@ async def run_hybrid_pipeline_async(
         chat_history: Histórico de chat
 
     Returns:
-        Tuple (resposta, contexto_raw).
+        Tuple (resposta, contexto_raw, graph_metadata).
     """
     inputs = {"query": query, "chat_history": chat_history or []}
 
@@ -1060,12 +1064,13 @@ async def run_hybrid_pipeline_async(
         result = await pipeline.ainvoke(inputs)
     except Exception as e:
         logger.exception("[pipeline] Erro na execução async")
-        return f"Erro ao processar consulta: {e}", ""
+        return f"Erro ao processar consulta: {e}", "", {}
 
     answer = result.get("answer", "Sem resposta")
     context_raw = result.get("context_raw", result.get("context_formatted", ""))
+    graph_metadata = result.get("graph_metadata", {})
 
-    return answer, context_raw
+    return answer, context_raw, graph_metadata
 
 
 # =============================================================================

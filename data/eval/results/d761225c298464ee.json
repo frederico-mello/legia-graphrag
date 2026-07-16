@@ -1,0 +1,72 @@
+{
+  "cache_key": "d761225c298464ee9f6e129efbebc668592e9e7298128db6867f22fc426975f8",
+  "config": {
+    "question": "Como funciona a inscrição para os Centros de Convivência Infantil?",
+    "alpha": 0.4,
+    "beta": 0.6,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "Não encontrei informações detalhadas sobre o procedimento de inscrição (como prazos, formulários ou critérios de classificação) na base de legislação da UNESP consultada. \n\nNo entanto, com base nas normas encontradas sobre os Centros de Convivência Infantil (CCIs), é possível extrair as seguintes informações sobre o público elegível para o atendimento:\n\n**Público-alvo para inscrição:**\nDe acordo com o Regimento dos Centros de Convivência Infantil da Unesp, o atendimento é destinado a crianças de 3 meses até 3 anos e 11 meses, dependentes de:\n*   Servidores docentes, pesquisadores e técnico-administrativos do quadro permanente da Universidade;\n*   Professores substitutos em exercício;\n*   Discentes (estudantes);\n*   Pós-doutorandos;\n*   Funcionários de Fundações de Apoio da Unesp com convênio vigente.\n\n**Requisito de idade para a Pré-escola:**\nA norma também cita que, para ingresso na Pré-escola (etapa posterior ao CCI), a criança deve ter 4 anos completos até o dia 31 de março do ano da matrícula, seguindo a Resolução CNE/CEB nº 6/2010.\n\n**Para obter informações atualizadas sobre o processo de inscrição:**\nComo os documentos consultados não detalham o passo a passo do processo seletivo, recomendo que você entre em contato diretamente com a **unidade do CCI do campus de seu interesse** ou consulte o site da **Pró-Reitoria de Administração (PROAD) da UNESP**, que é o órgão geralmente responsável por essas políticas.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: Centros de Convivência Infantil, inscrição escolar, educação infantil\n   Conceitos: matrícula, vaga\n\n📊 **Contexto do Grafo:**\n1. [graph] Dispõe sobre o Regimento dos Centros de Convivência Infantil da Unesp.\n\n\n<strong>SEÇÃO I</strong>\n\n<strong>Dos Fins e Objetivos</strong>\n\n<strong>Artigo 1º -</strong> Os Centros de Convivência Infantil da Unesp (CCIs), tem por finalidade:\n\n<strong>I -</strong> o atendimento educacional e de cuidados à criança a partir de 3 meses até 3 anos e 11 meses, dependentes de servidores docentes, pesquisadores e técnico-administrativos do quadro permanente da Universidade e substitutos, que estejam no exercício de suas funções, de discentes, de pós-doutorandos e funcionários de Fundações de Apoio da Unesp, com convênio vigente, assegurando à mesma a formação indispensável para o exercício da cidadania e o seu pleno desenvolvimento, observado o que segue:\n\n<strong>a)</strong> de acordo com os termos do artigo 2º, da Resolução CNE/CEB 6, de 20-10-2010, para ingresso na Pré-escola, a criança deverá ter idade de 4 anos completos até o dia 31 de março do ano que ocorrer a matrícula. A criança que...\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n2. [graph] Política para os Centros de Convivência Infantil da UNESP - Data: 17/07/2023\n\n\n\n\nA “Política para os Centros de Convivência Infantil da UNESP”, foi aprovada pelo Conselho Universitário, em 26/04/2007, propondo ir além da adequação dos CCIs à Lei nº 9.394/96, que estabelece as diretrizes e bases da educação infantil nacional, definindo a qualidade como critério essencial para sua implantação. \nDesta forma, a política aprovada para os CCIs da Unesp pauta-se na indissociabilidade do cuidar e educar e de acordo com os termos do artigo 4ª, das Diretrizes Curriculares Nacionais para a Educação Infantil - DCNEI, 2009, “considera que a criança, centro do planejamento curricular, é sujeito histórico e de direitos, que nas interações, relações e práticas cotidianas que vivencia, constrói sua identidade pessoal e coletiva, brinca, imagina, fantasia, deseja, aprende, observa, experimenta, narra, questiona e constrói sentidos sobre a natureza e sociedade, produzindo cultura”. \nAo projetá-la,...\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n3. [graph] CCIs - Centros de Convivência Infantil da Unesp - Data: 13/09/2022\n\n\n\nCÂMPUS DE ARAÇATUBA\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [graph] Regulamenta o contraturno no âmbito dos Centros de Convivência Infantil da UNESP.\n\nO Reitor da Universidade Estadual Paulista \"Julio de Mesquita Filho\" - UNESP, no uso de suas atribuições legais conferidas pelo inciso III, do artigo 24, do Regimento Geral da UNESP, considerando a necessidade de regulamentar o regime de contraturno nos Centros de Convivência Infantil da UNESP, expede a seguinte Portaria:\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] CCI - 30 anos de Educação Infantil - Data: 24/05/2017\n\nCentro de Convivência Infantil de Presidente Prudente foi inaugurado em maio de 1987\n\nEm 27 de maio de 1987 foi inaugurado o CCI de Presidente Prudente/SP. Nesses 30 anos o Centro de Convivência Infantil Chalezinho da Alegria educou e cuidou de milhares de crianças filhas da comunidade unespiana e construiu uma significativa trajetória na Educação Infantil dentro da universidade.\n\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['artigo:a', 'tema:centro', 'tema:inscricao']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Lei 9.394/1996",
+      "regimento */0"
+    ],
+    "ground_truth_citations": [
+      "Resolução 52/2023"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 16.472742600017227,
+    "latency_total_s": 16.472901500063017,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "artigo:a",
+        "tema:centro",
+        "tema:inscricao"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "norms_por_tema_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:30:42Z"
+  }
+}

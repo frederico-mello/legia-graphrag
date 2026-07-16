@@ -1,0 +1,73 @@
+{
+  "cache_key": "7889f1ed6e479d142e852c078775a2901876e686ea7b84a555f11fb3131abce1",
+  "config": {
+    "question": "O que é CDeP3?",
+    "alpha": 0.4,
+    "beta": 0.6,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "A CDeP3 é a **Coordenadoria de Desenvolvimento Profissional e Práticas Pedagógicas - Professora Adriana Chaves**. \n\nTrata-se de um órgão administrativo da Reitoria da UNESP, cuja criação e inclusão na estrutura da universidade foi formalizada pela alteração da Resolução UNESP 47/2019 (através da Deliberação 322-2022 do Conselho de Ensino, Pesquisa e Extensão Universitária).\n\nAs principais atribuições da CDeP3, conforme as normas consultadas, são:\n\n1. **Gestão de Formação Docente:** É a coordenadora responsável pelo planejamento, realização e registro das atividades do Programa de Formação Pedagógica e Desenvolvimento Profissional Docente (PROFOR) e da Escola de Formação dos Docentes da Unesp (Resolução UNESP nº 23/2025).\n2. **Apoio Pedagógico:** Por meio de seus Núcleos Locais, a coordenadoria deve acolher as dificuldades dos docentes em suas práticas pedagógicas, auxiliando-os a superá-las.\n3. **Execução de Processos Seletivos:** A CDeP3 é responsável por instalar e gerir comissões de seleção para cursos de especialização e outras capacitações, como evidenciado pela Portaria UNESP nº 57/2024, que designou uma comissão para executar diversos editais de seleção em parceria com a CAPES.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: CDeP3\n   Conceitos: classificação, padrão remuneratório\n\n📊 **Contexto do Grafo:**\n1. [graph] Cria a Coordenadoria de Desenvolvimento Profissional e Práticas Pedagógicas - Professora Adriana Chaves (CDeP3).\n\n<strong>O REITOR DA UNIVERSIDADE ESTADUAL PAULISTA \"JÚLIO DE MESQUITA FILHO”</strong>, com fundamento no inciso IX do artigo 24 do Regimento Geral da Unesp e tendo em vista a deliberação do Conselho de Ensino, Pesquisa e Extensão Universitária, (Deliberação 322-2022) em sessão de 6-12-2022, baixa a seguinte <strong>RESOLUÇÃO</strong>:\n   Score: 0.5306 (Vet: 0.0000, Graf: 0.8843)\n\n2. [graph] PORTARIA UNESP Nº 57, DE 21 DE MAIO DE 2024.\n\nDispõe sobre a composição da Comissão de Seleção responsável pela execução dos Editais nº 001/2024, nº 002/2024, nº 003/2024, nº 004/2024, nº 005/2024 e nº 006/2024, instalada na Coordenadoria de Desenvolvimento Profissional e Práticas Pedagógicas - Professora Adriana Chaves (CDeP3) .\n\n<strong>Artigo 1º -</strong> Designando os membros, abaixo relacionados, para comporem a Comissão de Seleção dos Editais CDeP3 nº 001/2024, nº 002/2024, nº 003/2024, nº 004/2024, nº 005/2024 e nº 006/2024, que tratam da seleção dos cursistas e da equipe multidisciplinar dos Cursos de Especialização em parceria com a CAPES, aprovados por meio do Edital nº 009/2022 da UAB/CAPES:\n\n<strong>I -</strong> Julio Cesar Torres (Presidente) – CDeP3;\n\n<strong>II -</strong> Antonio Netto Junior – CDeP3;\n\n<strong>III -</strong> Estela C. Zanotti Ataíde – ForUAB Sudeste;\n\n<strong>IV -</strong> Fábio Arlindo Silva – CDeP3;\n\n<strong>V -</strong> Rodolfo Camarotto Santos – CDeP3.\n   Score: 0.5569 (Vet: 0.0000, Graf: 0.9281)\n\n3. [graph] RESOLUÇÃO UNESP Nº 23, DE 17 DE JUNHO DE 2025.\n\nDispõe sobre a criação da Escola de Formação dos Docentes da Unesp e institui o Programa de Formação Pedagógica e Desenvolvimento Profissional Docente (PROFOR).\n\n<strong>Artigo 4º -</strong>A CDeP3 será coordenadora do PROFOR no que diz respeito ao planejamento, à realização e ao registro das atividades.\n\n<strong>§ 1º -</strong>Para o planejamento e o desenvolvimento das ações do PROFOR, a CDeP3 e os Núcleos Locais da CDeP3 contarão com o apoio e o suporte de todas as pró-reitorias da Unesp.\n\n<strong>§ 2º -</strong>Mediante as especificidades de cada curso, na perspectiva das premissas formativas do PROFOR, os Núcleos Locais da CDeP3 devem acolher as dificuldades dos docentes em suas práticas pedagógicas, auxiliando-os a superá-las.\n   Score: 0.5631 (Vet: 0.0000, Graf: 0.9385)\n\n4. [graph] Dispõe sobre a composição da Comissão de Seleção responsável pela execução dos Editais nº 001/2024, nº 002/2024, nº 003/2024, nº 004/2024, nº 005/2024 e nº 006/2024, instalada na Coordenadoria de Desenvolvimento Profissional e Práticas Pedagógicas - Professora Adriana Chaves (CDeP3) .\n\n<strong>Artigo 2º -</strong> O prazo para a conclusão dos trabalhos da Comissão é o estabelecido nos cronogramas dos referidos editais.\n   Score: 0.5306 (Vet: 0.0000, Graf: 0.8843)\n\n5. [graph] Altera a Resolução Unesp 47, de 25-6-2019, que “Fixa a estrutura administrativa da Reitoria”.\n\n<strong>Artigo 1° -</strong> O artigo 1º da Resolução Unesp 47-2019 passa a vigorar acrescido do Inciso XX, a saber:\n\n“(...)\n\nXX - Coordenadoria de Desenvolvimento Profissional e Práticas Pedagógicas – Professora Adriana Chaves - CDeP3.”\n   Score: 0.5649 (Vet: 0.0000, Graf: 0.9416)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['orgao:CDEP3']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [
+      "Resolução 47/2019"
+    ],
+    "cited_norms_context": [
+      "Resolução 23/2025",
+      "Portaria 57/2024",
+      "regimento */0"
+    ],
+    "ground_truth_citations": [
+      "Resolução 74/2022"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 4,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 18.45831320004072,
+    "latency_total_s": 18.45847029995639,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "orgao:CDEP3"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "orgao_by_sigla_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:36:37Z"
+  }
+}

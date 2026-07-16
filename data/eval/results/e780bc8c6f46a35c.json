@@ -1,0 +1,69 @@
+{
+  "cache_key": "e780bc8c6f46a35c691b6cb43025b4c654f5b7c1a7b619c3557a1c2fdc3ee350",
+  "config": {
+    "question": "Quais as espécies e formas de ato administrativo?",
+    "alpha": 0.4,
+    "beta": 0.6,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Não encontrei informações sobre as espécies e formas de ato administrativo na base de legislação da UNESP consultada. \n\nPara obter essa definição, sugiro consultar:\n1. A legislação administrativa federal, como a Lei nº 9.784/1999 (Lei do Processo Administrativo Federal) e o Decreto nº 10.139/2019, que dispõem sobre a categorização e formalização de atos administrativos.\n2. A legislação do Estado de São Paulo, que rege os atos administrativos no âmbito estadual.\n3. O setor de Recursos Humanos ou a Assessoria Jurídica da UNESP, que podem fornecer orientações específicas sobre a classificação dos atos no âmbito da universidade.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: espécies formas, formas ato, ato administrativo, espécies, formas\n\n📊 **Contexto do Grafo:**\n1. [graph] PORTARIA UNESP Nº 290, DE 21 DE AGOSTO DE 2019.\n\nDispõe sobre a regulamentação do Programa “Parceiro Unesp”.\n\n<strong>Artigo 6º -</strong> A Parceria decorrente do Programa “Parceiro Unesp” será formalizada das seguintes formas:\n\nI – Doação Simples: por meio de Termo de Doação;\n\nII – Doação Condicionada à Autorização ou Permissão de Uso Simples: por meio de Termo de Doação, seguido de outorga por ato administrativo, conforme modelos anexos a esta Portaria;\n\nIII – Doação Condicionada à Autorização ou Permissão de Uso Qualificada: por meio de termo de doação após participação na licitação na modalidade concorrência em se tratando de Permissão, e em se tratando de Autorização após ser realizado procedimento de seleção pública das propostas, onde se busque sempre o maior valor oferecido como doação, seguida posteriormente da assinatura do Termo de Autorização ou Permissão de Uso Qualificada, conforme modelos anexos a esta Portaria.\n\n<strong>§ 1º</strong> - As minutas-padrões constantes nessa Portaria encontram-se aprovadas pelo Parecer AJ 370-2019, não sendo necessário o seu envio para nova manifestação, devendo o mesmo ser citado na motivação do ato administrativo.\n\n<strong>§ 2º</strong> - As Autorizações e Permissões de Uso simples serão atribuídas por ato administrativo, devendo ser observado o disposto no art. 4º, § 1º e utilizado o Termo de Outorga constante nessa Portaria, sempre citando o Parecer AJ 370-2019 na manifestação da autoridade competente para atribuição do ato administrativo.\n\n<strong>§ 3º</strong> - As Autorizações e Permissões de Uso qualificadas deverão ter suas minutas aprovadas pela Assessoria Jurídica de forma individualizada.\n   Score: 0.4690 (Vet: 0.0000, Graf: 0.7817)\n\n2. [graph] DECRETO Nº 9.235, DE 15 DE DEZEMBRO DE 2017\n\nDispõe sobre o exercício das funções de regulação, supervisão e avaliação das instituições de educação superior e dos cursos superiores de graduação e de pós-graduação no sistema federal de ensino.\n\n\nArt. 10. O funcionamento de IES e a oferta de curso superior dependem de ato autorizativo do Ministério da Educação, nos termos deste Decreto.\n\n§ 1º São tipos de atos autorizativos:\n\nI - os atos administrativos de credenciamento e recredenciamento de IES; e\n\nII - os atos administrativos de autorização, reconhecimento ou renovação de reconhecimento de cursos superiores.\n\n§ 2º Os atos autorizativos fixam os limites da atuação dos agentes públicos e privados no âmbito da educação superior.\n\n§ 3º Os prazos de validade dos atos autorizativos constarão dos atos e serão contados da data de publicação.\n\n§ 4º Os atos autorizativos serão renovados periodicamente, conforme o art. 46 da Lei nº 9.394, de 1996 , e o processo poderá ser simplificado de acordo com os resultados da avaliação, conforme regulamento a ser editado pelo Ministério da Educação.\n\n\n   Score: 0.4294 (Vet: 0.0000, Graf: 0.7157)\n\n3. [graph] Decretos - Data: 19/01/2024\n\n\n\nEstabelece normas para a elaboração e publicação de atos administrativos, dispõe sobre a competência para sua expedição e dá providências correlatas.\n   Score: 0.4625 (Vet: 0.0000, Graf: 0.7708)\n\n4. [graph] RESOLUÇÃO UNESP Nº 37, DE 18 DE MAIO DE 2006.\n\nDispõe sobre afastamento de pessoal técnico e administrativo da UNESP e dá outras providências.\n\nSerá parte integrante deste instrumento o ato administrativo concessivo do afastamento, bem como suas eventuais alterações e complementações.\n   Score: 0.4379 (Vet: 0.0000, Graf: 0.7298)\n\n5. [vector] RESOLUÇÃO UNESP Nº 42, DE 21 DE MARÇO DE 2012.\n\nAltera e inclui dispositivos da Resolução Unesp nº 32, de 28 de julho de 2011.\n\nArtigo 7º - Inclui o artigo 21-A nas Disposições Transitórias com a seguinte redação:\n\n“Artigo 21-A - As funções autárquicas de provimento efetivo ou emprego público permanente enquadradas nos termos dos incisos I, VI e VII do artigo 21 passam a denominar-se, respectivamente, Assistente Administrativo II, Assistente Operacional II e Assistente Operacional III.”\n   Score: 0.1936 (Vet: 0.4840, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [
+      "Lei 9.784/1999"
+    ],
+    "cited_norms_context": [
+      "Resolução 37/2006",
+      "Resolução 42/2012",
+      "Resolução 32/2011",
+      "Portaria 290/2019",
+      "Lei 9.394/1996"
+    ],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 5,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 6,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 5.115811299998313,
+    "latency_total_s": 5.116061000037007,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:47:13Z"
+  }
+}

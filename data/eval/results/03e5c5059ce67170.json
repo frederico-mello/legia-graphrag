@@ -1,0 +1,67 @@
+{
+  "cache_key": "03e5c5059ce67170a3b013fd3d8f2f6ec1769b941a7dfb913a788b4ac39972da",
+  "config": {
+    "question": "Quem é responsável pelo projeto Sistema Orçamentário Financeiro no NDSI?",
+    "alpha": 0.4,
+    "beta": 0.6,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "Não encontrei informações sobre a responsabilidade específica pelo projeto do Sistema Orçamentário Financeiro no NDSI na base de legislação da UNESP. \n\nNo entanto, o contexto indica que, em eventos de tutoria e desenvolvimento de sistemas institucionais, os representantes do sistema Financeiro e Orçamentário do NDSI foram os funcionários **Eder e Humberto**, lotados na Assessoria de Informática (AI) da Reitoria. Eles atuaram como tutores para disseminar as melhores práticas de desenvolvimento desse sistema. \n\nPara obter a informação atualizada e confirmar os responsáveis oficiais pelo projeto, sugiro contatar diretamente a Assessoria de Informática (AI) da UNESP ou o Núcleo de Desenvolvimento de Sistemas Institucionais (NDSI).",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: Sistema Orçamentário Financeiro, NDSI, projeto orçamentário\n   Conceitos: responsabilidade, gestão financeira\n\n📊 **Contexto do Grafo:**\n1. [graph] Tutoria para novos desenvolvedores de sistemas institucionais  - Data: 24/05/2018\n\nExpectativa é que participantes sejam alocados e deem mais agilidade aos projetos vigentes\n\nO Núcleo de Desenvolvimento de Sistemas Institucionais (NDSI) realizou tutoria para novos desenvolvedores de sistemas institucionais da Unesp. O evento aconteceu no dia 24 de maio, no laboratório do Núcleo de Comunicação Científica (NCC), em São Paulo, e contou com a abertura do Prof. Ney Lemke, Assessor-Chefe da Assessoria de Informática (AI). A tutoria teve o objetivo de realizar um workshop apresentando as melhores práticas de desenvolvimento de sistemas institucionais para os funcionários de informática que concluíram, recentemente, o curso de linguagem de programação Java. Os tutores são representantes dos sistemas Financeiro e Orçamentário (Eder e Humberto - AI/Reitoria), Administrativo (José Henrique - FEB Bauru) e Recursos Humanos (José Zattoni - FCF Araraquara). Os participantes do treinamento serão...\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n2. [graph] Dispõe sobre a implantação do Sistema Orçamentário, Financeiro e Contábil da UNESP.\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n3. [graph] GTDSI  Grupo Técnico de Desenvolvimento de Sistemas Institucionais - Data: 04/06/2024\n\n\n\nAções do NDSI \n Reunião de integração entre os sistemas de Contratos e Administrativo. \n \n Reunião com Gerentes dos Escritórios de Projetos - PMOs. \n \n NDSI realiza reunião com Diretores de Informática e CSTI para apresentar proposta da metodologia do PMI para Gerenciamento de Projetos. \n \n Representantes da Informática visitam TV Unesp e Campus de Bauru. \n \n Representantes do NDSI visitam Escritório de Projetos de empresa multinacional. A visita teve o objetivo de conhecer a gestão do centro de monitoramento de usinas de cana de açúcar.\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [graph] Relação dos Projetos - Data: 17/03/2025\n\n\n\nSistemas institucionais desenvolvidos pelo NDSI:\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] Estabelece normas para o encerramento do exercício nos aspectos orçamentário, financeiro, patrimonial e contábil na UNESP e dá outras providências.\n\n7.11 - Demonstrativo do Déficit financeiro da Unidade, apurado no exercício - 03 vias.\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['orgao:NDSI']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [],
+    "ground_truth_citations": [
+      "Portaria 81/2023"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 20.468878499930725,
+    "latency_total_s": 20.469001200050116,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "orgao:NDSI"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "orgao_by_sigla_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:38:49Z"
+  }
+}

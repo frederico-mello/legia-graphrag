@@ -1,0 +1,60 @@
+{
+  "cache_key": "bc4b1126edc3674f255066d2463d513c2f704bf8bd6dbcece50838193af38587",
+  "config": {
+    "question": "O que é PROFNIT ?",
+    "alpha": 0.0,
+    "beta": 1.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "graph",
+    "replica": 2,
+    "seed": 1782818766037255102
+  },
+  "output": {
+    "answer": "Não encontrei informações sobre \"O que é PROFNIT ?\" na base de legislação da UNESP.\n\nEste sistema contém normas, resoluções e portarias da UNESP, além de legislação estadual e federal relacionada à universidade. Para questões sobre direitos trabalhistas como licença prêmio, consulte a legislação estadual (ex: Lei 10.261/1968 - Estatuto dos Funcionários Públicos do Estado de SP) ou o departamento de Recursos Humanos da UNESP.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: programa PROFNIT, inovação tecnológica, política de fomento, tecnologia da informação\n   Conceitos: programa, norma\n\n",
+    "cited_norms_answer": [
+      "Lei 10.261/1968",
+      "Lei 10.261/2000",
+      "estatuto */0"
+    ],
+    "cited_norms_context": [],
+    "ground_truth_citations": [
+      "Portaria 50/2024",
+      "Resolução 32/2024"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 2,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 2,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 2,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 3.5134973999811336,
+    "latency_total_s": 3.513522399996873,
+    "categoria": "outros",
+    "graph_metadata": {}
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-06-30T14:28:55Z"
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "cache_key": "170f750ea7e6c8701de4ca8e5bae2da85eb3472d05cd1c3a7f5b83396763279f",
+  "config": {
+    "question": "Quais documentos são necessários para matrícula nas Olimpíadas Científicas?",
+    "alpha": 0.8,
+    "beta": 0.2,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "A base de legislação da UNESP consultada não contém normas específicas para a matrícula das Olimpíadas Científicas do ano corrente. As informações abaixo referem-se aos Processos Seletivos dos anos de 2020, 2021, 2022 e 2026, que apresentam procedimentos muito semelhantes entre si.\n\nPara a **matrícula presencial** dos candidatos convocados nos Processos Seletivos das Olimpíadas Científicas da UNESP, é necessário apresentar **duas cópias autenticadas em cartório ou duas cópias acompanhadas dos originais**, além de duas fotos 3x4 recentes (exigência válida para os anos de 2020 a 2022), de cada um dos seguintes documentos:\n\n1.  **Certificado de Conclusão do Ensino Médio** ou Certificado de Conclusão da Educação de Jovens e Adultos (EJA) ou equivalente;\n2.  **Histórico Escolar completo** do curso de Ensino Médio ou da EJA;\n3.  **Certidão de Nascimento ou Casamento**;\n4.  **Documento de Identificação**: Cédula de Identidade (RG ou CIN) ou Registro Nacional de Estrangeiro (RNE) que comprove condição no país, ou protocolo atualizado do RNE;\n5.  **Certidão de Quitação Eleitoral** ou Título de Eleitor (para brasileiros maiores de 18 anos);\n6.  **Cadastro de Pessoas Físicas (CPF)** ou protocolo de solicitação;\n7.  **Certificado de Alistamento Militar** (para brasileiros maiores de 18 anos, do sexo masculino).\n\n**Observações importantes:**\n*   Candidatos menores de 18 anos devem apresentar os documentos relativos à quitação eleitoral e serviço militar assim que completarem a idade exigida e a documentação estiver disponível.\n*   A partir da resolução de 2026 (referente ao ingresso em 2026), a exigência de apresentação das fotos 3x4 não consta mais no texto normativo.\n\nPara obter a versão atualizada e confirmar as exigências específicas para o ano desejado, sugiro consultar o site oficial da UNESP, da Fundação Vunesp ou o edital específico do \"Processo Seletivo Olimpíadas Científicas\" do ano de interesse.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: olimpíadas científicas, matrícula olímpica, documentação exigida\n   Conceitos: inscrição, competição acadêmica\n\n📊 **Contexto do Grafo:**\n1. [vector] RESOLUÇÃO UNESP Nº 80, DE 21 DE NOVEMBRO DE 2019.\n\nEstabelece normas para o Processo Seletivo Olimpíadas Científicas Unesp 2020 para ingresso nos cursos de graduação e dá outras providências\n\n\n<strong>DA CHAMADA E MATRÍCULA</strong>\n\n<strong>Artigo 13 -</strong> A matrícula presencial dos candidatos convocados para os cursos de graduação dependerá da apresentação de duas fotos 3x4, recentes, e de duas cópias autenticadas em cartório ou duas cópias acompanhadas dos originais, de cada um dos seguintes documentos:\n\nI - Certificado de Conclusão do Ensino Médio ou equivalente;\n\nII - Histórico Escolar completo do curso de Ensino Médio ou equivalente;\n\nIII - Certidão de Nascimento ou Casamento;\n\nIV - Cédula de Identidade ou Registro Nacional de Estrangeiro - RNE (que comprove sua condição temporária ou permanente no país) ou protocolo atualizado do RNE;\n\nV - Título de Eleitor, para brasileiros maiores de 18 anos;\n\nVI - Cadastro de Pessoas Físicas (CPF) ou protocolo de solicitação;\n\nVII - Certificado que comprove estar em dia com o Serviço Militar, para brasileiros maiores de 18 anos, do sexo masculino.\n\n<strong>§ 1º -</strong> O menor de 18 anos deverá apresentar os documentos mencionados nos incisos V e VII deste artigo tão logo esteja de posse dos mesmos.\n\n<strong>§ 2º -</strong> A matrícula presencial poderá ser feita por procuração, com firma reconhecida em cartório, na seguinte conformidade:\n\nI - por instrumento particular, se o outorgante for maior de 18 anos;\n\nII - por instrumento público e com assistência de um dos genitores ou do responsável legal, se o outorgante for menor de 18 anos.\n\n<strong>§ 3º -</strong> A confirmação da matrícula será obrigatória para todos os candidatos matriculados, em data a ser estipulada pela Fundação Vunesp, podendo ser feita por procuração.\n   Score: 0.5326 (Vet: 0.6657, Graf: 0.0000)\n\n2. [vector] RESOLUÇÃO UNESP Nº 55, DE 30 DE DEZEMBRO DE 2021.\n\nEstabelece normas para o Processo Seletivo Olimpíadas Científicas Unesp 2022 para ingresso nos cursos de graduação e dá outras providências.\n\n\nDA CHAMADA E MATRÍCULA\n\nArtigo 13 - A matrícula presencial dos candidatos convocados para os cursos de graduação dependerá da apresentação de duas fotos 3x4, recentes, e de duas cópias autenticadas em cartório ou duas cópias acompanhadas dos originais, de cada um dos seguintes documentos:\n\nI - Certificado de Conclusão do Ensino Médio ou equivalente;\n\nII - Histórico Escolar completo do curso de Ensino Médio ou equivalente;\n\nIII - Certidão de Nascimento ou Casamento;\n\nIV - Cédula de Identidade ou Registro Nacional de Estrangeiro - RNE (que comprove sua condição temporária ou permanente no país) ou protocolo atualizado do RNE;\n\nV - Título de Eleitor, para brasileiros maiores de 18 anos;\n\nVI - Cadastro de Pessoas Físicas (CPF) ou protocolo de solicitação;\n\nVII - Certificado que comprove estar em dia com o Serviço Militar, para brasileiros maiores de 18 anos, do sexo masculino.\n\n§ 1º - O menor de 18 anos deverá apresentar os documentos mencionados nos incisos V e VII deste artigo tão logo esteja de posse dos mesmos.\n\n§ 2º - A matrícula presencial poderá ser feita por procuração, com firma reconhecida em cartório, na seguinte conformidade:\n\n1. por instrumento particular, se o outorgante for maior de 18 anos;\n\n2. por instrumento público e com assistência de um dos genitores ou do responsável legal, se o outorgante for menor de 18 anos.\n\n§ 3º - A confirmação da matrícula será obrigatória para todos os candidatos matriculados, em data a ser estipulada pela Fundação Vunesp, podendo ser feita por procuração.\n   Score: 0.5284 (Vet: 0.6606, Graf: 0.0000)\n\n3. [vector] RESOLUÇÃO UNESP Nº 37, DE 23 DE OUTUBRO DE 2025.\n\nEstabelece normas para o Processo Seletivo Olimpíadas Científicas Unesp 2026 para ingresso nos cursos de graduação e dá outras providências.\n\n\nSEÇÃO VI\n\nChamada e Matrícula\n\n<strong>Artigo 14 -</strong>A matrícula presencial dos candidatos convocados para os cursos de graduação dependerá da apresentação de 2 (duas) cópias autenticadas em cartório ou 2 (duas) cópias acompanhadas dos originais de cada um dos seguintes documentos:\n\n<strong>I</strong>- Certificado de Conclusão do Ensino Médio ou Certificado de Conclusão da Educação de Jovens e Adultos;\n\n<strong>II</strong>- Histórico Escolar completo do curso de Ensino Médio ou da Educação de Jovens e Adultos;\n\n<strong>III</strong>- Certidão de Nascimento ou Casamento;\n\n<strong>IV</strong>- Carteira de Identidade (RG ou CIN) ou Registro Nacional de Estrangeiro (RNE), que comprove sua condição temporária ou permanente no país, ou protocolo atualizado do RNE;\n\n<strong>V</strong>- Certidão de Quitação Eleitoral, para brasileiros maiores de 18 anos;\n\n<strong>VI</strong>- Cadastro de Pessoas Físicas (CPF) ou protocolo de solicitação;\n\n<strong>VII</strong>- Certificado que comprove estar em dia com o Serviço Militar, para brasileiros maiores de 18 anos do sexo masculino.\n\n<strong>§ 1º -</strong>O menor de 18 anos deverá apresentar os documentos mencionados nos incisos V e VII deste artigo tão logo os obtenha.\n\n<strong>§ 2º -</strong>A matrícula presencial poderá ser feita por procuração, com firma reconhecida em cartório, na seguinte conformidade:\n\n<strong>1.</strong>por instrumento particular, se o outorgante for maior de 18 (dezoito) anos;\n\n<strong>2.</strong>por instrumento público, se o outorgante for menor de 18 (dezoito) anos.\n   Score: 0.5260 (Vet: 0.6575, Graf: 0.0000)\n\n4. [vector] RESOLUÇÃO UNESP Nº 69, DE 29 DE OUTUBRO DE 2020.\n\nEstabelece normas para o Processo Seletivo Olimpíadas Científicas Unesp 2021 para ingresso nos cursos de graduação e dá outras providências.\n\n\nDA CHAMADA E MATRÍCULA\n\nArtigo 13 - A matrícula presencial dos candidatos convocados para os cursos de graduação dependerá da apresentação de duas fotos 3x4, recentes, e de duas cópias autenticadas em cartório ou duas cópias acompanhadas dos originais, de cada um dos seguintes documentos:\n\nI - Certificado de Conclusão do Ensino Médio ou equivalente;\n\nII - Histórico Escolar completo do curso de Ensino Médio ou equivalente;\n\nIII - Certidão de Nascimento ou Casamento;\n\nIV - Cédula de Identidade ou Registro Nacional de Estrangeiro - RNE (que comprove sua condição temporária ou permanente no país) ou protocolo atualizado do RNE;\n\nV - Título de Eleitor, para brasileiros maiores de 18 anos;\n\nVI - Cadastro de Pessoas Físicas (CPF) ou protocolo de solicitação;\n\nVII - Certificado que comprove estar em dia com o Serviço Militar, para brasileiros maiores de 18 anos, do sexo masculino.\n\n§ 1º - O menor de 18 anos deverá apresentar os documentos mencionados nos incisos V e VII deste artigo tão logo esteja de posse dos mesmos.\n\n§ 2º - A matrícula presencial poderá ser feita por procuração, com firma reconhecida em cartório, na seguinte conformidade:\n\n1. por instrumento particular, se o outorgante for maior de 18 anos;\n\n2. por instrumento público e com assistência de um dos genitores ou do responsável legal, se o outorgante for menor de 18 anos.\n\n§ 3º - A confirmação da matrícula será obrigatória para todos os candidatos matriculados, em data a ser estipulada pela Fundação Vunesp, podendo ser feita por procuração.\n   Score: 0.5342 (Vet: 0.6677, Graf: 0.0000)\n\n5. [vector] RESOLUÇÃO UNESP Nº 03, DE 02 DE FEVEREIRO DE 2024.\n\nEstabelece normas para o Processo Seletivo Olimpíadas Científicas UNESP - chamada 2024-2, para ingresso nos cursos de graduação e dá outras providências.\n\n\n<strong>DA INSCRIÇÃO</strong>\n\n<strong>Artigo 7º -</strong> As inscrições para o Processo Seletivo Olimpíadas Científicas UNESP - chamada 2024-2 serão realizadas exclusivamente pela internet, mediante o preenchimento do formulário de inscrição.\n\n<strong>§ 1º -</strong> As inscrições serão feitas por meio do preenchimento de formulário <em>on-line</em> disponível no site da Fundação Vunesp (www.vunesp.com.br).\n\n<strong>§ 2º -</strong> O candidato deverá, no ato da inscrição, anexar os documentos comprobatórios de sua premiação em olimpíada(s) ou outra(s) competição(ões) de conhecimento e o seu Histórico Escolar do Ensino Médio ou da Educação de Jovens e Adultos.\n\n<strong>§ 3º -</strong> O candidato poderá anexar até, no máximo, 2 documentos comprobatórios de premiação e/ou participação em olimpíada(s) ou outra(s) competição(ões) de conhecimento.\n\n<strong>§ 4º -</strong> O candidato poderá se inscrever em até 2 cursos de graduação, declarando a ordem de sua opção (1ª e 2ª opção).\n\n<strong>§ 5º -</strong> O candidato poderá utilizar somente a pontuação de uma única olimpíada ou competição de conhecimento para cada opção de curso; ou a pontuação de uma mesma olimpíada ou competição de conhecimento para as duas opções de curso.\n\n<strong>§ 6º -</strong> A responsabilidade sobre a legibilidade (resolução) dos arquivos anexados é do candidato, sendo proibida a anexação de documentos após o encerramento das inscrições.\n\n<strong>§ 7º -</strong> É expressamente vedado ao candidato efetivar mais de uma inscrição no Processo Seletivo Olimpíadas Científicas UNESP - chamada 2024-2, sob pena de se anularem todas.\n   Score: 0.5136 (Vet: 0.6419, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['artigo:a', 'tema:matricula', 'tema:documentos', 'tema:olimpiada', 'tema:cientifica']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Resolução 80/2019",
+      "Resolução 55/2021",
+      "Resolução 37/2025",
+      "Resolução 69/2020",
+      "Resolução 03/2024"
+    ],
+    "ground_truth_citations": [
+      "Resolução 3/2024"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 1,
+      "fp": 4,
+      "fn": 0,
+      "precision": 0.2,
+      "recall": 1.0,
+      "f1": 0.33333333333333337
+    },
+    "metrics_from_union": {
+      "tp": 1,
+      "fp": 4,
+      "fn": 0,
+      "precision": 0.2,
+      "recall": 1.0,
+      "f1": 0.33333333333333337
+    },
+    "latency_retrieval_s": 24.59585669997614,
+    "latency_total_s": 24.596282399958,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "artigo:a",
+        "tema:matricula",
+        "tema:documentos",
+        "tema:olimpiada",
+        "tema:cientifica"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "norms_por_tema_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:37:27Z"
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "cache_key": "2f24e5d85aa03bd533750a11714faa91005e1ba271c6168f021bcd6b31b21045",
+  "config": {
+    "question": "Como funciona a escolha de reitor e vice reitor da Unesp?",
+    "alpha": 0.0,
+    "beta": 1.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "A base de legislação da UNESP consultada não contém normas específicas sobre o funcionamento geral do processo eleitoral para os anos fora dos ciclos de gestão mencionados. As informações abaixo referem-se aos processos das gestões 2017/2021 e 2025/2029, que seguem um procedimento estável e padronizado.\n\nA escolha do Reitor e do Vice-Reitor da UNESP ocorre por meio de um **processo de consulta à comunidade universitária** para a elaboração de **listas tríplices**, seguindo as etapas abaixo:\n\n1. **Deliberação do Colégio Eleitoral:** \n   O Colégio Eleitoral (formado pelo Conselho Universitário, CEPE e CADE) se reúne para aprovar a regulamentação do processo eleitoral.\n\n2. **Constituição da Comissão Eleitoral Central (CEC):**\n   O Reitor (ou Vice-Reitor em exercício) publica uma Portaria constituindo a CEC, que é o órgão responsável por organizar e fiscalizar todo o pleito (ex: Portaria de 29/04/2024 para a gestão 2025/2029).\n\n3. **Inscrição de Candidatos:**\n   Docentes interessados em concorrer registram suas candidaturas, geralmente em formato de \"chapas\" (Reitor e Vice-Reitor), por meio de um sistema eletrônico (como o módulo E-voto).\n\n4. **Homologação das Chapas:**\n   A Comissão Eleitoral Central analisa e homologa as inscrições, tornando públicas as chapas aptas a participar da consulta.\n\n5. **Comissões Eleitorais Locais:**\n   São constituídas comissões nos campi e unidades para coordenar a votação local, seguindo as orientações da CEC.\n\n6. **Consulta à Comunidade (Votação):**\n   É realizado um pleito (votação) envolvendo a comunidade universitária (docentes, funcionários e discentes). O primeiro turno costuma ocorrer em datas definidas no calendário eleitoral (ex: o primeiro turno da gestão 2017/2021 foi de 3 a 6 de outubro).\n\n7. **Elaboração das Listas Tríplices:**\n   Com base no resultado da consulta, são elaboradas listas contendo os três nomes mais votados para o cargo de Reitor e os três para Vice-Reitor.\n\n8. **Escolha Final:**\n   As listas tríplices são encaminhadas para as instâncias superiores (como o Conselho Universitário e, posteriormente, o Governo do Estado de São Paulo), que realizam a nomeação final dos dirigentes.\n\nPara obter a versão atualizada e detalhada do regulamento do ano corrente ou de ciclos futuros, recomenda-se consultar o site oficial da UNESP, a página da Assessoria de Concursos e Vestibulares ou o Gabinete da Reitoria.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: reitor universitário, vice-reitor universitário, processo de escolha, Unesp\n   Conceitos: eleição, nomeação\n\n📊 **Contexto do Grafo:**\n1. [graph] Aprovada regulamentação para escolha de Reitor e Vice - Data: 02/07/2016\n\nPrimeiro turno da votação será de 3 a 6 de outubro\n\nReunido em 29 de junho, na Reitoria, em São Paulo, SP, o Colégio Eleitoral da Unesp, constituído pelo Conselho Universitário, CEPE (Conselho de Ensino, Pesquisa e Extensão) e CADE (Conselho de Administração e Desenvolvimento), aprovou a regulamentação para o processo de consulta à comunidade universitária visando a elaboração de listas tríplices para escolha do Reitor e Vice-reitor para o mandato 2017 - 2021.\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n2. [graph] Eleições 2024 - Data: 10/02/2025\n\n\n\nProcesso de consulta à comunidade universitária visando à elaboração de listas tríplices para escolha do Reitor(a) e Vice-reitor(a)\n 02/05/2024 Calendário 02/05/2024 Portaria de 29/04/2024 - Dispõe sobre a constituição da Comissão Eleitoral Central para o processo de consulta à comunidade universitária, visando à elaboração de listas tríplices para a escolha do Reitor(a) e do Vice-reitor(a) da Unesp. 01/07/2024 Regulamentação para elaboração das listas tríplices - Regulamentação para o processo de consulta à comunidade universitária visando à elaboração de listas tríplices para escolha do(a) Reitor(a) e Vice-reitor(a), Gestão 2025/2029, aprovada pelo Colégio Eleitoral em 27/06/2024. 16/07/2024 Tutorial para inscrição de candidatos a Reitor(a) e Vice-reitor(a) pelo Módulo de Inscrições do sistema E-voto 26/07/2024 Chapas homologadas 31/07/2024 Comissões Eleitorais Locais 31/07/2024 Orientações da CEC 31/07/2024 Orientações da Propeg 23/09/2024 Regras...\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n3. [graph] PORTARIA UNESP Nº S/Nº, DE 03 DE MAIO DE 2012.\n\nConstitui a Comissão Eleitoral Central para o processo de consulta à comunidade universitária, visando a elaboração de listas tríplices para a escolha do Reitor e Vice-Reitor da UNESP.\n\nO Vice-Reitor no exercício da Reitoria da Universidade Estadual Paulista “Júlio de Mesquita Filho”, no uso de suas atribuições e tendo em vista o deliberado pelo Colégio Eleitoral, em sessão de 26/04/2012, conforme os termos do Despacho nº 01/2012-Colégio Eleitoral/SG, constitui a seguinte Comissão Eleitoral Central para o processo de consulta à comunidade universitária, visando a elaboração de listas tríplices para a escolha do Reitor e Vice-Reitor da UNESP:\n\nI – Representantes docentes do Conselho Universitário – CO\n\n- Profª Dra. Cristina Antoniali Silva – FO/Ac\n\n- Prof. Dr. José Luis Bizelli – FCL-Ar\n\n- Prof. Dr. Roberto Deganutti – FAAC/Ba\n\nSuplente dos representantes docentes do Conselho Universitário:\n\n- Prof. Dr. Francisco Leydson Formiga Feitosa –...\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [graph] PORTARIA UNESP Nº S/N, DE 29 DE ABRIL DE 2024.\n\nDispõe sobre a constituição da Comissão Eleitoral Central para o processo de consulta à comunidade universitária, visando à elaboração de listas tríplices para a escolha do Reitor(a) e do Vice-reitor(a) da UNESP.\n\nO <strong>REITOR DA UNIVERSIDADE ESTADUAL PAULISTA \"JÚLIO DE MESQUITA FILHO\"</strong>, no uso de suas atribuições conferidas pelo inciso II do artigo 24 do Regimento Geral da UNESP e tendo em vista o deliberado pelo Colégio Eleitoral, em sessão de 24/04/2024, conforme os termos do Despacho nº 02/2024-Colégio Eleitoral/SG, expede a seguinte <strong>PORTARIA</strong>:\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] Homologadas inscrições para Gestão 2017/2021 - Data: 12/07/2016\n\nTrês chapas participam da consulta à comunidade\n\nA Comissão Eleitoral Central, em reunião realizada dia 8 de julho, homologou as inscrições das seguintes chapas para o processo de consulta à comunidade universitária visando à elaboração de listas tríplices para escolha do Reitor e do Vice-reitor da Unesp - Gestão 2017/2021: Chapa: Unesp Inovadora, Sustentável e Participativa: Renovação com Planejamento Reitor: Sandro Roberto Valentini (Faculdade de Ciências Farmacêuticas/Araraquara) Vice-reitor: Sergio Roberto Nobre (Instituto de Geociências e Ciências Exatas/Rio Claro) Chapa: Novos Caminhos para a Unesp Reitora: Maria do Rosário Longo Mortatti (Faculdade de Filosofia e Ciências/Marília) Vice-reitor: Fernando Augusto Silva Marins (Faculdade de Engenharia/Guaratinguetá) Chapa: Unesp para Todos Reitora: Maria José Soares Mendes Giannini (Faculdade de Ciências Farmacêuticas/Araraquara) Vice-reitor: Roberval Daiton Vieira...\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "regimento */0"
+    ],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 18.801575500052422,
+    "latency_total_s": 18.80185769998934,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:32:41Z"
+  }
+}

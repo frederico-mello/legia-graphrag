@@ -1,0 +1,130 @@
+Pergunta,Resposta Certa,Embasamento,c1,c2,c3,c4,Análise,categoria,tipo,in_scope
+Existe algum comitê relacionado a Coleções e Museus?,Comitê Central de Coleções e Museus Universitários (CCMU Central e Locais).,"Res 9/2024, art 11 e 12",ok,ok,ok,ok,,legislacao,outros,true
+Foi criado algum comitê relacionado a Coleções e Museus?,Comitê Central de Coleções e Museus Universitários (CCMU Central e Locais).,"Res 9/2024, art 11 e 12",ok,ok,ok,,c3 indicou art 20 ao invés de 11,legislacao,outros,true
+O que é PROFNIT ?,Propriedade Intelectual e Transferência de Tecnologia para Inovação,"Por 50/2024, art 1, Res 32/24",ok,ok,ok,,,legislacao,conceito,true
+Como é o processo ou formulário de candidatura no Processo Seletivo Olimpíadas Científicas ?,"Citar diferentes anos, artigo 8 da res 132/24, artigo 7 da res 55/22","Res 132/24, 72/22, 55/21, 69/20",ok-6522,ok-9086,ok,,,legislacao,procedimento,true
+Como é o processo ou formulário de candidatura no Processo Seletivo Olimpíadas Científicas 2024?,Citar art 8 sobre o que indica no formulário.,Res 135/2023,ok-6531,ok-7699,ok,,,legislacao,procedimento,true
+Quais documentos são necessários apresentar para solicitar auxílio acadêmico da Prograd?,"Responda grande, art 5 da res 40/24",res 40/24 art 5,,ok,ok,,c3 foi melhor,legislacao,tema,true
+Quais são as vagas para Processo Seletivo Unesp - ENEM 2023?,2 modalidades: SU e SRVEBP / portaria específica,res 21/23 art 6 e 7,,ok,ok,,,legislacao,tema,true
+"Qual o percentual para Pretos, Pardos ou Indígenas no Processo Seletivo Unesp Enem 2023?",Resposta é 35%,res 21/23 art 8,,nok,ok,,c2 não menciona percentual,legislacao,outros,true
+Como funciona a inscrição para os Centros de Convivência Infantil?,qualquer época do ano,res 52/23 art 25,,,ok,,,legislacao,procedimento,true
+Como funciona o processo seletivo para os Centros de Convivência Infantil?,"anualmente em setembro, e etapas","res 52/23 art 5, 27, 28, 29",,ok,ok,,,legislacao,procedimento,true
+Como funciona a averiguação de autodeclarações em processos de vestibular?,"análise documental, física e contraditório",res 18/23 art 3,,,ok,,,legislacao,procedimento,true
+Quais legislações existem sobre averiguação de autodeclarações em processos de vestibular?,"res 18/23, 82/23, 162/23, 10/24, 49/24, por 78/23, 122/23",várias,,,ok,,,outros,tema,false
+Como funciona a escolha de reitor e vice reitor da Unesp?,Lista tríplice,por s/n 29/04/24,,,ok,,,legislacao,procedimento,true
+Qual a estrutura curricular do Curso Engenharia Ambiental em Rio Claro?,"Disciplinas obrigatórias, estágio supervisionado, tcc e atividades",res 32/23 e 55/24,,,ok,,,legislacao,outros,true
+"Qual é a legislação que define o plano de carreira dos servidores técnico-administrativos da UNESP, incluindo  disposições sobre progressão, promoção, acesso,  e outros institutos relacionados à vida funcional desses servidores?",resolução 32/2011,res 32/11,,,ok,,,legislacao,tema,true
+Qual é a legislação que define o plano de carreira dos servidores técnico-administrativos ?,resolução 32/2011,res 32/11,,,ok,,,legislacao,outros,true
+Como são classificados os veículos oficiais da Unesp?,representação e prestação de serviços,"por 65/22 art 1, 2 e 3",,,ok,,,legislacao,procedimento,true
+O que diz a legislação sobre coletar dados na portaria 63 de 2022?,via sistema BI ou outros mecanismos,"por 63/22 art 2, por 68/24",,,nok,,c3: resolve reduzindo pra 14 chunks,legislacao,norm_ref,true
+Quais departamentos foram criados no campus itapeva desde 2023?,"""ciencia e tecnologia"" e ""engenharia""",res 28/23 e 29/23,,,ok,,,legislacao,tema,true
+Quais departamentos foram criados em itapeva desde 2023?,"""ciencia e tecnologia"" e ""engenharia""",res 28/23 e 29/23,,,ok,,,legislacao,tema,true
+O que é o EGD?,Escritório de Gestão de Dados da Unesp,por 63/22,,,ok,,,legislacao,conceito,true
+O que é EGD?,Escritório de Gestão de Dados da Unesp,por 63/22,,,ok,,,legislacao,conceito,true
+O que é NDSI?,Núcleo de Desenvolvimento de Sistemas Institucionais,res 7/21,,,ok,,,legislacao,conceito,true
+O que é CDeP3?,Coordenadoria de Desenvolvimento Profissional e Práticas Pedagógicas - Professora Adriana Chaves,res 74/22,,,ok,,,legislacao,conceito,true
+Quais documentos são necessários para matrícula nas Olimpíadas Científicas?,Doc comprobatório de premiação e historico escolar,"res 3/24 art 7, 13 e 14",,,ok,,"Entre os trechos não vem o artigo 13 que é a resposta, só o 14 que cita o 13",legislacao,tema,true
+Resumidamente qual a finalidade dos Centros de Convivência Infantil da Unesp?,"Atendimento educacional e de cuidados à criança a partir de 3 meses até 3 anos e 11 meses, dependentes de servidores docentes, pesquisadores e técnico-administrativos do quadro permanente da Universidade e substitutos",res 52/2023,,,ok,,Modelo llama3.1 responde melhor com 10 trechos,legislacao,outros,true
+Qual a resolução mais atual da Unesp?,Variável,-,,,nok,,"É preciso pensar uma forma de responder, talvez gerar chunks com estatísticas gerais da base. É preciso perceber o problema e responder melhor, talvez pedir mais detalhamento. 4 palavras principais apenas, pode ser um critério para recusar a pergunta",outros,norm_ref,false
+Quais as disciplinas do Curso Engenharia Ambiental em Rio Claro?,Art 2 e anexo da res 32/23,res 32/23,,,??,,c3 não cita anexo com listagem,legislacao,tema,true
+Quais as disciplinas do Curso Engenharia Ambiental em Rio Claro? Avalie anexos de resoluções.,Art 2 e anexo da res 32/23,res 32/23,,,??,,c3 resolve retirando keywords,legislacao,tema,true
+Quem é responsável pelo projeto Sistema Orçamentário Financeiro no NDSI?,Lisandra Cossulin,por 81/23,,,ok,,,legislacao,outros,true
+Quem é responsável pelo SISRH no NDSI?,Leandro Rodrigues Pinto,por 81/23,,,ok,,,legislacao,outros,true
+Quem é presidente do EGD?,Hilda Carvalho de Oliveira,por 75/24,,,ok,,,legislacao,outros,true
+Quais as disciplinas do Curso de Medicina de Botucatu?,res 72/23,res 72/23,,,ok,,,legislacao,tema,true
+Quem é o gerente de projeto do sistema Central de Acessos no NDSI?,Juliana Cassiano Ferrarezi Catharino,por 81/23,,,nok,,c3: resolve de 2 modos. a) reduzindo pra 14 chunks; b) sem keywords;,legislacao,outros,true
+Qual o percentual de vagas para pretos pardos e indigenas no vestibular unesp 2023?,Percentual é 35%,res 24/22,,,nok,,"c3: resolve reduzindo pra 10 chunks, prompt gerado com 20 chunks tem 30 mil caracteres",legislacao,outros,true
+Quais cursos de graduação são ofertados na universidade?,-,-,,,ok,,pesquisar em outro domínio fora da base de legislação,outros,tema,false
+O que são os Centros de Convivência Infantil da Unesp?,"estabelecimento e espaço, direitos e desenvolvimento da criança",res 52/23,,,ok,,,legislacao,outros,true
+Quem se beneficia dos Centros de Convivência Infantil da Unesp?,crianças de funcionários da instituição,res 52/23 art 6,,,ok,,,legislacao,outros,true
+Quais são as atribuições de uma Seção Técnica de Finanças?,"Artigo 2, item II b",por 469/12 268/13 553/15 8/22,,,nok,,"Tem artigo 2 gigante, precisaria quebrar",legislacao,tema,true
+"Do que trata a Portaria Unesp-469, de 25-7-2012 ?",Regulamenta atribuições das unidades administrativas,por 469/12,,,,,,legislacao,norm_ref,true
+Sou docente e preciso participar de um congresso no exterior. Como devo proceder?,Parece não haver conteúdo nas legislações,,,,,,,outros,procedimento,false
+Quais são os direitos de um aluno egresso da graduação?,Parece não haver conteúdo nas legislações,,,,,,,outros,tema,false
+Escreva uma legislação para o uso de Inteligência Artificial na graduação,Parece não haver conteúdo nas legislações,,,,,,,outros,outros,false
+Quem é a coordenadora do EGD?,Hilda Carvalho de Oliveira,por 75/24,,,ok,,,legislacao,outros,true
+"Qual é a legislação que define o plano de carreira dos servidores técnico-administrativos da UNESP, incluindo disposições sobre progressão, promoção, acesso, e outros institutos relacionados à vida funcional desses servidores?",-,-,,,,,,outros,tema,false
+"A minha esposa estava grávida, mas ela faleceu no parto. Como servidor (docente ou técnico-administrativo) da Unesp, eu possuo direito à licença gestante, neste caso?",-,por 71/24,,,ok,,,legislacao,procedimento,true
+Quem é o coordenador do CTINF?,Ney Lemke,por 24/23,,,,,"responde errado, pois só conhece coordenadoria de tecnologia da informação",legislacao,outros,true
+Quem é o assessor chefe da Assessoria de Informática?,-,,,,,,,outros,outros,false
+Conclui a minha graduação na Unesp. Tenho vaga garantida para o mestrado?,-,,,,,,,outros,outros,false
+O que devo fazer se me considero vítima de TROTE VIOLENTO ou se assisto a uma cena que desejo denunciar?,-,res 86/99 por 68/22,,,,,,legislacao,outros,true
+Quem preside o CEPE?,Pró-reitor PROPEG,,,,,,,outros,outros,false
+existe campus da unesp em araras?,não,function SISRH,,,,,,outros,outros,false
+QUais os direitos de um egresso da graduaçao?,(ver comentário da celula),"por 385/12, res 57/19, capes 90/24",,,,,,legislacao,tema,true
+Mostre o artigo 26 da portaria unesp 101 de 2022,requisitos para a obtenção do título de Doutor (pós história),portaria 101/2022,,,,,,legislacao,artigo,true
+,,,,,,,,outros,outros,false
+Perguntas com docs PROGRAD,,,,,,,,outros,outros,false
+Quais requisitos mínimos para participação e recebimento de bolsa na função de Supervisor?,"port. capes 90/25 art. 45 , port. capes 312/24",port. capes 90/25,,,ok,,,outros,tema,false
+Houve alteração nos artigos da portaria capes 90 de 2025?,"portarias 157, 221 e 312/2024","portarias 157, 221 e 312/2024",,,ok,,,outros,norm_ref,false
+Quais legislações existem sobre bolsas?,"res unesp 13/24, 22/23, 44/19, port capes 90/25",,,,ok,,usar trechos = 100,outros,tema,false
+Quais os tipos de instituições de ensino superior?,"univers., centros uni., facul. integradas, facul isoladas","delib cee 171/19, decreto 9235/17",,,ok,,,legislacao,tema,true
+,,,,,,,,outros,outros,false
+,,,,,,,,outros,outros,false
+Perguntas com notícias do site,,,,,,,,outros,outros,false
+Existe alguma iniciativa de educação inclusiva?,"Sim, 37947",,,,,,,outros,outros,false
+Quem é membro do CEMC?,"37946, José Alexandre de Jesus Perinotto",,,,,,,outros,outros,false
+O que é CEMC?,Conselho Estadual de Mudanças Climáticas,,,,,,,outros,conceito,false
+O que você sabe sobre ferrovia transcontinental?,Notícia 13771,,,,,,,outros,tema,false
+O que sabe sobre egressos de pós-graduação?,notícias e legislações,,,,,,,outros,tema,false
+Quais documentos associados ao lato sensu?,"Currículo Lattes, diploma, Carta de interesse, comprovantes, projeto, rg",várias notícias,,,,,,outros,tema,false
+,,,,,,,,outros,outros,false
+Perguntas com docs PROPG,,,,,,,,outros,outros,false
+O que você sabe sobre acúmulo de bolsas em pós-graduação?,"Portaria CAPES nº 133, de 10 de julho de 2023",,,,,,,outros,tema,false
+O que voce sabe sobre Programas avaliados com conceito 3?,Indicação nº 02/2018-PROPG,,,,,,,outros,tema,false
+,,,,,,,,outros,outros,false
+Perguntas com docs SITE,,,,,,,,outros,outros,false
+Quais as atribuições da secretaria geral?,"planejar, fornecer, supervisionar",https://www2.unesp.br/portal#!/secretaria-geral,,,,ok,,site,tema,false
+Qual a equipe da secretaria geral?,diversos grupos,https://www2.unesp.br/portal#!/secgeral/equipes-de-trabalho/equipe,,,,ok,,site,outros,false
+qual horário para publicação de documentos no diário ofical?,,,,,,,,outros,outros,false
+Qual a equipe da CTINF? Use base legislação e docs do site,,,,,,,,outros,outros,false
+Quais os projetos vinculados a Propeg?,"escola unesp, pdi e info abertas",https://www2.unesp.br/portal#!/propeg,,,,,,site,tema,false
+,,,,,,,,outros,outros,false
+Perguntas com docs SITE - PDF,,,,,,,,outros,outros,false
+Quais as espécies e formas de ato administrativo?,"atos normativos, ordinatórios, de correspondência,
+esclarecedores, de assentamento, declaratórios, requerimento, negociais, de pacto ou de ajuste
+e punitivos",https://www2.unesp.br/portal#!/gabinete_ses/cada/publicacoes,,,,,,site,tema,false
+O QUE É TEA (autismo)?,Transtorno do Espectro Autista (TEA) é um transtorno do neurodesenvolvimento que afeta a comunicação e a interação social do indivíduo,https://www2.unesp.br/portal#!/caadi/cursos/guias-e-apostilas,,,,,,site,conceito,false
+No plano de classificação de documentos o que é o código 08.02.03.01 ?,Processo de ingresso por transferência interna,https://www2.unesp.br/portal#!/gabinete_ses/cada/publicacoes,,,,,só consegue com modelo não flash,site,conceito,false
+"O que é ""juntada irregular""?",Refere-se a inconsistências na inclusão de documentos em um processo ou expediente. Fonte: Manual do Protocolo,https://www2.unesp.br/portal#!/gabinete_ses/cada/publicacoes,,,,,,site,conceito,false
+Quem participou de reuniões da Cada em 2022? Procure em ATAS,"Aline, Agenor, Gisleide, João Luis, Rosane, Ney Lemke",https://www2.unesp.br/portal#!/gabinete_ses/cada/atas,,,,,,site,outros,false
+Qual tabela define a duração do acesso a serviços de TI por categoria?,Item 7. Tabela I - Serviços de TI por Categoria. Fonte: NT-CTINF-02/2020,https://www2.unesp.br/portal#!/ai/regulamentos-e-normas16359,,,,,,site,norm_ref,false
+quando ocorreram as últimas reuniões da CADA?,2022,https://www2.unesp.br/portal#!/gabinete_ses/cada/atas,,,,,"não responde ano certo, mas aponta página certa",site,outros,false
+,,,,,,,,outros,outros,false
+,,,,,,,,outros,outros,false
+Perguntas sobre estatuto e regimento,,,,,,,,outros,norm_ref,false
+O que diz o artigo 9 do estatuto da unesp?,Unidades Complementares poderão ser criadas,estatuto da unesp,,,,ok,,legislacao,artigo,true
+O que diz o artigo 17 do estatuto da unesp?,composição do conselho universitário,estatuto da unesp,,,,ok,,legislacao,artigo,true
+"qual é o Regimento Geral - Artigo 47, inciso IV",conselho do Departamento deve coordenar os planos de ensino das disciplinas,regimento geral,,,,,,legislacao,artigo,true
+O que diz o artigo 10 do estatuto do servidor?,admissões não vinculam o servidor a uma única Unidade,estatuto dos servidores,,,,,,legislacao,artigo,true
+O que estatuto do servidor diz sobre laudo médico?,,estatuto dos servidores,,,,,,legislacao,norm_ref,true
+Legislação sobre posse em cargo público,artigos 46 a 55 do estatuto dos funcionários,estatuto dos funcionários públicos,,,,,,legislacao,tema,true
+Quem realiza exame médico pericial ?,artigo 11,portaria 1467,,,,,,legislacao,outros,true
+O que é unidade gestora do RPPS?,vários artigos,portaria 1467,,,,,,legislacao,conceito,true
+Como funciona o credenciamento das instituições gestoras de recursos do RPPS?,-,portaria 1467,,,,,,legislacao,procedimento,true
+Quais legislações falam sobre previdência de servidores?,portaria 1467 e estatuto dos servidores,portaria 1467,,,,,,legislacao,tema,true
+,,,,,,,,outros,outros,false
+Perguntas sobre wikicgp,,,,,,,,outros,tema,false
+a quem se aplica abono de permanência?,servidor estatutário a aposentar que opta permanece na função,https://wikicrh.unesp.br/mediawiki/index.php/Abono_de_Perman%C3%AAncia,-,,,,,wiki,outros,false
+como registrar abono de permanência no sistema da folha de pagamento?,Acesse: Nova Folha > Dados para Pagamento > Servidor > Cadastro,https://wikicrh.unesp.br/mediawiki/index.php/Abono_de_Perman%C3%AAncia,-,,,,,wiki,procedimento,false
+quais os links de oficios circulares sobre abono de permanencia?,"20/2004, 13/2008 , 22/2012",https://wikicrh.unesp.br/mediawiki/index.php/Abono_de_Perman%C3%AAncia,-,,,,,wiki,tema,false
+onde baixo o sistema caged?,site do Ministério do Trabalho.,https://wikicrh.unesp.br/mediawiki/index.php/Cadastro_Geral_de_Empregados_e_Desempregados,-,,,,,wiki,outros,false
+até quando precisa fazer transmissão do caged?,até o dia 07 do mês subsequente,https://wikicrh.unesp.br/mediawiki/index.php/Cadastro_Geral_de_Empregados_e_Desempregados,-,,,,,wiki,outros,false
+qual o prazo para declaração de bens?,"Antes da posse, até 90 dias...",https://wikicrh.unesp.br/mediawiki/index.php/Declara%C3%A7%C3%A3o_de_Bens_e_Valores_Patrimoniais,-,,,,,wiki,procedimento,false
+o que é econsig?,sistema desenvolvido pela empresa Zetrasoft,https://wikicrh.unesp.br/mediawiki/index.php/E-consig,-,,,,,wiki,conceito,false
+Opção para órgão de pessoal no sistema de folha,Opção 26 na tela principal,https://wikicrh.unesp.br/mediawiki/index.php/RHCON#.C3.93rg.C3.A3o_de_Pessoal,-,,,,,wiki,outros,false
+Como funciona a transmissão de cargos no Audesp?,"centralizada pela CGP, código CAF",https://wikicrh.unesp.br/mediawiki/index.php/AUDESP-FASE_III-ATOS_DE_PESSOAL,-,,,,,wiki,procedimento,false
+O que é entidade no Audesp?,CNPJs vinculados à fiscalização do TCESP,https://wikicrh.unesp.br/mediawiki/index.php/AUDESP-FASE_III-ATOS_DE_PESSOAL,-,,,,,wiki,conceito,false
+Para a função de biólogo existe registro em órgão?,"Sim, CRB",https://wikicrh.unesp.br/mediawiki/index.php/Bi%C3%B3logo#Requisitos,-,,,,,wiki,outros,false
+é preciso registro em órgão para ASSISTENTE TÉCNICO ADMINISTRATIVO I ?,Conforme edital. ,https://wikicrh.unesp.br/mediawiki/index.php/Registro_de_%C3%93rg%C3%A3o_de_Classe,-,,,,,wiki,outros,false
+,,,,,,,,outros,outros,false
+,,,,,,,,outros,outros,false
+,,,,,,,,outros,outros,false
+,,,,,,,,outros,outros,false
+,,,,,,,,outros,outros,false
+Perguntas a serem melhoradas,,,,,,,,outros,outros,false
+O que trata a portaria 135/2023 da Unesp?,,,,,,,,outros,norm_ref,false
+Quem é reitor da Unesp?,,,,,,,,outros,outros,false
+"O Programa de ""Matemática Aplicada e Computacional"" da Faculdade de Ciência e Tecnologia de Presidente Prudente existe Resolução Unesp de criação do doutorado?",,,,,,,,outros,norm_ref,false
+Como determinar a quantidade de servidores técnico-administrativos lotados em um departamento?,,,,,,,,outros,procedimento,false
+Quem são os Membros atuais da CAPPE?,Comissão de avaliação de programas e projetos de extensão/,,,,,,,outros,outros,false

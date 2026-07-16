@@ -680,7 +680,7 @@ class TestHybridRetrieveIntegration(unittest.TestCase):
         mock_rerank.return_value = []
 
         # Executa
-        result_chunks, metadata = hybrid_retrieve(
+        result_chunks, metadata, _graph_metadata = hybrid_retrieve(
             driver=None,  # Sera mockado
             vector_index_name=VECTOR_INDEX_NAME,
             embedder=None,

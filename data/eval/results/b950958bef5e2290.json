@@ -1,0 +1,74 @@
+{
+  "cache_key": "b950958bef5e22908514c329db05a9bd786adda865d47280ea9641c43dffd572",
+  "config": {
+    "question": "Como funciona a inscrição para os Centros de Convivência Infantil?",
+    "alpha": 0.8,
+    "beta": 0.2,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "A inscrição para os Centros de Convivência Infantil (CCI) da UNESP é regulamentada pela **Resolução UNESP nº 52, de 07 de junho de 2023**. O procedimento funciona da seguinte maneira:\n\n**1. Período de Inscrição:**\n*   A inscrição para obtenção de vagas pode ocorrer em qualquer época do ano, salvo se houver uma comunicação contrária do próprio CCI (Art. 25).\n\n**2. Requisitos para Inscrição:**\n*   O interessado deve preencher uma ficha de pré-matrícula e socioeconômica.\n*   É necessário anexar os documentos exigidos para comprovar as informações prestadas na ficha (Art. 26).\n*   A inscrição é permitida mesmo que o responsável (servidor) esteja afastado temporariamente de suas atividades, conforme previsto no Estatuto dos Servidores da UNESP (ESUNESP) (Parágrafo único, Art. 26).\n\n**3. Processo Seletivo (Critérios de Classificação):**\n*   A avaliação é realizada pelo Supervisor e pelo Assistente Social da unidade.\n*   A classificação obedece à somatória dos seguintes critérios (Art. 28):\n    *   Criança em período de aleitamento materno exclusivo.\n    *   Situação socioeconômica da família.\n    *   Jornada de trabalho do responsável.\n    *   Utilização do CCI em período integral.\n*   Em caso de empate, a ordem cronológica de inscrição é utilizada como critério de desempate (Parágrafo único, Art. 28).\n\n**4. Lista de Espera:**\n*   Caso não haja vagas disponíveis para a faixa etária da criança, a inscrição é mantida em uma lista de espera.\n*   Os interessados são contatados por ordem de inscrição e de acordo com a idade correspondente à vaga que surgir (Art. 34).\n\n**5. Documentos para Matrícula:**\n*   Após ser convocado, no ato da matrícula, o responsável deve fornecer documentos como certidão de nascimento ou termo de guarda, caderneta de vacinação, atestado de saúde da criança, declaração de horário de trabalho (ou de matrícula e frequência, se o responsável for aluno da UNESP) e indicar um contato de emergência autorizado (Art. 33).",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: Centro de Convivência Infantil, inscrição, vaga em creche\n   Conceitos: matrícula, educação infantil\n\n📊 **Contexto do Grafo:**\n1. [vector] RESOLUÇÃO UNESP Nº 52, DE 07 DE JUNHO DE 2023.\n\nDispõe sobre o Regimento dos Centros de Convivência Infantil da Unesp.\n\n\n<strong>SEÇÃO VIII</strong>\n\n<strong>Da Inscrição e Processo Seletivo</strong>\n\n<strong>Artigo 26 -</strong> Para inscrever-se à vaga o interessado deverá:\n\n<strong>I –</strong> atender ao disposto no inciso I, no artigo 1º deste Regimento;\n\n<strong>II -</strong> preencher uma ficha de pré-matrícula e sócio-econômica, anexando os documentos exigidos para comprovação das informações nela prestadas.\n\n<strong>Parágrafo único -</strong> A inscrição poderá ser realizada mesmo quando o responsável pelo usuário estiver afastado temporariamente de sua atividade, conforme disposto no artigo 49 do ESUNESP.\n   Score: 0.5714 (Vet: 0.7143, Graf: 0.0000)\n\n2. [vector] RESOLUÇÃO UNESP Nº 52, DE 07 DE JUNHO DE 2023.\n\nDispõe sobre o Regimento dos Centros de Convivência Infantil da Unesp.\n\n\n<strong>SEÇÃO X</strong>\n\n<strong>Da Matrícula, Desligamento e Reintegração da Criança</strong>\n\n<strong>Artigo 33 -</strong> No ato da matrícula, o responsável deverá:\n\n<strong>I -</strong> receber uma cópia do Regulamento Interno do CCI;\n\n<strong>II -</strong> fornecer cópia da certidão de nascimento da criança ou termo de guarda e da caderneta de vacinação ou cartão da criança, devidamente atualizados;\n\n<strong>III -</strong> apresentar:\n\n<strong>a)</strong> atestado de saúde fornecido pelo médico que cuida da criança;\n\n<strong>b)</strong> declaração de comprovação de horário de trabalho do responsável e, no caso de responsável discente, declaração do período e curso em que está matriculado;\n\n<strong>c)</strong> declaração de aproveitamento e frequência escolar, no caso de responsável discente;\n\n<strong>d)</strong> declaração expressa do responsável, de que está ciente do Regulamento Interno do CCI;\n\n<strong>e)</strong> indicação, obrigatoriamente, do nome, endereço, telefone e RG, de uma pessoa acima de 18 anos que, mediante autorização, e nos impedimentos do responsável, possa tomar estar presente no momento de saída da criança e atender a manifestações de indisposição, doença ou acidente da criança.\n   Score: 0.5286 (Vet: 0.6607, Graf: 0.0000)\n\n3. [vector] RESOLUÇÃO UNESP Nº 52, DE 07 DE JUNHO DE 2023.\n\nDispõe sobre o Regimento dos Centros de Convivência Infantil da Unesp.\n\n\n<strong>SEÇÃO VIII</strong>\n\n<strong>Da Inscrição e Processo Seletivo</strong>\n\n<strong>Artigo 28 -</strong> O procedimento a que se refere o artigo 27, deverá ser realizado pelo Supervisor e pelo Assistente Social da Unidade e obedecerá à somatória dos seguintes critérios:\n\n<strong>I -</strong> a criança em período de aleitamento materno exclusivo;\n\n<strong>II -</strong> a situação socioeconômica da família;\n\n<strong>III -</strong> jornada de trabalho;\n\n<strong>IV -</strong> utilização do CCI em período integral.\n\n<strong>Parágrafo único -</strong> A ordem cronológica de inscrição será o critério para desempate.\n   Score: 0.5367 (Vet: 0.6709, Graf: 0.0000)\n\n4. [vector] RESOLUÇÃO UNESP Nº 52, DE 07 DE JUNHO DE 2023.\n\nDispõe sobre o Regimento dos Centros de Convivência Infantil da Unesp.\n\n\n<strong>SEÇÃO VIII</strong>\n\n<strong>Da Inscrição e Processo Seletivo</strong>\n\n<strong>Artigo 25 -</strong> A inscrição para obtenção de vagas ocorrerá em qualquer época do ano, desde que não haja comunicação contrária do CCI.\n   Score: 0.5508 (Vet: 0.6885, Graf: 0.0000)\n\n5. [vector] RESOLUÇÃO UNESP Nº 52, DE 07 DE JUNHO DE 2023.\n\nDispõe sobre o Regimento dos Centros de Convivência Infantil da Unesp.\n\n\n<strong>SEÇÃO X</strong>\n\n<strong>Da Matrícula, Desligamento e Reintegração da Criança</strong>\n\n<strong>Artigo 34 -</strong> No caso de não haver vagas no grupo correspondente à faixa etária da criança, ficarão as inscrições em lista de espera, sendo os interessados contatados por ordem de inscrição e de acordo com a idade correspondente à vaga existente, respeitado o disposto nos artigos 5º, 24 e 26.\n   Score: 0.5383 (Vet: 0.6729, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['artigo:a', 'tema:centro', 'tema:inscricao']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [
+      "Resolução 52/2023",
+      "estatuto */0"
+    ],
+    "cited_norms_context": [
+      "Resolução 52/2023"
+    ],
+    "ground_truth_citations": [
+      "Resolução 52/2023"
+    ],
+    "metrics_from_answer": {
+      "tp": 1,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666
+    },
+    "metrics_from_context": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "metrics_from_union": {
+      "tp": 1,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666
+    },
+    "latency_retrieval_s": 21.31614140002057,
+    "latency_total_s": 21.316331599955447,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "artigo:a",
+        "tema:centro",
+        "tema:inscricao"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "norms_por_tema_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:30:56Z"
+  }
+}

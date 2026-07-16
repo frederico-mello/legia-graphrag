@@ -1,0 +1,65 @@
+{
+  "cache_key": "feac1408898f758a7dd085936bccfe2702d36985cfda31c709eff97104c6a7b2",
+  "config": {
+    "question": "Como funciona o credenciamento das instituições gestoras de recursos do RPPS?",
+    "alpha": 0.6,
+    "beta": 0.4,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Erro ao gerar resposta: Error code: 429 - {'error': {'message': 'Esta chave de API atingiu seu limite de gastos de R$ 5.00 (período: mensal). Gasto atual: R$ 5.01.', 'type': 'rate_limit_error', 'param': None, 'code': 'api_key_spending_limit_exceeded'}}",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: credenciamento instituições, instituições gestoras, gestoras recursos, recursos rpps, credenciamento\n\n📊 **Contexto do Grafo:**\n1. [graph] Inclui o inciso V no artigo 4º da Resolução Unesp 104, de 12-12-2019, alterada pela Resolução Unesp 47, de 4-11-2021.\n\n<strong>Artigo 1º</strong> - Fica incluído o inciso V no artigo 4º da Resolução Unesp 104, de 12-12-2019, alterada pela Resolução Unesp 47, de 4-11-2021.\n\n“Artigo 4º -\n\n(…)\n\nV - instituições públicas e privadas, visando o credenciamento de docente permanente, visitante ou colaborador sem vínculo funcional-administrativo com a Unesp para atuar em programa de pós-graduação stricto sensu da Unesp.”\n   Score: 0.4000 (Vet: 0.0000, Graf: 1.0000)\n\n2. [graph] Aprova o Regulamento do Programa de Pós-graduação em Pesquisa Clínica, cursos de mestrado e doutorado profissionais, interunidades entre a Faculdade de Medicina, câmpus de Botucatu e o Centro de Estudos de Venenos e Animais Peçonhentos - CEVAP, câmpus de Botucatu.\n\n\n<strong>CAPÍTULO II<br />Do Corpo Docente</strong>\n\n\n<strong>SEÇÃO I<br />Do Credenciamento, do Descredenciamento e do Recredenciamento</strong>\n\n<strong>Artigo 17 -</strong> A critério do Conselho do Programa outros docentes poderão pleitear credenciamento no Programa:\n\n<strong>I -</strong> docente da UNESP lotado em outra unidade que não figure como Unidade participante do Programa;\n\n<strong>II -</strong>docente que não pertença a UNESP.\n\n<strong>Parágrafo único -</strong> Sendo aprovado o credenciamento previsto neste artigo, o docente será vinculado a uma das unidades participantes, mediante ciência de participação em outro Programa da UNESP, se couber.\n   Score: 0.4000 (Vet: 0.0000, Graf: 1.0000)\n\n3. [graph] Dispõe sobre a regulamentação para o credenciamento, supervisão, funcionamento e descredenciamento de Empresa Júnior perante a UNESP.\n   Score: 0.4000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [graph] Programa de Pós-graduação em Educação - Data: 22/07/2016\n\nUnesp de Presidente Prudente abre Edital para o credenciamento de docentes\n\nO Programa de Pós-graduação em Educação da Faculdade de Ciências e Tecnologia de Presidente Prudente (FCT) - Unesp encontra-se com Edital aberto de Credenciamento de docente (EDITAL STPG nº 04/ 2016). As inscrições serão realizadas de 11 a 29 de Julho de 2016 na Seção Técnica de Comunicações da FCT/Unesp, das 08:30h às 11:30h e das 14:00h às 17:00h.\n   Score: 0.4000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] Credenciamento definitivo a sete parques tecnológicos - Data: 21/01/2016\n\nDois deles são em cidades onde a Unesp tem unidades: Botucatu e São José do Rio Preto\n\nO governador Geraldo Alckmin, o vice-governador e secretário de Desenvolvimento Econômico, Ciência, Tecnologia e Inovação do Estado, Márcio França, e a subsecretária de Ciência, Tecnologia e Inovação, Ana Abreu, assinaram o credenciamento definitivo de sete parques tecnológicos paulistas: quatro em Campinas e três nas cidades de Santo André, Botucatu e São José do Rio Preto. A cerimônia foi realizada no dia 19 de janeiro, no Palácio dos Bandeirantes.\n   Score: 0.4000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['tema:credenciamento']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 6.69939060008619,
+    "latency_total_s": 6.699566300027072,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "tema:credenciamento"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "norms_por_tema_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:51:56Z"
+  }
+}

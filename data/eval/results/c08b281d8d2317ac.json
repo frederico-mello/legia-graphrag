@@ -1,0 +1,65 @@
+{
+  "cache_key": "c08b281d8d2317ac9a050bbc404c67ab1bf827995e5c5fa3e77c512ac88e8857",
+  "config": {
+    "question": "Quais documentos associados ao lato sensu?",
+    "alpha": 0.4,
+    "beta": 0.6,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Não encontrei informações sobre os documentos específicos exigidos para cursos de pós-graduação lato sensu na base de legislação da UNESP. \n\nOs resultados retornados referem-se apenas a notícias de divulgação de cursos e workshops realizados entre 2015 e 2019 pela Pró-Reitoria de Pós-Graduação, sem detalhar a documentação necessária para inscrição ou regulamentação.\n\nPara obter a lista de documentos exigidos, sugiro consultar:\n1. O **edital específico** do curso de especialização de seu interesse no site da UNESP.\n2. O portal da **Pró-Reitoria de Pós-Graduação (PROPG) da UNESP**, que centraliza as normas e processos seletivos da modalidade lato sensu.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: pós-graduação lato sensu, título de especialista\n   Conceitos: diploma, certificado\n\n📊 **Contexto do Grafo:**\n1. [graph] Cursos de especialização da Unesp querem ações conjuntas - Data: 17/08/2018\n\nVI Workshop ouviu coordenadores, fundações e supervisores para aprimorar a modalidade\n\nA Pró-Reitoria de Pós-Graduação da Unesp realizou, em São Paulo, o VI Workshop Lato Sensu para compartilhar experiências dos cursos de pós-graduação lato sensu na Universidade. A reunião contou com a participação de coordenadores e ex-coordenadores de cursos de especialização, docentes com experiência no assunto, membros da Comissão Assessora da Câmara Central de Pós-Graduação para Análise de Propostas de Oferecimento de Cursos de Especialização, e presidentes e funcionários das Fundações vinculadas à Universidade, do Núcleo de Educação à Distância (NEAD) e do Centro de Estudos de Práticas Pedagógicas (CENEPP).\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n2. [graph] Pós-Graduação Lato sensu em Ciência e Tecnologias do Ambiente - Data: 25/01/2016\n\nInscrições na Unesp de Registro até 15 de fevereiro\n\n O curso foi concebido levando em consideração as necessidades existentes no Vale do Ribeira e região, de qualificar profissionais de nível superior dentro da temática Ambiental, aliada as características de um corpo docente qualificado existente na Unesp/Registro e contando também com a colaboração de docentes externos.\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n3. [graph] Pós-graduação Lato Sensu Fundamentos da Cultura e das Artes - Data: 18/02/2015\n\nInscrições abertas até 23/02. Curso será ministrado no Instituto de Artes da Unesp \n\nEstão abertas, até o dia 23 de fevereiro de 2015, as inscrições para realização da 10ª Edição do curso de Lato Sensu Fundamentos da Cultura e das Artes, promovido pelo Instituto de Artes da Unesp de São Paulo.\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [graph] Inscrições para curso de pós-graduação são prorrogadas - Data: 22/01/2016\n\nLato sensu em Formação de Professores de Língua Estrangeira oferece 50 vagas  na Unesp\n\nAs inscrições para o curso semipresencial de pós-graduação lato sensu “Formação de Professores em Língua Estrangeira”, oferecido pela Unesp de Rio Preto em parceria com a Faperp (Fundação de Apoio a Pesquisa e Extensção de São José do Rio Preto), foram prorrogadas.\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] Pós-graduação em inovação recebe inscrições até sexta-feira - Data: 10/12/2019\n\n‘Empreendedorismo e Inovação Tecnológica nas Engenharias’ é oferecido pela primeira vez\n\nSeguem abertas, até sexta-feira (13), as inscrições para o curso de pós-graduação lato sensu “Empreendedorismo e Inovação Tecnológica nas Engenharias”, que tem início previsto para o primeiro semestre de 2020.\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['tema:documentos']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 6.956573299947195,
+    "latency_total_s": 6.956715699983761,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "tema:documentos"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "norms_por_tema_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:45:36Z"
+  }
+}

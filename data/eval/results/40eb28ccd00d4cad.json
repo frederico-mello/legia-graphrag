@@ -1,0 +1,66 @@
+{
+  "cache_key": "40eb28ccd00d4cadb4ca43bcac468a593453b3e5b2daeb582bcc8fc826224cf3",
+  "config": {
+    "question": "Quem realiza exame médico pericial ?",
+    "alpha": 0.2,
+    "beta": 0.8,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Erro ao gerar resposta: Error code: 429 - {'error': {'message': 'Esta chave de API atingiu seu limite de gastos de R$ 5.00 (período: mensal). Gasto atual: R$ 5.01.', 'type': 'rate_limit_error', 'param': None, 'code': 'api_key_spending_limit_exceeded'}}",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: realiza exame, exame médico, médico pericial, realiza, exame\n\n📊 **Contexto do Grafo:**\n1. [both] Perícia Médica - Data: null\n\n\n\nEm 2003, a UNESP ofereceu aos médicos das UNAMOS um curso de habilitação para médicos peritos, referendado pela Diretoria do DPME à época, que os capacitou para exames médico-periciais. Após o curso, foram designados peritos médicos em todas as Unidades.\n   Score: 0.9157 (Vet: 0.5785, Graf: 1.0000)\n\n2. [both] Perícia Médica - Data: null\n\n\n\nEm 1999, com a Resolução SS-175 de 08/12/1999 da Secretaria de Estado da Saúde, a UNAMOS de Botucatu passou a ser órgão oficial credenciado junto ao DPME para a realização de exames médico-periciais. Essa resolução nunca foi revogada, estando, portanto, em vigência.\n   Score: 0.9126 (Vet: 0.5632, Graf: 1.0000)\n\n3. [graph] PORTARIA MTP Nº 1.467, DE 02 DE JUNHO DE 2022\n\nDisciplina os parâmetros e as diretrizes gerais para organização e funcionamento dos regimes próprios de previdência social dos servidores públicos da União, dos Estados, do Distrito Federal e dos Municípios, em cumprimento à Lei nº 9.717, de 1998, aos arts. 1º e 2º da Lei nº 10.887, de 2004 e à Emenda Constitucional nº 103, de 2019.\n\nArt. 225. A União, os Estados, o Distrito Federal ou os Municípios realizarão o exame médico-\npericial do requerente ou beneficiário, quando filiado ao seu RPPS e residente no Brasil, para efeito \nde reconhecimento inicial do direito à prestação, manutenção do benefício concedido por \ntotalização, ou a pedido da instituição competente do Estado Acordante. \n§ 1º A unidade gestora do RPPS avaliará a condição de incapacidade laboral do interessado, \nlevando em consideração os antecedentes médicos e preencherá o formulário próprio acordado \npara este fim, que deverá ser encaminhado ao Estado Acordante, juntamente com toda a \ndocumentação médica que dispuser a respeito do estado de saúde do requerente ou beneficiário. \n§ 2º Na hipótese de o interessado não residir no Brasil, a unidade gestora do RPPS poderá solicitar, \npor intermédio do organismo de ligação, na forma convencionada entre os Estados Acordantes, \nos exames médicos que sejam necessários à aplicação do acordo internacional de previdência \nsocial. \n§ 3º A unidade gestora do RPPS realizará a análise médico-pericial dos casos concretos, relativos a \nresidentes no exterior, a partir das informações constantes no formulário acordado e na \ndocumentação recebidos do Estado Acordante.\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [graph] PORTARIA UNESP Nº 409, DE 08 DE AGOSTO DE 2003.\n\nDisciplina Exame Médico no âmbito da Unesp.\n\nArtigo 1º - Os Exames Médicos e respectivos atestados dos servidores docentes e técnico-administrativos da Unesp, para efeito de validade no âmbito da Universidade, deverão observar os termos desta portaria.\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] RESOLUÇÃO UNESP Nº 64, DE 16 DE JULHO DE 2001.\n\nEstabelece normas para o Concurso Vestibular de 2002 e dá outras providências.\n\nArtigo 12 - Para os Cursos de Educação Física, antes da Prova Específica, serão realizados exames médicos.\n\nParágrafo único - Os exames médicos, a que se refere o “caput” deste artigo, têm caráter eliminatório.\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Resolução 64/2001",
+      "Portaria 409/2003",
+      "Lei 9.717/1998",
+      "Lei 10.887/2004"
+    ],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 4,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 4,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 7.878240199992433,
+    "latency_total_s": 7.87838750006631,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:51:35Z"
+  }
+}

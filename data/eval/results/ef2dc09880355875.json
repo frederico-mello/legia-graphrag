@@ -1,0 +1,75 @@
+{
+  "cache_key": "ef2dc098803558755089ee59fe76f2f27a057c26776054946ca2504b9373cc5f",
+  "config": {
+    "question": "Houve alteração nos artigos da portaria capes 90 de 2025?",
+    "alpha": 0.6,
+    "beta": 0.4,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Não encontrei informações sobre uma \"Portaria Capes 90 de 2025\" na base de legislação consultada. \n\nÉ possível que tenha havido um equívoco no nome ou no ano da norma. As portarias da CAPES mais recentes encontradas no contexto referem-se aos anos de 2023 e 2024, como a Portaria Capes nº 5, de 9 de janeiro de 2025 (sobre Comissões de Avaliação), e a Portaria Capes nº 78, de 8 de março de 2024 (sobre oferta de programas em forma associativa), que foi alterada pela Portaria Capes nº 133, de 9 de maio de 2024.\n\nPara obter a informação correta, sugiro verificar diretamente o Diário Oficial da União ou o site da CAPES (www.capes.gov.br), onde todas as portarias são publicadas oficialmente.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: portaria capes 90, alteração de artigos, norma regulamentadora\n   Conceitos: portaria, regulamentação\n\n📊 **Contexto do Grafo:**\n1. [graph] Legislação CAPES/CNE  - Data: 12/02/2025\n\n\n\nStricto Sensu \n \n\n \n \nParecer CES/CFE 977/1965 - Marco conceitual e regulatório da pós-graduação brasileira. \nPortaria Capes 5, de 9 janeiro de 2025 - Disciplina os princípios, os objetivos e os requisitos mínimos de composição e de funcionamento, de natureza procedimental, das Comissões de Avaliação destinadas às ações da Avaliação de Permanência da pós-graduação stricto sensu no Brasil. \nPortaria Capes 78, de 08 de março de 2024 - Dispõe sobre a oferta de programa de pós-graduação stricto sensu em forma associativa, alterada pela Portaria Capes, 133, de 09 de maio de 2024. \nPortaria Capes CAPES 173, de 5 de setembro de 2023 - Dispõe sobre a avaliação de entrada de curso novo dos programas de pós-graduação stricto sensu. \nPortaria Capes, 187, de 28 de setembro de 2023 - Altera a Portaria nº 133, de 10 de julho de 2023 \nPortaria Capes, 133, de 10 de julho de 2023 - Regulamenta o acúmulo de bolsas de mestrado, doutorado e pós-doutorado...\n   Score: 0.4000 (Vet: 0.0000, Graf: 1.0000)\n\n2. [graph] Altera a Portaria Capes nº 78, de 8 de março de 2024\n\n \n \n \n \n \n \nDIÁRIO OFICIAL DA UNIÃO \n \nAssociação Brasileira de Mantenedoras de Ensino Superior \nSHN Quadra 01, Bloco F, Entrada A, Conjunto A, 9º andar -  \nEdifício Vision Work & Live, Asa Norte – Brasília/DF CEP: 70.701-060 \nTelefone: (61) 3961-9832 - E-mail: abmes@abmes.org.br - Website: www.abmes.org.br \nPublicado em: 10/05/2024 | Edição: 90 | Seção: 1 | Página: 108 \nÓrgão: Ministério da Educação/Fundação Coordenação de Aperfeiçoamento de Pessoal de \nNível Superior \n \n \nPORTARIA CAPES Nº 133, DE 9 DE MAIO DE 2024 \n \n \nAltera a Portaria Capes nº 78, de 8 de \nmarço de 2024. \n \n \nA PRESIDENTE DA COORDENAÇÃO DE APERFEIÇOAMENTO DE PESSOAL DE NÍVEL \nSUPERIOR, no uso das atribuições que lhe são conferidas pela norma do inciso VI, do artigo \n33, do Estatuto aprovado pelo Decreto nº 11.238, de 18 de outubro de 2022, e tendo em vista \no constante dos autos do processo nº 23038.006941/2023-20, resolve:\n   Score: 0.4000 (Vet: 0.0000, Graf: 1.0000)\n\n3. [graph] Altera a redação do artigo 8º da Portaria Unesp-64/90\n\nO Reitor da Universidade Estadual Paulista, tendo em vista o disposto nos artigos 79, 80 e 81 da Lei 6.544/89, expede a seguinte Portaria:\n   Score: 0.4000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [graph] PORTARIA UNESP Nº S/N, DE 14 DE JANEIRO DE 2025.\n\n\n\n<strong>O REITOR DA UNIVERSIDADE ESTADUAL</strong><strong>PAULISTA “JÚLIO DE MESQUITA FILHO”,</strong>no uso de suas atribuições legais e nos termos dos artigos 19 do Estatuto da Fundação para o Desenvolvimento da UNESP (FUNDUNESP), expede a seguinte<strong>PORTARIA</strong>:\n   Score: 0.4000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] O Reitor da Universidade Estadual Paulista “Júlio de Mesquita Filho”, no uso de suas atribuições e nos termos dos artigos 1º e 2º da Portaria UNESP nº 686/85, designa: Paulo Milton Barbosa Landim, RG. nº 2.256.790; Antonio Manoel dos Santos Silva, RG. nº 2.942.864 e Widsney Alves Ferreira, RG. nº 3.568.531, para comporem, sob a presidência do primeiro, o Grupo de Coordenação de Programas de Bolsas de Pós-Graduação concedidas pela CAPES.\n   Score: 0.4000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['artigo:s']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [
+      "Portaria 5/2025",
+      "Portaria 78/2024",
+      "Portaria 133/2024"
+    ],
+    "cited_norms_context": [
+      "Lei 6.544/2089",
+      "Portaria 133/2023",
+      "Portaria 78/2024",
+      "Portaria 133/2024",
+      "estatuto */0"
+    ],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 5,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 6,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 7.757376099936664,
+    "latency_total_s": 7.75754339993,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "artigo:s"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "artigo_by_numero_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:45:02Z"
+  }
+}

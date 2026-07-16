@@ -1,0 +1,69 @@
+{
+  "cache_key": "76ed31361249c1de5891366b643b71a7e5af44737f0ac6a0b8818cc62efb6949",
+  "config": {
+    "question": "A minha esposa estava grávida, mas ela faleceu no parto. Como servidor (docente ou técnico-administrativo) da Unesp, eu possuo direito à licença gestante, neste caso?",
+    "alpha": 0.2,
+    "beta": 0.8,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Não encontrei informações sobre a concessão de licença-paternidade ou licença em caso de falecimento da genitora na base de legislação da UNESP consultada. \n\nO contexto localizado trata especificamente da **prorrogação da licença-gestante para servidoras estatutárias** (mulheres) em decorrência de internação hospitalar, e não aborda o direito do cônjuge sobrevivente.\n\n**Sugestão de fontes alternativas:**\n1. **Legislação Federal:** Verifique o Artigo 208 da Lei 8.112/1990 (aplicável a servidores federais, que costuma servir de referência) e a Consolidação das Leis do Trabalho (CLT) para servidores celetistas, que preveem a licença em caso de falecimento da mãe.\n2. **Legislação Estadual:** Consulte a Lei Estadual nº 10.261/1968 (Estatuto dos Funcionários Públicos do Estado de SP), que rege os servidores estatutários da UNESP.\n3. **Contato Direto:** Recomendo entrar em contato com o **Departamento de Recursos Humanos (DRH) da UNESP** ou com a Pró-Reitoria de Gestão de Pessoas (PROGEP) para obter orientação específica e oficial sobre o seu caso.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: licença gestante, licença maternidade, falecimento materno, servidor público, docente universitário\n   Conceitos: licença, óbito\n\n📊 **Contexto do Grafo:**\n1. [graph] Dispõe sobre a prorrogação da licença-gestante das servidoras estatutárias contribuintes do Regime Próprio de Previdência Social em decorrência de internação hospitalar da servidora e/ou do recém-nascido por complicações médicas relacionadas ao parto no âmbito da Universidade Estadual Paulista \"Júlio de Mesquita Filho\" e dá outras providências.\n\nO <strong>REITOR DA UNIVERSIDADE ESTADUAL PAULISTA \"JÚLIO DE MESQUITA FILHO\"</strong>, no uso de suas atribuições, em especial, a prevista no inciso III do artigo 24 do Regimento Geral da Unesp, considerando\n\n- o disposto na SUBSEÇÃO IV - Da Licença à Servidora Gestante do Estatuto dos servidores técnicos e administrativos da Universidade Estadual Paulista \"Júlio de Mesquita Filho\" - UNESP,\n\n- o julgamento 1072 do STF, que firmou a tese de que a \"mãe servidora ou trabalhadora não gestante em união homoafetiva tem direito ao gozo de licença-maternidade\", e\n\n- a Portaria Conjunta do Diretor de Benefícios, do Diretor de Atendimento e do...\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n2. [graph] Unesp de Marília seleciona docente e técnico-administrativo - Data: 14/05/2015\n\nInformações pelo telefone (14) 3402-1322\n\nunesp de marília seleciona servidor docente e técnico-administrativo. Informações:\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n3. [graph] Concurso para Servidor Docente na Unesp de Assis - Data: 04/08/2017\n\nInscrições até 10 de agosto\n\nA Faculdade de Ciências e Letras da Unesp de Assis informa a abertura de CONCURSO PARA SERVIDOR DOCENTE. Dados do Concurso:\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [graph] Dispõe sobre regulamentação do Programa de União de Cônjuges na Unesp.\n\n“Ao servidor é assegurado o direito de remoção ou transferência para igual função no local de residência do cônjuge, se este também for servidor da Universidade e desde que haja vaga”, expede a presente Portaria:\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] Concurso para Servidor Docente - Data: 07/03/2018\n\nOportunidade é na Unesp de Assis\n\nA Unesp em Assis informa a reabertura de inscrições para concurso para servidor docente, conforme segue:\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [
+      "Lei 8.112/1990",
+      "estatuto */0"
+    ],
+    "cited_norms_context": [
+      "estatuto */0",
+      "regimento */0"
+    ],
+    "ground_truth_citations": [
+      "Portaria 71/2024"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 7.393662700080313,
+    "latency_total_s": 7.3937809999333695,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:42:44Z"
+  }
+}

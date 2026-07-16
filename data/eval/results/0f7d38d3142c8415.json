@@ -1,0 +1,74 @@
+{
+  "cache_key": "0f7d38d3142c84157cd1cef2998fc0204dec0f6e3c0930afac1e26ebc8b5a2b2",
+  "config": {
+    "question": "Quem é presidente do EGD?",
+    "alpha": 0.2,
+    "beta": 0.8,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "Não encontrei informações sobre quem é o presidente do EGD na base de legislação da UNESP. \n\nSugiro verificar a composição e a presidência do órgão consultando o Regimento Geral da UNESP, o site institucional da universidade ou entrando em contato com a Reitoria ou com a Secretaria Geral, que costumam divulgar a estrutura administrativa e seus respectivos dirigentes.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: estágio probatório, avaliação de desempenho\n   Conceitos: EGD, governança\n\n📊 **Contexto do Grafo:**\n1. [graph] Dispõe sobre a alteração da Portaria Unesp nº 105, de 01/12/2022, que \"Regulamenta o estágio probatório dos docentes aprovados em concursos públicos pela Universidade, com vistas à aquisição da estabilidade prevista no Artigo 41 da Constituição Federal\".\n\nO <strong>REITOR DA UNIVERSIDADE ESTADUAL PAULISTA \"JÚLIO DE MESQUITA FILHO\" - UNESP</strong>, no uso de suas atribuições legais, e tendo em vista o inciso III do artigo 24 do Regimento Geral da Unesp, expede a seguinte <strong>PORTARIA</strong>:\n   Score: 0.5252 (Vet: 0.0000, Graf: 0.6565)\n\n2. [graph] Novos docentes da Unesp são recepcionados em evento em Botucatu - Data: 16/06/2015\n\nObjetivo foi integração com a administração geral da Universidade\n\n O presidente da CPA apresentou uma série de legislações que governam a carreira docente na Universidade, como a Portaria número 06, de 2000, que define o Estágio Probatório, no 3o parágrafo. Diz ela em parágrafo único: \"Estágio probatório, é o período mínimo de 3 anos, a partir da data de efetivo exercício no regime de trabalho.\"\n\n   Score: 0.5252 (Vet: 0.0000, Graf: 0.6565)\n\n3. [graph] PORTARIA UNESP Nº 765, DE 05 DE DEZEMBRO DE 2008.\n\nDispõe sobre a regulamentação da Avaliação Especial de Desempenho dos servidores técnicos e administrativos autárquicos da UNESP, durante o período de Estágio Probatório, conforme prevê o artigo 41, § 4º da Constituição Federal.\nRelatório parcial e conclusivo de Avaliação Especial de Desempenho no período de Estágio Probatório ___ Meses\n\n<LS:1>Presidente: _________________\n   Score: 0.5449 (Vet: 0.0000, Graf: 0.6811)\n\n4. [graph] Dispõe sobre a regulamentação da Avaliação Especial de Desempenho dos servidores técnicos e administrativos autárquicos da UNESP, durante o período de Estágio Probatório, conforme prevê o artigo 41, § 4º da Constituição Federal.\n   Score: 0.6628 (Vet: 0.0000, Graf: 0.8285)\n\n5. [graph] Estágio Probatório - Data: 18/11/2024\n\n\n\nCOMUNICADO: Em reunião ordinária de 14/11, a CPA decidiu não mais aceitar o envio de relatórios das CEADEPs, sem o formulário próprio (https://www2.unesp.br/Home/cpa/modelo-relatorio-ceadep-1.docx). Portanto, a devolução será imediata, a partir do próprio SisCPA, constatada a ausência de tal formulário.\n Portaria Unesp 105/2022 - Regulamenta o estágio probatório dos docentes aprovados em concursos públicos pela Universidade Portaria Unesp 59/2024 - Dispõe sobre a alteração da Portaria Unesp nº 105, de 01/12/2022 Comunicado nº 01/2023-CPA - Dispõe sobre os procedimentos para entrega do primeiro relatório anual dos docentes em estágio probatório Instrução CPA 01/2023 - Dispõe sobre os procedimentos referentes à operacionalização, no âmbito da Unesp, do estágio probatório nos termos da Portaria Unesp nº 105/2022 Fluxograma da Instrução CPA 01/2023 Deliberação CEPE-SG 132/2023 - Assunto: Estágio Probatório Docentes \nModelo de Relatório CEADEP -...\n   Score: 0.7581 (Vet: 0.0000, Graf: 0.9476)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['orgao:EGD']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [
+      "regimento */0"
+    ],
+    "cited_norms_context": [
+      "Portaria 105/2022",
+      "Portaria 59/2024",
+      "Portaria 765/2008",
+      "regimento */0"
+    ],
+    "ground_truth_citations": [
+      "Portaria 75/2024"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 4,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 4,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 9.46350790001452,
+    "latency_total_s": 9.463653899962083,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "orgao:EGD"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "orgao_by_sigla_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:39:29Z"
+  }
+}

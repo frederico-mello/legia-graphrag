@@ -1,0 +1,67 @@
+{
+  "cache_key": "8817ea01fc3d8fabc4891bcfc2a5cfef353b9a76ea8dde6eb473e3f3072c93f1",
+  "config": {
+    "question": "No plano de classificação de documentos o que é o código 08.02.03.01 ?",
+    "alpha": 1.0,
+    "beta": 0.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Não encontrei informações sobre o código específico \"08.02.03.01\" na base de legislação da UNESP consultada. \n\nO contexto disponível menciona a aprovação do Plano de Classificação de Documentos e da Tabela de Temporalidade de Documentos da UNESP (Atividades-Meio) pela Resolução UNESP nº 62/2015 e das Atividades-Fim pela Resolução UNESP nº 09/2018, mas não detalha o conteúdo interno, as categorias ou o significado dos códigos numéricos do plano.\n\n**Sugestão para obter a resposta:**\nPara consultar o significado exato desse código, recomendo acessar diretamente os documentos oficiais do Plano de Classificação e a Tabela de Temporalidade da UNESP, que podem ser encontrados no site da Universidade ou junto ao Departamento de Arquivo Geral (DAG) da UNESP, que é o órgão responsável pela gestão documental.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: plano de classificação de documentos, código 08.02.03.01\n   Conceitos: classificação documental, código de classificação\n\n📊 **Contexto do Grafo:**\n1. [vector] RESOLUÇÃO UNESP Nº 62, DE 09 DE OUTUBRO DE 2015.\n\nAprova o Plano de Classificação de Documentos e a Tabela de Temporalidade de Documentos da Universidade Estadual Paulista “Júlio de Mesquita Filho”: Atividades-Meio.\n\nConsiderando o Decreto Estadual n° 48.897, de 27 de agosto de 2004, que dispõe sobre os Arquivos Públicos, os documentos de arquivo e sua gestão, os Planos de Classificação e a Tabela de Temporalidade de Documentos da Administração Pública do Estado de São Paulo, define normas para a avaliação, guarda e eliminação de documentos de arquivo e dá providências correlatas”;\n   Score: 0.4834 (Vet: 0.4834, Graf: 0.0000)\n\n2. [vector] Classificação e avaliação de documentos - Data: 30/09/2021\n\n\n\nEm 2017 foram finalizados o plano de classificação, índice e a tabela de temporalidade de documentos da Unesp: atividades-fim. Os documentos foram aprovados através da Resolução Unesp n° 09, de 08 de fevereiro de 2018.\n   Score: 0.4947 (Vet: 0.4947, Graf: 0.0000)\n\n3. [vector] Comissão apresenta instrumentos para gestão documental da Unesp - Data: 25/02/2015\n\nPlano de classificação e tabela de temporalidade são finalizados\n\n CADA é a atual denominação da comissão responsável pela avaliação de documentos de arquivos, conforme o Decreto nº 58.052, de 16 de maio de 2012. Na esfera do Estado de São Paulo, esta norma regulamenta a Lei Federal nº.12.527, de 18 de novembro de 2011 - Lei de Acesso à Informação.\n\n   Score: 0.5022 (Vet: 0.5022, Graf: 0.0000)\n\n4. [vector] Comissão apresenta instrumentos para gestão documental da Unesp - Data: 25/02/2015\n\nPlano de classificação e tabela de temporalidade são finalizados\n\nA Comissão de Avaliação Documental e de Acesso (CADA) da Unesp finalizou o processo de elaboração do Plano de Classificação e da Tabela de Temporalidade dos documentos das atividades meio da Universidade. Com esses dois instrumentos, a comissão dá um passo importante para a consolidação da gestão documental na Universidade. A partir deles, os documentos produzidos passam a ser avaliados por tipologia e seguem o seu destino correto, ou seja, se devem ser arquivados ou eliminados, conforme sua classificação.\n\n   Score: 0.4868 (Vet: 0.4868, Graf: 0.0000)\n\n5. [vector] Comissão apresenta instrumentos para gestão documental da Unesp - Data: 25/02/2015\n\nPlano de classificação e tabela de temporalidade são finalizados\n\n Os instrumentos serão enviados para as unidades para consulta, e depois terá seu texto final publicado para entrar em vigor. Para a professora Mariângela Spotti Lopes Fujita, pró-reitora de Extensão Universitária e coordenadora da CADA, uma gestão eficiente deve partir de um plano de classificação, ou seja, regras para classificar os tipos e espécies de documentos, desde sua origem até sua destinação. E isso facilita no processo de acompanhamento do caminho percorrido pela documentação e também a organização dos arquivos físicos da Universidade.\n\n   Score: 0.4997 (Vet: 0.4997, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['tema:documentos']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Resolução 62/2015"
+    ],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 10.790335700032301,
+    "latency_total_s": 10.79049180005677,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "tema:documentos"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "norms_por_tema_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:48:04Z"
+  }
+}

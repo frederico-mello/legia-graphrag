@@ -1,0 +1,67 @@
+{
+  "cache_key": "86993549758003166e348859fe5a1df2a39ef0509c6f02a65ef868eb77b6a83f",
+  "config": {
+    "question": "a quem se aplica abono de permanência?",
+    "alpha": 0.8,
+    "beta": 0.2,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Erro ao gerar resposta: Error code: 429 - {'error': {'message': 'Esta chave de API atingiu seu limite de gastos de R$ 5.00 (período: mensal). Gasto atual: R$ 5.01.', 'type': 'rate_limit_error', 'param': None, 'code': 'api_key_spending_limit_exceeded'}}",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: aplica abono, abono permanência, aplica, abono, permanência\n\n📊 **Contexto do Grafo:**\n1. [vector] PORTARIA UNESP Nº 133, DE 19 DE DEZEMBRO DE 2023.\n\nEstabelece o enquadramento dos cargos e funções autárquicas da Unesp que farão jus ao abono de permanência e os respectivos valores para o exercício de 2024, nos termos do artigo 28, da Lei Complementar 1.354-2020.\n\nO Reitor da Universidade Estadual Paulista “Júlio de Mesquita Filho”, no uso de suas atribuições, em especial, a prevista no inciso III do art. 24 do Regimento Geral da Unesp,\n\nCONSIDERANDO os termos do art. 28, § 1º, da Lei Complementar 1.354-2020, que determina o estabelecimento, até 31 de dezembro de cada ano, relativamente ao pagamento do abono de permanência no exercício seguinte, dos cargos, classes e carreiras de servidores que farão jus ao abono de permanência, bem como dos respectivos valores;\n\nCONSIDERANDO os critérios a serem utilizados, isolada ou conjuntamente, para definição dos cargos, classes e carreira, bem como dos valores para fins de pagamento do abono de permanência, previstos no art. 28, § 2º, da Lei Complementar 1.354-2020;\n\nCONSIDERANDO que a qualificação dos docentes e pesquisadores, bem como de técnicos especializados que integram os quadros da Unesp, por si só, já recomendam a retenção desses profissionais que contribuem diretamente para a realização da missão institucional da Universidade;\n\nCONSIDERANDO a quantidade de servidores que completaram as exigências para a aposentadoria voluntária após a edição da Lei Complementar 1.354-2020 e a impossibilidade de substituição, neste momento, do trabalho por eles prestado, bem como a necessidade de gestão do conhecimento; e\n\nCONSIDERANDO a previsão orçamentária para o exercício de 2024 aprovada pelo Conselho Universitário em 14-12-2023, baixa a seguinte <strong>PORTARIA</strong>:\n   Score: 0.4792 (Vet: 0.5990, Graf: 0.0000)\n\n2. [both] PORTARIA UNESP Nº 148, DE 23 DE DEZEMBRO DE 2021.\n\nEstabelece o enquadramento dos cargos e funções autárquicas da Unesp que farão jus ao abono de permanência e os respectivos valores para o exercício de 2022, nos termos do artigo 28, da Lei Complementar 1.354-2020.\n\nArtigo 2º - Para os cargos e funções autárquicas da Unesp, o abono de permanência corresponderá a 100% do valor da contribuição previdenciária, nos termos do art. 28, § 6º, 5, da Lei Complementar 1.354-2020.\n   Score: 0.6884 (Vet: 0.6338, Graf: 0.9067)\n\n3. [vector] PORTARIA UNESP Nº 126, DE 18 DE DEZEMBRO DE 2024.\n\nEstabelece o enquadramento dos cargos e funções autárquicas da Unesp que farão jus ao abono de permanência e os respectivos valores para o exercício de 2025, nos termos do artigo 28, da Lei Complementar 1.354/2020.\n\n<strong>Artigo 2º -</strong> Para os cargos e funções autárquicas da Unesp, o abono de permanência corresponderá a 100% do valor da contribuição previdenciária, nos termos do artigo 28, § 6º, item 5, da Lei Complementar 1.354/2020.\n   Score: 0.5119 (Vet: 0.6399, Graf: 0.0000)\n\n4. [vector] PORTARIA UNESP Nº 133, DE 19 DE DEZEMBRO DE 2023.\n\nEstabelece o enquadramento dos cargos e funções autárquicas da Unesp que farão jus ao abono de permanência e os respectivos valores para o exercício de 2024, nos termos do artigo 28, da Lei Complementar 1.354-2020.\n\n<strong>Artigo 2º</strong> - Para os cargos e funções autárquicas da Unesp, o abono de permanência corresponderá a 100% do valor da contribuição previdenciária, nos termos do art. 28, § 6º, 5, da Lei Complementar 1.354-2020.\n   Score: 0.5149 (Vet: 0.6436, Graf: 0.0000)\n\n5. [both] PORTARIA UNESP Nº 126, DE 18 DE DEZEMBRO DE 2024.\n\nEstabelece o enquadramento dos cargos e funções autárquicas da Unesp que farão jus ao abono de permanência e os respectivos valores para o exercício de 2025, nos termos do artigo 28, da Lei Complementar 1.354/2020.\n\n<strong>Artigo 1º -</strong> Fica estabelecido, para o exercício de 2025, o enquadramento dos cargos e funções autárquicas da Unesp nas categorias que farão jus ao abono de permanência, ressalvada a hipótese de direito adquirido.\n   Score: 0.6471 (Vet: 0.5822, Graf: 0.9067)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Lei Complementar 1/2000",
+      "Portaria 133/2023",
+      "Portaria 148/2021",
+      "Portaria 126/2024",
+      "regimento */0"
+    ],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 5,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 5,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 3.7152120999526232,
+    "latency_total_s": 3.7153956000693142,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:52:15Z"
+  }
+}

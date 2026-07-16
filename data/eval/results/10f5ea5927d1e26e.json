@@ -1,0 +1,72 @@
+{
+  "cache_key": "10f5ea5927d1e26e0241781d2ab00c92fcf3f041da1a460fdb3daaa9160fc40b",
+  "config": {
+    "question": "O que é EGD?",
+    "alpha": 0.0,
+    "beta": 1.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "O EGD é o **Escritório de Gestão de Dados** da Universidade Estadual Paulista \"Júlio de Mesquita Filho\" (UNESP).\n\nTrata-se de um órgão institucional criado pela **Portaria UNESP nº 63, de 13 de julho de 2022**, com o objetivo de centralizar e otimizar a governança de dados na universidade. \n\nCom base nas informações disponíveis, o EGD atua na transformação digital da UNESP por meio de:\n*  **Coleta e organização de dados institucionais**, facilitando a obtenção de informações para a gestão universitária.\n*  Utilização de recursos de *Business Intelligence* (BI) para acelerar processos e análises.\n*  Manutenção de plataformas como o **\"Somos UNESP\"**, que reúne painéis de dados institucionais.\n*  Elaboração do **Anuário Estatístico** da universidade.\n*  Representação da UNESP em fóruns e encontros sobre gestão de dados e indicadores junto a outras universidades públicas.\n\nO órgão é gerido por um Conselho, cuja composição é definida por portarias específicas da Reitoria da UNESP. \n\nPara mais informações, o contato oficial do EGD é o e-mail **egd@unesp.br**.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: EGD, estágio\n   Conceitos: estágio supervisionado\n\n📊 **Contexto do Grafo:**\n1. [graph] EGD           Escritório de Gestão de Dados - Data: 18/01/2025\n\n\n\n \n \n Anuário Estatístico \n \n Unesp nos rankings\n   Score: 0.9985 (Vet: 0.0000, Graf: 0.9985)\n\n2. [graph] EGD em foco - Data: 20/03/2025\n\n\n\nEGD na mídia \n Unesp e Unicamp compartilham experiências em gestão de dados institucionais ( artigo publicado na página da CGU-Unicamp 20/03/2025) Cepe aprova critérios de distribuição de 200 vagas de docentes da Unesp (artigo publicado no Portal Unesp em 18/06/2025) EGD presente no I Encontro das Unidades de Gestão de Indicadores das Universidades Públicas de Sâo Paulo (link)\n Projeto executado pelo Escritório de Gestão de Dados facilita a obtenção de informações (artigo publicado no Portal da Unesp em 17/07/2023). Plataforma Somos Unesp reúne painéis de dados institucionais (artigo publicado no Portal da Unesp em 15/07/2023)\n Com investimento em recursos de \"Business Intelligence\", Escritório de Gestão de Dados acelera o processo de transformação digital da Unesp (artigo publicado no Jornal Unesp em 26/10/2022).\n   Score: 0.9840 (Vet: 0.0000, Graf: 0.9840)\n\n3. [graph] Dispõe sobre a alteração da composição do Conselho do Escritório de Gestão de Dados (EGD).\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [graph] Altera a Portaria Unesp nº 63, de 13 de julho de 2022, que dispõe sobre a criação do Escritório de Gestão de Dados da Unesp (EGD).\n\nA<strong>REITORA DA UNIVERSIDADE ESTADUAL PAULISTA \"JÚLIO DE MESQUITA FILHO\"</strong>, no uso das atribuições que lhe são conferidas pelo inciso III do artigo 24 do Regimento Geral da Unesp e considerando adequações quanto à composição do Conselho do Escritório de Gestão de Dados da Unesp (EGD), expede a seguinte<strong>PORTARIA:</strong>\n   Score: 0.9837 (Vet: 0.0000, Graf: 0.9837)\n\n5. [graph] Contato - Data: null\n\n\n\nEscritório de Gestão de Dados \nFone: (011) 5627-0456 \ne-mail: egd@unesp.br\n   Score: 0.9936 (Vet: 0.0000, Graf: 0.9936)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['orgao:EGD']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [
+      "Portaria 63/2022"
+    ],
+    "cited_norms_context": [
+      "Portaria 63/2022",
+      "regimento */0"
+    ],
+    "ground_truth_citations": [
+      "Portaria 63/2022"
+    ],
+    "metrics_from_answer": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "metrics_from_context": {
+      "tp": 1,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666
+    },
+    "metrics_from_union": {
+      "tp": 1,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666
+    },
+    "latency_retrieval_s": 41.72325040004216,
+    "latency_total_s": 41.7233578999294,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "orgao:EGD"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "orgao_by_sigla_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:35:44Z"
+  }
+}

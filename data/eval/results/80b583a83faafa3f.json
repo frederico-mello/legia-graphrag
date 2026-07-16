@@ -1,0 +1,67 @@
+{
+  "cache_key": "80b583a83faafa3feab12aef3ef5fdfb03296cc03f7bb44a137a4e3dcea169a6",
+  "config": {
+    "question": "Quem é o coordenador do CTINF?",
+    "alpha": 1.0,
+    "beta": 0.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "O coordenador do CTInf (Coordenadoria de Tecnologia da Informação) é o Prof. Dr. Ney Lemke, vinculado ao Instituto de Biociências de Botucatu (IB/Botucatu). \n\nEle atua como professor adjunto no Departamento de Biofísica e Farmacologia e tem experiência nas áreas de Bioinformática, Computação de Alto Desempenho, Inteligência Artificial e Sistemas Complexos. \n\n**Contato:**\n*   **E-mail:** coordenador.ctinf@unesp.br\n*   **Telefone:** (11) 5627-0413\n*   **Currículo Lattes:** http://lattes.cnpq.br/7977035910952141",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: coordenador CTINF, Comitê de Tecnologia da Informação\n   Conceitos: coordenação, governança de TI\n\n📊 **Contexto do Grafo:**\n1. [vector] Equipe - CTINF - Data: 17/03/2025\n\n\n\nCoordenador\n \n \nProf. Dr. Ney Lemke \nNey Lemke fez Graduação, Mestrado e Doutorado em Física no Instituto de Física da UFRGS. Atua como professor adjunto no Departamento de Biofísica e Farmacologia do Instituto de Biociências de Botucatu. É presidente do Comitê Gestor da Rednesp. É coordenador da CTInf. Orienta junto ao programa de Pós-Graduação em Genética. Atua nas áreas de Bioinformática, Computação de Alto Desempenho, Inteligência Artificial e Sistemas Complexos. \n \n \nCurrículo Lattes \nhttp://lattes.cnpq.br/7977035910952141 \n(11) 5627-0413 \ncoordenador.ctinf@unesp.br\n   Score: 0.6255 (Vet: 0.6255, Graf: 0.0000)\n\n2. [both] Composição - Data: 31/08/2022\n\n\n\nCoordenador do CTInf - Coordenadoria de Tecnologia da Informação \nNey Lemke - IB/Botucatu\n   Score: 0.5227 (Vet: 0.5227, Graf: 0.5326)\n\n3. [vector] Equipe - Data: 09/12/2020\n\n\n\nGrupo Occam Coordenadoria de Tecnologia de Informação (CTInf): Ney Lemke (Presidente) Comissão de Superior de Tecnologia de Informação (CSTI): José Eduardo C. Castanho (Vice-Presidente) Comissão de Avaliação de Documentos e Acesso (CADA): Maria Blassioli Moraes Controle Interno: Regiane Marcondes Carregari Secretaria Geral: Vitor da Silva Palacios Comissão Permanente de Preservação Digital: José Carlos A. Gracio Assessoria Jurídica: Melyssa Claudia de Falchi Tomasini Coordenadoria de Gestão de Pessoas: Caroline Martins Varge Pró-Reitoria de Planejamento Estratégico e Gestão (Propeg): Maurizio Babini\n   Score: 0.5140 (Vet: 0.5140, Graf: 0.0000)\n\n4. [vector] CTINF  Coordenadoria de Tecnologia da Informação - Data: 13/03/2025\n\n\n\nVídeos \n INFO 17 UNESP | Tecnologia da Informação e Gestão de Pessoas em Encontro conjunto \n \n Endoculturação 2023 \n \n 1º CTInf Day | Projetos em andamento na área de TI \n \n Transformação digital da Unesp é acompanhada de inovações e parcerias com o mercado de TI \n \n UNESP | As fronteiras da Inteligência Artificial na Educação Superior \n \n NDSI | Padronização de Fluxo de Desenvolvimento no GIT \n \n INFO 16 UNESP | Encontro de Servidores de TI da Universidade \n \n Lançamento | Parceria Microsoft 365 na UNESP \n \n Ofício Digital - Treinamento | Playlist - 4 vídeos \n \n Google Workspace for Education | Integração e Colaboração no Ambiente Educacional da UNESP \n \n iNOVAGrad | Roteiros \n \n iNOVAGrad | Técnicas de Gravação \n \n iNOVAGrad | G Suite for Education \n \n Reunião com os DTIs | 09/02/21 \n \n CTINF apoia o domínio tecnológico necessário à comunidade \n \n Gestão Unesp | Ações da CTInf e CSTI na pandemia \n \n Gestão Unesp | Ações da CTInf na pandemia\n   Score: 0.5358 (Vet: 0.5358, Graf: 0.0000)\n\n5. [vector] Centro internacional da Unesp planeja atividades para 2020 - Data: 06/02/2019\n\nComitê Diretivo e Conselho Científico do ICTP-SAIFR se reuniram nesta semana no câmpus SP \n\n O Comitê Diretivo é formado pelo diretor do ICTP, Fernando Quevedo (presidente), o reitor da Unesp, Sandro Roberto Valentini, Carlos Brito Cruz, diretor científico da Fapesp, Luiz Davidovich, presidente da Academia Brasileira de Ciências, e Juan Maldacena, físico teórico argentino.\n\n   Score: 0.5102 (Vet: 0.5102, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['orgao:CTINF']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [],
+    "ground_truth_citations": [
+      "Portaria 24/2023"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 7.911501799942926,
+    "latency_total_s": 7.911661099991761,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "orgao:CTINF"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "orgao_by_sigla_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:43:13Z"
+  }
+}

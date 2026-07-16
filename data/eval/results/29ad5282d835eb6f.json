@@ -1,0 +1,68 @@
+{
+  "cache_key": "29ad5282d835eb6f566523dfaa9c3a8af43e3a7a209893ff9d27397e95409859",
+  "config": {
+    "question": "qual o prazo para declaração de bens?",
+    "alpha": 0.6,
+    "beta": 0.4,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156447418900
+  },
+  "output": {
+    "answer": "Erro ao gerar resposta: Error code: 429 - {'error': {'message': 'Esta chave de API atingiu seu limite de gastos de R$ 5.00 (período: mensal). Gasto atual: R$ 5.01.', 'type': 'rate_limit_error', 'param': None, 'code': 'api_key_spending_limit_exceeded'}}",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: prazo declaração, declaração bens, prazo, declaração, bens\n\n📊 **Contexto do Grafo:**\n1. [graph] Decretos - Data: 19/01/2024\n\n\n\nDispõe sobre a declaração de bens dos agentes públicos estaduais e estabelece normas relativas à declaração pública de bens das autoridades e dirigentes que especifica.\n   Score: 0.3436 (Vet: 0.0000, Graf: 0.8590)\n\n2. [vector] PORTARIA UNESP Nº 110, DE 04 DE MAIO DE 1996.\n\n\n\nArtigo 2º - O prazo para uso dos materiais odontológicos é de um ano a partir da publicação, quando a donatária poderá dispor sem qualquer formalidade.\n   Score: 0.3155 (Vet: 0.5259, Graf: 0.0000)\n\n3. [vector] Tutorial - Perguntas e Respostas - Data: 22/08/2022\n\n\n\n40 - O prazo para envio dos Anexos VII para os docentes é no dia 02/ de setembro.Qual o prazo para o cadastro de projetos junto ao SISGEN, é o mesmo?\n \n \nPara fins de \"regularização\", ou seja, pesquisas/projetos enquadradas no escopo da lei e que foram divulgadas de alguma forma no período de 30/6/200 em diante: \n- prazo para o envio do Anexo VII preenchido (do pesquisador p/ o Presidente da CPP local): prorrogado até 2/9/19; \n- prazo para o envio do Anexo VII preenchido (do Presidente da CPP local para a comissão/Secretaria da PROPe): até 30/9/19 \n\"Vide prazos supra e respectivas orientações junto ao https://www2.unesp.br/portal#!/prope/apoio-ao-pesquisador/prope-bio/agenda/ \nJá qto. ao \"cadastro\" de pesquisa/projeto junto à plataforma do SisGen, portanto referentes a atividades nunca antes divulgada de nenhuma forma, o prazo correspondente é o de até antes de se efetivar referida divulgação/publicação.\n   Score: 0.3147 (Vet: 0.5246, Graf: 0.0000)\n\n4. [vector] PORTARIA UNESP Nº 177, DE 12 DE JULHO DE 1995.\n\n\n\nArtigo 2º - O prazo para uso dos equipamentos odontológicos é de um ano, a partir da publicação, quando a donatária poderá dispor sem qualquer formalidade.\n   Score: 0.3153 (Vet: 0.5256, Graf: 0.0000)\n\n5. [vector] Gestão Documental e Sustentabilidade - Data: 12/08/2015\n\nAção da Reitoria permite a reciclagem de 410 quilos de papel\n\n Comunicado - Segundo a legislação, a Instituição Pública, ao eliminar uma série documental, deve dar ciência do processo, com no minímo 30 dias de antecedência. Leia abaixo o edital de Comunicado de Ciência de Eliminação de Documentos 01/2015, publicado no Diário Oficial do Estado de São Paulo - Executivo - Caderno 1 - página 81:\n\n   Score: 0.3155 (Vet: 0.5258, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['artigo:a']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Portaria 110/1996",
+      "Portaria 177/1995"
+    ],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 8.461824600002728,
+    "latency_total_s": 8.461943899979815,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "artigo:a"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "artigo_by_numero_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:53:08Z"
+  }
+}

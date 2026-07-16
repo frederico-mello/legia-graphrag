@@ -17,3 +17,10 @@ langgraph>=0.2.0
 
 # LangChain community (utilities: text splitters, document loaders)
 langchain-community>=0.3.0
+
+# Evaluation + Graph Analysis (graphrag-paper-evaluation)
+matplotlib>=3.7
+networkx>=3.0
+scipy>=1.10
+pandas>=2.0
+

@@ -1,0 +1,74 @@
+{
+  "cache_key": "4dae41257231159cd2de9ff4aa609ec4ed2c5ee67d70fd35e644d21666896bd6",
+  "config": {
+    "question": "Qual é a legislação que define o plano de carreira dos servidores técnico-administrativos da UNESP, incluindo  disposições sobre progressão, promoção, acesso,  e outros institutos relacionados à vida funcional desses servidores?",
+    "alpha": 0.8,
+    "beta": 0.2,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "A legislação que define o plano de carreira dos servidores técnico-administrativos da UNESP é composta principalmente por uma Resolução e uma Portaria, que abordam os institutos da vida funcional, como incentivo à qualificação, progressão e promoção:\n\n1. **Resolução UNESP nº 32, de 28 de julho de 2011:** \n   Esta norma dispõe sobre o Plano de Carreira e o Sistema Retribuitório para os servidores técnico-administrativos da UNESP (regidos pelos regimes jurídico autárquico e CLT). Entre suas disposições, estabelece o incentivo à qualificação profissional. \n   *   **Acesso à Qualificação:** O Artigo 11-B prevê que o incentivo à qualificação aplica-se a cursos da própria UNESP, de nível médio, superior e pós-graduação reconhecidos pelo MEC, prevendo inclusive a possibilidade de afastamento parcial para estudos, conforme regulamentado pela Resolução UNESP nº 37/2006.\n\n2. **Portaria UNESP nº 56, de 26 de maio de 2023:**\n   Esta portaria regulamenta especificamente o processo de **Promoção** dos servidores técnico-administrativos.\n   *   **Progressão/Promoção:** O Artigo 3º define que a evolução funcional ocorre pela passagem do servidor para o padrão de vencimento subsequente na Escala de Vencimentos, de acordo com a trajetória estabelecida para a sua função.\n   *   **Processo Avaliativo:** O Artigo 9º determina que as promoções são baseadas nas avaliações realizadas pelas Comissões de homologação e submetidas à Comissão Permanente de Avaliação de Promoção (CPAP), que também julga eventuais recursos.\n\nEm resumo, a **Resolução nº 32/2011** estabelece a estrutura geral do plano de carreira e os incentivos, enquanto a **Portaria nº 56/2023** detalha e regulamenta o procedimento atual para a promoção e progressão na carreira dos servidores técnico-administrativos da UNESP.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: plano de carreira, servidores técnico-administrativos, progressão funcional, promoção funcional, vida funcional\n   Conceitos: carreira, UNESP\n\n📊 **Contexto do Grafo:**\n1. [vector] RESOLUÇÃO UNESP Nº 32, DE 28 DE JULHO DE 2011.\n\nDispõe sobre o Plano de Carreira e Sistema Retribuitório para os servidores técnicos e administrativos regidos pelos regimes jurídico autárquico e CLT, das classes que especifica, da Universidade Estadual Paulista \"Júlio de Mesquita Filho\" – UNESP, revoga disposições em contrário e dá providências correlatas.\n\n\n<strong>DOCUMENTO DISPONÍVEL APENAS NA VERSÃO COMPILADA</strong>\n\n<strong>DOCUMENTO COMPILADO EM 12 DE SETEMBRO</strong><strong>DE 2025</strong>\n\n<strong>Artigo 11B</strong> – O incentivo à qualificação profissional dos servidores técnico-administrativos aplica-se, preferencialmente, aos programas de formação nos cursos regulares da própria Unesp, ou aos cursos de nível médio e nível superior, incluindo a pós-graduação, que obtenham reconhecimento do Ministério da Educação - MEC.\n\n<strong>Parágrafo único</strong> - Para a aplicação do <em>caput</em> deste artigo, é prevista a possibilidade de afastamento parcial conforme disposto na Resolução Unesp n° 37/2006.\n   Score: 0.5670 (Vet: 0.7088, Graf: 0.0000)\n\n2. [vector] PORTARIA UNESP Nº 56, DE 26 DE MAIO DE 2023.\n\nDispõe sobre a regulamentação da Promoção dos servidores técnico-administrativos da UNESP.\n\n<strong>Artigo 3º -</strong> A evolução funcional decorrente da promoção do servidor na função autárquica de provimento efetivo, no emprego público permanente ou na função unicamente em confiança que ocupa, dar-se-á mediante a passagem do padrão de vencimento atual para o padrão de vencimento indicado como subsequente na Escala de Vencimentos e Salários - Funções Autárquicas de Provimento Efetivo, Empregos Públicos Permanentes, Funções em Confiança e Funções em Comissão, de acordo com a trajetória estabelecida para a função, nos termos do artigo 6º e do Anexo I desta Portaria.\n\n<strong>§ 1º</strong> - Ressalvados os efeitos do caput deste artigo, o servidor cujo nível do padrão atual for imediatamente superior ao padrão apresentado na trajetória estabelecida para a função, conforme Anexo I desta Portaria, será promovido dentro do mesmo nível ou, quando aplicável, ao nível imediatamente superior ao padrão atual, que corresponda ao valor monetário, conforme a jornada de trabalho, estipulado para o padrão subsequente indicado no Anexo I para a função ocupada pelo servidor.\n\n<a href=\"/legislacao-web?docid=113\">(Alterado pela Portaria 113/2023)</a>\n\n<strong>§ 2º</strong> - A trajetória estabelecida para cada função na Escala de Vencimentos e Salários - Funções Autárquicas de Provimento Efetivo, Empregos Públicos Permanentes, Funções em Confiança e Funções em Comissão, aplica-se exclusivamente para efeito de promoção, ficando preservada a amplitude de vencimento das funções, conforme disposto no artigo 11A da Resolução Unesp 32-2011 e alterações.\n\n<a href=\"/legislacao-web?docid=113\">(Incluído pela Portaria 113/2023)</a>\n   Score: 0.5788 (Vet: 0.7236, Graf: 0.0000)\n\n3. [vector] PORTARIA UNESP Nº 56, DE 26 DE MAIO DE 2023.\n\nDispõe sobre a regulamentação da Promoção dos servidores técnico-administrativos da UNESP.\n\n<strong>Artigo 1º -</strong> O processo de promoção dos servidores técnico-administrativos na Unesp será realizado de acordo com as normas desta Portaria.\n   Score: 0.5842 (Vet: 0.7302, Graf: 0.0000)\n\n4. [vector] PORTARIA UNESP Nº 56, DE 26 DE MAIO DE 2023.\n\nDispõe sobre a regulamentação da Promoção dos servidores técnico-administrativos da UNESP.\n\n<strong>Artigo 9º -</strong> Serão promovidos os servidores com base nas avaliações das Comissões de homologação, e após conhecimento da Comissão Permanente da Avaliação de Promoção - CPAP, inclusive para fins de julgamento de recursos, quando houver.\n   Score: 0.5764 (Vet: 0.7205, Graf: 0.0000)\n\n5. [vector] Candidatos apresentam propostas para impulsionar imagem da Unesp - Data: 04/09/2020\n\nChapas que concorrem na eleição para reitor respondem perguntas feitas pela comunidade\n\n Vanessa Rafaela de Carvalho, da FCA (Botucatu) - Em relação aos funcionários técnico-administrativos e de laboratórios, existe algum plano de valorização para essa categoria de servidores, como avaliação de desempenho ou promoção por escolaridade? Chapa 1 Unesp Viva e Plural – Pretendemos implementar um plano de carreira estruturado que realmente valorize a carreira dos servidores técnico-administrativos. Para isso, vamos discutir e rever o plano de desenvolvimento profissional de maneira que ele valorize a escolaridade e as várias competências. Características como iniciativa, liderança, capacidade técnica e eficiência na entrega serão requisitos necessários para a progressão na carreira. O plano de carreira deverá ser consolidado através de um diálogo amplo que não contemple apenas as necessidades institucionais, mas que também leve em conta expectativas dos servidores. Pretendemos ter um plano de carreira bem delineado, com clareza nos seus critérios, que permita que os servidores planejem a sua evolução e se empenhem para avançar na carreira ao longo do tempo. O plano deve ser suficientemente abrangente para propiciar o desenvolvimento dos servidores de diferentes níveis e variadas atividades. Apoiaremos os treinamentos e cursos de capacitação para qualificar ainda mais os serviços prestados nas diferentes áreas e ampliar as oportunidades de progressão dos servidores. O oferecimento de cursos da própria Universidade para a formação e capacitação profissional pode auxiliar na formação de seus servidores.\n\n   Score: 0.5664 (Vet: 0.7081, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['tema:acesso']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [
+      "Resolução 32/2011",
+      "Portaria 56/2023"
+    ],
+    "cited_norms_context": [
+      "Portaria 113/2023",
+      "Resolução 32/2011",
+      "Portaria 56/2023"
+    ],
+    "ground_truth_citations": [
+      "Resolução 32/2011"
+    ],
+    "metrics_from_answer": {
+      "tp": 1,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666
+    },
+    "metrics_from_context": {
+      "tp": 1,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5
+    },
+    "metrics_from_union": {
+      "tp": 1,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5
+    },
+    "latency_retrieval_s": 14.383255299995653,
+    "latency_total_s": 14.383484499994665,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "tema:acesso"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "norms_por_tema_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:33:54Z"
+  }
+}

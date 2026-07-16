@@ -1,0 +1,68 @@
+{
+  "cache_key": "2cb65d3f1a485a61bb0f88acd901f5e19e889c0eef62419cd94d4ab0ae0b0963",
+  "config": {
+    "question": "O que estatuto do servidor diz sobre laudo médico?",
+    "alpha": 0.8,
+    "beta": 0.2,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Erro ao gerar resposta: Error code: 429 - {'error': {'message': 'Esta chave de API atingiu seu limite de gastos de R$ 5.00 (período: mensal). Gasto atual: R$ 5.01.', 'type': 'rate_limit_error', 'param': None, 'code': 'api_key_spending_limit_exceeded'}}",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: estatuto servidor, servidor laudo, laudo médico, estatuto, servidor\n\n📊 **Contexto do Grafo:**\n1. [vector] LEI N° 10.261, DE 28 DE OUTUBRO DE 1968\n\nDispõe sobre o Estatuto dos Funcionários Públicos Civis do Estado\n\nSEÇÃO II\n\nDa Licença para Tratamento de Saúde\n\nArtigo 191 — Ao funcionário que, por motivo de saúde, estiver impossibilitado para o exercício do cargo, será concedida licença, mediante inspeção em órgão médico oficial, até o máximo de 4 (quatro) anos, com vencimento ou remuneração.\n\n\nArtigo 191 - Ao funcionário que, por motivo de saúde, estiver impossibilitado para o exercício do cargo, será concedida licença até o máximo de 4 (quatro) anos, com vencimento ou remuneração. (NR) - \"Caput\" com redação dada pela Lei complementar n° 1.196, de 27/02/2013.\n\n§ 1° - Findo o prazo, previsto neste artigo, o funcionário será submetido à inspeção médica e aposentado, desde que verificada a sua invalidez, permitindo-se o licenciamento além desse prazo, quando não se justificar a aposentadoria. § 2° - Será obrigatória a reversão do aposentado, desde que cessados os motivos determinantes da aposentadoria.\n\n- Vide artigo 43, III, da Lei Complementar n° 1.374, de 30/03/2022, com efeitos a partir de 60 (sessenta) dias após a data da sua publicação.\n   Score: 0.4586 (Vet: 0.5733, Graf: 0.0000)\n\n2. [vector] LEI N° 10.261, DE 28 DE OUTUBRO DE 1968\n\nDispõe sobre o Estatuto dos Funcionários Públicos Civis do Estado\n\nArtigo 193 - A licença para tratamento de saúde dependerá de inspeção médica oficial e poderá ser concedida: (NR)\n\n- \"Caput\" com redação dada pela Lei complementar n° 1.196, de 27/02/2013.\n\nI — a pedido do funcionário; e\n\nI - a pedido do funcionário; (NR)\n\n- Inciso I com redação dada pela Lei complementar n° 1.196, de 27/02/2013.\n\nII — \"ex-officio\"\n\nII - \"ex officio\". (NR)\n\n- Inciso II com redação dada pela Lei complementar n° 1.196, de 27/02/2013.\n\n§ 1° - A inspeção médica de que trata o \"caput\" deste artigo poderá ser dispensada, a critério do órgão oficial, quando a análise documental for suficiente para comprovar a incapacidade laboral, observado o estabelecido em decreto. (NR)\n\n- § 1° acrescentado pela Lei Complementar n° 1.196, de 27/02/2013.\n\n§ 2° - A licença \"ex officio\" de que trata o inciso II deste artigo será concedida por decisão do órgão oficial: (NR)\n\n- § 2° acrescentado pela Lei Complementar n° 1.196, de 27/02/2013.\n\n1 - quando as condições de saúde do funcionário assim o determinarem; (NR)\n\n- Item 1 acrescentado pela Lei Complementar n° 1.196, de 27/02/2013.\n\n2 - a pedido do órgão de origem do funcionário. (NR)\n\n- Item 2 acrescentado pela Lei Complementar n° 1.196, de 27/02/2013.\n\n§ 3° - O funcionário poderá ser dispensado da inspeção médica de que trata o \"caput\" deste artigo em caso de licença para tratamento de saúde de curta duração, conforme estabelecido em decreto. (NR);\n\n- § 3° acrescentado pela Lei Complementar n° 1.196, de 27/02/2013.\n\n§ 3° - Revogado.\n\n- § 3° revogado pela Lei Complementar n° 1.361, de 21/10/2021, com efeitos a partir de 01/11/2021.\n   Score: 0.4817 (Vet: 0.6021, Graf: 0.0000)\n\n3. [vector] PORTARIA UNESP Nº 165, DE 6 DE AGOSTO DE 1981\n\nBaixa o Estatuto dos Servidores Técnicos e Administrativos da UNESP\n\nArtigo 108 - O servidor licenciado para tratamento de saúde, por motivo de \nacidente em serviço, por acometimento de doença profissional, ou por motivo de doença \nem pessoa de sua família, é obrigado a reassumir o exercício, se for considerado apto \nem inspeção médica realizada \"ex officio\" ou se não subsistir a doença na pessoa de sua \nfamília. \n Parágrafo único - O servidor poderá desistir da licença, desde que, através de \ninspeção médica, fique comprovada a cessação dos motivos determinantes da licença. \n 190\n   Score: 0.4598 (Vet: 0.5747, Graf: 0.0000)\n\n4. [vector] RESOLUÇÃO UNESP Nº 73, DE 27 DE NOVEMBRO DE 1985.\n\nDispõe sobre o Estatuto dos Servidores Técnicos e Administrativos do Centro Estadual de Educação Tecnológica \"Paula Souza\".\n\n\n<strong>SUBSEÇÃO I</strong>\n\n<strong>Disposições Preliminares</strong>\n\nArtigo 108 – O servidor licenciado para tratamento de saúde, por motivo de acidente em serviço, por acometimento de doença profissional, por motivo de doença em pessoa da família, é obrigado a reassumir o exercício, se for considerado apto em inspeção médica, realizada “ex officio” ou se não subsistir a doença na pessoa de sua família.\n\nParágrafo único – O servidor poderá desistir da licença, desde que, através de inspeção médica, fique comprovada a cessação dos motivos determinantes da licença.\n   Score: 0.4710 (Vet: 0.5887, Graf: 0.0000)\n\n5. [vector] RESOLUÇÃO UNESP Nº 46, DE 12 DE JULHO DE 1995.\n\nBaixa o Estatuto dos Servidores Docentes do Ensino Superior e dos Pesquisadores da UNESP.\n\n\nSUBSEÇÃO I\n\nDisposições Preliminares\n\nArtigo 76 - O servidor licenciado para tratamento de saúde, por motivo de acidente, por acometimento de doença profissional, ou por motivo de doença em pessoa de sua família, é obrigado a reassumir o exercício se for considerado apto em inspeção médica realizada “ex officio” ou se não subsistir a doença na pessoa de sua família.\n\nParágrafo único - O servidor poderá desistir da licença desde que, através de inspeção médica, fique comprovada a cessação dos motivos que a determinaram.\n   Score: 0.4616 (Vet: 0.5771, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Resolução 73/1985",
+      "Resolução 46/1995",
+      "Portaria 165/1981",
+      "estatuto */0"
+    ],
+    "ground_truth_citations": [
+      "estatuto */0"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 1,
+      "fp": 3,
+      "fn": 0,
+      "precision": 0.25,
+      "recall": 1.0,
+      "f1": 0.4
+    },
+    "metrics_from_union": {
+      "tp": 1,
+      "fp": 3,
+      "fn": 0,
+      "precision": 0.25,
+      "recall": 1.0,
+      "f1": 0.4
+    },
+    "latency_retrieval_s": 3.5865208000177518,
+    "latency_total_s": 3.5867551000555977,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:51:16Z"
+  }
+}

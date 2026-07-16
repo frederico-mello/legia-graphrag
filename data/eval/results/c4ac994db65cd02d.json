@@ -1,0 +1,67 @@
+{
+  "cache_key": "c4ac994db65cd02da1eef3efb5254976cfdd2618da865cceef94e1fc56c91512",
+  "config": {
+    "question": "O que é NDSI?",
+    "alpha": 0.4,
+    "beta": 0.6,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "O Núcleo de Desenvolvimento de Sistemas Institucionais (NDSI) é uma instância executiva da Universidade Estadual Paulista (UNESP) subordinada à área de Tecnologia da Informação (originalmente à Assessoria de Informática e, atualmente, à Coordenadoria de Tecnologia de Informação da Reitoria).\n\nEle foi criado e organizado em função da reestruturação administrativa da universidade, conforme a Resolução UNESP 47, de 25 de junho de 2019, e teve suas atribuições regulamentadas pela Portaria UNESP 217, de 25 de junho de 2019.\n\n**Principais funções e atividades do NDSI:**\n*   Desenvolvimento e integração de sistemas institucionais (ex: integração entre os sistemas de Contratos e Administrativo).\n*   Gerenciamento de projetos de tecnologia, utilizando metodologias como o PMI (Project Management Institute) para a gestão de projetos na universidade.\n*   Articulação com outras áreas da UNESP, como os Escritórios de Projetos (PMOs), Diretores de Informática e o Comitê Superior de Tecnologia de Informação (CSTI).\n*   Realização de visitas técnicas e benchmarking com o objetivo de aprimorar a gestão de tecnologia e projetos na universidade (ex: visita a uma empresa multinacional para conhecer centros de monitoramento).",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Conceitos: NDSI, índice de seca\n\n📊 **Contexto do Grafo:**\n1. [graph] Dispõe sobre a criação e organização do Núcleo de Desenvolvimento de Sistemas Institucionais - NDSI, em função da transformação da Assessoria de Informática (AI) em Coordenadoria de Tecnologia de Informação da Reitoria da Unesp conforme Resolução Unesp 47, de 25-6-2019 e atribuições regulamentadas pela Portaria Unesp 217, de 25-6-2019.\n   Score: 0.3100 (Vet: 0.0000, Graf: 0.5167)\n\n2. [graph] Designa o Coordenador do Núcleo de Desenvolvimento de Sistemas Institucionais (NDSI) da UNESP, instância executiva subordinada à Assessoria de Informática (AI).\n   Score: 0.3250 (Vet: 0.0000, Graf: 0.5417)\n\n3. [graph] Designa o Coordenador do Núcleo de Desenvolvimento de Sistemas Institucionais (NDSI) da UNESP, instância executiva subordinada à Assessoria de Informática (AI).\n\nO Vice-Reitor no exercício da Reitoria da Universidade Estadual Paulista “Julio de Mesquita Filho” - UNESP, no uso de suas atribuições legais e de acordo com o deliberado pelo Comitê Superior de Tecnologia de Informação (CSTI) da UNESP, em reunião de 22/05/2012, expede a seguinte portaria:\n   Score: 0.2682 (Vet: 0.0000, Graf: 0.4470)\n\n4. [graph] GTDSI  Grupo Técnico de Desenvolvimento de Sistemas Institucionais - Data: 04/06/2024\n\n\n\nAções do NDSI \n Reunião de integração entre os sistemas de Contratos e Administrativo. \n \n Reunião com Gerentes dos Escritórios de Projetos - PMOs. \n \n NDSI realiza reunião com Diretores de Informática e CSTI para apresentar proposta da metodologia do PMI para Gerenciamento de Projetos. \n \n Representantes da Informática visitam TV Unesp e Campus de Bauru. \n \n Representantes do NDSI visitam Escritório de Projetos de empresa multinacional. A visita teve o objetivo de conhecer a gestão do centro de monitoramento de usinas de cana de açúcar.\n   Score: 0.3474 (Vet: 0.0000, Graf: 0.5789)\n\n5. [graph] Grupo Técnico - GTDSI - Data: 13/03/2025\n\n\n\n\nCoordenador \n \n \n \nRaphael Garcia \n \n(18) 3229-5372 ou (11) 5627-0414 \ncoordenador-ndsi@unesp.br\n   Score: 0.2661 (Vet: 0.0000, Graf: 0.4434)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['orgao:NDSI']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [],
+    "ground_truth_citations": [
+      "Resolução 7/2021"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 12.909481400041841,
+    "latency_total_s": 12.909601100021973,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "orgao:NDSI"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "orgao_by_sigla_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:36:13Z"
+  }
+}

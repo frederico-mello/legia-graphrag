@@ -1,0 +1,68 @@
+{
+  "cache_key": "d51ba2db2e7ab118cbe3d35a22ddfda33d96f10a4184050e856f08b21de546c9",
+  "config": {
+    "question": "Qual a estrutura curricular do Curso Engenharia Ambiental em Rio Claro?",
+    "alpha": 0.4,
+    "beta": 0.6,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "A estrutura curricular do Curso de Engenharia Ambiental do Instituto de Geociências e Ciências Exatas do Câmpus de Rio Claro, conforme a Resolução Unesp nº 32/2023 (alterada posteriormente), exige um número mínimo de **282 créditos**, equivalentes a **4.230 horas**, distribuídos da seguinte forma:\n\n*   **224 créditos (3.360 horas):** Disciplinas obrigatórias.\n*   **4 créditos (60 horas):** Disciplinas optativas.\n*   **12 créditos (180 horas):** Estágio Supervisionado.\n*   **12 créditos (180 horas):** Trabalho de Conclusão de Curso.\n*   **1 crédito (15 horas):** Atividades Complementares.\n*   **29 créditos (435 horas):** Atividades Curriculares de Extensão Universitária.\n\nEssa é a composição atual exigida para a integralização do curso em Rio Claro segundo a norma consultada.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: estrutura curricular, engenharia ambiental, grade curricular, Rio Claro\n   Conceitos: currículo, ensino superior\n\n📊 **Contexto do Grafo:**\n1. [graph] Altera a Resolução Unesp nº 32/2023, que estabelece a estrutura curricular do Curso de Engenharia Ambiental do Instituto de Geociências e Ciências Exatas do Câmpus de Rio Claro.\n\n<strong>Artigo 2º -</strong> O Artigo 2º da Resolução Unesp nº 32/2023 passa a vigorar com a seguinte redação:\n\n\"Artigo 2º - O número mínimo de créditos a ser integralizado será de 282 créditos (4.230 horas), a serem cumpridos da seguinte forma:\n\nI - 224 créditos (3.360 horas) em disciplinas obrigatórias;\n\nII - 4 créditos (60 horas) em disciplinas optativas;\n\nIII - 12 créditos (180 horas) em Estágio Supervisionado;\n\nIV - 12 créditos (180 horas) em Trabalho de Conclusão de Curso;\n\nV - 1 crédito (15 horas) em Atividades Complementares;\n\nVI - 29 créditos (435 horas) em Atividades Curriculares de Extensão Universitária.\"\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n2. [graph] Estabelece a estrutura curricular do Curso de Engenharia Ambiental junto ao Instituto de Geociências e Ciências Exatas do Campus de Rio Claro\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n3. [graph] Estabelece a estrutura curricular do Curso de Engenharia Ambiental, da Faculdade Ciências e Tecnologia, do Campus de Presidente Prudente\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [graph] Estabelece a estrutura curricular do Curso de Engenharia Ambiental do Instituto de Ciência e Tecnologia de São José dos Campos.\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] Estabelece a estrutura curricular do Curso de Engenharia Ambiental na Unidade Diferenciada de Sorocaba/Iperó.\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['tema:ambiental']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [],
+    "ground_truth_citations": [
+      "Resolução 32/2023",
+      "Resolução 55/2024"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 2,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 2,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 2,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 8.845433999900706,
+    "latency_total_s": 8.845533300074749,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "tema:ambiental"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "norms_por_tema_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:33:14Z"
+  }
+}

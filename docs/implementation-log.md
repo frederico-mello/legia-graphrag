@@ -226,4 +226,185 @@ A implementação foi executada seguindo o [`docs/implementation-guide.md`](docs
 
 ---
 
-*Documento atualizado em 2026-04-30 02:07 UTC — Repopulação de ementa/full_text e embeddings em andamento*
+## 10. Change `graphrag-paper-evaluation` (2026-06-29)
+
+**Contexto**: Trabalho de avaliação experimental para a disciplina de IA do PPGCC/UNIFESP (Prof. Didier). Sistema GraphRAG pronto (~280k nós, ~700k relações), mas sem avaliação comparativa empírica.
+
+### 10.1 Problema identificado: corrupção do grafo por múltiplas migrações
+
+**Probe via `python scripts/utils/probe_gds.py`**:
+
+| Métrica | Target (v1) | Estado atual | Diagnóstico |
+|---|---|---|---|
+| Norma | 26.592 | 160.658 | 6× duplicado |
+| Artigo | 345 | 40.724 | 118× duplicado |
+| id_norma (formato) | "10.261/1968" | UUIDs | Migração usou `_id` do OpenSearch |
+| HAS_ARTIGO média | ~1 | 1.0 | OK (cartesian bug corrigido) |
+| REVOGA, ALTERA, etc. | ~181 | 0 | Não enriquecido (esperado: rodar `enrich` e `semantic`) |
+| GDS plugin | disponível | **Não instalado** | Usar fallback networkx |
+
+**Decisão**: Rebuild é mandatório antes da avaliação (Tasks 0.3-0.9 do change estão **bloqueadas** aguardando confirmação do usuário para wipe + re-migração).
+
+Documentado em [`data/eval/graph_state_pre_apply.md`](../data/eval/graph_state_pre_apply.md).
+
+### 10.2 Pacotes novos implementados
+
+**Avaliação experimental** (`src/evaluation/`):
+- `cache.py` — Cache determinístico SHA-256. Cada (pergunta, α, β, top_k, llm_model, prompt_version, replica) → hash → 1 arquivo JSON.
+- `metrics.py` — Parser regex de citações (Res/Por/Delib/Decreto/Lei/Estatuto/Regimento), normalização (ano 4 dígitos, herança de tipo entre vírgulas), recall/precision/F1.
+- `runner.py` — Wrapper sobre `query_hybrid_graphrag` com captura de latência, contexto, metadados.
+- `harness.py` — Iteração paralela sobre dataset × modos × réplicas com rate limiting.
+- `report.py` — Agregação tabular, gráficos matplotlib (F1-vs-α, Recall×Precision, heatmap), case studies.
+
+**Análise topológica** (`src/graph_analysis/`):
+- `topology.py` — Contagens, WCC (union-find), distribuição de grau + power-law fit (log-log polyfit).
+- `centrality.py` — PageRank + Betweenness, com fallback GDS → networkx automático.
+- `communities.py` — Louvain, com caracterização semântica (top-5 Temas, top-5 keywords por comunidade).
+- `export.py` — Cypher → networkx.MultiDiGraph (subgrafo normativo).
+
+**CLIs novos**:
+- `scripts/run_evaluation.py` — `--smoke` / `--full` / `--modes` / `--alphas` / `--replicas` / `--report-only`.
+- `scripts/analyze_graph.py` — `topology` / `centrality` / `communities` / `full`.
+- `scripts/categorize_dataset.py` — Categoriza `testes-rag.csv` (legislacao/noticias/site/wiki/outros) e tipo (norm_ref/artigo/tema/conceito/procedimento).
+- `scripts/generate_graph_report.py` — Consolida os 3 outputs JSON em `data/eval/graph_analysis_report.md`.
+
+### 10.3 Testes
+
+**`tests/test_evaluation_metrics.py`** — 28 testes unitários, todos passando (`python -m unittest tests.test_evaluation_metrics`):
+- Parser de citações (12 testes): Resolução, Portaria, Deliberação, Decreto, Lei, Lei Complementar, Estatuto, Regimento, dedup, ano curto, variações de prefixo.
+- Ground truth (4 testes): herança de tipo entre vírgulas, separadores múltiplos, vazio.
+- Métricas (5 testes): perfect, partial, no overlap, empty retrieved, empty expected.
+- End-to-end (2 testes): integração parser+normalizer+métricas.
+
+### 10.4 Dataset anotado
+
+**`data/raw/testes-rag-annotated.csv`** (gerado por `python scripts/categorize_dataset.py`):
+
+| Categoria | n | In-scope | Observação |
+|---|---|---|---|
+| legislacao | 54 | ✅ | Perguntas cobertas pelo grafo (target ≈ 60) |
+| outros | 51 | ❌ | Embasamento vazio; análise qualitativa |
+| wiki | 12 | ❌ | Wikicrh, fora do escopo |
+| site | 10 | ❌ | Portal UNESP, fora do escopo |
+| noticias | 0 | ❌ | Esperado mas nenhuma pergunta explícita |
+
+### 10.5 Documentação
+
+- `README.md` — narrativa de apresentação, 3 comandos para rodar.
+- `docs/architecture.md` — diagrama de alto nível, camadas, decisões.
+- `docs/graph-schema.md` — corrigido: removido `Document`/`GENERATES`; alinhado ao estado real pós-fix do cartesian bug.
+- `docs/adrs/ADR-001..007.md` — 7 ADRs cobrindo GraphRAG vs RAG puro, bge-m3, Neo4j, α/β default, separação enrich/semantic, LangGraph, Cypher vs GDS.
+- `docs/paper/paper.md` — esqueleto do paper de 8 páginas com cronograma.
+- `docs/presentation/slides.md` — esqueleto dos 12 slides.
+- `data/raw/DATASET.md` — origem, estatísticas, limitações do dataset.
+
+### 10.6 Dependências adicionadas (em `requirements.txt`)
+
+```
+matplotlib>=3.7
+networkx>=3.0
+scipy>=1.10
+pandas>=2.0
+```
+
+### 10.7 Estado do change (tasks)
+
+- **Implementação offline** (código + docs): ✅ **31/84 tasks completas**
+- **Execução de migração** (Tasks 0.3-0.9): ⏸️ **Bloqueada** — aguarda confirmação do usuário para wipe + re-migração
+- **Execução de LLM evaluation** (Tasks 4.1-4.4): ⏸️ **Pendente** — custo ~$4 USD / R$20-25; usuário dispara via `python scripts/run_evaluation.py --full`
+- **Paper e slides** (Tasks 7.x, 9.x): ⏸️ **Com o usuário** — esqueleto pronto em `docs/`
+
+### 10.8 Próximos passos recomendados
+
+1. **Rebuild do grafo** (Tasks 0.3-0.9) — **CONCLUÍDO**:
+   - `python scripts/utils/recreate_neo4j_db.py` (wipe) ✅
+   - `python scripts/migrate_opensearch_chunks.py` (migração correta por `metadata.idDocumento`) ✅ — 7h49min, 26.485 normas, 256.607 chunks
+   - `python main.py repopulate --skip-check --force` ✅ — 26.485 normas com ementa+full_text
+   - `python main.py enrich --force` ✅ — artigos, temas, keywords, embeddings
+   - `python -m src.semantic.cli` (DISCUTE_SOBRE + MENTIONS via Cypher) ✅
+   - `python scripts/create_vector_index.py` (criação de `legia` + fulltext) ✅
+   - `python scripts/force_create_mentions.py` (105.734 MENTIONS) ✅
+   - `python scripts/analyze_graph.py full` ✅ — 91 comunidades, modularidade 0.910
+   - `git tag paper-experiment-v1` ⏸️ pendente autorização
+
+2. **Avaliação experimental** (Tasks 4.1-4.3):
+   - `python scripts/run_evaluation.py --smoke` ✅ (1 run, retrieval OK)
+   - `python scripts/run_evaluation.py --full` ⏸️ — pendente (~30-60 min, ~$4 USD)
+   - `python scripts/run_evaluation.py --report-only` ⏸️ — pendente
+
+3. **Escrita do paper** (Tasks 7.3-7.11): usuário (esqueleto pronto).
+
+4. **Slides** (Tasks 9.2-9.13): usuário (esqueleto pronto).
+
+---
+
+## 11. Change `fast-retrieval-eval` (2026-06-30)
+
+**Contexto**: A avaliação completa do `graphrag-paper-evaluation` levaria ~5 dias (810 runs × 8,5 min/run). Foi necessário um atalho que respondesse a pergunta científica principal ("qual α maximiza o retrieval?") sem custo de LLM.
+
+### 11.1 Lookup table `id_norma → Citation`
+
+**Problema**: O grafo UNESP usa `idDocumento` (UUID numérico) como `id_norma`, mas o ground truth do CSV usa formato humano-legível ("Res 9/2024"). Match entre os dois não é direto.
+
+**Solução**: Para cada Norma, ler o primeiro chunk (`split=0`) e parsear o cabeçalho (ex: "RESOLUÇÃO UNESP Nº 09, DE 30 DE ABRIL DE 1982") para extrair (tipo, número, ano) canônico.
+
+**Resultado**: 8543/8940 normas parseadas (95.6% de cobertura legislativa). As 397 não-parseadas são majoritariamente `pag-*` e `not-*` (notícias, fora do escopo).
+
+### 11.2 Parser de citações estendido
+
+Adicionado suporte a formato longo (usado em cabeçalhos de chunks):
+
+```python
+# Formato curto: "Res 9/2024" (preexistente)
+# Formato longo: "RESOLUÇÃO UNESP Nº 09, DE 30 DE ABRIL DE 1982" (novo)
+# Formato com prefixo: "PORTARIA NORMATIVA Nº 40, DE 12 DE DEZEMBRO DE 2007" (novo)
+```
+
+Normalização NFKD (remove acentos) aplicada antes do regex.
+
+**Testes**: 6 novos casos de teste adicionados; total de 34 testes passando.
+
+### 11.3 Avaliação retrieval-only
+
+**Método**: `python scripts/run_retrieval_eval.py --alphas 0.0,0.2,0.4,0.6,0.8,1.0` — para cada (pergunta, α), executa hybrid_retrieve (sem LLM), mapeia chunks → normas via lookup, compara com ground truth.
+
+**Resultados (486 runs = 81 Q × 6 α)**:
+
+| Métrica | Valor |
+|---|---|
+| F1 médio | 0.120 |
+| Recall | 0.191 |
+| Precision | 0.100 |
+| Coverage | 20.4% |
+| Latência p50 | 2.68s |
+| Latência p95 | 9.58s |
+| Custo OpenRouter | $0 (sem LLM) |
+| Tempo total | ~25 min |
+
+**Comparação**: o mesmo experimento com LLM completo levaria 8,5 min/run × 486 = 69 horas (vs 25 min). Speedup: **~165×**.
+
+### 11.4 Arquivos novos
+
+- `src/evaluation/metrics.py`: extended regex patterns
+- `scripts/build_norma_lookup.py`: constrói lookup table
+- `scripts/run_retrieval_eval.py`: CLI para avaliação retrieval-only
+- `data/eval/norma_lookup.json`: mapa id_norma → Citation (8.7k entradas, 4.3 MB)
+- `data/eval/retrieval_only_validation.md`: relatório de validação
+- `data/eval/figures/f1_vs_alpha_retrieval.png`: curva F1 vs α
+
+### 11.5 Comandos para reproduzir
+
+```bash
+# 1. Construir lookup (uma vez, ~10s)
+python scripts/build_norma_lookup.py --force
+
+# 2. Rodar avaliacao retrieval-only (~25 min para 81 Q x 6 alphas)
+python scripts/run_evaluation.py --retrieval-only
+
+# 3. Relatorio
+python scripts/run_retrieval_eval.py --report
+```
+
+---
+
+*Documento atualizado em 2026-06-30 11:20 UTC — Change `fast-retrieval-eval` concluído (486 runs, F1=0.120)*

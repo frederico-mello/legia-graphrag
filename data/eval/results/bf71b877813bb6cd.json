@@ -1,0 +1,69 @@
+{
+  "cache_key": "bf71b877813bb6cdabacfc725afa54adc4b15a675d65d57529deba9083e4d55e",
+  "config": {
+    "question": "Qual o percentual para Pretos, Pardos ou Indígenas no Processo Seletivo Unesp Enem 2023?",
+    "alpha": 0.2,
+    "beta": 0.8,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "A base de legislação da UNESP consultada não contém normas específicas para o Processo Seletivo Unesp-Enem **2023**. As informações abaixo referem-se ao edital de **2024**, que pode ter sofrido alterações em relação ao ano anterior.\n\nNo Processo Seletivo Unesp-Enem 2024, o sistema de reserva de vagas (ações afirmativas) destina **50% das vagas** de cada curso para candidatos que tenham cursado integralmente o ensino médio em escolas públicas. \n\nDentro desse universo de 50% (vagas reservadas para egressos de escola pública), há um novo recorte para candidatos autodeclarados **pretos, pardos ou indígenas (PPI)**. A legislação estabelece que a proporção de vagas para PPI dentro da cota de escola pública deve ser **no mínimo igual à proporção de cidadãos autodeclarados pretos, pardos e indígenas** na população do Estado de São Paulo, segundo o censo mais recente do IBGE.\n\nPara obter o percentual exato aplicado no ano de 2023, recomendo consultar o edital específico do \"Processo Seletivo Unesp-Enem 2023\" diretamente no site da Assessoria de Concursos e Vestibulares da UNESP (ACAFE/VUNESP).",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: processo seletivo, cotas raciais, pretos pardos indígenas, unesp enem\n   Conceitos: percentual, reserva de vagas\n\n📊 **Contexto do Grafo:**\n1. [graph] Comissão de Averiguação de Autodeclarações de Pretos e Pardos - Data: 21/05/2025\n\n\n\nA Unesp a partir da implementação das políticas de ações afirmativas, na modalidade de sistemas de reserva de vagas, teve que estabelecer, a partir de 2016, algo inédito até então em toda a sua existência que foi criar e conceber a Comissão de heteroidentificação com o intuito de averiguar e/ou de verificar a fidedignidade das autodeclarações étnico-raciais apresentadas por pessoas pretas e pardas, baseadas no critério fenotípico, dado pela referência cor/raça, para ingresso em seus cursos de graduação. Dentro deste processo foi constituída, também, a Comissão Recursal para garantir aos/as estudantes a ampla defesa no referido processo.\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n2. [graph] Aferição da veracidade de autodeclarações - Data: 13/07/2017\n\nUnesp publica Resolução sobre procedimento de averiguação\n\nTendo em vista que a Unesp tem o dever de fiscalizar o sistema de cotas nos seus concursos vestibulares, mediante aferição da legitimidade das autodeclarações prestadas por candidatos pretos e pardos, a Resolução estabelece que, para comprovação da veracidade das autodeclarações dos candidatos como pretos e pardos poderá ser realizado, a qualquer tempo, por provocação ou por iniciativa da própria Administração, procedimento de averiguação em que se assegure ao candidato o contraditório e a ampla defesa.\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n3. [graph] Estabelece normas para o Processo Seletivo Unesp - ENEM 2023 e dá outras providências.\n\n\n<strong>DOS OBJETIVOS E CARACTERÍSTICAS</strong>\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [graph] Estabelece normas para o Processo Seletivo Unesp-Enem 2021 e dá outras providências.\n\n\nDAS DISPOSIÇÕES FINAIS\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] Estabelece normas para o Processo Seletivo Unesp-Enem 2024 e dá outras providências.\n\n\nDA CHAMADA E MATRÍCULA\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['artigo:a', 'tema:seletivo', 'tema:processo seletivo']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [],
+    "ground_truth_citations": [
+      "Resolução 21/2023"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 11.995148899964988,
+    "latency_total_s": 11.995268399943598,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "artigo:a",
+        "tema:seletivo",
+        "tema:processo seletivo"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "norms_por_tema_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:29:49Z"
+  }
+}

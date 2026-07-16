@@ -1,0 +1,70 @@
+{
+  "cache_key": "767e786e7b809d3c06726d8598e8d3edb79ebd2dce3252ce51461a56291257ff",
+  "config": {
+    "question": "A minha esposa estava grávida, mas ela faleceu no parto. Como servidor (docente ou técnico-administrativo) da Unesp, eu possuo direito à licença gestante, neste caso?",
+    "alpha": 0.8,
+    "beta": 0.2,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Sim, você possui direito à extensão do benefício. Conforme a **Portaria UNESP nº 71, de 03 de julho de 2024**, no caso de falecimento da servidora gestante que fizer jus à prorrogação da licença em decorrência de internação, o benefício será estendido ao cônjuge ou companheiro(a) sobrevivente que também seja servidor da Unesp.\n\nDe acordo com o **Artigo 3º** dessa Portaria:\n* O benefício (seja o período total ou o tempo restante da licença) é transferido para o cônjuge/companheiro(a) sobrevivente da Unesp.\n* O início da contagem do prazo de 120 dias (ou o prazo remanescente, caso já houvesse iniciado o período de convivência) passará a valer a partir do dia posterior ao falecimento da mãe.\n\nÉ importante notar que, segundo o **§ 1º do Artigo 3º**, esse direito ao período de licença estendido aplica-se especificamente ao cenário em que a internação (e consequente falecimento) da mãe ocorreu em decorrência do parto e a criança necessita de cuidados.\n\nAlém disso, a norma também garante esse direito de forma isonômica para membros de união homoafetiva, conforme o **Artigo 5º** da mesma Portaria.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: licença gestante, licença maternidade, falecimento materno, servidor público, docente universitário\n   Conceitos: licença, óbito\n\n📊 **Contexto do Grafo:**\n1. [vector] PORTARIA UNESP Nº 165, DE 6 DE AGOSTO DE 1981\n\nBaixa o Estatuto dos Servidores Técnicos e Administrativos da UNESP\n\nSEÇÃO IV \nDa Licença à Servidora Gestante \n 204\nArtigo 121 - À servidora gestante será concedida, mediante inspeção médica, \nlicença remunerada de 180 (cento e oitenta) dias. \n 205§ 1º - Salvo prescrição médica em contrário, a licença poderá ser concedida a \npartir do oitavo mês de gestação.  \n § 2º - Ocorrido o parto sem que tenha sido requerida a licença, será esta \nconcedida mediante apresentação de certidão de nascimento e vigorará a partir da data \ndo evento, podendo retroagir até 15 (quinze) dias. \n § 3º - No caso de natimorto, será concedida a licença para tratamento de saúde, \na critério médico, na forma prevista no artigo 113. \n 206§ 4° - Durante a licença, cometerá falta grave a servidora que exercer \nqualquer atividade remunerada ou mantiver a criança em creche ou organização similar. \n \nSUB\n   Score: 0.5396 (Vet: 0.6745, Graf: 0.0000)\n\n2. [vector] RESOLUÇÃO UNESP Nº 46, DE 12 DE JULHO DE 1995.\n\nBaixa o Estatuto dos Servidores Docentes do Ensino Superior e dos Pesquisadores da UNESP.\n\n\nSUBSEÇÃO IV\n\nDa Licença à Gestante\n\nArtigo 88 - A servidora gestante será concedida, mediante inspeção médica oficial, licença remunerado de 120 (cento e vinte) dias.\n\n§ 1º - Salvo prescrição médica em contrário, a licença será concedida a partir do oitavo mês de gestação.\n\n§ 2º - Ocorrido o parto, sem que tenha sido requerida a licença, será esta concedida mediante apresentação da certidão de nascimento e vigorará a partir da data do evento, podendo retroagir até 15 (quinze) dias.\n\n§ 3º - No caso de natimorto espontâneo ou legal, será concedida licença para tratamento de saúde, a critério médico, na forma prevista no artigo 81.\n   Score: 0.5616 (Vet: 0.7020, Graf: 0.0000)\n\n3. [vector] PORTARIA UNESP Nº 71, DE 03 DE JULHO DE 2024.\n\nDispõe sobre a prorrogação da licença-gestante das servidoras estatutárias contribuintes do Regime Próprio de Previdência Social em decorrência de internação hospitalar da servidora e/ou do recém-nascido por complicações médicas relacionadas ao parto no âmbito da Universidade Estadual Paulista \"Júlio de Mesquita Filho\" e dá outras providências.\n\n<strong>Artigo 3º -</strong> No caso de falecimento da servidora que fizer jus à prorrogação estabelecida por esta Portaria, o benefício será estendido, por todo o período ou pelo tempo restante a que teria direito, ao cônjuge ou companheiro ou companheira sobrevivente da Unesp, exceto no caso do falecimento do filho ou de seu abandono.\n\n<strong>§ 1º -</strong> O cônjuge ou companheiro(a) da Unesp, somente terá direito ao benefício no período de internação, quando esta for da criança e em decorrência do parto, e tenha ocorrido o falecimento da companheira.\n\n<strong>§ 2º -</strong> Com o falecimento da mãe que estava internada em decorrência do parto, o prazo de 120 dias ou, na hipótese de prévio período de convivência, o prazo remanescente, passarão a contar a partir do dia posterior, observado o § 1º deste artigo.\n\n<strong>§ 3º -</strong> Ao cônjuge ou companheiro(a) da Unesp, aplicam-se as regras de prorrogação definidas nesta Portaria.\n   Score: 0.5779 (Vet: 0.7224, Graf: 0.0000)\n\n4. [vector] PORTARIA UNESP Nº 71, DE 03 DE JULHO DE 2024.\n\nDispõe sobre a prorrogação da licença-gestante das servidoras estatutárias contribuintes do Regime Próprio de Previdência Social em decorrência de internação hospitalar da servidora e/ou do recém-nascido por complicações médicas relacionadas ao parto no âmbito da Universidade Estadual Paulista \"Júlio de Mesquita Filho\" e dá outras providências.\n\n<strong>Artigo 5º -</strong> Os prazos e prorrogações referentes à licença para servidora gestante poderão ser garantidos, mediante requerimento, à servidora da Unesp não gestante que for membro de união homoafetiva, desde que a companheira ou cônjuge não seja beneficiada com igual benefício.\n\n<strong>Parágrafo único -</strong> A companheira ou cônjuge não beneficiada pelo conteúdo expresso no caput deste artigo poderá fazer jus ao período da licença paternidade.\n   Score: 0.5605 (Vet: 0.7006, Graf: 0.0000)\n\n5. [vector] PORTARIA UNESP Nº 71, DE 03 DE JULHO DE 2024.\n\nDispõe sobre a prorrogação da licença-gestante das servidoras estatutárias contribuintes do Regime Próprio de Previdência Social em decorrência de internação hospitalar da servidora e/ou do recém-nascido por complicações médicas relacionadas ao parto no âmbito da Universidade Estadual Paulista \"Júlio de Mesquita Filho\" e dá outras providências.\n\n<strong>Artigo 1º -</strong> O período correspondente aos primeiros 120 dias da licença-gestante das servidoras contribuintes do Regime Próprio da Previdência Social (RPPS) da Unesp poderá ser prorrogado quando, em decorrência de complicações médicas relacionadas ao parto, houver necessidade de internação hospitalar da servidora e/ou do recém-nascido, de forma a preservar a isonomia com o prazo concedido pelo Regime Geral da Previdência Social, nos termos desta Portaria.\n\n<strong>§ 1º -</strong> A prorrogação a que se refere o caput deste artigo não prejudicará a fruição do período de licença-gestante de 180 dias previsto no artigo 121 do ESUNESP e artigo 198, do Estatuto dos Funcionários Públicos Civis do Estado de São Paulo.\n\n<strong>§ 2º </strong>- Nos casos em que a data de início da licença-gestante for fixada a partir da 32ª semana de gestação, o período de licença anterior ao parto deverá ser descontado dos 180 dias a serem devidos a partir da alta hospitalar.\n\n<strong>§ 3º -</strong> O período dos primeiros 120 dias poderá ser prorrogado em casos de haver novas internações, sendo suspenso e recomeçando a fluir após cada nova alta, quantas vezes forem necessárias novas internações relacionadas ao parto.\n\n<strong>§ 4º -</strong> Nos casos de altas e internações sucessivas, intercaladas com não internação da mãe ou filho, cada período de convivência deve ser computado para fins de contagem dos 120 dias.\n   Score: 0.5458 (Vet: 0.6822, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [
+      "Portaria 71/2024"
+    ],
+    "cited_norms_context": [
+      "Resolução 46/1995",
+      "Portaria 165/1981",
+      "Portaria 71/2024",
+      "estatuto */0"
+    ],
+    "ground_truth_citations": [
+      "Portaria 71/2024"
+    ],
+    "metrics_from_answer": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "metrics_from_context": {
+      "tp": 1,
+      "fp": 3,
+      "fn": 0,
+      "precision": 0.25,
+      "recall": 1.0,
+      "f1": 0.4
+    },
+    "metrics_from_union": {
+      "tp": 1,
+      "fp": 3,
+      "fn": 0,
+      "precision": 0.25,
+      "recall": 1.0,
+      "f1": 0.4
+    },
+    "latency_retrieval_s": 6.769542400026694,
+    "latency_total_s": 6.769796500098892,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:42:52Z"
+  }
+}

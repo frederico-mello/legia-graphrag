@@ -1,0 +1,66 @@
+{
+  "cache_key": "4eca7fbd15bdc762e63a6d3a8376eca03aa6e8003c2dbc4e60c2a2c60ca0e465",
+  "config": {
+    "question": "O que é \"juntada irregular\"?",
+    "alpha": 0.0,
+    "beta": 1.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Não encontrei informações sobre o termo \"juntada irregular\" na base de legislação da UNESP. \n\nO contexto retornado menciona apenas a \"juntada de documentos\" como um procedimento regular permitido em processos administrativos (como sindicâncias) e no processo de reconhecimento de cursos, mas não define o que caracteriza uma juntada como \"irregular\".\n\nPara obter uma definição precisa, sugiro consultar:\n*   A legislação processual civil ou administrativa federal/estadual (Código de Processo Civil ou Lei de Processo Administrativo).\n*   O setor de protocolo ou a assessoria jurídica da UNESP.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: juntada irregular, juntada de documentos, irregularidade processual\n   Conceitos: processo, procedimento\n\n📊 **Contexto do Grafo:**\n1. [graph] Manual da Graduação - Reconhecimento e Renovação do Reconhecimento de Cursos - Data: 06/01/2025\n\n\n\n1. juntada dos documentos pela Unidade Universitária (observação: não é necessária a tramitação e aprovação dos documentos nos colegiados locais da Unidade).\n   Score: 0.8348 (Vet: 0.0000, Graf: 0.8348)\n\n2. [graph] RESOLUÇÃO UNESP Nº 46, DE 12 DE JULHO DE 1995.\n\nBaixa o Estatuto dos Servidores Docentes do Ensino Superior e dos Pesquisadores da UNESP.\n\n\nCAPÍTULO II\n\nDa Sindicância Administrativa\n\n\nSEÇÃO II\n\nDas Proibições\n\nArtigo 154 - Na sindicância administrativa os envolvidos nos fatos serão ouvidos, sendo permitida a juntada de documentos indicativos e provas.\n   Score: 0.7508 (Vet: 0.0000, Graf: 0.7508)\n\n3. [graph] RESOLUÇÃO UNESP Nº 73, DE 27 DE NOVEMBRO DE 1985.\n\nDispõe sobre o Estatuto dos Servidores Técnicos e Administrativos do Centro Estadual de Educação Tecnológica \"Paula Souza\".\n\n\nCAPÍTULO II\n\n<strong>Da Sindicância Administrativa</strong>\n\nArtigo 188 – A sindicância administrativa não comporta o contraditório e tem caráter sigiloso, devendo serem ouvidos, no entanto, os envolvidos nos fatos.\n\nParágrafo único – Durante a sindicância será permitida juntada de documentos indicativos e provas.\n   Score: 0.6710 (Vet: 0.0000, Graf: 0.6710)\n\n4. [graph] PORTARIA UNESP Nº 165, DE 06 DE AGOSTO DE 1981.\n\nBaixa o Estatuto dos Servidores Técnicos e Administrativos da UNESP.\n\n\nCAPÍTULO II\n\nDa Sindicância Administrativa\n\n\nSEÇÃO II\n\nDas Proibições\n\nArtigo 189 – A sindicância administrativa não comporta o contraditório e tem caráter sigiloso, devendo ser ouvidos, no entanto, os envolvidos nos fatos.\n\nParágrafo único – Durante a sindicância será permitida juntada de documentos indicativos e provas.\n   Score: 0.7056 (Vet: 0.0000, Graf: 0.7056)\n\n5. [graph] 2016: ano de chuvas irregulares - Data: 14/12/2016\n\nFato pode trazer grande risco para a atividade agrícola\n\nO ano de 2016 foi considerado um ano de chuvas muito irregulares, com alternância entre as expectativas de chuvas mensais, bem acima e bem abaixo da média histórica.\n\n   Score: 0.4028 (Vet: 0.0000, Graf: 0.4028)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Resolução 46/1995",
+      "Resolução 73/1985",
+      "Portaria 165/1981",
+      "estatuto */0"
+    ],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 4,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 4,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 5.594588199979626,
+    "latency_total_s": 5.594742799992673,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:48:07Z"
+  }
+}

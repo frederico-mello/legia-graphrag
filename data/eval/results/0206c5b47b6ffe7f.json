@@ -1,0 +1,67 @@
+{
+  "cache_key": "0206c5b47b6ffe7f189683ff91c70ef064bc6716718beb87fe07855bf75ed977",
+  "config": {
+    "question": "Quais as espécies e formas de ato administrativo?",
+    "alpha": 1.0,
+    "beta": 0.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Não encontrei informações sobre as espécies e formas de ato administrativo na base de legislação da UNESP consultada. \n\nOs documentos retornados tratam especificamente de sanções em licitações e contratos administrativos (Portaria UNESP nº 135/2023), criação e extinção de funções autárquicas (Portarias UNESP nº 08/1992 e 87/1990) e do plano de carreira dos servidores (Resoluções UNESP nº 32/2011 e 42/2012), não abordando a classificação geral dos atos administrativos.\n\nPara obter essa informação, sugiro consultar:\n*   A Lei Federal nº 4.657/1942 (Lei de Introdução às Normas do Direito Brasileiro - LINDB);\n*   A Lei Federal nº 9.784/1999 (Lei do Processo Administrativo Federal);\n*   Manuais de Direito Administrativo, que tipicamente classificam os atos em espécies como atos normativos, ordinatórios, negociais, enunciativos e punitivos.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: espécies formas, formas ato, ato administrativo, espécies, formas\n\n📊 **Contexto do Grafo:**\n1. [vector] PORTARIA UNESP Nº 135, DE 20 DE DEZEMBRO DE 2023.\n\nRegulamenta a aplicação das sanções administrativas previstas na Lei Federal 14.133-2021 no âmbito da UNESP.\n\n\n<strong>Capítulo III</strong>\n\n<strong>Das Infrações</strong>\n\n<strong>Artigo 3º</strong> - O licitante ou o contratado será responsabilizado administrativamente pelas ações e omissões de sua parte que resultem na extinção ou na nulidade do contrato administrativo e pelas seguintes infrações, previstas no Art. 155 da Lei Federal 14.133-2021:\n\nI - dar causa à inexecução parcial do contrato;\n\nII - dar causa à inexecução parcial do contrato que cause grave dano à Administração, ao funcionamento dos serviços públicos ou ao interesse coletivo;\n\nIII - dar causa à inexecução total do contrato;\n\nIV - deixar de entregar a documentação exigida para o certame;\n\nV - não manter a proposta, salvo em decorrência de fato superveniente devidamente justificado;\n\nVI - não celebrar o contrato ou não entregar a documentação exigida para a contratação, quando convocado dentro do prazo de validade de sua proposta;\n\nVII - ensejar o retardamento da execução ou da entrega do objeto da licitação sem motivo justificado;\n\nVIII - apresentar declaração ou documentação falsa exigida para o certame ou prestar declaração falsa durante a licitação ou a execução do contrato;\n\nIX - fraudar a licitação ou praticar ato fraudulento na execução do contrato;\n\nX - comportar-se de modo inidôneo ou cometer fraude de qualquer natureza;\n\nXI - praticar atos ilícitos com vistas a frustrar os objetivos da licitação;\n\nXII - praticar ato lesivo previsto no A<a href=\"https://www.planalto.gov.br/ccivil_03/_Ato2011-2014/2013/Lei/L12846.htm#art5\" style=\"text-decoration:none\">rt. 5º da Lei 12.846, de 1-8-2013</a>\n   Score: 0.4812 (Vet: 0.4812, Graf: 0.0000)\n\n2. [vector] PORTARIA UNESP Nº 08, DE 22 DE JANEIRO DE 1992.\n\nExtinção e criação de funções autárquicas.\n\nArtigo 3º - Fica criada, em ampliação, 1 função autárquica de Agente Administrativo, lotada no Departamento de Letras Modernas da Faculdade de Ciências e Letras do Campus de Assis.\n   Score: 0.4720 (Vet: 0.4720, Graf: 0.0000)\n\n3. [vector] PORTARIA UNESP Nº 87, DE 18 DE SETEMBRO DE 1990.\n\nExtinção e criação de funções autárquicas.\n\nArtigo 2º - Ficam criadas, 1 função de Agente Administrativo e 2 de Secretário de Departamento de Ensino Nível I, de idênticas lotações, decorrentes das extinções procedidas no artigo anterior.\n   Score: 0.4738 (Vet: 0.4738, Graf: 0.0000)\n\n4. [vector] RESOLUÇÃO UNESP Nº 32, DE 28 DE JULHO DE 2011.\n\nDispõe sobre o Plano de Carreira e Sistema Retribuitório para os servidores técnicos e administrativos regidos pelos regimes jurídico autárquico e CLT, das classes que especifica, da Universidade Estadual Paulista \"Júlio de Mesquita Filho\" – UNESP, revoga disposições em contrário e dá providências correlatas.\n\n\n<strong>DISPOSIÇÕES TRANSITÓRIAS</strong>\n\n<strong>Artigo 21-A</strong> - As funções autárquicas de provimento efetivo ou emprego público permanente enquadradas nos termos dos incisos I, VI e VII do artigo 21 passam a denominar-se, respectivamente, Assistente Administrativo II, Assistente Operacional II e Assistente Operacional III.\n   Score: 0.4750 (Vet: 0.4750, Graf: 0.0000)\n\n5. [vector] RESOLUÇÃO UNESP Nº 42, DE 21 DE MARÇO DE 2012.\n\nAltera e inclui dispositivos da Resolução Unesp nº 32, de 28 de julho de 2011.\n\nArtigo 7º - Inclui o artigo 21-A nas Disposições Transitórias com a seguinte redação:\n\n“Artigo 21-A - As funções autárquicas de provimento efetivo ou emprego público permanente enquadradas nos termos dos incisos I, VI e VII do artigo 21 passam a denominar-se, respectivamente, Assistente Administrativo II, Assistente Operacional II e Assistente Operacional III.”\n   Score: 0.4840 (Vet: 0.4840, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Resolução 32/2011",
+      "Resolução 42/2012",
+      "Portaria 135/2023",
+      "Portaria 08/1992",
+      "Portaria 87/1990"
+    ],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 5,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 5,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 5.670915100025013,
+    "latency_total_s": 5.671087200054899,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:47:18Z"
+  }
+}

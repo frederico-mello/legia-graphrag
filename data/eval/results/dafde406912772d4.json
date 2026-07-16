@@ -1,0 +1,65 @@
+{
+  "cache_key": "dafde406912772d4aecff97815db8f523e0ea2fbb566c90f8b6b7716865a5e3c",
+  "config": {
+    "question": "O que é entidade no Audesp?",
+    "alpha": 0.4,
+    "beta": 0.6,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156447418900
+  },
+  "output": {
+    "answer": "Não encontrei informações confiáveis sobre \"O que é entidade no Audesp?\" na base de legislação da UNESP.\n\nOs resultados encontrados têm baixa relevância para esta consulta. Sugiro reformular a pergunta ou consultar outras fontes, como a legislação estadual (ex: Lei 10.261/1968) ou o setor de RH.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: entidade audesp, entidade, audesp\n\n📊 **Contexto do Grafo:**\n1. [graph] Presidente Prudente recebe treinamento para Fase IV do Audesp - Data: 01/07/2015\n\nAtividade foi no Auditório da Unesp\n\nMais de 300 (trezentos) gestores e agentes públicos jurisdicionados do Tribunal de Contas do Estado de São Paulo (TCESP) participaram, na segunda-feira (29/6), das 9h00 às 13h00, no auditório da Universidade Estadual Paulista (Unesp), em Presidente Prudente, do segundo encontro de apresentação da Fase IV da Auditoria Eletrônica (AUDESP) - novo módulo que trata sobre a transmissão eletrônica de dados relativos às licitações e contratos.\n   Score: 0.3622 (Vet: 0.0000, Graf: 0.6037)\n\n2. [graph] Presidente Prudente recebe treinamento para Fase IV do Audesp - Data: 01/07/2015\n\nAtividade foi no Auditório da Unesp\n\n Com objetivo de capacitar os jurisdicionados sobre a nova modalidade de informações dos ajustes, o treinamento teve como instrutor o técnico da AUDESP, César Schneider, e foi realizada sob a coordenação da Seção Operacional da Divisão AUDESP, com orientação da Secretaria-Diretoria Geral (SDG), e apoio da Unidade Regional do TCE em Presidente Prudente (UR-05), por meio do Diretor Técnico Maurides Tedeschi e equipe.\n\n   Score: 0.3214 (Vet: 0.0000, Graf: 0.5356)\n\n3. [graph] Presidente Prudente recebe treinamento para Fase IV do Audesp - Data: 01/07/2015\n\nAtividade foi no Auditório da Unesp\n\nClique para efetuar sua inscrição\n\n   Score: 0.2847 (Vet: 0.0000, Graf: 0.4744)\n\n4. [graph] Fundação de Estudos e Pesquisas Agrícolas e Florestais  - Data: 03/03/2017\n\nDefinida a nova direção da entidade \n\nEm reunião realizada no dia 03 de março, o Conselho Curador da Fundação de Estudos e Pesquisas Agrícolas e Florestais (Fepaf) definiu a nova direção da entidade para o período que vai até outubro de 2018.\n   Score: 0.2431 (Vet: 0.0000, Graf: 0.4052)\n\n5. [vector] PORTARIA UNESP Nº 496, DE 20 DE DEZEMBRO DE 2017.\n\nDispõe sobre a Central de Acessos como sistema institucional responsável por autenticar e autorizar usuários para acesso aos demais sistemas institucionais e serviços de rede da Unesp.\n\n<strong>Artigo 1º </strong>– A Central de Acessos é um sistema institucional responsável por autenticar e autorizar usuários para acesso aos demais sistemas institucionais e serviços de rede da Unesp. Para isso, possui as seguintes características:\n\nI – Atribui uma identificação única a cada usuário de sistemas institucionais e de serviços de rede da Unesp, denominada de Identificação Unesp;\n\nII – Gerencia alterações da Identificação Unesp baseando-se em alterações no nome do usuário;\n\nIII – Disponibiliza cadastro de sistemas e perfis de acesso dos usuários para cada sistema institucional ou serviço de rede, assim como seus recursos;\n\nIV – Disponibiliza <em>web-service </em>para cadastro de usuários;\n\nV – Disponibiliza <em>web-service </em>para atualização de nome de usuário, sempre que necessário para atendimento à legislação vigente;\n\nVI – Disponibiliza <em>web-service </em>para cadastro de nome social de usuário;\n\nVII – Permite vincular usuários da Central de Acessos ao papel de gerente de sistemas institucionais ou serviços de rede;\n\nVIII – Permite que gerentes de sistemas institucionais ou serviços de rede liberem ou removam perfis de acesso aos seus usuários;\n\nIX – Disponibiliza <em>web-services </em>para que cada sistema institucional possa liberar ou remover perfis de acesso aos seus usuários.\n   Score: 0.2071 (Vet: 0.5178, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [
+      "Lei 10.261/1968"
+    ],
+    "cited_norms_context": [
+      "Portaria 496/2017"
+    ],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 2.5168870000634342,
+    "latency_total_s": 2.517042899969965,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:53:52Z"
+  }
+}

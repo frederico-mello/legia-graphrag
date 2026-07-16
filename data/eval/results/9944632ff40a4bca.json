@@ -1,0 +1,72 @@
+{
+  "cache_key": "9944632ff40a4bca1b1867b8a402b29554c57f609fea4cb4f2bb3e4c32e6d274",
+  "config": {
+    "question": "O que é PROFNIT ?",
+    "alpha": 1.0,
+    "beta": 0.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "O PROFNIT (Programa de Pós-graduação em Propriedade Intelectual e Transferência de Tecnologia para Inovação) é um curso de **mestrado profissional**, de caráter **interinstitucional em rede nacional**, oferecido pela Faculdade de Ciências Agronômicas da UNESP, no câmpus de Botucatu.\n\nDe acordo com a Portaria UNESP nº 50/2024, que aprovou o seu regulamento, os principais objetivos do programa são:\n\n1. **Formação qualificada de profissionais:** Visa formar pessoas com excelência acadêmica para produzir, aplicar e difundir conhecimento nas áreas de Propriedade Intelectual, Transferência de Tecnologia e Inovação Tecnológica.\n2. **Capacitação de agentes e pesquisadores:** O programa tem a missão de formar agentes multiplicadores e pesquisadores que atuarão nessas áreas estratégicas.\n3. **Caráter nacional:** É constituído em associação com outras instituições de ensino superior, seguindo normas nacionais que disciplinam sua organização e funcionamento.\n\nEm resumo, trata-se de um programa de pós-graduação *stricto sensu* voltado para a formação avançada de profissionais que atuam ou desejam atuar na gestão da inovação, proteção de criações intelectuais e transferência de tecnologia.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: PROFNIT, mestrado profissional, propriedade intelectual\n   Conceitos: pós-graduação, inovação tecnológica\n\n📊 **Contexto do Grafo:**\n1. [vector] PORTARIA UNESP Nº 50, DE 29 DE ABRIL DE 2024.\n\nAprova o Regulamento do Programa de Pós-graduação em Propriedade Intelectual e Transferência de Tecnologia para Inovação (PROFNIT), curso de mestrado profissional, interinstitucional em rede nacional, da Faculdade de Ciências Agronômicas, câmpus de Botucatu.\n\n\n<strong>TÍTULO I<br />Dos Objetivos do Programa</strong>\n\n<strong>Artigo 3º -</strong> O PROFNIT, de caráter interinstitucional em rede nacional, em associação com instituições de ensino superior, possui normas nacionais que disciplinam a organização e funcionamento do Programa.\n   Score: 0.6361 (Vet: 0.6361, Graf: 0.0000)\n\n2. [vector] PORTARIA UNESP Nº 50, DE 29 DE ABRIL DE 2024.\n\nAprova o Regulamento do Programa de Pós-graduação em Propriedade Intelectual e Transferência de Tecnologia para Inovação (PROFNIT), curso de mestrado profissional, interinstitucional em rede nacional, da Faculdade de Ciências Agronômicas, câmpus de Botucatu.\n\n\n<strong>TÍTULO I<br />Dos Objetivos do Programa</strong>\n\n<strong>Artigo 2º -</strong> O programa, constituído por ciclo de curso em seguimento a Graduação, visa a formação qualificada de pessoas, segundo a missão da UNESP e os critérios de excelência acadêmica das diferentes áreas do saber, para produzir, aplicar e difundir o conhecimento destinado à formação de agentes multiplicadores e pesquisadores na área de Propriedade Intelectual, Transferência de Tecnologia e Inovação Tecnológica.\n   Score: 0.6192 (Vet: 0.6192, Graf: 0.0000)\n\n3. [vector] RESOLUÇÃO UNESP Nº 32, DE 29 DE ABRIL DE 2024.\n\nDispõe sobre a criação do Programa de Pós-graduação em Propriedade Intelectual e Transferência de Tecnologia para Inovação (PROFNIT), curso de mestrado profissional, interinstitucional em rede nacional, da Faculdade de Ciências Agronômicas, câmpus de Botucatu.\n\n(Proc. nº 180/2024-FCA)\n\nPub. DOE nº 85, de 06/05/2024, p. 175\n\nFIM DO DOCUMENTO\n   Score: 0.6030 (Vet: 0.6030, Graf: 0.0000)\n\n4. [vector] PORTARIA UNESP Nº 50, DE 29 DE ABRIL DE 2024.\n\nAprova o Regulamento do Programa de Pós-graduação em Propriedade Intelectual e Transferência de Tecnologia para Inovação (PROFNIT), curso de mestrado profissional, interinstitucional em rede nacional, da Faculdade de Ciências Agronômicas, câmpus de Botucatu.\n\n\n<strong>CAPÍTULO I<br />Do Conselho e Da Coordenação do Programa</strong>\n\n<strong>Artigo 4º -</strong> O Programa será coordenado por um conselho, respeitada a composição e o mandato, previstos no Regimento Geral da Pós-graduação (RGPG) da UNESP, bem como em legislação específica que trata de programas interinstitucionais e demais normas correlacionadas.\n   Score: 0.6020 (Vet: 0.6020, Graf: 0.0000)\n\n5. [vector] PORTARIA UNESP Nº 50, DE 29 DE ABRIL DE 2024.\n\nAprova o Regulamento do Programa de Pós-graduação em Propriedade Intelectual e Transferência de Tecnologia para Inovação (PROFNIT), curso de mestrado profissional, interinstitucional em rede nacional, da Faculdade de Ciências Agronômicas, câmpus de Botucatu.\n\n\n<strong>CAPÍTULO VI<br />Das Comissões Examinadoras de Defesa e Do Exame Geral de Qualificação</strong>\n\n<strong>Artigo 29 -</strong> Caberá ao conselho do programa nos termos do RGPG da UNESP e das normas nacionais do PROFNIT, definir em instrução normativa os membros e as normas para comissão examinadora do exame geral de qualificação.\n   Score: 0.5981 (Vet: 0.5981, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['orgao:PROFNIT']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Resolução 32/2024",
+      "Portaria 50/2024",
+      "regimento */0"
+    ],
+    "ground_truth_citations": [
+      "Portaria 50/2024",
+      "Resolução 32/2024"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 2,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 2,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.6666666666666666,
+      "recall": 1.0,
+      "f1": 0.8
+    },
+    "metrics_from_union": {
+      "tp": 2,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.6666666666666666,
+      "recall": 1.0,
+      "f1": 0.8
+    },
+    "latency_retrieval_s": 9.49138840008527,
+    "latency_total_s": 9.491553399944678,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "orgao:PROFNIT"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "orgao_by_sigla_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:26:44Z"
+  }
+}

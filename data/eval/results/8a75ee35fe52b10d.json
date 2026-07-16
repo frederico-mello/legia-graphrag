@@ -1,0 +1,77 @@
+{
+  "cache_key": "8a75ee35fe52b10d201ba2a54f648df6e226b6588864504b955ca9b810419ee5",
+  "config": {
+    "question": "Do que trata a Portaria Unesp-469, de 25-7-2012 ?",
+    "alpha": 0.0,
+    "beta": 1.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "A Portaria Unesp-469, de 25 de julho de 2012, trata da **regulamentação da fixação das atribuições das unidades administrativas que integram a estrutura da Universidade Estadual Paulista (UNESP)**.\n\nEm resumo, seu objetivo é definir e organizar as competências, responsabilidades e níveis hierárquicos das diversas seções, serviços e supervisões presentes nos diferentes campi e institutos da universidade. A norma também prevê que, em casos de fusões de unidades administrativas (como ocorreu nos campi de Araçatuba, Dracena, Litoral Paulista, Sorocaba e Tupã), as atribuições devem ser seguidas respeitando o nível hierárquico correspondente.\n\nAlém disso, a Portaria serve de base normativa para outras resoluções e sistemas internos da UNESP, como a organização da Comissão de Avaliação de Documentos e Acesso (CADA) e o Sistema Informatizado de Gestão Arquivística de Documentos Digitais (SIGAD Digital).",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: Portaria Unesp 469, regulamentação interna, norma administrativa\n   Conceitos: portaria, regulamentação\n\n📊 **Contexto do Grafo:**\n1. [graph] Altera o artigo 3º e o artigo 6º da Portaria Unesp 469, de 25-07-2012, que regulamenta a fixação das atribuições das unidades administrativas que integram a estrutura da Unesp.\n\n“Artigo 6° - As atribuições e competências referentes às seções, serviços e supervisores específicos da Faculdade de Medicina Veterinária do Campus de Araçatuba, da Faculdade de Ciências Agrárias e Tecnológicas do Câmpus de Dracena, do Instituto de Biociências do Câmpus do Litoral Paulista, do Instituto de Ciência e Tecnologia do Câmpus de Sorocaba e da Faculdade de Ciências e Engenharia do Câmpus de Tupã, devido às fusões de unidades administrativas, constantes respectivamente nos incisos II, XXVIII, XXIX, XXX e XXXI da Resolução Unesp 24/11 devem ser igualmente seguidos no que se aplica esta Portaria, respeitado o nível hierárquico.”\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n2. [graph] Altera a Portaria Unesp nº 469, de 25 de julho de 2012 que Regulamenta a fixação das atribuições das unidades administrativas que integram a estrutura da Unesp.\n\nO Reitor da Universidade Estadual Paulista “Júlio de Mesquita Filho”, no uso da atribuição que lhe confere o inciso III do artigo 24 do Regimento Geral, e em cumprimento ao deliberado pelo Conselho de Administração e Desenvolvimento, em sessão de 23/02/2011, e considerando a Lei Federal nº 12.527 de 18 de novembro de 2011 Regulamentada pelo Decreto nº 58.052 de 16 de maio de 2012, que no âmbito do estado regula o acesso a informações, a Portaria Unesp nº 555 de 31 de agosto de 2012 que dispõe sobre a reorganização e a alteração da denominação da Comissão Central de Avaliação de Documentos de Arquivo (CCAD), para Comissão de Avaliação de Documentos e Acesso – CADA e conforme disposto no artigo 4° da Resolução Unesp n° 24, de 13/5/2011, expede a seguinte Portaria:\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n3. [graph] Dispõe sobre a instituição e normatização do Sistema Informatizado de Gestão Arquivística de Documentos Digitais (SIGAD Digital) no âmbito da Unesp e dá outras providências.\n\n<strong>A REITORA DA UNIVERSIDADE ESTADUAL PAULISTA “JÚLIO DE MESQUITA FILHO”,</strong>no uso das atribuições que lhe são conferidas pelo inciso III do artigo 24 do Regimento Geral da Unesp e,\n\nConsiderando que a gestão de documentos e a proteção aos documentos de arquivo são deveres do Poder Público determinados pela Lei 8.159, de 8-1-1991;\n\nConsiderando os deveres de garantir o acesso às informações e a proteção de dados pessoais, garantindo disponibilidade, autenticidade e integridade das informações, nos termos da Lei 12.527, de 18-11-2011, e da Lei 13.709, de 14-8-2018;\n\nConsiderando a Portaria Unesp nº 469, de 25/07/2012, que “Regulamenta a fixação das atribuições das unidades administrativas que integram a estrutura da Unesp”;\n\nConsiderando a Portaria Unesp nº 288, de 29/11/1996, que “Regulamenta a...\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [graph] Altera dispositivos da Portaria Unesp-469, de 25-7-2012.\n\n(Processo 780-2020-Runesp)\n\nPub. DOE nº 9, de 14/01/2022, p. 95\n\nFIM DO DOCUMENTO\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] Legislação - Data: 30/09/2021\n\n\n\nResoluções e Portarias\n Portaria nº 105, de 19 de agosto de 2021, altera a Portaria Unesp 16, de 18-02-21, que dispõe sobre a composição da Comissão de Avaliação de Documento e Acesso - CADA. Portaria nº 16, de 18 de fevereiro de 2021, dispõe sobre a composição da Comissão de Avaliação de Documentos e Acesso - CADA. Portaria nº 304, de 02 de setembro de 2019, dispõe sobre a composição da Comissão de Avaliação de Documentos e Acesso - CADA. Portaria n° 80, de 02 de março de 2018, Altera a Portaria Unesp nº 87, de 06 de março de 2017, que dispôs sobre a composição da Comissão de Avaliação de Documentos e Acesso – CADA. Resolução n° 09, de 08 de fevereiro de 2018, aprova o plano de classificação e a tabela de temporalidade de documentos da Unesp: ativiades-fim. Portaria n° 328, de 06 de setembro de 2017, dispóe sobre a preservação de documentos de guarda permanente produzidos e acumulados pela Unesp. Portaria n° 87, de 06 de março de 2017, altera a...\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['norma:469']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Resolução 24/2011",
+      "Portaria 469/2012",
+      "Portaria 555/2012",
+      "Portaria 105/2021",
+      "Portaria 16/2021",
+      "Portaria 304/2019",
+      "Portaria 87/2017",
+      "regimento */0"
+    ],
+    "ground_truth_citations": [
+      "Portaria 469/2012"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 1,
+      "fp": 7,
+      "fn": 0,
+      "precision": 0.125,
+      "recall": 1.0,
+      "f1": 0.2222222222222222
+    },
+    "metrics_from_union": {
+      "tp": 1,
+      "fp": 7,
+      "fn": 0,
+      "precision": 0.125,
+      "recall": 1.0,
+      "f1": 0.2222222222222222
+    },
+    "latency_retrieval_s": 9.762630800018087,
+    "latency_total_s": 9.762822000076994,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "norma:469"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "normas_relacionadas_tool",
+        "orgaos_aplicadores_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:42:03Z"
+  }
+}

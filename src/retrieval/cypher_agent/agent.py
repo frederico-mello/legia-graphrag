@@ -37,21 +37,54 @@ logger = logging.getLogger(__name__)
 # Configuração do LLM
 # =============================================================================
 
-CYPHER_AGENT_MODEL = "deepseek/deepseek-v4-flash"
+# Provider ativo (lê do ambiente, fallback para LLM_PROVIDER → "openrouter")
+CYPHER_AGENT_PROVIDER = (
+    os.getenv("CYPHER_AGENT_PROVIDER", os.getenv("LLM_PROVIDER", "openrouter"))
+    .lower()
+    .strip()
+)
+CYPHER_AGENT_MODEL = os.getenv("CYPHER_AGENT_MODEL", "deepseek/deepseek-v4-flash")
 CYPHER_AGENT_TEMPERATURE = 0.0
 CYPHER_AGENT_REASONING = "medium"  # tool selection não precisa de xhigh
 
+# URLs default para provedores OpenAI-compatíveis (usados quando não há env var)
+_CYPHER_AGENT_BASE_URLS = {
+    "openrouter": "https://openrouter.ai/api/v1",
+    "openai": "https://api.openai.com/v1",
+    "inception": "https://api.inceptionlabs.ai/v1",
+    "maritaca": "https://chat.maritaca.ai/api/v1",
+}
+
 
 def _create_llm() -> ChatOpenAI:
-    """Cria instância do ChatOpenAI apontando para OpenRouter."""
-    _api_key = os.getenv("OPENROUTER_API_KEY")
+    """Cria instância do ChatOpenAI configurada pelo ambiente.
+
+    Ordem de resolução:
+      Provider: CYPHER_AGENT_PROVIDER → LLM_PROVIDER → "openrouter"
+      API key : CYPHER_AGENT_API_KEY → <PROVIDER>_API_KEY → None
+      Base URL: CYPHER_AGENT_BASE_URL → <PROVIDER>_BASE_URL → default interno
+    """
+    provider = CYPHER_AGENT_PROVIDER
+
+    # API key
+    api_key = os.getenv("CYPHER_AGENT_API_KEY")
+    if not api_key:
+        provider_key_env = f"{provider.upper()}_API_KEY"
+        api_key = os.getenv(provider_key_env)
+
+    # Base URL
+    base_url = os.getenv("CYPHER_AGENT_BASE_URL")
+    if not base_url:
+        provider_url_env = f"{provider.upper()}_BASE_URL"
+        base_url = os.getenv(provider_url_env) or _CYPHER_AGENT_BASE_URLS.get(
+            provider, "https://openrouter.ai/api/v1"
+        )
+
     return ChatOpenAI(
         model=CYPHER_AGENT_MODEL,
         temperature=CYPHER_AGENT_TEMPERATURE,
-        api_key=SecretStr(_api_key) if _api_key else None,
-        base_url=os.getenv("OPENROUTER_API_URL", "https://openrouter.ai/api/v1").rstrip(
-            "/"
-        ),
+        api_key=SecretStr(api_key) if api_key else None,
+        base_url=base_url.rstrip("/"),
         default_headers={"HTTP-Referer": "Legia-GraphRAG"},
     )
 
@@ -215,7 +248,7 @@ def _execute_tool_for_entity(
 
 
 def _create_empty_aggregated_result() -> Dict[str, Any]:
-    """Retorna um dict de resultados agregados vazio."""
+    """Retorna dict de resultados agregados vazio."""
     return {
         "article_connections": [],
         "theme_norms": [],
@@ -223,6 +256,9 @@ def _create_empty_aggregated_result() -> Dict[str, Any]:
         "applying_organs": [],
         "expanded_graph": [],
         "entity_scores": {},
+        "_tools_executed": [],
+        "_entities_processed": [],
+        "_cypher_errors": 0,
     }
 
 
@@ -292,7 +328,15 @@ def execute_cypher_queries_agent(
             if tool is None:
                 logger.warning("Tool desconhecida: %s", tool_name)
                 continue
-            _execute_tool_for_entity(tool_name, tool, entity, value, aggregated)
+            if tool_name not in aggregated["_tools_executed"]:
+                aggregated["_tools_executed"].append(tool_name)
+            if entity not in aggregated["_entities_processed"]:
+                aggregated["_entities_processed"].append(entity)
+            try:
+                _execute_tool_for_entity(tool_name, tool, entity, value, aggregated)
+            except Exception:
+                aggregated["_cypher_errors"] += 1
+                logger.exception("Tool %s falhou para entidade %s", tool_name, entity)
 
     return aggregated
 
@@ -311,6 +355,9 @@ def _empty_result(error: str = "") -> Dict[str, Any]:
         "applying_organs": [],
         "expanded_graph": [],
         "entity_scores": {},
+        "_tools_executed": [],
+        "_entities_processed": [],
+        "_cypher_errors": 0,
         "_error": error if error else None,
     }
 

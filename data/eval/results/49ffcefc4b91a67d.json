@@ -1,0 +1,63 @@
+{
+  "cache_key": "49ffcefc4b91a67d68bb36f8771ddfb6fd7da650342068fe978ac795544f92f2",
+  "config": {
+    "question": "o que é econsig?",
+    "alpha": 1.0,
+    "beta": 0.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156447418900
+  },
+  "output": {
+    "answer": "Erro ao gerar resposta: Error code: 429 - {'error': {'message': 'Esta chave de API atingiu seu limite de gastos de R$ 5.00 (período: mensal). Gasto atual: R$ 5.01.', 'type': 'rate_limit_error', 'param': None, 'code': 'api_key_spending_limit_exceeded'}}",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: econsig\n\n📊 **Contexto do Grafo:**\n1. [vector] Unesp elabora plano de resíduos sólidos para consórcio de cidade - Data: 22/10/2020\n\nGrupo reúne dez municípios do Oeste Paulista que totalizam quase 400 mil habitantes\n\n Os eixos propostos são: 1. Um Programa de Educação Ambiental abrangente e sistêmico que modifique o paradigma atual de entendimento e de atuação frente aos resíduos sólidos urbanos e estabeleça condições de implementar outras ações mais eficientemente; 2. Fortalecimento jurídico e estrutural do CIRSOP para permitir representar os municípios e atuar na gestão; 3. Estruturação da e-Gestão para facilitar a gestão de um tema tão amplo e complexo; 4. Estruturação de um a Rede Regional de entidades de catadores de recicláveis, reconhecendo seu papel atual e futuro na gestão primária da separação dos resíduos; 5. Organização das infraestruturas municipais (Ecoespaços municipais) para atuação sistêmica nos municípios e em Rede; 6. Ecoespaços Intermunicipais que receberiam as soluções tecnológicas para a atuação efetiva nos tratamentos dos resíduos e na destinação final dos rejeitos; 7. Efetiva utilização de parcerias com instituições de ensino, pesquisa, extensão que contribuiriam na atuação declarada nos eixos anteriores.\n\n   Score: 0.4102 (Vet: 0.4102, Graf: 0.0000)\n\n2. [vector] PORTARIA UNESP Nº 107, DE 05 DE AGOSTO DE 2025.\n\nDispõe sobre a criação do Escritório de Gestão de Carreiras e Egressos (EGCE).\n\n<strong>Artigo 2º</strong>- São atribuições do EGCE:\n\n<strong>I</strong>- aprimorar e manter plataformas sociais sobre carreiras e egressos atualizadas;\n\n<strong>II</strong>- aprimorar a comunicação entre egressos, estudantes e a Universidade;\n\n<strong>III</strong>- prospectar e divulgar oportunidades como cursos, mentorias, estágios, empregos e eventos sobre mercado de trabalho, desenvolvimento de carreira e empregabilidade;\n\n<strong>IV</strong>- realizar atividades, em conjunto com as instâncias da Unesp, para egressos e estudantes, visando a troca de experiências, a ampliação de suas redes de contato e o aprimoramento acadêmico e profissional;\n\n<strong>V</strong>- promover atividades, em conjunto com as instâncias da Unesp, para a aproximação de egressos com a Universidade, com reconhecimento dos egressos de destaque;\n\n<strong>VI</strong>- definir planos de trabalho, elaborar e divulgar relatórios anuais sobre as ações desenvolvidas;\n\n<strong>VII</strong>- definir prioridades de atendimento de demandas de dados e ações.\n   Score: 0.4023 (Vet: 0.4023, Graf: 0.0000)\n\n3. [vector] Uma iniciativa para ajudar a construir e perseguir os sonhos das juventudes - Data: 04/09/2025\n\nUnesp constitui o Escritório de Gestão de Carreiras e Egressos para articular projetos que dialoguem com o desejo atual dos jovens e valorizem o papel da universidade na formação de pessoas\n\n Na coordenação do EGCE, a docente da Unesp conta o fortalecimento de relações com organizações que se aproximaram da Universidade quando ela coordenava programas e projetos da Coordenadoria de Permanência Estudantil (Cope), o que inclui parceiros como a Ashoka, que trabalha com empreendedorismo social, e o Instituto Joule, focado em mentorias, além de entidades como o Sebrae e o Santander, historicamente próximas ao ambiente universitário. \"Pretendo dar amplitude (às parcerias) para que os estudantes possam escolher desde a oportunidade dentro da universidade, para quem queira seguir com a carreira docente por exemplo, até oportunidades em empresas e em organizações sociais. Dependerá da escolha do estudante, do que ele quer seguir\", diz Luciana Fleuri.\n   Score: 0.4131 (Vet: 0.4131, Graf: 0.0000)\n\n4. [vector] Uma iniciativa para ajudar a construir e perseguir os sonhos das juventudes - Data: 04/09/2025\n\nUnesp constitui o Escritório de Gestão de Carreiras e Egressos para articular projetos que dialoguem com o desejo atual dos jovens e valorizem o papel da universidade na formação de pessoas\n\n Por egresso, o EGCE entende todas as pessoas que concluíram os cursos nos três colégios técnicos mantidos pela Unesp ou nas graduações e pós-graduações com sede nas 34 unidades universitárias. \"Os egressos são um indicador muito importante para a universidade da qualidade dos nossos cursos. Consideramos este um ponto bastante importante\", afirma Luciana Fleuri.\n   Score: 0.4152 (Vet: 0.4152, Graf: 0.0000)\n\n5. [vector] Formigas podem ajudar na produção de combustível - Data: 30/12/2015\n\nAssista ao programa Ciência sem Limites da TV Unesp\n\nO Ciência Sem Limites desta segunda-feira 28/12, inédito, conversou com professor e pesquisador Maurício Bacci Jr., do Câmpus da Unesp de Rio Claro. Ele e sua equipe estudam as formigas cortadeiras para a produção de etanol.\n\n   Score: 0.4083 (Vet: 0.4083, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Portaria 107/2025"
+    ],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 4.089996800059453,
+    "latency_total_s": 4.090194999938831,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:53:19Z"
+  }
+}

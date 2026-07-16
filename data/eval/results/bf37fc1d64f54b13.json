@@ -1,0 +1,59 @@
+{
+  "cache_key": "bf37fc1d64f54b1352b8801d86470f6685c251c107a1daa6f49d55dc76ef5cd4",
+  "config": {
+    "question": "Como é o processo ou formulário de candidatura no Processo Seletivo Olimpíadas Científicas 2024?",
+    "alpha": 0.0,
+    "beta": 1.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "graph",
+    "replica": 0,
+    "seed": 1782818766037255100
+  },
+  "output": {
+    "answer": "Não encontrei informações sobre \"Como é o processo ou formulário de candidatura no Processo Seletivo Olimpíadas Científicas 2024?\" na base de legislação da UNESP.\n\nEste sistema contém normas, resoluções e portarias da UNESP, além de legislação estadual e federal relacionada à universidade. Para questões sobre direitos trabalhistas como licença prêmio, consulte a legislação estadual (ex: Lei 10.261/1968 - Estatuto dos Funcionários Públicos do Estado de SP) ou o departamento de Recursos Humanos da UNESP.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: processo seletivo, olimpíadas científicas 2024, formulário de candidatura, inscrição online, editais de seleção\n   Conceitos: seleção, evento científico\n\n",
+    "cited_norms_answer": [
+      "Lei 10.261/1968",
+      "Lei 10.261/2000",
+      "estatuto */0"
+    ],
+    "cited_norms_context": [],
+    "ground_truth_citations": [
+      "Resolução 135/2023"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 7.478508800035343,
+    "latency_total_s": 7.478535900008865,
+    "categoria": "outros",
+    "graph_metadata": {}
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-06-30T15:21:11Z"
+  }
+}

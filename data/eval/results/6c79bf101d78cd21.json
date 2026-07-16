@@ -1,0 +1,63 @@
+{
+  "cache_key": "6c79bf101d78cd21bfe5cb1a5c3b5b439761ad604c2ccee3e14b65b36b75265a",
+  "config": {
+    "question": "até quando precisa fazer transmissão do caged?",
+    "alpha": 0.8,
+    "beta": 0.2,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156447418900
+  },
+  "output": {
+    "answer": "Erro ao gerar resposta: Error code: 429 - {'error': {'message': 'Esta chave de API atingiu seu limite de gastos de R$ 5.00 (período: mensal). Gasto atual: R$ 5.01.', 'type': 'rate_limit_error', 'param': None, 'code': 'api_key_spending_limit_exceeded'}}",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: até precisa, precisa transmissão, transmissão caged, até, precisa\n\n📊 **Contexto do Grafo:**\n1. [vector] Tutorial - Perguntas e Respostas - Data: 22/08/2022\n\n\n\n13 - Quando todas as pesquisa já foram cadastradas no SisGen, há necessidade de preencher o \"Anexo VII\", correto?\n \n \nDe acordo com orientações recebidas do Ministério do Meio Ambiente, por meio do seu DPG/CGEN, para pesquisas publicadas no período de 30/06/2000 a 16/11/2015, o prazo para serem cadastradas na plataforma/SISGen foi o de até 05/11/2018. Desta forma, responsáveis por projetos de pesquisa realizadas de 30/06/2000 a 16/11/2015 e que foram cadastradas na plataforma SisGen posteriormente ao prazo de 05/11/2018 deverão também remeter Anexo VII conforme modelo da UNESP, visando a sua regularização, nos termos do art. 38, da Lei nº 13.123, de 2015. \n \nOutrossim, as pesquisas que não se referem ao período de 30/06/2000 a 16/11/2015 e que foram cadastradas na plataforma/SISGen necessariamente antes de serem divulgadas, não requerem regularização e, portanto, para elas são inexigíveis Anexos VII.\n   Score: 0.3819 (Vet: 0.4773, Graf: 0.0000)\n\n2. [vector] Tutorial - Perguntas e Respostas - Data: 22/08/2022\n\n\n\n20 - Na Instrução Normativa, item 7.4, consta que o pesquisador tem 180 dias após a publicação da IN para encaminhar à CPP os comprovantes, atestados e certidões emitidos pelo SisGen, relativos aos projetos desenvolvidos ou em desenvolvimento. Porém, o SisGen não está aberto para regularização, como orientar os docentes/pesquisadores neste caso? Quando vai reabrir o SisGen para regularização?\n \n \nJustamente por não estar aberto o SisGen é que a regularização operar-se-á por meio do preenchimento do Anexo VII pelo pesquisador, que será enviado à Comissão Permanente/UNESP, por meio da CPP local, tudo conforme orientações constantes do https://www2.unesp.br/portal#!/prope/apoio-ao-pesquisador/prope-bio/agenda/ , ou seja:Prazos para a Adequação e a Regularização de atividades no âmbito da UNESP:até 02/08/2019 (prrogador p/ até 02/09/19): apresentação/envio, por parte dos docentes/pesquisadores, à Comissão Permanente de Pesquisa local (CPP/local), do(s) Anexo(s) VII devidamente preenchido(s) e* até 02/09/2019 (prorrogado p/ até 30/9/19): encaminhamento, por parte das Comissões Permanentes de Pesquisa (CPPs), do(s) Anexo(s) VII devidamente preenchido(s) pelos respectivos docentes/pesquisadores, à Comissão Permanente instituída pela Portaria UNESP nº 169/2.019, sita junto à Secretaria da PROPe/RUNESP. Referido encaminhamento deverá ser efetivado por meio de \"Relação de Remessa Avulsa\", expedida em 02 (duas) vias de igual teor junto ao SIGAD e relacionando um a um desses Anexos, identificando-os com o nome da Atividade de Pesquisa a que se refere e o seu autor.\"\n   Score: 0.4059 (Vet: 0.5074, Graf: 0.0000)\n\n3. [vector] Tutorial - Perguntas e Respostas - Data: 22/08/2022\n\n\n\n40 - O prazo para envio dos Anexos VII para os docentes é no dia 02/ de setembro.Qual o prazo para o cadastro de projetos junto ao SISGEN, é o mesmo?\n \n \nPara fins de \"regularização\", ou seja, pesquisas/projetos enquadradas no escopo da lei e que foram divulgadas de alguma forma no período de 30/6/200 em diante: \n- prazo para o envio do Anexo VII preenchido (do pesquisador p/ o Presidente da CPP local): prorrogado até 2/9/19; \n- prazo para o envio do Anexo VII preenchido (do Presidente da CPP local para a comissão/Secretaria da PROPe): até 30/9/19 \n\"Vide prazos supra e respectivas orientações junto ao https://www2.unesp.br/portal#!/prope/apoio-ao-pesquisador/prope-bio/agenda/ \nJá qto. ao \"cadastro\" de pesquisa/projeto junto à plataforma do SisGen, portanto referentes a atividades nunca antes divulgada de nenhuma forma, o prazo correspondente é o de até antes de se efetivar referida divulgação/publicação.\n   Score: 0.3760 (Vet: 0.4700, Graf: 0.0000)\n\n4. [vector] Diretrizes para reorganização das atividades durante a pandemia - Data: 18/03/2020\n\nEm comunicado, Comitê Unesp Covid-19 atualiza recomendações à comunidade universitária\n\n 14- Todas as pessoas que mantiveram contato com casos suspeitos ou confirmados de Covid-19 devem manter isolamento domiciliar por um período de 14 (catorze) dias;\n\n   Score: 0.3783 (Vet: 0.4729, Graf: 0.0000)\n\n5. [vector] Orientações para o Rastreamento  - Data: 21/09/2020\n\n\n\nInstruções para coleta da amostra\n \n \nA coleta não pode ocorrer mais de 48 horas antes da data para entrega! \n \n• Guardar as embalagens com o tubo na geladeira, até o momento da coleta. \n• Coletar a saliva, se possível, no dia da entrega logo ao acordar em jejum: sem escovar os dentes, sem comer ou beber nada (inclusive água). A amostra deverá chegar ao Laboratório para processamento em até 72 horas após a coleta. \n• Lavar cuidadosamente as mãos: esfregar todas as superfícies com água e sabão (palma, dorso, espaços entre os dedos, pontas dos dedos, polegares e punhos) e secar bem. \n• Abrir o kit e retirar o tubo para coleta das embalagens, sem rasgá-las. \n• Forçar a salivação: comprimir as bochechas como se fosse jogar um beijo e realizar bochecho com a própria saliva por toda a boca. Depositar a saliva com cuidado no tubo, se possível na mesma quantidade de solução fisiológica no interior do tubo (0,5 mL). A amostra de saliva pode ser depositada em um copo descartável ou recipiente pequeno limpo e seco e depois, transferida para o tubo. \n• Ter cuidado para que a saliva não escorra pela parte externa do tubo. \n• Fechar firmemente a tampa do tubo. \n• Retirar a compressa com álcool 70% do envelope que acompanha o kit e higienizar a parte externa do tubo. Cuidado para não remover a identificação à caneta. \n• Lavar novamente as mãos com água e sabão: esfregar todas as superfícies com água e sabão (palma, dorso, espaços entre os dedos, pontas dos dedos, polegares e punhos). \n• Inserir o tubo na embalagem plástica menor e fechar o fecho zip. Colocar a embalagem menor dentro da embalagem maior com duas ou três pedras de gelo para o transporte, fechando-o com a etiqueta. \n \nCOMITÊ COVID-19 REITORIA UNESP \ncomitecovid19.reitoria@unesp.br\n   Score: 0.3757 (Vet: 0.4697, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Lei 13.123/2015"
+    ],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 3.4234594999579713,
+    "latency_total_s": 3.423714599921368,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:52:51Z"
+  }
+}

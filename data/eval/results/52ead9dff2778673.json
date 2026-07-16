@@ -1,0 +1,65 @@
+{
+  "cache_key": "52ead9dff277867320e14e815065627bd51e5584f6bd78cc723ef29414db6de9",
+  "config": {
+    "question": "Quais as atribuições da secretaria geral?",
+    "alpha": 0.2,
+    "beta": 0.8,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "As atribuições da Seção de Comunicações Administrativas da Secretaria Geral da UNESP, conforme as Portarias UNESP nº 81/1980 e nº 103/1982, são:\n\n1. Receber, registrar, distribuir e expedir processos e papéis em geral;\n2. Exercer o controle sobre os documentos preparados na Secretaria Geral;\n3. Executar os serviços de datilografia da Secretaria Geral;\n4. Manter arquivo da correspondência recebida e cópias dos documentos expedidos;\n5. Controlar a tramitação de processos e papéis na Secretaria Geral;\n6. Executar outras atividades correlatas.\n\nEssas são as atribuições formais registradas nas normas consultadas. Para informações mais atuais ou detalhes operacionais, recomenda-se contatar diretamente a Secretaria Geral da UNESP pelo telefone (11) 5627-0454 ou pelo e-mail secgeral@unesp.br.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: secretaria geral, atribuições funcionais, competências administrativas\n   Conceitos: administração, governança\n\n📊 **Contexto do Grafo:**\n1. [both] PORTARIA UNESP Nº 81, DE 27 DE JUNHO DE 1980.\n\nFixa as atribuições das Unidades que integram a estrutura administrativa da Reitoria e as respectivas competências de seus dirigentes.\n\n\n<strong>Das atribuições das unidades</strong>\n\n\n<strong>Da Secretaria Geral</strong>\n\nArtigo 6º - A Seção de Comunicações Administrativas da Secretaria Geral tem as seguintes atribuições:\n\nI – receber, registrar, distribuir e expedir processos e papéis em geral;\n\nII – exercer o controle sobre os documentos preparados na Secretaria Geral;\n\nIII – executar os serviços de datilografia da Secretaria Geral;\n\nIV – manter arquivo da correspondência recebida e cópias dos documentos expedidos;\n\nV – controlar a tramitação de processos e papéis na Secretaria Geral;\n\nVI – executar outras atividades correlatas.\n   Score: 0.7392 (Vet: 0.6212, Graf: 0.7687)\n\n2. [both] PORTARIA UNESP Nº 103, DE 02 DE JUNHO DE 1982.\n\nFixa as atribuições das Unidades que integram a estrutura administrativa da Reitoria e as respectivas competências de seus dirigentes.\n\n\n<strong>CAPÍTULO I</strong>\n\n<strong>Das atribuições</strong>\n\n\n<strong>SEÇÃO II</strong>\n\n<strong>Da Secretaria Geral</strong>\n\nArtigo 10 - A Seção de Comunicações Administrativas da Secretaria Geral tem as seguintes atribuições:\n\nI – receber, registrar, distribuir e expedir processos e papéis em geral;\n\nII – exercer o controle sobre os documentos preparados na Secretaria Geral;\n\nIII – executar os serviços de datilografia da Secretaria Geral;\n\nIV – manter arquivo da correspondência recebida e cópias dos documentos expedidos;\n\nV – controlar a tramitação de processos e papéis na Secretaria Geral;\n\nVI – executar outras atividades correlatas.\n   Score: 0.7343 (Vet: 0.6280, Graf: 0.7609)\n\n3. [graph] PORTARIA UNESP Nº 682, DE 22 DE NOVEMBRO DE 1985.\n\n\n\n\nCALENDÁRIO DA SECRETARIA GERAL EM 1986\n\nB – ENCAMINHAMENTO PELAS UNIDADES UNIVERSITÁRIAS DE INFORMAÇÕES E PROCESSOS À SECRETARIA GERAL\n   Score: 0.6145 (Vet: 0.0000, Graf: 0.7682)\n\n4. [graph] PORTARIA UNESP Nº 682, DE 22 DE NOVEMBRO DE 1985.\n\n\n\n\nCALENDÁRIO DA SECRETARIA GERAL EM 1986\n\nA – ATIVIDADES DA SECRETARIA GERAL\n   Score: 0.6357 (Vet: 0.0000, Graf: 0.7946)\n\n5. [graph] Carta de Serviços - Data: 09/04/2024\n\n\n\nSecretaria Geral \nFone: (11) 5627-0454 \nE-mail: secgeral@unesp.br \nSite da Secretaria Geral\n   Score: 0.6187 (Vet: 0.0000, Graf: 0.7733)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Portaria 81/1980",
+      "Portaria 103/1982",
+      "Portaria 682/1985"
+    ],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 11.707104600034654,
+    "latency_total_s": 11.707245899946429,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:46:08Z"
+  }
+}

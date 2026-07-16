@@ -1,0 +1,71 @@
+{
+  "cache_key": "dc7711207005177f6c51b43658afcfd9497119e4cde4b0bfeedf1661571c5e64",
+  "config": {
+    "question": "QUais os direitos de um egresso da graduaçao?",
+    "alpha": 0.0,
+    "beta": 1.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Não encontrei informações sobre os direitos de egressos da graduação na base de legislação da UNESP. \n\nOs documentos retornados mencionam egressos apenas em notícias sobre projetos e eventos, sem detalhar quaisquer direitos, benefícios ou regulamentações institucionais específicas para ex-alunos. \n\nPara obter essa informação, sugiro consultar:\n1. A Pró-Reitoria de Graduação (PROGRAD) da UNESP;\n2. O setor de Alumni ou Relações Institucionais da universidade;\n3. O regulamento de graduação da UNESP, caso exista uma seção dedicada a egressos.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: direitos egresso, egresso graduaçao, direitos, egresso, graduaçao\n\n📊 **Contexto do Grafo:**\n1. [graph] Projeto monitora qualidade de operadoras de Internet brasileiras - Data: 30/01/2017\n\nAutor é egresso da Unesp de Guaratinguetá\n\nPedro Bertoleti, egresso do curso de Engenharia Elétrica da Faculdade de Engenharia da Unesp de Guaratinguetá, desenvolveu um projeto para monitorar a qualidade das operadoras de Internet brasileiras, do ponto de vista de disponibilidade de sinal (ou seja, avaliar a qualidade de serviço). \"Todos os dados colhidos de indisponibilidade (DownTime) são armazenados na nuvem, nas plataformas ThingSpeak e Twitter. O projeto é totalmente grátis, open-source, livre para quem quiser usar\", explica. Além disso o projeto pode ser usado como ferramenta do artigo 46, resolução nº614/2013 da ANATEL (http://www.anatel.gov.br/consumidor/banda-larga/direitos/interrupcao-do-servico), o qual regulamenta desconto na fatura para certos períodos de indisponibilidade de Internet. \"O projeto está completamente alinhado às normal da ANATEL, sendo uma ferramenta interessante para se...\n   Score: 0.4973 (Vet: 0.0000, Graf: 0.4973)\n\n2. [graph] Projeto: Ciclo de Debates Heleieth Saffioti  - Data: 05/02/2018\n\nEventos ocorrem na Unesp de Araraquara\n\n Mirlene Simões Severo – aluna egressa (graduação e pós-graduação), Centro Universitário Belas Artes de São PauloFone: (16) 99709-9284\n\n   Score: 0.9318 (Vet: 0.0000, Graf: 0.9318)\n\n3. [graph] Livro reúne principais normas do Direito Urbanístico do país - Data: 14/09/2018\n\nProfessor e egresso de Presidente Prudente assinam obra que chega à terceira edição \n\n O livro teve sua primeira edição na forma de apostila, em 2008, quando ainda se formava a primeira turma da graduação em Arquitetura da FCT, curso que se iniciou em julho de 2003. Em sua 3ª edição, reformulada e com 483 páginas, o livro é uma coletânea das principais normas de Direito Urbanístico vigentes no país.\n\n   Score: 0.4573 (Vet: 0.0000, Graf: 0.4573)\n\n4. [graph] Alagoas realiza primeiro curso para formar áudio-descritores - Data: 26/06/2015\n\nCoordenação é de egresso da Psicologia da Unesp\n\nAs inscrições para o primeiro curso do Estado de Alagoas de tradução visual com ênfase na áudio-descrição, denominado “Imagens que Falam”, já estão abertas e podem ser realizadas através do site: www.guerreirosdainclusao.blogspot.com ou do email: institutoguerreirosdainclusão@gmail.com. O curso de áudio-descrição será promovido pelo Instituto Guerreiros da Inclusão (IGI), com apoio da Secretaria da Mulher e dos Direitos Humanos e da Associação Brasileira de Recursos Humanos, em Alagoas (ABRH/AL). A formação acontece no período de 03 a 07 de agosto deste ano.\n   Score: 0.4709 (Vet: 0.0000, Graf: 0.4709)\n\n5. [graph] Integração no Brasil em peça de teatro - Data: 13/10/2016\n\nMigrante congolês que participa de peça no RJ é egresso da Unesp\n\nEm cartaz no SESC de Copacabana, no Rio de Janeiro, a peça RJ Refúgio, do grupo Performatron, apresenta histórias de estrangeiros que vieram para o Brasil em busca de segurança e novos começos após fugirem de guerras, desastres naturais e violações dos direitos humanos. No elenco, um sírio e um congolês contam histórias pessoais sobre preconceito e dificuldades de integração no novo país.\n   Score: 0.4993 (Vet: 0.0000, Graf: 0.4993)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['tema:graduacao', 'orgao:QUAIS']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [],
+    "ground_truth_citations": [
+      "Portaria 385/2012",
+      "Resolução 57/2019",
+      "Resolução 90/2024"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 3,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 3,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 3,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 8.28468550008256,
+    "latency_total_s": 8.284949399996549,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "tema:graduacao",
+        "orgao:QUAIS"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "norms_por_tema_tool",
+        "expanded_orgao_graph_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:43:59Z"
+  }
+}

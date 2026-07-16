@@ -1,0 +1,63 @@
+{
+  "cache_key": "c3fbbfef55fdd3a1c2ad2873ad9468229c8566e5a0e61b8f00ab4151e8229e7b",
+  "config": {
+    "question": "o que é econsig?",
+    "alpha": 0.0,
+    "beta": 1.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156447418900
+  },
+  "output": {
+    "answer": "Erro ao gerar resposta: Error code: 429 - {'error': {'message': 'Esta chave de API atingiu seu limite de gastos de R$ 5.00 (período: mensal). Gasto atual: R$ 5.01.', 'type': 'rate_limit_error', 'param': None, 'code': 'api_key_spending_limit_exceeded'}}",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: econsig\n\n📊 **Contexto do Grafo:**\n1. [graph] PORTARIA UNESP Nº 590, DE 26 DE NOVEMBRO DE 2007.\n\nDispõe sobre orientações complementares a serem adotadas para operacionalização de consignações em folha de pagamento por meio do Sistema de Gerenciamento de Consignatárias - eConsig, com base no Decreto Estadual nº 51.314/2006\n\nArtigo 4º - Compete à Administradora do sistema e-Consig:\n\nI - disponibilizar no sistema eConsig o valor da margem consignável do servidor para controle das entidades consignatárias, de acordo com o artigo 6º do Decreto Estadual nº 51.314, de 29 de novembro de 2006;\n\nII - orientar as entidades consignatárias para operacionalização do sistema eConsig;\n\nIII - disponibilizar mensalmente relatórios referentes às consignações facultativas no sistema eConsig.\n   Score: 0.5157 (Vet: 0.0000, Graf: 0.5157)\n\n2. [graph] PORTARIA UNESP Nº 590, DE 26 DE NOVEMBRO DE 2007.\n\nDispõe sobre orientações complementares a serem adotadas para operacionalização de consignações em folha de pagamento por meio do Sistema de Gerenciamento de Consignatárias - eConsig, com base no Decreto Estadual nº 51.314/2006\n\nArtigo 5º - Compete às Entidades Consignatárias:\n\nI - cadastrar e conceder senhas derivadas aos usuários do sistema eConsig de acordo com o perfil da entidade;\n\nII - implantar, revalorizar, alterar e renegociar empréstimos, mensalidades e demais espécies no sistema eConsig, mediante preenchimento do formulário de autorização para descontos em folha de pagamento e, encaminhá-lo devidamente assinado pelo interessado à área de Recursos Humanos da Unidade de origem;\n\nIII - manter arquivada pelo prazo de 5(cinco) anos, toda a documentação comprobatória que deu origem à consignação em folha de pagamento, com suas respectivas autorizações, a qual poderá ser solicitada a qualquer momento pela UNESP;\n\nIV - encaminhar ofício à Coordenadoria de Recursos Humanos e às Unidades Universitárias, informando a base legal, antes de serem efetuadas revalorizações e alterações no Sistema eConsig;\n\nV - informar à Coordenadoria de Recursos Humanos a conta corrente aberta em nome da entidade consignatária, no Banco Nossa Caixa S.A, para crédito dos valores consignados em folha de pagamento;\n\nVI - ressarcir ao servidor valores eventualmente descontados indevidamente, no 1º (primeiro) dia útil após o crédito efetuado à entidade pela Unesp;\n\nVII - informar, quando solicitado pelo servidor, o valor do saldo devedor, no prazo de até 48 horas.\n   Score: 0.4068 (Vet: 0.0000, Graf: 0.4068)\n\n3. [graph] PORTARIA UNESP Nº 590, DE 26 DE NOVEMBRO DE 2007.\n\nDispõe sobre orientações complementares a serem adotadas para operacionalização de consignações em folha de pagamento por meio do Sistema de Gerenciamento de Consignatárias - eConsig, com base no Decreto Estadual nº 51.314/2006\n\nArtigo 3º - Compete a Coordenadoria de Recursos Humanos:\n\nI - disponibilizar um código para cada entidade consignatária para consignação de compromissos em folha de pagamento de acordo com o artigo 4º do Decreto Estadual nº 51.314, de 29 de novembro de 2006;\n\nII - cadastrar no sistema eConsig, as entidades credenciadas a consignar na folha de pagamento da UNESP;\n\nIII - conceder uma senha máster ao representante legal da entidade consignatária para acessar o sistema eConsig, podendo este cadastrar senhas de acesso restrito ao perfil;\n\nIV - Estabelecer critérios para descontos das verbas referentes às consignações facultativas e compulsórias de acordo com o artigo 6º do Decreto Estadual nº 51.314, de 29 de novembro de 2006.\n\nV - receber o arquivo de integração mensal encaminhado pelo gerenciador do sistema eConsig;\n\nVI - processar o arquivo referido no item V no sistema de folha de pagamento da UNESP;\n\nVII- disponibilizar para o gerenciador do sistema eConsig, arquivos de cadastro de margem consignável e arquivo de retorno de integração após o processamento da folha de pagamento.\n   Score: 0.4694 (Vet: 0.0000, Graf: 0.4694)\n\n4. [graph] PORTARIA UNESP Nº 590, DE 26 DE NOVEMBRO DE 2007.\n\nDispõe sobre orientações complementares a serem adotadas para operacionalização de consignações em folha de pagamento por meio do Sistema de Gerenciamento de Consignatárias - eConsig, com base no Decreto Estadual nº 51.314/2006\n\nArtigo 14 - No caso do servidor obter novo empréstimo ou financiamento de uma entidade consignatária para quitação de dívida junto a outra entidade consignatária, deverão ser observados os seguintes procedimentos:\n\nI - o pagamento do saldo devedor do contrato deverá ser efetuado por meio de cheque administrativo nominal ou Transferência Eletrônica Disponível - TED à entidade consignatária;\n\nII - a quitação do contrato deverá ser registrada no sistema eConsig, no momento da nova operação;\n\nIII - a entidade consignatária que teve o contrato de empréstimo em folha de pagamento quitado, deverá efetuar a liquidação do contrato no sistema eConsig no prazo máximo de 48 horas, a partir da data em que ocorreu o registro do pagamento do saldo devedor do contrato.\n   Score: 0.4147 (Vet: 0.0000, Graf: 0.4147)\n\n5. [graph] Dispõe sobre orientações complementares a serem adotadas para operacionalização de consignações em folha de pagamento por meio do Sistema de Gerenciamento de Consignatárias - eConsig, com base no Decreto Estadual nº 51.314/2006\n   Score: 0.6633 (Vet: 0.0000, Graf: 0.6633)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Portaria 590/2007"
+    ],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 4.178105000057258,
+    "latency_total_s": 4.178327500005253,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:53:12Z"
+  }
+}

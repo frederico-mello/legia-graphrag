@@ -1,0 +1,70 @@
+{
+  "cache_key": "e2c9622e43ac257e5fc163f6a8eca3fc1f699a689c27f3182c91ab625570ec64",
+  "config": {
+    "question": "O que são os Centros de Convivência Infantil da Unesp?",
+    "alpha": 0.0,
+    "beta": 1.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "Os Centros de Convivência Infantil (CCIs) da UNESP são unidades voltadas para a educação infantil que têm como princípio fundamental a indissociabilidade entre o ato de cuidar e o de educar. \n\nDe acordo com a \"Política para os Centros de Convivência Infantil da UNESP\" (aprovada em 2007), o objetivo desses centros é ir além da simples adequação legal, adotando a qualidade como critério essencial. O planejamento curricular dos CCIs tem a criança como centro, reconhecendo-a como um sujeito histórico e de direitos, que constrói sua identidade, aprende e produz cultura por meio das interações, brincadeiras e experiências cotidianas, em conformidade com as Diretrizes Curriculares Nacionais para a Educação Infantil (DCNEI, 2009). \n\nAlém disso, os CCIs possuem regulamentações específicas para o seu funcionamento, como regras para o regime de contraturno e a vinculação de suas matrizes curriculares a plataformas oficiais de ensino.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: Centros de Convivência Infantil, Unesp, educação infantil\n   Conceitos: assistência estudantil, creche universitária\n\n📊 **Contexto do Grafo:**\n1. [graph] Política para os Centros de Convivência Infantil da UNESP - Data: 17/07/2023\n\n\n\n\nA “Política para os Centros de Convivência Infantil da UNESP”, foi aprovada pelo Conselho Universitário, em 26/04/2007, propondo ir além da adequação dos CCIs à Lei nº 9.394/96, que estabelece as diretrizes e bases da educação infantil nacional, definindo a qualidade como critério essencial para sua implantação. \nDesta forma, a política aprovada para os CCIs da Unesp pauta-se na indissociabilidade do cuidar e educar e de acordo com os termos do artigo 4ª, das Diretrizes Curriculares Nacionais para a Educação Infantil - DCNEI, 2009, “considera que a criança, centro do planejamento curricular, é sujeito histórico e de direitos, que nas interações, relações e práticas cotidianas que vivencia, constrói sua identidade pessoal e coletiva, brinca, imagina, fantasia, deseja, aprende, observa, experimenta, narra, questiona e constrói sentidos sobre a natureza e sociedade, produzindo cultura”. \nAo projetá-la,...\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n2. [graph] CCIs - Centros de Convivência Infantil da Unesp - Data: 13/09/2022\n\n\n\nCÂMPUS DE ARAÇATUBA\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n3. [graph] Regulamenta o contraturno no âmbito dos Centros de Convivência Infantil da UNESP.\n\nO Reitor da Universidade Estadual Paulista \"Julio de Mesquita Filho\" - UNESP, no uso de suas atribuições legais conferidas pelo inciso III, do artigo 24, do Regimento Geral da UNESP, considerando a necessidade de regulamentar o regime de contraturno nos Centros de Convivência Infantil da UNESP, expede a seguinte Portaria:\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [graph] Altera a Portaria Unesp 202, de 30-9-2020, que dispõe sobre as competências para o exercício da Supervisão Delegada na Unesp, junto aos Colégios Técnicos.\n\nO <strong>REITOR DA UNIVERSIDADE ESTADUAL PAULISTA “JÚLIO DE MESQUITA FILHO”</strong>, com fundamento no inciso III do artigo 24 do Regimento Geral da Unesp e considerando a necessidade da vinculação dos Centros de Convivência Infantil da Unesp perante a Plataforma da Secretaria de Escolar Digital (SED) para fins de inserção da matriz curricular, expede a seguinte <strong>PORTARIA:</strong>\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] Dispõe sobre a prorrogação do prazo de designação dos membros para compor a Comissão Técnica dos Centros de Convivência Infantil da Unesp.\n\nO <strong>REITOR DA UNIVERSIDADE ESTADUAL PAULISTA \"JÚLIO DE MESQUITA FILHO\"</strong>, no uso das atribuições que lhe foram conferidas pelo § 4º do artigo 11, da Resolução Unesp nº 52, de 07/06/2023, expede a seguinte <strong>PORTARIA</strong>:\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['tema:centro']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Lei 9.394/1996",
+      "regimento */0"
+    ],
+    "ground_truth_citations": [
+      "Resolução 52/2023"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 14.688343100016937,
+    "latency_total_s": 14.68848250003066,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "tema:centro"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "norms_por_tema_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:41:09Z"
+  }
+}

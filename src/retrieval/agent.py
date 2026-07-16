@@ -185,7 +185,7 @@ async def _retrieve_sub_query(
     from .hybrid import hybrid_retrieve
 
     try:
-        results, _ = hybrid_retrieve(
+        results, _, _ = hybrid_retrieve(
             driver=driver,
             vector_index_name=vector_index_name,
             embedder=embedder,

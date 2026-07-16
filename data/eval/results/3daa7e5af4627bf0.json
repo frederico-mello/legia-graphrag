@@ -1,0 +1,64 @@
+{
+  "cache_key": "3daa7e5af4627bf078f8e25ca51d699d6d58c808203ed359358851e4753480bb",
+  "config": {
+    "question": "O que é unidade gestora do RPPS?",
+    "alpha": 1.0,
+    "beta": 0.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Erro ao gerar resposta: Error code: 429 - {'error': {'message': 'Esta chave de API atingiu seu limite de gastos de R$ 5.00 (período: mensal). Gasto atual: R$ 5.01.', 'type': 'rate_limit_error', 'param': None, 'code': 'api_key_spending_limit_exceeded'}}",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: unidade gestora, gestora rpps, unidade, gestora, rpps\n\n📊 **Contexto do Grafo:**\n1. [vector] PORTARIA MTP Nº 1.467, DE 02 DE JUNHO DE 2022\n\nDisciplina os parâmetros e as diretrizes gerais para organização e funcionamento dos regimes próprios de previdência social dos servidores públicos da União, dos Estados, do Distrito Federal e dos Municípios, em cumprimento à Lei nº 9.717, de 1998, aos arts. 1º e 2º da Lei nº 10.887, de 2004 e à Emenda Constitucional nº 103, de 2019.\n\nArt. 61. A estrutura de gestão do RPPS deve possibilitar o controle eficiente dos ativos e passivos \nprevidenciários segregados por fundo, devendo a segregação da massa ser objeto de contínuo \nacompanhamento por parte, dentre outros: \nI - do ente federativo, que deverá avaliar, periodicamente, os seus impactos orçamentários, \nfinanceiros e fiscais e adotar medidas para mitigar os riscos do não cumprimento do plano de \ncusteio e aportes sob sua responsabilidade; \nII - da unidade gestora, que deverá estabelecer procedimentos que garantam os repasses das \ncontribuições, dos pagamentos dos benefícios, da aplicação dos recursos, dentre outros, \nseparados por fundo; \nIII - dos conselhos deliberativo e fiscal, que deverão verificar a regularidade da separação \norçamentária, financeira e contábil dos recursos e obrigações correspondentes; e \nIV - do atuário responsável pela avaliação atuarial, que deverá demonstrar, nos Relatórios das \nAvaliações Atuariais, a evolução dos custos e compromissos de cada fundo, das receitas e despesas \ne dos ativos garantidores, indicando se há necessidade de adequação do plano de \nequacionamento. \nParágrafo único. O valor da insuficiência financeira mensal devida pelo ente federativo ao Fundo \nem Repartição deverá ser controlado pela unidade gestora do RPPS por poder, órgão e entidade, \nconsiderando os valores das contribuições e das folhas de pagamento dos respectivos \nbeneficiários.\n   Score: 0.6143 (Vet: 0.6143, Graf: 0.0000)\n\n2. [both] PORTARIA MTP Nº 1.467, DE 02 DE JUNHO DE 2022\n\nDisciplina os parâmetros e as diretrizes gerais para organização e funcionamento dos regimes próprios de previdência social dos servidores públicos da União, dos Estados, do Distrito Federal e dos Municípios, em cumprimento à Lei nº 9.717, de 1998, aos arts. 1º e 2º da Lei nº 10.887, de 2004 e à Emenda Constitucional nº 103, de 2019.\n\nArt. 95. A gestão das aplicações dos recursos dos RPPS poderá ser própria, por entidade autorizada \ne credenciada, ou mista, nos seguintes termos: \nI - gestão própria, quando a unidade gestora realiza diretamente a execução da política de \ninvestimentos da carteira do regime, decidindo sobre as alocações dos recursos, inclusive por meio \nde fundos de investimento; \nII - gestão realizada exclusivamente por pessoa jurídica devidamente registrada e autorizada para \nadministração de recursos de terceiros pela CVM; e \nIII - gestão mista, quando parte da carteira do RPPS é gerida diretamente pela unidade gestora e \nparte por instituições contratadas para administração de carteiras de valores mobiliários. \n \n54 \n \nParágrafo único. A unidade gestora deverá certificar-se do cumprimento dos limites, condições e \nvedações estabelecidos em resolução do CMN pelas instituições escolhidas para a gestão de \ncarteira administrada.\n   Score: 0.6148 (Vet: 0.6148, Graf: 0.9094)\n\n3. [vector] PORTARIA MTP Nº 1.467, DE 02 DE JUNHO DE 2022\n\nDisciplina os parâmetros e as diretrizes gerais para organização e funcionamento dos regimes próprios de previdência social dos servidores públicos da União, dos Estados, do Distrito Federal e dos Municípios, em cumprimento à Lei nº 9.717, de 1998, aos arts. 1º e 2º da Lei nº 10.887, de 2004 e à Emenda Constitucional nº 103, de 2019.\n\nArt. 34. A unidade gestora do RPPS deverá solicitar dos representantes do ente federativo \ninformações e manifestação fundamentada das hipóteses econômicas e financeiras relacionadas \nao estabelecimento de políticas ou à execução de programas e atividades sob responsabilidade do \nente, especialmente daqueles referentes à gestão de pessoal, para subsidiar a escolha e a análise \nda aderência. \nParágrafo único. Caso não sejam apresentadas as informações previstas no caput, caberá à \nunidade gestora defini-las com as informações de que dispõe, devendo essa circunstância constar \ndo Relatório da Avaliação Atuarial.\n   Score: 0.5977 (Vet: 0.5977, Graf: 0.0000)\n\n4. [both] PORTARIA MTP Nº 1.467, DE 02 DE JUNHO DE 2022\n\nDisciplina os parâmetros e as diretrizes gerais para organização e funcionamento dos regimes próprios de previdência social dos servidores públicos da União, dos Estados, do Distrito Federal e dos Municípios, em cumprimento à Lei nº 9.717, de 1998, aos arts. 1º e 2º da Lei nº 10.887, de 2004 e à Emenda Constitucional nº 103, de 2019.\n\nArt. 221. A unidade gestora do RPPS deverá verificar a autenticidade dos dados cadastrais, de \nidentificação e de habilitação constantes do formulário de ligação, e a dos documentos anexos que \no instruem, antes de encaminhá-los, por intermédio do INSS, à instituição congênere do Estado \nAcordante. \nParágrafo único. A unidade gestora do RPPS também encaminhará todos os documentos e \ninformações de que dispuser e que possam ser necessários para a instituição competente do \nEstado Acordante estabelecer a elegibilidade ao benefício.\n   Score: 0.5999 (Vet: 0.5999, Graf: 0.9023)\n\n5. [vector] PORTARIA MTP Nº 1.467, DE 02 DE JUNHO DE 2022\n\nDisciplina os parâmetros e as diretrizes gerais para organização e funcionamento dos regimes próprios de previdência social dos servidores públicos da União, dos Estados, do Distrito Federal e dos Municípios, em cumprimento à Lei nº 9.717, de 1998, aos arts. 1º e 2º da Lei nº 10.887, de 2004 e à Emenda Constitucional nº 103, de 2019.\n\nArt. 134. A unidade gestora do RPPS, no monitoramento da instituição contratada para \nadministração de carteiras de valores mobiliários, deverá: \nI - zelar pela manutenção da relação fiduciária estabelecida com a instituição; \nII - utilizar procedimentos e metodologias com critérios quantitativos e qualitativos; \nIII - zelar pela transparência de informações divulgadas pelo gestor de recursos; \nIV - monitorar o risco e a meta de rentabilidade dos investimentos; \nV - monitorar se a instituição mantém estrutura de gerenciamento de investimentos e riscos \ncompatível com a complexidade do mandato; e \nVI - atuar com diligência e tempestividade nos casos de descumprimento dos mandatos.\n   Score: 0.6057 (Vet: 0.6057, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Lei 9.717/1998",
+      "Lei 10.887/2004"
+    ],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 3.585894800024107,
+    "latency_total_s": 3.58616449998226,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:51:46Z"
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "cache_key": "509ed8930c2410ae74b0561ead3a282ad13b4b517d882e64b926db80c660a539",
+  "config": {
+    "question": "Qual é a legislação que define o plano de carreira dos servidores técnico-administrativos da UNESP, incluindo  disposições sobre progressão, promoção, acesso,  e outros institutos relacionados à vida funcional desses servidores?",
+    "alpha": 0.2,
+    "beta": 0.8,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "A base de legislação da UNESP consultada não contém o texto integral consolidado do Plano de Carreira dos servidores técnico-administrativos. No entanto, com base nos documentos encontrados, é possível apresentar as seguintes informações:\n\n1. **Atualização e Promoção por Escolaridade:** Existe uma norma específica que dispõe sobre a atualização cadastral e os critérios de habilitação para participação no processo de **Promoção por nível de escolaridade formal**, aplicável aos servidores técnico-administrativos regidos pelos regimes jurídicos autárquico e CLT. Esta norma faz parte do Plano de Carreira e do Sistema Retribuitório da UNESP.\n\n2. **Novo Plano de Carreira (Proposta):** A UNESP encontra-se em processo de elaboração de um novo plano de carreira para os servidores técnico-administrativos. As propostas em debate (noticiadas em 2021) visam dar ênfase às competências profissionais como critério de avaliação para a promoção na carreira. \n\n3. **Gestão da Vida Funcional:** O Grupo Técnico de Administração de Pessoas (GTAP) é o setor responsável por elaborar diretrizes, registrar e atualizar a vida funcional dos servidores, orientando as Unidades sobre temas como progressão, promoção (acesso), afastamentos, contagem de tempo e licenças.\n\n**Recomendação:**\nPara obter o texto legal exato e atualizado que define o Plano de Carreira, incluindo as regras de progressão, promoção e acesso, sugiro consultar diretamente as fontes oficiais da UNESP, como a página da **Assessoria de Gestão de Pessoas** ou o **Estatuto do Servidor Técnico-Administrativo** disponibilizado no portal institucional, uma vez que as normas de 1981 (Portaria UNESP 165/1981) costumam ser as bases históricas, mas podem ter sofrido alterações recentes não capturadas neste contexto.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: plano de carreira, servidores técnico-administrativos, progressão funcional, promoção funcional, vida funcional\n   Conceitos: carreira, UNESP\n\n📊 **Contexto do Grafo:**\n1. [graph] Dispõe sobre atualização cadastral e critérios de habilitação para participação no processo de Promoção por nível de escolaridade formal previsto no Plano de Carreira e Sistema Retribuitório para os servidores técnico-administrativos regidos pelos regimes jurídicos autárquico e CLT, das classes que especifica, da Universidade Estadual Paulista “Júlio de Mesquita Filho” - Unesp, revoga disposições em contrário e dá providências correlatas.\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n2. [graph] Live esclarece dúvidas sobre proposta de novo plano de carreira - Data: 10/08/2021\n\nEvento voltado aos servidores técnico-administrativos acontece na segunda-feira, 16/08\n\n A Comissão de Carreira dos Servidores Técnico Administrativos do Conselho de Administração e Desenvolvimento - CADE da Unesp organiza nesta segunda-feira, 16 de agosto, às 14h30 horas, uma live para esclarecer as principais dúvidas do servidor técnico-administrativo a respeito do novo plano de carreira que está sendo elaborado pela Universidade. O evento será transmitido pelo canal oficial da Unesp, no YouTube.\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n3. [graph] Uma nova carreira para o servidor técnico-administrativo - Data: 06/05/2021\n\nProposta pretende dar ênfase às competências profissionais na avaliação da atividade\n\nA Unesp enviará ao Conselho de Administração e Desenvolvimento (CADE) uma nova proposta de plano de carreira de servidores técnico-administrativos para ser debatido pelo colegiado. De forma geral, o texto propõe uma forma de avaliação para a promoção na carreira que valoriza as competências profissionais.\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [graph] Apresentação - Data: 29/01/2025\n\n\n\nGrupo Técnico de Administração de Pessoas (GTAP)\n \nElaborar diretrizes e ações que possibilitem a aplicação das políticas e programas que interfiram na vida funcional dos servidores; \nPlanejar e executar ações que garantam, de forma sistêmica, o registro e atualização da vida funcional dos servidores da Universidade; \nOrientar e acompanhar as Unidades em temas como afastamentos, contagem de tempo, aposentadoria, licenças, controle de frequência e afins, compartilhando responsabilidades das ações com as áreas diretamente relacionadas. \n \nResponsável pelo Grupo \nMárcio Roberto Salvaro \n(11) 5627-0507 \ngtadm@unesp.br\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] Dispõe sobre delegação de competência para alteração de situação funcional decorrente de acesso na carreira docente.\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['tema:acesso']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [
+      "Portaria 165/1981",
+      "estatuto */0"
+    ],
+    "cited_norms_context": [],
+    "ground_truth_citations": [
+      "Resolução 32/2011"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 19.024477200000547,
+    "latency_total_s": 19.024607199942693,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "tema:acesso"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "norms_por_tema_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:33:40Z"
+  }
+}

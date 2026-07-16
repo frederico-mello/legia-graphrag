@@ -1,0 +1,69 @@
+{
+  "cache_key": "1e6b4af2518d76c40fdb7b30cfe42bf5bd2ef5fe3a0fbb123e33bbc491083470",
+  "config": {
+    "question": "Como são classificados os veículos oficiais da Unesp?",
+    "alpha": 1.0,
+    "beta": 0.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "Os veículos oficiais da UNESP são classificados em diferentes grupos, conforme estabelecido pela **Portaria UNESP nº 21, de 29 de março de 1977** e pela **Portaria UNESP nº 241, de 28 de julho de 1983**. A classificação divide-se em dois sistemas principais:\n\n### 1. Classificação por Serviço (Portaria nº 21/1977)\nOs veículos de prestação de serviços são divididos em quatro grupos (S-1, S-2, S-3 e S-4), com base em sua finalidade e características:\n\n- **Grupo S-1:** Veículos tipo *sedan*, de fabricação nacional, com 2 ou 4 portas, acabamento comum, capacidade para 4 ou mais pessoas e motor de 45 a 69 HP.\n- **Grupo S-2:** Veículos de fabricação nacional utilizados no transporte misto de passageiros e cargas leves.\n- **Grupo S-3:** Veículos de fabricação nacional destinados ao transporte de carga média e pesada (acima de 2 toneladas).\n- **Grupo S-4:** Veículos preferencialmente nacionais destinados a serviços específicos, como **ambulâncias, jipes, ônibus, micro-ônibus, guinchos** e veículos com características especiais.\n\n### 2. Classificação por Modelo (Portaria nº 241/1983)\nAlém da classificação por tipo de serviço, há também uma classificação específica para veículos de representação e prestação de serviços, listando modelos exatos de fabricação nacional:\n\n- **Grupo \"A\":** Modelos de veículos de maior representatividade, como *Chevrolet Diplomata Sedan*, *Chevrolet Comodoro Sedan*, *Ford Del-Rey Ouro* e *Ford Del-Rey Luxo*.\n- **Grupo \"B\":** Modelos como *Voyage “S” – 1.6*, *Volkswagen Passat L.S.*, *Volkswagen Passat “L”* e *Chevrolet Monza Standart*.\n- **Grupo \"S-4\":** Repete a definição da Portaria nº 21/1977, incluindo jipes, ônibus, micro-ônibus, guinchos, ambulâncias e viaturas especiais.\n\nEm resumo, a classificação da UNESP considera tanto a **finalidade do veículo** (passageiros, carga, serviços especiais) quanto **modelos específicos** aprovados para uso oficial.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: veículo oficial, classificação veicular, veículos da Unesp\n   Conceitos: classificação, veículo\n\n📊 **Contexto do Grafo:**\n1. [vector] PORTARIA UNESP Nº 241, DE 28 DE JULHO DE 1983.\n\nDispõe sobre a classificação dos veículos oficiais da UNESP e dá outras providências.\n\nGrupo “S-4”: Jipe e Jipe, chassi longo, ônibus, micro-ônibus, guinchos, ambulâncias, viaturas de policiamento com identificação externa e veículos com características especiais à prestação de serviços.\n   Score: 0.7087 (Vet: 0.7087, Graf: 0.0000)\n\n2. [vector] PORTARIA UNESP Nº 21, DE 29 DE MARÇO DE 1977.\n\n\n\n\n<strong>Da Classificação</strong>\r\n\nArtigo 3º - Os veículos oficiais de prestação de serviços ficam classificados em quatro grupos: S-1, S-2, S-3 e S-4.\n\n§ 1º - Os veículos de prestação de serviços do grupo S-1, serão obrigatoriamente de fabricação nacional e terão as seguintes características: tipo sedan, duas ou quatro portas, acabamento comum, capacidade para quatro ou mais pessoas, motor com potência de 45 a 69 HP.\n\n§ 2º - Os veículos de prestação de serviços do grupo S-2, serão obrigatoriamente de fabricação nacional e utilizados no transporte misto de passageiros e cargas leves.\n\n§ 3º - Os veículos de prestação de serviços do grupo S-3, serão obrigatoriamente de fabricação nacional e utilizados para o transporte de carga média e pesada, acima de 2 toneladas.\n\n§ 4º - Os veículos de prestação de serviços do grupo S-4, serão preferencialmente, de fabricação nacional e compreendem as ambulâncias, Jeeps de modo geral, ônibus, micro-ônibus, guinchos e os veículos com características especiais à prestação de serviços específicos.\n   Score: 0.6832 (Vet: 0.6832, Graf: 0.0000)\n\n3. [vector] PORTARIA UNESP Nº 241, DE 28 DE JULHO DE 1983.\n\nDispõe sobre a classificação dos veículos oficiais da UNESP e dá outras providências.\n\nGrupo “A”: Chevrolet Diplomata Sedan – 4 C.C. – 4 portas; Chevrolet Comodoro Sedan – 4 C.C. – 4 portas; Ford Del-Rey Ouro; Ford Del-Rey Luxo.\n   Score: 0.6785 (Vet: 0.6785, Graf: 0.0000)\n\n4. [vector] PORTARIA UNESP Nº 241, DE 28 DE JULHO DE 1983.\n\nDispõe sobre a classificação dos veículos oficiais da UNESP e dá outras providências.\n\nGrupo “B”: Voyage “S” – 1.6 – 4 portas; Sedan; Volkswagen Passat L.S. adquiridos na descontinuidade do processo de fabricação do Passat “L” – Sedan – 4 portas; Volkswagen Passat “L” – Sedan – 4 portas; Chevrolet Monza Standart.\n   Score: 0.6848 (Vet: 0.6848, Graf: 0.0000)\n\n5. [vector] PORTARIA UNESP Nº 241, DE 28 DE JULHO DE 1983.\n\nDispõe sobre a classificação dos veículos oficiais da UNESP e dá outras providências.\n\nArtigo 1º - Ficam enquadrados na classificação vigente os seguintes veículos de fabricação nacional, segundo suas características e serviços a que se destinam:\n   Score: 0.7059 (Vet: 0.7059, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [
+      "Portaria 21/1977",
+      "Portaria 241/1983"
+    ],
+    "cited_norms_context": [
+      "Portaria 241/1983",
+      "Portaria 21/1977"
+    ],
+    "ground_truth_citations": [
+      "Portaria 65/2022"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 8.037054499960504,
+    "latency_total_s": 8.037188299931586,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:34:19Z"
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "cache_key": "662e8c1e0d2e6c0ca6dcaeb1aeee3243dbcc4ef514b29561105526ffd4a92e54",
+  "config": {
+    "question": "No plano de classificação de documentos o que é o código 08.02.03.01 ?",
+    "alpha": 0.2,
+    "beta": 0.8,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Não encontrei informações sobre o código específico \"08.02.03.01\" na base de legislação da UNESP consultada. \n\nAs resoluções encontradas (Resolução UNESP nº 09/2018 para atividades-fim e Resolução UNESP nº 62/2015 para atividades-meio) aprovam os Planos de Classificação e as Tabelas de Temporalidade de Documentos da UNESP, mencionando que eles possuem um Índice como instrumento complementar para relacionar documentos, funções, subfunções e atividades. \n\nNo entanto, o conteúdo detalhado desses anexos (que conteria o significado dos códigos numéricos) não está presente no texto das resoluções. \n\n**Sugestão:** Para obter o significado exato do código 08.02.03.01, recomendo consultar diretamente os anexos dos Planos de Classificação de Documentos aprovados pelas referidas resoluções, que podem ser encontrados no site da UNESP, no setor de Arquivo ou junto à Comissão de Avaliação de Documentos e Acesso (CADA).",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: plano de classificação de documentos, código 08.02.03.01\n   Conceitos: classificação documental, gestão de documentos\n\n📊 **Contexto do Grafo:**\n1. [graph] RESOLUÇÃO UNESP Nº 09, DE 08 DE FEVEREIRO DE 2018.\n\nAprova o Plano de Classificação de Documentos e a Tabela de Temporalidade de Documentos da Universidade Estadual Paulista “Júlio de Mesquita Filho”: atividades-fim\n\nProcesso nº 1392/2013 - RUNESP\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n2. [graph] RESOLUÇÃO UNESP Nº 09, DE 08 DE FEVEREIRO DE 2018.\n\nAprova o Plano de Classificação de Documentos e a Tabela de Temporalidade de Documentos da Universidade Estadual Paulista “Júlio de Mesquita Filho”: atividades-fim\n\nArtigo1° - Ficam aprovados o Plano de Classificação de Documentos e a Tabela de Temporalidade de Documentos da Universidade Estadual Paulista “Júlio de Mesquita Filho”: atividades-fim, elaborados pela Comissão de Avaliação de Documentos e Acesso – CADA, anexos a esta Resolução.\n\nParágrafo único – O Plano de Classificação de Documentos da Universidade Estadual Paulista “Júlio de Mesquita Filho”: atividades-fim apresenta um Índice como instrumento complementar e que relaciona alfabeticamente e de forma permutada, os documentos, funções, subfunções e atividades.\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n3. [graph] RESOLUÇÃO UNESP Nº 09, DE 08 DE FEVEREIRO DE 2018.\n\nAprova o Plano de Classificação de Documentos e a Tabela de Temporalidade de Documentos da Universidade Estadual Paulista “Júlio de Mesquita Filho”: atividades-fim\n\nConsiderando o Decreto Estadual 48.897, de 27-08-2004, que dispõe sobre os Arquivos Públicos, os documentos de arquivo e sua gestão, os Planos de Classificação e a Tabela de Temporalidade de Documentos da Administração Pública do Estado de São Paulo, define normas para a avaliação, guarda e eliminação de documentos de arquivo e dá providências correlatas;\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [both] RESOLUÇÃO UNESP Nº 62, DE 09 DE OUTUBRO DE 2015.\n\nAprova o Plano de Classificação de Documentos e a Tabela de Temporalidade de Documentos da Universidade Estadual Paulista “Júlio de Mesquita Filho”: Atividades-Meio.\n\nArtigo 1° - Ficam aprovados o Plano de Classificação de Documentos e a Tabela de Temporalidade de Documentos da Universidade Estadual Paulista “Júlio de Mesquita Filho”: Atividades-Meio elaborados pela Comissão de Avaliação de Documentos e Acesso – CADA, anexos a esta Resolução.\n\nParágrafo único - O Plano de Classificação de Documentos da Universidade Estadual Paulista “Júlio de Mesquita Filho”: Atividades-Meio apresenta um Índice como instrumento complementar, que relaciona, alfabeticamente e de forma permutada, os documentos, funções, subfunções e atividades.\n   Score: 0.8960 (Vet: 0.4798, Graf: 1.0000)\n\n5. [graph] RESOLUÇÃO UNESP Nº 09, DE 08 DE FEVEREIRO DE 2018.\n\nAprova o Plano de Classificação de Documentos e a Tabela de Temporalidade de Documentos da Universidade Estadual Paulista “Júlio de Mesquita Filho”: atividades-fim\n\nArtigo 2º - Esta Resolução entra em vigor na data de sua publicação.\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['tema:documentos']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Resolução 09/2018",
+      "Resolução 62/2015"
+    ],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 10.900250700069591,
+    "latency_total_s": 10.900393499992788,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "tema:documentos"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "norms_por_tema_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:47:48Z"
+  }
+}

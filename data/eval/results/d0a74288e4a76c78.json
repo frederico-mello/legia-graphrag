@@ -1,0 +1,65 @@
+{
+  "cache_key": "d0a74288e4a76c78d1e3e9f402dbeaf7011c8582197fa2053f3cfc01bf328980",
+  "config": {
+    "question": "Legislação sobre posse em cargo público",
+    "alpha": 0.8,
+    "beta": 0.2,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Erro ao gerar resposta: Error code: 429 - {'error': {'message': 'Esta chave de API atingiu seu limite de gastos de R$ 5.00 (período: mensal). Gasto atual: R$ 5.01.', 'type': 'rate_limit_error', 'param': None, 'code': 'api_key_spending_limit_exceeded'}}",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: legislação posse, posse cargo, cargo público, legislação, posse\n\n📊 **Contexto do Grafo:**\n1. [vector] LEI N° 10.261, DE 28 DE OUTUBRO DE 1968\n\nDispõe sobre o Estatuto dos Funcionários Públicos Civis do Estado\n\nArtigo 47 - São requisitos para a posse em cargo público: I - ser brasileiro; II - ter completado 18 (dezoito) anos de idade; III - estar em dia com as obrigações militares; IV - estar no gozo dos direitos políticos; V - ter boa conduta;\n\nVI - gozar de boa saúde, comprovada em inspeção realizada em órgão médico oficial; VI - gozar de boa saúde, comprovada em inspeção realizada por órgão médico oficial do Estado, para provimento de cargo efetivo, ou mediante apresentação de Atestado de Saúde Ocupacional, expedido por médico registrado no Conselho Regional correspondente, para provimento de cargo em comissão; (NR) - Inciso VI com redação dada pela Lei Complementar n° 1.123, de 01/07/2010.\n\nVII -\n\npossuir aptidão para o exercício do cargo; e\n\nVIII -\n\nter atendido às condições especiais prescritas para o cargo.\n\nParágrafo único -\n\nA deficiência da capacidade física, comprovadamente estacionária, não será considerada impedimento para a caracterização da capacidade psíquica e somática a que se refere o item VI deste artigo, desde que tal deficiência não impeça o desempenho normal das funções inerentes ao cargo de cujo provimento se trata.\n   Score: 0.5234 (Vet: 0.6542, Graf: 0.0000)\n\n2. [both] LEI N° 10.261, DE 28 DE OUTUBRO DE 1968\n\nDispõe sobre o Estatuto dos Funcionários Públicos Civis do Estado\n\nCAPÍTULO XII\n\nDa Posse\n\n\nArtigo 46 - Posse é o ato que investe o cidadão em cargo público.\n   Score: 0.6968 (Vet: 0.6210, Graf: 1.0000)\n\n3. [vector] LEI N° 10.261, DE 28 DE OUTUBRO DE 1968\n\nDispõe sobre o Estatuto dos Funcionários Públicos Civis do Estado\n\nArtigo 50 -\n\nA posse poderá ser tomada por procuração quando se tratar de funcionário ausente do Estado, em comissão do Governo ou, em casos especiais, a critério da autoridade competente.\n   Score: 0.5098 (Vet: 0.6372, Graf: 0.0000)\n\n4. [vector] LEI N° 10.261, DE 28 DE OUTUBRO DE 1968\n\nDispõe sobre o Estatuto dos Funcionários Públicos Civis do Estado\n\nArtigo 49 -\n\nA posse verificar-se-á mediante a assinatura de termo em que o funcionário prometa cumprir fielmente os deveres do cargo.\n\nParágrafo único -\n\nO termo será lavrado em livro próprio e assinado pela autoridade que der posse.\n   Score: 0.5122 (Vet: 0.6403, Graf: 0.0000)\n\n5. [both] LEI N° 10.261, DE 28 DE OUTUBRO DE 1968\n\nDispõe sobre o Estatuto dos Funcionários Públicos Civis do Estado\n\nTÍTULO II\n\nDO PROVIMENTO, DO EXERCÍCIO E DA VACÂNCIA DOS CARGOS PÚBLICOS\n\n\nCAPÍTULO I\n\nDo Provimento\n\n\nArtigo 11 - Os cargos públicos serão providos por: I - nomeação; II - transferência; III - reintegração; IV - acesso; V - reversão; VI - aproveitamento; e VII - readmissão.\n   Score: 0.6779 (Vet: 0.5974, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "estatuto */0"
+    ],
+    "ground_truth_citations": [
+      "estatuto */0"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "metrics_from_union": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "latency_retrieval_s": 3.903965799952857,
+    "latency_total_s": 3.9041077999863774,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:51:27Z"
+  }
+}

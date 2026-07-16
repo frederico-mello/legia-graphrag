@@ -1,0 +1,71 @@
+{
+  "cache_key": "f28bfaa58d45fbf5f3e1eeb4fa06c4e8766f32c59b1138070d506fcb35850e30",
+  "config": {
+    "question": "Quem é responsável pelo projeto Sistema Orçamentário Financeiro no NDSI?",
+    "alpha": 0.8,
+    "beta": 0.2,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "Não encontrei informações sobre quem é o responsável pelo projeto Sistema Orçamentário Financeiro no NDSI na base de legislação da UNESP.\n\nA Portaria UNESP Nº 81, de 05 de setembro de 2023, estabelece as competências e regras gerais para a indicação de responsáveis e substitutos pelos projetos do Núcleo de Desenvolvimento de Sistemas Institucionais (NDSI), como a duração dos mandatos (2 anos) e as atribuições do gerente. No entanto, o documento não especifica a nomeação de servidores para projetos individuais, como o Sistema Orçamentário Financeiro.\n\n**Sugestão de fontes alternativas:**\nPara obter essa informação específica, recomendo entrar em contato diretamente com a **Assessoria de Tecnologia da Informação (ATI) da UNESP** ou com a **Reitoria**, que são os órgãos responsáveis pela publicação das listas de indicação detalhadas do NDSI.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: Sistema Orçamentário Financeiro, NDSI, responsável pelo projeto\n   Conceitos: projeto, gestão financeira\n\n📊 **Contexto do Grafo:**\n1. [vector] PORTARIA UNESP Nº 81, DE 05 DE SETEMBRO DE 2023.\n\nDispõe sobre a indicação dos responsáveis e dos substitutos pelo Gerenciamento dos Projetos do Núcleo de Desenvolvimento de Sistemas Institucionais - NDSI.\n\n<strong>Artigo 2º -</strong> Compete ao Responsável pela Gerência dos Projetos:\n\n<strong>I -</strong> gerenciar o projeto com a equipe definida para esse objetivo;\n\n<strong>II -</strong> mobilizar os recursos e as ferramentas necessárias à consecução do projeto;\n\n<strong>III -</strong> comunicar-se, periodicamente, com as partes envolvidas no projeto segundo normas estabelecidas;\n\n<strong>IV -</strong> elaborar os documentos relacionados ao projeto sob sua responsabilidade;\n\n<strong>V -</strong> informar respectivamente ao GTDSI ou GTICC, conforme o caso, periodicamente, acerca do andamento dos trabalhos;\n\n<strong>VI -</strong> cumprir os prazos das entregas conforme o planejado e encerrar o projeto na data acordada;\n\n<strong>VII -</strong> reportar-se respectivamente ao GTDSI ou GTICC, sempre que entender necessário, alertando sobre as dificuldades detectadas ou alterações solicitadas.\n\n<strong>Parágrafo único -</strong> Os servidores alocados nas equipes dos projetos não terão suas lotações alteradas, permanecendo com suas atividades de rotina em paralelo com as atividades dos projetos.\n   Score: 0.4813 (Vet: 0.6016, Graf: 0.0000)\n\n2. [vector] GTDSI  Grupo Técnico de Desenvolvimento de Sistemas Institucionais - Data: 04/06/2024\n\n\n\nProgramação \n Reunião do NDSI \n \n Tutoria de desenvolvimento de sistemas institucionais em Java para os participantes do treinamento. \n \n Reunião de Imersão do novo projeto da Folha de Pagamento entre os dias 23 a 26 de abril. \n \n Liberação na Central de Acessos para alteração da conta do usuário. \n \n Treinamento Java na empresa Global Code em São Paulo - março a maio/2018 - para os novos integrantes do NDSI. \n \n Projeto de novo sistema de Patrimônio atenderá novas normas do setor público. Sistema será integrado com a Contabilidade e Compras.\n   Score: 0.4659 (Vet: 0.5824, Graf: 0.0000)\n\n3. [vector] PORTARIA UNESP Nº 81, DE 05 DE SETEMBRO DE 2023.\n\nDispõe sobre a indicação dos responsáveis e dos substitutos pelo Gerenciamento dos Projetos do Núcleo de Desenvolvimento de Sistemas Institucionais - NDSI.\n\n(Proc. 1980-2011-RUNESP)\n\nPub. DOE nº 73, de 12/09/2023, p. 119\n\nFIM DO DOCUMENTO\n   Score: 0.4464 (Vet: 0.5580, Graf: 0.0000)\n\n4. [vector] PORTARIA UNESP Nº 81, DE 05 DE SETEMBRO DE 2023.\n\nDispõe sobre a indicação dos responsáveis e dos substitutos pelo Gerenciamento dos Projetos do Núcleo de Desenvolvimento de Sistemas Institucionais - NDSI.\n\n<strong>Artigo 4º -</strong> Esta Portaria entra em vigor na data de sua publicação, retroagindo os efeitos à 3-1-2022.\n   Score: 0.4508 (Vet: 0.5635, Graf: 0.0000)\n\n5. [vector] PORTARIA UNESP Nº 81, DE 05 DE SETEMBRO DE 2023.\n\nDispõe sobre a indicação dos responsáveis e dos substitutos pelo Gerenciamento dos Projetos do Núcleo de Desenvolvimento de Sistemas Institucionais - NDSI.\n\n<strong>Artigo 3º -</strong> Os mandatos terão a duração de 2 anos, admitindo recondução sucessiva.\n   Score: 0.4509 (Vet: 0.5637, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['orgao:NDSI']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [
+      "Portaria 81/2023"
+    ],
+    "cited_norms_context": [
+      "Portaria 81/2023"
+    ],
+    "ground_truth_citations": [
+      "Portaria 81/2023"
+    ],
+    "metrics_from_answer": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "metrics_from_context": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "metrics_from_union": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "latency_retrieval_s": 9.74431470001582,
+    "latency_total_s": 9.744473699945956,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "orgao:NDSI"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "orgao_by_sigla_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:38:52Z"
+  }
+}

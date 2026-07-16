@@ -1,0 +1,64 @@
+{
+  "cache_key": "8622aa22ae21507e2766ba0b58af25e923c3b1c997744201a2977ac8b2402bf9",
+  "config": {
+    "question": "O que é unidade gestora do RPPS?",
+    "alpha": 0.0,
+    "beta": 1.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Erro ao gerar resposta: Error code: 429 - {'error': {'message': 'Esta chave de API atingiu seu limite de gastos de R$ 5.00 (período: mensal). Gasto atual: R$ 5.01.', 'type': 'rate_limit_error', 'param': None, 'code': 'api_key_spending_limit_exceeded'}}",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: unidade gestora, gestora rpps, unidade, gestora, rpps\n\n📊 **Contexto do Grafo:**\n1. [graph] PORTARIA MTP Nº 1.467, DE 02 DE JUNHO DE 2022\n\nDisciplina os parâmetros e as diretrizes gerais para organização e funcionamento dos regimes próprios de previdência social dos servidores públicos da União, dos Estados, do Distrito Federal e dos Municípios, em cumprimento à Lei nº 9.717, de 1998, aos arts. 1º e 2º da Lei nº 10.887, de 2004 e à Emenda Constitucional nº 103, de 2019.\n\nCAPÍTULO V \nGESTÃO DOS REGIMES PRÓPRIOS \n\nArt. 71. É vedada a existência de mais de um RPPS para os segurados desse regime em cada ente \nfederativo e de mais de uma unidade gestora. \n§ 1º A unidade gestora única deverá gerenciar, direta ou indiretamente, a concessão, o pagamento \ne a manutenção, dos benefícios de aposentadoria e pensão por morte devidos a todos os \nsegurados e beneficiários do RPPS e a seus dependentes, relativos a todos os poderes, órgãos e \nentidades do ente federativo. \n§ 2º Há gerenciamento indireto quando a concessão, o pagamento e a manutenção dos benefícios \nforem executados por outro órgão ou entidade integrante da correspondente Administração \nPública, atendendo-se, porém, na realização daquelas atividades, ao comando, à coordenação e \nao controle da unidade gestora única. \n§ 3º O gerenciamento indireto poderá se dar sob a forma de sistema, cabendo à unidade gestora \no papel de órgão central do sistema previdenciário e às unidades de administração \ndescentralizadas, o de órgãos setoriais, observado o seguinte: \nI - o órgão central do sistema previdenciário procederá à orientação normativa e à supervisão \ntécnica dos órgãos setoriais, sem prejuízo da subordinação dessas unidades descentralizadas ao \nórgão em cuja estrutura administrativa estiverem integradas; \nII - as atribuições previstas no inciso I serão desempenhadas pelo órgão central do sistema \nprevidenciário por meio, dentre outros, do estabelecimento e acompanhamento dos \n \n45 \n \nprocedimentos, atividades e rotinas a serem observados pelos órgãos setoriais na concessão, \nrevisão e pagamento dos benefícios de aposentadorias e de pensão por morte;  \nIII - compete ao órgão central do sistema previdenciário a decisão final, no âmbito administrativo, \nacerca da concessão, da manutenção, do pagamento e da revisão dos benefícios de \naposentadorias e de pensão por morte à luz da legislação local e federal aplicável, ressalvadas as \ncompetências constitucionais dos Tribunais de Contas; e \nIV - os órgãos setoriais deverão observar a decisão final de que trata o inciso III e procederem as \nadequações requeridas pelo órgão central.  \n§ 4º Cabe à unidade gestora implementar processo de controle de qualidade e documentação, \nrevisão e requisitos de auditoria sobre os sistemas de suporte de TI utilizados no RPPS. \n§ 5º As delegações permitidas no que se refere aos dirigentes da unidade gestora do RPPS deverão \nestar claramente definidas na legislação do ente federativo\n   Score: 0.9139 (Vet: 0.0000, Graf: 0.9139)\n\n2. [both] PORTARIA MTP Nº 1.467, DE 02 DE JUNHO DE 2022\n\nDisciplina os parâmetros e as diretrizes gerais para organização e funcionamento dos regimes próprios de previdência social dos servidores públicos da União, dos Estados, do Distrito Federal e dos Municípios, em cumprimento à Lei nº 9.717, de 1998, aos arts. 1º e 2º da Lei nº 10.887, de 2004 e à Emenda Constitucional nº 103, de 2019.\n\nArt. 95. A gestão das aplicações dos recursos dos RPPS poderá ser própria, por entidade autorizada \ne credenciada, ou mista, nos seguintes termos: \nI - gestão própria, quando a unidade gestora realiza diretamente a execução da política de \ninvestimentos da carteira do regime, decidindo sobre as alocações dos recursos, inclusive por meio \nde fundos de investimento; \nII - gestão realizada exclusivamente por pessoa jurídica devidamente registrada e autorizada para \nadministração de recursos de terceiros pela CVM; e \nIII - gestão mista, quando parte da carteira do RPPS é gerida diretamente pela unidade gestora e \nparte por instituições contratadas para administração de carteiras de valores mobiliários. \n \n54 \n \nParágrafo único. A unidade gestora deverá certificar-se do cumprimento dos limites, condições e \nvedações estabelecidos em resolução do CMN pelas instituições escolhidas para a gestão de \ncarteira administrada.\n   Score: 0.9094 (Vet: 0.6148, Graf: 0.9094)\n\n3. [both] PORTARIA MTP Nº 1.467, DE 02 DE JUNHO DE 2022\n\nDisciplina os parâmetros e as diretrizes gerais para organização e funcionamento dos regimes próprios de previdência social dos servidores públicos da União, dos Estados, do Distrito Federal e dos Municípios, em cumprimento à Lei nº 9.717, de 1998, aos arts. 1º e 2º da Lei nº 10.887, de 2004 e à Emenda Constitucional nº 103, de 2019.\n\nArt. 221. A unidade gestora do RPPS deverá verificar a autenticidade dos dados cadastrais, de \nidentificação e de habilitação constantes do formulário de ligação, e a dos documentos anexos que \no instruem, antes de encaminhá-los, por intermédio do INSS, à instituição congênere do Estado \nAcordante. \nParágrafo único. A unidade gestora do RPPS também encaminhará todos os documentos e \ninformações de que dispuser e que possam ser necessários para a instituição competente do \nEstado Acordante estabelecer a elegibilidade ao benefício.\n   Score: 0.9023 (Vet: 0.5999, Graf: 0.9023)\n\n4. [both] PORTARIA MTP Nº 1.467, DE 02 DE JUNHO DE 2022\n\nDisciplina os parâmetros e as diretrizes gerais para organização e funcionamento dos regimes próprios de previdência social dos servidores públicos da União, dos Estados, do Distrito Federal e dos Municípios, em cumprimento à Lei nº 9.717, de 1998, aos arts. 1º e 2º da Lei nº 10.887, de 2004 e à Emenda Constitucional nº 103, de 2019.\n\nArt. 140. A classificação do RPPS como investidor qualificado ou profissional não exime a unidade \ngestora do regime da responsabilidade pela adoção de elevados padrões éticos e técnicos na \ngovernança e controle das operações e pela observância dos princípios previstos em resolução do \nCMN. \nSeção VII \nAplicações em títulos públicos \n\nArt. 141. A unidade gestora do RPPS, em caso de negociações diretas com títulos de emissão do \nTesouro Nacional, deverá observar os parâmetros previstos no Anexo VIII.\n   Score: 0.9023 (Vet: 0.5789, Graf: 0.9023)\n\n5. [graph] PORTARIA MTP Nº 1.467, DE 02 DE JUNHO DE 2022\n\nDisciplina os parâmetros e as diretrizes gerais para organização e funcionamento dos regimes próprios de previdência social dos servidores públicos da União, dos Estados, do Distrito Federal e dos Municípios, em cumprimento à Lei nº 9.717, de 1998, aos arts. 1º e 2º da Lei nº 10.887, de 2004 e à Emenda Constitucional nº 103, de 2019.\n\nArt. 225. A União, os Estados, o Distrito Federal ou os Municípios realizarão o exame médico-\npericial do requerente ou beneficiário, quando filiado ao seu RPPS e residente no Brasil, para efeito \nde reconhecimento inicial do direito à prestação, manutenção do benefício concedido por \ntotalização, ou a pedido da instituição competente do Estado Acordante. \n§ 1º A unidade gestora do RPPS avaliará a condição de incapacidade laboral do interessado, \nlevando em consideração os antecedentes médicos e preencherá o formulário próprio acordado \npara este fim, que deverá ser encaminhado ao Estado Acordante, juntamente com toda a \ndocumentação médica que dispuser a respeito do estado de saúde do requerente ou beneficiário. \n§ 2º Na hipótese de o interessado não residir no Brasil, a unidade gestora do RPPS poderá solicitar, \npor intermédio do organismo de ligação, na forma convencionada entre os Estados Acordantes, \nos exames médicos que sejam necessários à aplicação do acordo internacional de previdência \nsocial. \n§ 3º A unidade gestora do RPPS realizará a análise médico-pericial dos casos concretos, relativos a \nresidentes no exterior, a partir das informações constantes no formulário acordado e na \ndocumentação recebidos do Estado Acordante.\n   Score: 0.9096 (Vet: 0.0000, Graf: 0.9096)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Lei 9.717/1998",
+      "Lei 10.887/2004"
+    ],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 4.056738900020719,
+    "latency_total_s": 4.057057400001213,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:51:39Z"
+  }
+}

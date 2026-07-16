@@ -1,0 +1,61 @@
+{
+  "cache_key": "74d98a1c6cfca7b38f1d1f4858f4527272b0ad32d9403ed9aa251e1775cbdd17",
+  "config": {
+    "question": "quais os links de oficios circulares sobre abono de permanencia?",
+    "alpha": 0.4,
+    "beta": 0.6,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156447418900
+  },
+  "output": {
+    "answer": "Erro ao gerar resposta: Error code: 429 - {'error': {'message': 'Esta chave de API atingiu seu limite de gastos de R$ 5.00 (período: mensal). Gasto atual: R$ 5.01.', 'type': 'rate_limit_error', 'param': None, 'code': 'api_key_spending_limit_exceeded'}}",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: links oficios, oficios circulares, circulares abono, abono permanencia, links\n\n📊 **Contexto do Grafo:**\n1. [graph] Documentos relacionados à Permanência Estudantil - Data: 20/03/2025\n\n\n\n 5 - Ofícios Circulares u - Ofício Circular nº 003/2023 - COPE - Comunica reajuste no valor das bolsas Cope Conecta e Cope - CCI t - Ofício Circular nº 002/2023 - COPE - Comunica a distribuição da Cota Fixa de Auxílios da Permanência Estudantil de 2023. s - Ofício Circular nº 001/2023 - COPE - comunica o valor dos Auxílios da Permanência Estudantil em 2023. r - Ofício Circular nº 003/2022 - COPE - comunica a atualização da Cota Fixa de Auxílios da Permanência Estudantil em 2022. q - Ofício Circular nº 001/2022 - COPE - comunica o valor dos auxílios de permanência estudantil a serem reajustados a partir de 01/03/2022. p - Ofício Circular nº 006/2021 - COPE - lista o material encaminhado para utilização no processo de Auxílios de Permanência Estudantil para os estudantes ingressantes em 2021. o - Ofício Circular nº 005/2021 - COPE - dá informações e orientações do Processo Seletivo de Auxílios de Permanência Estudantil para Estudantes Ingressantes em 2021. n - Ofício Circular nº 004/2021 - COPE - comunica o envio da segunda parcela de atualização da Cota Fixa de Auxílios de Permanência Estudantil em 2021. m - Ofício Circular nº 003/2021 - COPE - comunica a atualização da Cota Fixa de Auxílios da Permanência Estudantil em 2021. l - Ofício Circular nº 002/2020 - COPE - comunica a atualização da Cota Fixa de Auxílios da Permanência Estudantil em 2020. k - Ofício Circular nº 003/2019 - COPE - comunica a atualização da Cota Fixa de Auxílios da Permanência Estudantil em 2019. j - Ofício Circular nº 001/2019 - COPE - comunica a distribuição da Cota Fixa de Auxílios da Permanência Estudantil e seus valores em 2019. i - Ofício Circular nº 006/2018 - COPE - lista o material encaminhado para utilização no processo de Auxílios de Permanência Estudantil 2019. h - Ofício Circular nº 005/2018 - COPE - dá informações e orientações a respeito do processo de Auxílios de Permanência Estudantil 2019. g - Ofício Circular nº 003/2018 - COPE - distribuição dos auxílios de permanência estudantil em 2018. f - Ofício Circular nº 007/2017 - COPE - lista o material encaminhado para utilização no processo de Auxílios de Permanência Estudantil 2018. e - Ofício Circular nº 006/2017 - COPE - dá informações e orientações a respeito do processo de Auxílios de Permanência Estudantil 2018. d - Ofício Circular nº 005/2017 - COPE que apresenta esclarecimentos sobre a concessão de auxílio provisório. c - Ofício Circular nº 004/2017 - COPE sobre a atribuição dos auxílios de Permanência Estudantil no processo de 2017. b - Ofício Circular nº 007/2016 -COPE que lista o material encaminhado para utilização no processo de Auxílios de Permanência Estudantil 2017. a - Ofício Circular nº 006/2016 - COPE - dá informações e orientações a respeito do processo de Auxílios de Permanência Estudantil 2017.\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n2. [both] Ofícios Circulares - Data: 10/03/2025\n\n\n\nOfícios Circulares\n Ofício Circular nº 01/2002-CPA (Atividades Remuneradas Concomitantes) Ofício Circular nº 03/2002-CPA (Esclarecimentos sobre a Portaria Unesp nº 06/2000) Ofício Circular 01/2020-CPA (Fim do relatório anual para uma parcela do corpo docente da Unesp) Estudo para averiguar a eficácia da avaliação de relatórios anuais Termo de responsabilidade de usuário do SisCPA Ofício Circular nº 10/2020-CPA (balanço de 2020 e informações acerca do Planejamento e Avaliação Departamental) Ofício Circular nº 01/2022-CPA (Cumprimento de prazos referentes às solicitações de afastamentos encaminhados a CPA) Ofício Circular nº 01/2024-CPA/RUNESP - (Entrega de Relatórios e Planos - 2024) Esclarecimentos adicionais (Referente às entregas de Relatórios e Plano no SisCPA) Esclarecimentos - (Mais esclarecimentos sobre entregas no SisCPA) Instrução CPA 01/2025 - (Entrega e avaliação do Relatório TrienaL Docente (RTD) e da Proposta de Atividade Docente (PAD) no ano de 2025) - Novo!\n   Score: 0.8086 (Vet: 0.5216, Graf: 1.0000)\n\n3. [graph] Ofícios Circulares - Data: 15/07/2020\n\n\n\nTítulo Ementa Data Ofício Circular nº 002/2020-CADM/PROPEG Dispõe sobre as orientações referentes as prorrogações dos Contratos oriundos da Ata de Registro de Preços nº 1/2016-RUNESP - Ticket Soluções HDFGT S.A. 20/01/2020 Ofício Circular nº 001/2020-CADM/PROPEG Dispõe sobre o complemento das orientações do Ofício Circular nº 57/2019-CADM/PROPEG, referente a Ata de Registro de Preços nº 08/2015-RUNESP 13/01/2020 Ofício Circular nº 061/2019-CADM/PROPEG Dispõe sobre as orientações / instrução processual vistando reavaliação dos bens imóveis (edificações) incorporados ao patrimônio nas Unidades \n 06/12/2019 Ofício Circular nº 058/2019-CADM/PROPEG Dispõe sobre o Comunicado AJ - disponibilização página eletrônica Assessoria Jurídica da UNESP - minuta-padrão modalidade Carta Convite (Obras e Serviços de Engenharia) 19/11/2019 Ofício Circular nº 057/2019-CADM/PROPEG Dispõe sobre a Ata de Registro de Preços nº 08/2015-RUNESP 19/11/2019 Ofício Circular nº 055/2019-CADM/PROPEG Dispõe sobre a Portaria UNESP nº 409/2019 - Parecer Referencial nº 01/2019, de 24/10/2019, prorrogação prazo de vigência contratos natureza contínua – minutas-padrão / modelos 22/11/2019 Ofício Circular nº 053/2019-CADM/PROPEG Dispõe sobre o Comunicado Conjunto – PROPEG / AJ / CADM 29/10/2019 Ofício Circular nº 051/2019-CADM/PROPEG Dispõe sobre a solicitação de Isenção de Pedágio – ARTESP 2020 24/09/2019 Ofício Circular nº 050/2019-CADM/PROPEG Dispõe sobre a Ata de Registro de Preços nº 03/2019-RUNESP – Serviço de obtenção de licenciamento ambiental, remoção, transporte e destinação final de resíduos químicos gerados em laboratórios das unidades universitárias, com fornecimento de respectivo(s) certificado(s) 14/10/2019 Ofício Circular nº 049/2019-CADM/PROPEG Dispõe sobre a proibição de contratar 24/09/2019 Ofício Circular nº 047/2019-CADM/PROPEG Dispõe sobre o atendimento à solicitação da CPI – Gestão das Universidades Públicas: item 12 10/09/2019 Ofício Circular nº 039/2019-CADM/PROPEG Dispõe sobre a Ata de Registro de Preços nº 02/2019-RUNESP – Aquisição de equipamentos para o Projeto de Videoconferência da Unesp 31/07/2019 Ofício Circular nº 037/2019-CADM/PROPEG Dispõe sobre as prorrogações dos Contratos oriundos da Ata de Registro de Preços nº 03/2015-RUNESP 19/07/2019 Ofício Circular nº 010/2019-CADM/PROPEG Dispõe sobre a Finalização levantamento dados relativos aos Contratos Unidades UNESP referente a prestação de Serviços de Impressão Corporativa por meio de Outsourcing 10/06/2019 Ofício Circular nº 003/2019-CADM/PROPEG Dispõe sobre os critérios de remessa das informações de licitações, contratos e execução contratual coletadas na Fase IV do Sistema AUDESP - Instituição SCT – Sistema de Consolidação das Informações ao TCE 08/04/2019 Ofício Circular nº 002/2019-CADM/PROPEG \n Dispõe sobre o levantamento de estimativa individual de consumo, visando realização de licitação para contratação de prestação de Serviços de Impressão Corporativa por meio de Outsourcing, através de Ata de Registro de Preços 15/03/2019 Ofício Circular nº 001/2019-CADM/PROPEG \n Dispõe sobre as prorrogações dos Contratos oriundos da Ata de Registro de Preços nº 03/2016-RUNESP 08/03/2019 Ofício Circular nº 007/2018-CADM/PROPEG \n Dispõe sobre o Comunicado SDG nº 040/2018 21/12/2018 Ofício Circular nº 005/2018-CADM/PROPEG Dispõe sobre a Ata de Registro de Preços nº 4/2017-Runesp – vigência 12 meses, a contar da data da publicação no DOE de 08/12/2017 – término da vigência: 07/12/2018 04/12/2018 Ofício Circular nº 003/2018-CADM/PROPEG \n Dispõe sobre o complemento das Orientações – Negociação de Taxa de Administração – Ata de Registro de Preços nº 1/2016-RUNESP 13/11/2018 Ofício Circular nº 002/2018-CADM/PROPEG Dispõe sobre a negociação de Taxa de Administração – Ata de Registro de Preços nº 1/2016-RUNESP 22/10/2018 Ofício Circular nº 001/2018-CADM/PROPEG Dispõe sobre a solicitação de Isenção de Pedágio - ARTESP 2019 28/09/2018\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [graph] Calendários RUNESP - Data: 09/10/2024\n\n\n\n\n Calendário Ano 2025 - Ofício Circular nº 01/2024 - RUNESP Calendário Ano 2024 - Ofício Circular nº 04/2023 - RUNESP Calendário Ano 2023 - Ofício Circular nº 05/2022 - RUNESP Calendário Ano 2022 - Expediente Suspenso - Comunicado nº 07/2022-RUNESP Calendário Ano 2022 - Expediente dias de jogos da Seleção Brasileira de Futebol - Comunicado 05/2022 - PROPEG Calendário Ano 2022 - Expediente dias de jogos da Seleção Brasileira de Futebol - Comunicado 04/2022 - PROPEG Calendario Ano 2022 - Expediente Suspenso São Paulo - Feriado de Corpus Crist Calendário Ano 2022 - Aniversário São Paulo - Ponto Facultativo Calendário Ano 2022 - Ofício Circular nº 11/2021 - RUNESP Calendário Ano 2021 - Alteração do dia do Funcionalismo Público Calendário Ano 2021 - Antecipação de Feriados - Cidade de São Paulo Calendário Ano 2021 - Alteração de Feriados devido a Pandemia Calendário Ano 2021 - Ofício Circular nº 04/2020 - RUNESP Calendário Ano 2020 - Alteração de Feriados devido a Pandemia Calendário Ano 2020 - Ofício Circular nº 11/2019 - RUNESP\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] Resultados dos Editais PROPe - Data: 25/11/2024\n\n\n\nINICIAÇÃO CIENTÍFICA\n \nOfício Circular PROPe 05/2021 - Resultados Preliminares PIBIC/PIBITI \n Ofício Circular PROPe 06/2021 - Resultados Finais PIBIC/PIBITI \nResultado Final PIBIC \nResultado Final PIBITI \nPrograma Institucional de Iniciação Científica para o Ensino Médio- PIBIC EM - Lista de Contemplados\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 5.358843000023626,
+    "latency_total_s": 5.359228299930692,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:52:32Z"
+  }
+}

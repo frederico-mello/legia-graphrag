@@ -1,0 +1,68 @@
+{
+  "cache_key": "adeb297da19c597667362e7f681637236c6f44027d4e59cb0fd11658c1b0a269",
+  "config": {
+    "question": "O que estatuto do servidor diz sobre laudo médico?",
+    "alpha": 0.0,
+    "beta": 1.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Erro ao gerar resposta: Error code: 429 - {'error': {'message': 'Esta chave de API atingiu seu limite de gastos de R$ 5.00 (período: mensal). Gasto atual: R$ 5.01.', 'type': 'rate_limit_error', 'param': None, 'code': 'api_key_spending_limit_exceeded'}}",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: estatuto servidor, servidor laudo, laudo médico, estatuto, servidor\n\n📊 **Contexto do Grafo:**\n1. [graph] PORTARIA UNESP Nº 512, DE 02 DE AGOSTO DE 2011.\n\nAltera a Portaria UNESP nº 165, de 06 de agosto de 1981, que dispõe sobre o Estatuto dos Servidores Técnicos e Administrativos da UNESP.\n\n“Artigo 143 - O servidor será aposentado, observado os dispositivos constitucionais e legislações complementares vigentes:\n\nI - por invalidez permanente;\n\nII - compulsoriamente, por idade;\n\nIII – voluntariamente.\n\n§ 1º - A aposentadoria por invalidez permanente, prevista no inciso I, será concedida somente após a comprovação da invalidez, mediante inspeção de saúde realizada em órgão médico oficial, com vigência a partir da data em que o laudo médico pericial definir como início da incapacidade total e definitiva para o trabalho.\n\n§ 2º - A aposentadoria compulsória prevista no inciso II é automática, devendo o servidor interromper o exercício no dia imediato àquele em que atingir a idade limite, independentemente da publicação do ato declaratório da aposentadoria.” (NR);\n\nLXVII – o artigo 145:\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n2. [graph] PORTARIA UNESP Nº 165, DE 6 DE AGOSTO DE 1981\n\nBaixa o Estatuto dos Servidores Técnicos e Administrativos da UNESP\n\nCAPÍTULO V \nDa Aposentadoria \n 234\nArtigo 143 - O servidor será aposentado, observado os dispositivos \nconstitucionais e legislações complementares vigentes: \n 235I - por invalidez permanente; \n 236II - compulsoriamente, por idade;  \n 237III - voluntariamente. \n 238§ 1º - A aposentadoria por invalidez permanente, prevista no inciso I, será \nconcedida somente após a comprovação da invalidez, mediante inspeção de saúde \nrealizada em órgão médico oficial, com vigência a partir da data em que o laudo médico \npericial definir como início da incapacidade total e definitiva para o trabalho.  \n 239§ 2º - A aposentadoria compulsória prevista no inciso II é automática, \ndevendo o servidor interromper o exercício no dia imediato àquele em que atingir a \nidade limite, independentemente da publicação do ato declaratório da aposentadoria.  \n 240§ 3º - Suprimido\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n3. [graph] RESOLUÇÃO UNESP Nº 46, DE 12 DE JULHO DE 1995.\n\nBaixa o Estatuto dos Servidores Docentes do Ensino Superior e dos Pesquisadores da UNESP.\n\n\nSEÇÃO V\n\nDo aproveitamento\n\nArtigo 14 - O docente e o pesquisador em disponibilidade serão obrigatoriamente aproveitados no preenchimento de função vaga existente ou que venha a ser criada.\n\n§ 1º - O aproveitamento dar-se-á em função equivalente, por sua natureza e vencimento, àquela que o servidor ocupava quando posto em disponibilidade.\n\n§ 2º - Em nenhum caso poderá efetuar-se o aproveitamento sem que, mediante inspeção médica, através do órgão oficial competente, fique certificada a capacidade para o exercício da função.\n\n§ 3º - Se o laudo médico não for favorável, caberá nova inspeção médica, se for o caso, decorridos no mínimo 90 (noventa) dias.\n\n§ 4º - Será tornado sem efeito o aproveitamento e cassada a disponibilidade do servidor que, aproveitado, não entrar em exercício dentro do prazo de 30 (trinta) dias, a contar da data da publicação do ato.\n\n§ 5º - Será aposentado na função anteriormente ocupada o servidor em disponibilidade julgado incapaz para o serviço, em inspeção médica realizada pelo órgão competente.\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [graph] Novas diretorias no HCFMB - Data: 06/02/2017\n\nMudanças ocorrem em diversos departamentos da unidade auxiliar da Unesp Botucatu\n\n Na gestão anterior, Patrícia atuava na Diretoria de Apoio a Assistência, que passa agora a ter como diretor o Dr. Carlos Macharelli. Essa diretoria é dividida em três núcleos: Registro e Recepção, Agendamento e Núcleo Interno de Regulação, e abrangem os setores de laudos médicos, o administrativo de funcionários e o gerenciamento de leitos.\n\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] I Simpósio de Psiquiatria Forense na Unesp de Botucatu - Data: 06/09/2016\n\nEvento ocorre dias 30/9 e 1/10. Inscrições abertas\n\n Também haverá a participação do juiz federal da primeira vara de Botucatu, Mauro Sales de Ferreira Leite, que comentará as necessidades da atuação do psiquiatra na Justiça e o que esperam os operadores de direito dos laudos médicos em geral.\n\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Resolução 46/1995",
+      "Portaria 512/2011",
+      "Portaria 165/1981",
+      "estatuto */0"
+    ],
+    "ground_truth_citations": [
+      "estatuto */0"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 1,
+      "fp": 3,
+      "fn": 0,
+      "precision": 0.25,
+      "recall": 1.0,
+      "f1": 0.4
+    },
+    "metrics_from_union": {
+      "tp": 1,
+      "fp": 3,
+      "fn": 0,
+      "precision": 0.25,
+      "recall": 1.0,
+      "f1": 0.4
+    },
+    "latency_retrieval_s": 4.459768299944699,
+    "latency_total_s": 4.459965299931355,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:51:11Z"
+  }
+}

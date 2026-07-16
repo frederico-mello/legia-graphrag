@@ -1,0 +1,78 @@
+{
+  "cache_key": "17ce18d02158a85a5ef763ada3f5f734288b2b54f23e07fb81464c9eab78268b",
+  "config": {
+    "question": "QUais os direitos de um egresso da graduaçao?",
+    "alpha": 0.4,
+    "beta": 0.6,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Não encontrei informações sobre os direitos de um egresso da graduação na base de legislação da UNESP. \n\nAs normas encontradas referem-se apenas à inclusão da disciplina \"Direito Trabalhista\" em grades curriculares de cursos de tecnologia e engenharia, e a artigos de opinião sobre direitos trabalhistas em geral, que não tratam dos direitos institucionais de ex-alunos.\n\nPara obter essa informação, sugiro consultar:\n1. O site da UNESP, especificamente a seção de egressos ou a Pró-Reitoria de Graduação (PROGRAD).\n2. O regulamento de graduação da universidade ou o estatuto da UNESP.\n3. O setor de relações públicas ou a secretaria do seu câmpus de formação.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: egresso de graduação, direitos trabalhistas, diploma de graduação\n   Conceitos: formação acadêmica, mercado de trabalho\n\n📊 **Contexto do Grafo:**\n1. [graph] Do morro da lagartixa ao Senado, a perpetuação do desrespeito - Data: 06/01/2016\n\nArtigo de pesquisadora da Unesp é publicado no Jornal da Cidade de Bauru\n\n E o que isso tem a ver com os direitos humanos? Tudo. Humanizar é garantir que todos e não só alguns possam gozar de um mínimo de dignidade. Se trabalhar com carteira assinada e receber o primeiro salário não é muito para alguns, para aquela minoria que cresce nos morros e sobrevive ao aliciamento do tráfico, à fome, ao preconceito, às escolas precárias, à falta de saneamento básico e ter direitos trabalhistas garantidos é equiparável à aprovação em um vestibular ou a formação num curso de graduação.\n\n   Score: 0.3414 (Vet: 0.0000, Graf: 0.5690)\n\n2. [graph] RESOLUÇÃO UNESP Nº 25, DE 15 DE MAIO DE 1986.\n\nDispõe sobre a estrutura curricular do Curso Superior de Tecnologia Têxtil da Faculdade de Tecnologia Têxtil de Americana, do Centro Estadual de Educação Tecnológica Paula Souza.\n\nDireito Trabalhista - 36\n   Score: 0.3656 (Vet: 0.0000, Graf: 0.6094)\n\n3. [graph] RESOLUÇÃO UNESP Nº 75, DE 14 DE DEZEMBRO DE 1990.\n\nEstabelece a estrutura curricular do Curso Superior de Tecnologia da Construção Civil - Modalidade Edifícios da Faculdade de Engenharia e Tecnologia do Câmpus de Bauru.\n\nRelações Humanas e Direito Trabalhista - 4\n\nIII - MATÉRIAS E DISCIPLINAS OBRIGATÓRIAS DE FORMAÇÃO PROFISSIONAL ESPECÍFICA/Créditos\n   Score: 0.3422 (Vet: 0.0000, Graf: 0.5704)\n\n4. [graph] RESOLUÇÃO UNESP Nº 02, DE 23 DE JANEIRO DE 1981.\n\nFixa novas denominações das disciplinas ministradas pelas Faculdades de Tecnologia de São Paulo e Sorocaba.\n\nRelações Humanas e Direito Trabalhista\n   Score: 0.3966 (Vet: 0.0000, Graf: 0.6611)\n\n5. [graph] Trabalho doméstico remunerado no Brasil - Data: 25/10/2017\n\nDoutorado na Unesp de Prudente foca dilemas contemporâneos para a proteção social\n\n A lei aprovada em 2015, para a pesquisadora, discriminou o trabalho da diarista com relação à empregada doméstica. Quando delimitou que empregada doméstica é a pessoa que trabalha por mais de dois dias da semana na mesma residência, a Lei ratificou o status diferenciado de uma em relação à outra: trabalhadora doméstica com direito trabalhista, no caso das empregadas e trabalhadora doméstica sem direito trabalhista, no caso das diaristas. \"Com isso, no interior de uma mesma categoria de trabalhadores, o direito trabalhista tornou-se seletivo, estando disponível apenas para alguns. Afirmamos isso tendo em mente que diaristas e empregadas domésticas são ambas trabalhadoras domésticas. A natureza do trabalho é a mesma. O que as diferencia, neste caso, é o estatuto do emprego\", acredita a pesquisadora.\n\n   Score: 0.4057 (Vet: 0.0000, Graf: 0.6761)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['tema:graduacao', 'orgao:QUAIS']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [
+      "estatuto */0"
+    ],
+    "cited_norms_context": [
+      "Resolução 25/1986",
+      "Resolução 75/1990",
+      "Resolução 02/1981",
+      "estatuto */0"
+    ],
+    "ground_truth_citations": [
+      "Portaria 385/2012",
+      "Resolução 57/2019",
+      "Resolução 90/2024"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 3,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 4,
+      "fn": 3,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 4,
+      "fn": 3,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 7.182159699965268,
+    "latency_total_s": 7.182304200017825,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "tema:graduacao",
+        "orgao:QUAIS"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "norms_por_tema_tool",
+        "expanded_orgao_graph_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:43:59Z"
+  }
+}

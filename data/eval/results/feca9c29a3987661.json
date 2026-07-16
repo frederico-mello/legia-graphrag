@@ -1,0 +1,74 @@
+{
+  "cache_key": "feca9c29a3987661c4e39314e8d7214b33baad8dc5e9a1e4c351e0f75349f9d8",
+  "config": {
+    "question": "Como é o processo ou formulário de candidatura no Processo Seletivo Olimpíadas Científicas ?",
+    "alpha": 0.2,
+    "beta": 0.8,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "A base de legislação da UNESP consultada não contém normas específicas para o Processo Seletivo Olimpíadas Científicas do ano corrente. As informações abaixo referem-se aos editais de 2020, 2021, 2022 e 2023, e podem ter sofrido alterações desde então.\n\nDe acordo com as normas anteriores do Processo Seletivo Olimpíadas Científicas da UNESP, o procedimento de candidatura funciona da seguinte forma:\n\n**Inscrição e Formulário:**\n*   A inscrição é realizada de forma online, geralmente pelo site da Fundação Vunesp (www.vunesp.com.br).\n*   No formulário de inscrição, o candidato deve indicar:\n    1.  O(s) curso(s) pretendido(s), podendo registrar uma 1ª e uma 2ª opção.\n    2.  A(s) olimpíada(s) ou competição(ões) de conhecimento da(s) qual(is) participou e obteve premiação.\n*   É obrigatório o envio (upload) dos documentos comprobatórios da premiação obtida nas olimpíadas.\n*   O candidato é inteiramente responsável pelos dados que fornecer no ato da inscrição.\n\n**Quem pode se candidatar:**\n*   Podem se inscrever candidatos que sejam portadores de Certificado de Conclusão do Ensino Médio (ou EJA).\n*   Também podem se inscrever aqueles que ainda estejam cursando o Ensino Médio no momento da candidatura.\n*   É importante notar que, em edições anteriores (como em 2022), os candidatos **não precisavam** estar inscritos no Vestibular tradicional da UNESP para participar deste processo seletivo específico.\n\nPara obter as regras e o cronograma atualizados do ano em curso, recomendo consultar o site oficial da UNESP, o site da Fundação Vunesp ou a Pró-Reitoria de Graduação (PROGRAD).",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: processo seletivo, olimpíadas científicas, formulário de inscrição, candidatura estudantil\n   Conceitos: seleção, inscrição\n\n📊 **Contexto do Grafo:**\n1. [graph] Estabelece normas para o Processo Seletivo Olimpíadas Científicas Unesp 2020 para ingresso nos cursos de graduação e dá outras providências\n\n\n<strong>DA INSCRIÇÃO</strong>\n\n<strong>Artigo 8º -</strong> No formulário de inscrição para o Processo Seletivo Olimpíadas Científicas Unesp 2020, o candidato indicará:\n\nI <strong>-</strong> o(s) curso(s) pretendido(s), em 1ª e 2ª opção, se assim desejar;\n\nII <strong>- </strong>a(s) olimpíada(s) ou competição(ões) de conhecimento da(s) qual(quais) participou.\n\n<strong>§ 1º -</strong> O candidato é inteiramente responsável pelos dados que fornecer na inscrição.\n\n<strong>§ 2º - </strong>O candidato que, no ato da inscrição, não tiver concluído o Ensino Médio ou não o concluir durante a vigência desta resolução estará sujeito à responsabilização nos termos da legislação vigente.\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n2. [graph] Processo seletivo para participantes de olimpíadas científicas - Data: 07/02/2022\n\nUnesp oferece 218 vagas e candidatos não precisam estar inscritos no Vestibular 2022\n\nA Unesp inscreverá a partir de quinta-feira, 10 de fevereiro, para o Processo Seletivo “Olimpíadas Científicas Unesp 2022”, com 218 vagas adicionais em cursos de graduação destinadas a participantes e medalhistas de olimpíadas do conhecimento. Os interessados não precisam estar inscritos no Vestibular Unesp 2022, com terceira chamada programada para quarta-feira (9/2), e deverão se cadastrar, de forma gratuita, pelo site da Fundação Vunesp (www.vunesp.com.br). O prazo para inscrições e envio do upload dos documentos comprobatórios da premiação vai até 27 de fevereiro.\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n3. [graph] Estabelece normas para o Processo Seletivo Olimpíadas Científicas Unesp 2023 para ingresso nos cursos de graduação e dá outras providências.\n\n\n<strong><strong>DOS OBJETIVOS E CARACTERÍSTICAS</strong></strong>\n\n<strong>Artigo 2º</strong> - O Processo Seletivo Olimpíadas Científicas Unesp 2023 está aberto a candidato premiado em Olimpíadas de Conhecimento e Competições Científicas ou modalidades similares e:\n\n<strong>I </strong>- que seja portador de Certificado de Conclusão do Ensino Médio ou de Certificado de Conclusão da Educação de Jovens e Adultos; ou,\n\n<strong>II -</strong> que esteja cursando o Ensino Médio ou equivalente.\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [graph] Classificação para vagas olímpicas será conhecida nesta sexta - Data: 17/03/2021\n\nProcesso seletivo Olimpíadas Científicas Unesp oferece 195 vagas em cursos de graduação\n\nA Universidade Estadual Paulista (Unesp) e a Fundação Vunesp decidiram pelo adiamento da convocação para matrícula do Processo Seletivo Olimpíadas Científicas Unesp 2021, prevista anteriormente para o dia 19 de março de 2021, próxima sexta-feira. Nesta data, será publicada somente a classificação dos candidatos, após a análise de recursos.\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] Estabelece normas para o Processo Seletivo Olimpíadas Científicas Unesp 2021 para ingresso nos cursos de graduação e dá outras providências.\n\n\nDAS VAGAS\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['tema:olimpiada', 'tema:cientifica', 'tema:seletivo', 'tema:processo seletivo', 'tema:candidatura']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [],
+    "ground_truth_citations": [
+      "Resolução 132/2024",
+      "Resolução 72/2022",
+      "Resolução 55/2021",
+      "Resolução 69/2020"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 4,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 4,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 4,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 10.367139999987558,
+    "latency_total_s": 10.367404600023292,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "tema:olimpiada",
+        "tema:cientifica",
+        "tema:seletivo",
+        "tema:processo seletivo",
+        "tema:candidatura"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "norms_por_tema_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:26:53Z"
+  }
+}

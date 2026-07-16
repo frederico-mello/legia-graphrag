@@ -1,0 +1,73 @@
+{
+  "cache_key": "84df2cc09c0ca4fe65413ba2ab9d4e763413845378d3a7b78a771219c633cc1d",
+  "config": {
+    "question": "Quem é responsável pelo SISRH no NDSI?",
+    "alpha": 0.8,
+    "beta": 0.2,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "Não encontrei informações sobre a indicação de um responsável específico pelo SISRH (Sistema de Recursos Humanos) dentro do Núcleo de Desenvolvimento de Sistemas Institucionais (NDSI) na base de legislação da UNESP consultada.\n\nAs normas encontradas tratam das atribuições gerais dos responsáveis e substitutos pelo gerenciamento de projetos do NDSI (Portaria UNESP nº 81/2023) e da designação de coordenadores do núcleo (Portarias de 2012 e 2015), mas não especificam qual servidor ou gerente é responsável pelo projeto SISRH.\n\n**O que foi encontrado sobre as responsabilidades gerais:**\nConforme o Artigo 2º da Portaria UNESP nº 81/2023, compete ao Responsável pela Gerência dos Projetos no NDSI:\n1. Gerenciar o projeto com a equipe definida;\n2. Mobilizar os recursos e ferramentas necessários;\n3. Comunicar-se periodicamente com as partes envolvidas;\n4. Elaborar os documentos do projeto;\n5. Informar ao GTDSI ou GTICC sobre o andamento dos trabalhos;\n6. Cumprir os prazos e encerrar o projeto na data acordada.\n\nPara obter a informação específica sobre quem ocupa atualmente a gerência do projeto SISRH, sugiro consultar diretamente a Assessoria de Informática (AI) da UNESP ou o próprio NDSI, pois essas designações podem mudar frequentemente por meio de portarias internas não indexadas nesta base.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: SISRH, NDSI, gestão de recursos humanos\n   Conceitos: sistema, responsabilidade administrativa\n\n📊 **Contexto do Grafo:**\n1. [vector] PORTARIA UNESP Nº 81, DE 05 DE SETEMBRO DE 2023.\n\nDispõe sobre a indicação dos responsáveis e dos substitutos pelo Gerenciamento dos Projetos do Núcleo de Desenvolvimento de Sistemas Institucionais - NDSI.\n\nO <strong>REITOR DA UNIVERSIDADE ESTADUAL PAULISTA \"JÚLIO DE MESQUITA FILHO\"</strong>, no uso das atribuições que lhe são conferidas pelo inciso III do artigo 24 do Regimento Geral da Unesp, expede a seguinte <strong>PORTARIA</strong>:\n   Score: 0.4034 (Vet: 0.5042, Graf: 0.0000)\n\n2. [vector] PORTARIA UNESP Nº 81, DE 05 DE SETEMBRO DE 2023.\n\nDispõe sobre a indicação dos responsáveis e dos substitutos pelo Gerenciamento dos Projetos do Núcleo de Desenvolvimento de Sistemas Institucionais - NDSI.\n\n<strong>Artigo 2º -</strong> Compete ao Responsável pela Gerência dos Projetos:\n\n<strong>I -</strong> gerenciar o projeto com a equipe definida para esse objetivo;\n\n<strong>II -</strong> mobilizar os recursos e as ferramentas necessárias à consecução do projeto;\n\n<strong>III -</strong> comunicar-se, periodicamente, com as partes envolvidas no projeto segundo normas estabelecidas;\n\n<strong>IV -</strong> elaborar os documentos relacionados ao projeto sob sua responsabilidade;\n\n<strong>V -</strong> informar respectivamente ao GTDSI ou GTICC, conforme o caso, periodicamente, acerca do andamento dos trabalhos;\n\n<strong>VI -</strong> cumprir os prazos das entregas conforme o planejado e encerrar o projeto na data acordada;\n\n<strong>VII -</strong> reportar-se respectivamente ao GTDSI ou GTICC, sempre que entender necessário, alertando sobre as dificuldades detectadas ou alterações solicitadas.\n\n<strong>Parágrafo único -</strong> Os servidores alocados nas equipes dos projetos não terão suas lotações alteradas, permanecendo com suas atividades de rotina em paralelo com as atividades dos projetos.\n   Score: 0.4052 (Vet: 0.5065, Graf: 0.0000)\n\n3. [vector] PORTARIA UNESP Nº 81, DE 05 DE SETEMBRO DE 2023.\n\nDispõe sobre a indicação dos responsáveis e dos substitutos pelo Gerenciamento dos Projetos do Núcleo de Desenvolvimento de Sistemas Institucionais - NDSI.\n\n<strong>Artigo 3º -</strong> Os mandatos terão a duração de 2 anos, admitindo recondução sucessiva.\n   Score: 0.4027 (Vet: 0.5034, Graf: 0.0000)\n\n4. [vector] PORTARIA UNESP Nº 384, DE 25 DE JUNHO DE 2012.\n\nDesigna o Coordenador do Núcleo de Desenvolvimento de Sistemas Institucionais (NDSI) da UNESP, instância executiva subordinada à Assessoria de Informática (AI).\n\nArtigo 3º - O mandato para as atividades de coordenador é de dois (2) anos, podendo ser reconduzido.\n   Score: 0.4050 (Vet: 0.5062, Graf: 0.0000)\n\n5. [vector] PORTARIA UNESP Nº 153, DE 14 DE ABRIL DE 2015.\n\nDesigna o Coordenador do Núcleo de Desenvolvimento de Sistemas Institucionais (NDSI) da UNESP, instância executiva subordinada à Assessoria de Informática (AI).\n\nArtigo 3º - O mandato para as atividades de coordenador é de dois (2) anos, a partir de 1º de abril de 2015, podendo ser reconduzido.\n   Score: 0.4022 (Vet: 0.5028, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['orgao:SISRH', 'orgao:NDSI']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Portaria 81/2023",
+      "Portaria 384/2012",
+      "Portaria 153/2015",
+      "regimento */0"
+    ],
+    "ground_truth_citations": [
+      "Portaria 81/2023"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 1,
+      "fp": 3,
+      "fn": 0,
+      "precision": 0.25,
+      "recall": 1.0,
+      "f1": 0.4
+    },
+    "metrics_from_union": {
+      "tp": 1,
+      "fp": 3,
+      "fn": 0,
+      "precision": 0.25,
+      "recall": 1.0,
+      "f1": 0.4
+    },
+    "latency_retrieval_s": 11.875853699981235,
+    "latency_total_s": 11.876003699959256,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "orgao:SISRH",
+        "orgao:NDSI"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "orgao_by_sigla_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:39:20Z"
+  }
+}

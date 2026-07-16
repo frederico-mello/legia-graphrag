@@ -1,0 +1,71 @@
+{
+  "cache_key": "ef05c52f889f77007a7f09088921d067764872922855b5041064b16979e18f36",
+  "config": {
+    "question": "Quais departamentos foram criados em itapeva desde 2023?",
+    "alpha": 0.2,
+    "beta": 0.8,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "Erro ao gerar resposta: Error code: 429 - {'detail': 'Rate limit exceeded. You requested 1863 input tokens. The current rate limiting for input and output tokens is 128000 input tokens/min and 10000 output tokens/min. Your current usage is 52609 input tokens/min and 10195 output tokens/min. Please try again later. You were not charged for this request.'}",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: departamentos foram, foram criados, criados itapeva, itapeva desde, desde 2023\n\n📊 **Contexto do Grafo:**\n1. [graph] RESOLUÇÃO UNESP Nº 28, DE 01 DE MARÇO DE 2023.\n\nCria o Departamento de Ciências e Tecnologia do Instituto de Ciências e Engenharia do câmpus de Itapeva.\n\n<strong>Artigo 1º -</strong> Fica criado, a partir de 1-4-2023, nos termos do artigo 52 do Estatuto da Unesp, o Departamento de Ciências e Tecnologia do Instituto de Ciências e Engenharia do câmpus de Itapeva.\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n2. [graph] RESOLUÇÃO UNESP Nº 29, DE 01 DE MARÇO DE 2023.\n\nCria o Departamento de Engenharia do Instituto de Ciências e Engenharia do câmpus de Itapeva.\n\n<strong>Artigo 1º -</strong> Fica criado, a partir de 1-4-2023, nos termos do artigo 52 do Estatuto da Unesp, o Departamento de Engenharia do Instituto de Ciências e Engenharia do câmpus de Itapeva.\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n3. [graph] RESOLUÇÃO UNESP Nº 110, DE 24 DE OUTUBRO DE 2023.\n\nDispõe sobre a criação do Departamento de Artes Plásticas, a partir do desmembramento do Departamento de Artes do Instituto de Artes do câmpus de São Paulo.\n\n<strong>Artigo 1º </strong>- Fica criado, nos termos do artigo 52 do Estatuto da Unesp, o Departamento de Artes Plásticas, a partir do desmembramento do Departamento de Artes do Instituto de Artes do câmpus de São Paulo.\n   Score: 0.6954 (Vet: 0.0000, Graf: 0.8693)\n\n4. [graph] RESOLUÇÃO UNESP Nº 109, DE 24 DE OUTUBRO DE 2023.\n\nDispõe sobre a criação do Departamento de Artes Cênicas, a partir do desmembramento do Departamento de Artes do Instituto de Artes do câmpus de São Paulo.\n\n<strong>Artigo 1º </strong>- Fica criado, nos termos do artigo 52 do Estatuto da Unesp, o Departamento de Artes Cênicas, a partir do desmembramento do Departamento de Artes do Instituto de Artes do câmpus de São Paulo.\n   Score: 0.6954 (Vet: 0.0000, Graf: 0.8693)\n\n5. [graph] RESOLUÇÃO UNESP Nº 84, DE 21 DE AGOSTO DE 2023.\n\nDispõe sobre a criação do Departamento de Educação, a partir do desmembramento do Departamento de Estudos Linguísticos, Literários e da Educação da Faculdade de Ciências e Letras do câmpus de Assis.\n\n<strong>Artigo 1º -</strong> Fica criado, nos termos do artigo 52 do Estatuto da Unesp, o Departamento de Educação, a partir do desmembramento do Departamento de Estudos Linguísticos, Literários e da Educação da Faculdade de Ciências e Letras do câmpus de Assis.\n   Score: 0.6707 (Vet: 0.0000, Graf: 0.8384)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Resolução 28/2023",
+      "Resolução 29/2023",
+      "Resolução 110/2023",
+      "Resolução 109/2023",
+      "Resolução 84/2023",
+      "estatuto */0"
+    ],
+    "ground_truth_citations": [
+      "Resolução 28/2023",
+      "Resolução 29/2023"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 2,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 2,
+      "fp": 4,
+      "fn": 0,
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5
+    },
+    "metrics_from_union": {
+      "tp": 2,
+      "fp": 4,
+      "fn": 0,
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5
+    },
+    "latency_retrieval_s": 3.6850144000491127,
+    "latency_total_s": 3.685136100044474,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:34:38Z"
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "cache_key": "96357883dd2fb3cd790e0cea7bb1ccc6cac5d7cfacdac86998e40e24964df399",
+  "config": {
+    "question": "Quais são as atribuições de uma Seção Técnica de Finanças?",
+    "alpha": 1.0,
+    "beta": 0.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "Não encontrei informações detalhadas sobre as atribuições específicas da Seção Técnica de Finanças na base de legislação da UNESP. \n\nO contexto consultado menciona a existência da Seção Técnica de Finanças apenas como parte da estrutura subordinada à Diretoria de Divisão Técnica Administrativa (conforme o documento de 23/07/2015) e lista os contatos da equipe atual (documento de 18/06/2024), mas não descreve suas funções.\n\nNo entanto, com base na estrutura hierárquica apresentada, a Seção Técnica de Finanças atua sob a coordenação da Divisão Técnica Administrativa, que tem como responsabilidades gerais:\n* Fornecer subsídios para a definição da aplicação dos recursos da unidade;\n* Distribuir, de acordo com critérios e normas previamente fixados, recursos do orçamento;\n* Avaliar permanentemente o desempenho da execução orçamentária.\n\nPara obter a descrição exata das atribuições da Seção Técnica de Finanças, sugiro consultar a Portaria UNESP nº 469/2012 (que rege a Divisão Técnica Administrativa) diretamente na unidade ou junto à Assessoria Técnica da Reitoria.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: seção técnica de finanças, atribuições funcionais, gestão financeira\n   Conceitos: atribuições, administração financeira\n\n📊 **Contexto do Grafo:**\n1. [vector] Atribuições / GOF - Data: 13/06/2023\n\n\n\nO Grupo Técnico de Orçamento e Finanças tem como principais atribuições as seguintes:\n Distribuir, orientar e acompanhar a execução de despesas, da Fonte 1 - Tesouro do Estado (quota-parte do ICMS) e da fonte 4 - Próprios do Estado e, em conjunto com a AT/COFC - Assessoria Técnica, da fonte 5 - Vinculados Federais e da fonte 1 - Tesouro Emendas Parlamentares, com base nas disposições das Leis Orçamentárias, nas diretrizes do Conselho Universitário, e nos Decretos Estaduais, principalmente os de Execução e de Encerramento do exercício; Opinar, se solicitado, sobre melhorias e/ou alterações no Sisof - Sistema Orçamentário e Financeiro, propostas pela assessoria da COFC e/ou pelas unidades; Gerenciar os recursos financeiros da Universidade, tanto em relação à distribuição para as Unidades - para atendimento de suas necessidades relativas a utilidade pública, contratos, custeio, etc. - quanto às aplicações financeiras do saldo da Administração Superior, inclusive a do provisionamento do 13º salário; Emitir Compromissos relacionados, principalmente, aos programas de investimentos aprovados pelo Conselho Universitário: obras e reformas; equipamentos e material permanente; veículos; dentre outras despesas de capital; Repassar os recursos do PDI - Plano de Desenvolvimento Institucional; Acompanhar os repasses mensais da quota-parte do ICMS, comparando-os com os duodécimos da LOA - Lei Orçamentária Anual e/ou com as previsões da Secretaria da Fazenda do Estado; Manter atualizadas, na página do GOF, no portal da Unesp, as informações relativas à execução orçamentária e financeira do exercício (DDP - Demonstrativo de Despesas Pagas).\n   Score: 0.6705 (Vet: 0.6705, Graf: 0.0000)\n\n2. [vector] Carlos A. Winckler assume Diretoria Administrativa da FMB/Unesp - Data: 23/07/2015\n\nNovos gestor estava á frente da Divisão Técnica Administrativa da Reitoria\n\n A Diretoria de Divisão Técnica Administrativa tem sob sua coordenação as Seções Técnicas de Finanças, Materiais (licitações, almoxarifado, patrimônio), Recursos Humanos e Comunicações. É de responsabilidade do Setor contribuir nos processos de tomada de decisão e dar apoio técnico e administrativo as atividades de ensino, pesquisa e extensão, fornecendo orientações, subsídios e informações para que direta e indiretamente a sociedade se beneficie da melhor formação de médicos, enfermeiros e profissionais de saúde, melhores rankings no ensino, maior contribuição da pesquisa e maior inserção em ações na sociedade objetivando, de forma transparente, saúde e qualidade de vida da população.\n\n   Score: 0.6465 (Vet: 0.6465, Graf: 0.0000)\n\n3. [vector] Divisão Técnica Administrativa - Data: 18/02/2025\n\n\n\nAtribuições (Portaria Unesp nº 469, de 25 de julho de 2012):\n \nParticipar da elaboração das políticas a serem adotadas pela Unidade, bem como do Planejamento Anual, colaborando no processo de tomada de decisão. \nCoordenar ações administrativas de forma a apoiar o ensino, a pesquisa e extensão. \nFornecer subsídios para a definição da aplicação dos recursos da unidade. \nDistribuir, de acordo com critérios e normas previamente fixados, recursos do orçamento. \nAvaliar permanentemente o desempenho da execução orçamentária. \nParticipar da elaboração dos planos e programas da Unidade, acompanhando sua execução. \nOrientar e propor medidas frente às mudanças de procedimentos, instruções e legislações da Unidade e Colegiados Superiores, que tenham caráter específico das áreas da Divisão Técnica Administrativa. \n Manter intercâmbio com os órgãos superiores da Reitoria, buscando informações e/ou orientações visando a adequação de procedimentos e desenvolvimento da área. \nAcompanhar e subsidiar o sistema de Acompanhamento e Desenvolvimento Profissional dos Servidores. \nCriar condições para o desenvolvimento e fortalecimento de programas permanentes de treinamento e qualificação profissional. \nAcompanhar o exato cumprimento das obrigações junto ao Tribunal de Contas e outros órgãos fiscalizadores, bem como demandas eventuais. \nExercer outras atribuições delegadas pelo Ordenador de Despesa da Unidade.\n   Score: 0.6006 (Vet: 0.6006, Graf: 0.0000)\n\n4. [vector] Grupo Técnico de Contabilidade - Data: 16/05/2024\n\n\n\n \n \nAtribuições \nPortaria Unesp nº 217, de 25 de junho de 2019, alterada pela Portaria Unesp nº 150, de 30 de dezembro de 2021, artigo 1º, inciso XII, alínea “f”, item 2: \n2. Grupo Técnico de Contabilidade: \n2.1 Executar ações que possibilitem o cumprimento das diretrizes para a área de Contabilidade; \n2.2 Executar, acompanhar e orientar os serviços contábeis da Universidade, orientando as Unidades na observância de leis e normas vigentes, necessárias aos registros contábeis e à consolidação dos demonstrativos contábeis; \n2.3 Elaborar os balanços, balancetes e demonstrativos contábeis do exercício. \n \n \nSolicitação de acesso ao Sistema de Contabilidade (SISCON) \nSolicitação de acesso (Inclusão e exclusão): Clique aqui \n \n \nE-mail de contato do grupo gtc@unesp.br\n   Score: 0.5893 (Vet: 0.5893, Graf: 0.0000)\n\n5. [vector] Seção Técnica de Finanças - Data: 18/06/2024\n\n\n\nEquipe\n \n \nGenilda Gomes Monteiro da Silva \ngenilda.gomes@unesp.br \n(11) 5627-0423 \n \nLetícia da Fonseca Vizenzi \nleticia.vizenzi@unesp.br \n(11) 5627-0545 \n \nMaíra Kikuti Nunes \nmaira.kikuti@unesp.br \n(11) 5627-0402 \n \nRicardo Lana Feriance \nricardo.feriance@unesp.br \n(11) 5627-0687\n   Score: 0.6041 (Vet: 0.6041, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Portaria 469/2012",
+      "Portaria 217/2019",
+      "Portaria 150/2021"
+    ],
+    "ground_truth_citations": [
+      "Portaria 469/2012"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 1,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5
+    },
+    "metrics_from_union": {
+      "tp": 1,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5
+    },
+    "latency_retrieval_s": 4.518866999889724,
+    "latency_total_s": 4.519103999948129,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:41:55Z"
+  }
+}

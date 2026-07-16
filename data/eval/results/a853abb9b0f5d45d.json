@@ -1,0 +1,67 @@
+{
+  "cache_key": "a853abb9b0f5d45dfcf09a99d3e946768196351a169b9f838eae9e5f1dd68d57",
+  "config": {
+    "question": "como registrar abono de permanência no sistema da folha de pagamento?",
+    "alpha": 0.2,
+    "beta": 0.8,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156447418900
+  },
+  "output": {
+    "answer": "Erro ao gerar resposta: Error code: 429 - {'error': {'message': 'Esta chave de API atingiu seu limite de gastos de R$ 5.00 (período: mensal). Gasto atual: R$ 5.01.', 'type': 'rate_limit_error', 'param': None, 'code': 'api_key_spending_limit_exceeded'}}",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: registrar abono, abono permanência, permanência sistema, sistema folha, folha pagamento\n\n📊 **Contexto do Grafo:**\n1. [both] Sobre divulgação nominal de lista de salários pela Folha de SP - Data: 20/09/2015\n\nSalário de outubro/2014 divulgado pelo veículo inclui abono de 28,6% referente ao dissídio\n\n Sobre os dados apresentados pela Folha cabe ainda ressaltar que a parcela variável contempla: abonos, verbas rescisórias, férias, adiantamento de 13º salário, 1/3 de férias, insalubridade (dos ativos), GR não incorporada, abono permanência e outras que ocorrem pontualmente, ou seja, que não se repete mensalmente ou podem ser retirados a qualquer momento do servidor, enquanto o salário contempla os vencimentos mensais, inclusive, qüinqüênios, sexta-parte, GR incorporada, insalubridade (dos inativos), ou seja, valores que não podem ser retirados do servidor (desde que não ultrapasse o teto do governador).\n\n   Score: 0.9089 (Vet: 0.5447, Graf: 1.0000)\n\n2. [graph] PORTARIA UNESP Nº 167, DE 16 DE DEZEMBRO DE 2025.\n\nEstabelece o enquadramento dos cargos e funções autárquicas da Unesp que farão jus ao abono de permanência e os respectivos valores para o exercício de 2026, nos termos do artigo 28 da Lei Complementar nº 1.354/2020.\n\nA<strong>REITORA DA UNIVERSIDADE ESTADUAL PAULISTA \"JÚLIO DE MESQUITA FILHO\"</strong>, no uso de suas atribuições que lhe foram conferidas pelo inciso III do artigo 24 do Regimento Geral da Unesp,\n\nConsiderando os termos do § 1º do artigo 28 da Lei Complementar nº 1.354/2020, que determina o estabelecimento, até 31 de dezembro de cada ano, relativo ao pagamento do abono de permanência no exercício seguinte, dos cargos, classes e carreiras de servidores que farão jus ao abono de permanência, bem como dos respectivos valores;\n\nConsiderando os critérios a serem utilizados, isolada ou conjuntamente, para definição dos cargos, classes e carreira, bem como dos valores para fins de pagamento do abono de permanência, previstos no § 2º do artigo 28 da Lei Complementar nº 1.354/2020;\n\nConsiderando que a qualificação dos docentes e pesquisadores, bem como a de servidores técnico-administrativos especializados que integram os quadros da Unesp, por si só, já recomendam a retenção desses profissionais que contribuem diretamente para a realização da missão institucional da Universidade;\n\nConsiderando a quantidade de servidores que completaram as exigências para a aposentadoria voluntária após a edição da Lei Complementar nº 1.354/2020 e a imprescindibilidade de substituição, neste momento, do trabalho por eles prestado, bem como a necessidade de gestão do conhecimento;\n\nConsiderando que o custo da folha de pagamento dos servidores aposentados permanece no orçamento da Unesp somado ao custo referente à reposição das vagas dos aposentados produziria um impacto financeiro significativamente superior ao valor despendido para a concessão do Abono de Permanência; e\n\nConsiderando a previsão orçamentária para o exercício de 2026, aprovada pelo Conselho Universitário, em sessão de 10/12/2025, expede a seguinte<strong>PORTARIA</strong>:\n   Score: 0.6962 (Vet: 0.0000, Graf: 0.8703)\n\n3. [graph] PORTARIA UNESP Nº 126, DE 18 DE DEZEMBRO DE 2024.\n\nEstabelece o enquadramento dos cargos e funções autárquicas da Unesp que farão jus ao abono de permanência e os respectivos valores para o exercício de 2025, nos termos do artigo 28, da Lei Complementar 1.354/2020.\n\nO <strong>REITOR DA UNIVERSIDADE ESTADUAL PAULISTA \"JÚLIO DE MESQUITA FILHO\"</strong>, no uso de suas atribuições, em especial, a prevista no inciso III do artigo 24 do Regimento Geral da Unesp,\n\nConsiderando os termos do artigo 28, § 1º, da Lei Complementar 1.354/2020, que determina o estabelecimento, até 31 de dezembro de cada ano, relativamente ao pagamento do abono de permanência no exercício seguinte, dos cargos, classes e carreiras de servidores que farão jus ao abono de permanência, bem como dos respectivos valores;\n\nConsiderando os critérios a serem utilizados, isolada ou conjuntamente, para definição dos cargos, classes e carreira, bem como dos valores para fins de pagamento do abono de permanência, previstos no artigo 28, § 2º, da Lei Complementar 1.354/2020;\n\nConsiderando que a qualificação dos docentes e pesquisadores, bem como de técnicos especializados que integram os quadros da Unesp, por si só, já recomendam a retenção desses profissionais que contribuem diretamente para a realização da missão institucional da Universidade;\n\nConsiderando a quantidade de servidores que completaram as exigências para a aposentadoria voluntária após a edição da Lei Complementar 1.354/2020 e a imprescindibilidade de substituição, neste momento, do trabalho por eles prestado, bem como a necessidade de gestão do conhecimento; e<br />Considerando a previsão orçamentária para o exercício de 2025 aprovada pelo Conselho Universitário, baixa a seguinte <strong>PORTARIA</strong>:\n   Score: 0.6001 (Vet: 0.0000, Graf: 0.7501)\n\n4. [graph] PORTARIA UNESP Nº 148, DE 23 DE DEZEMBRO DE 2021.\n\nEstabelece o enquadramento dos cargos e funções autárquicas da Unesp que farão jus ao abono de permanência e os respectivos valores para o exercício de 2022, nos termos do artigo 28, da Lei Complementar 1.354-2020.\n\nO Reitor da Universidade Estadual Paulista “Júlio de Mesquita Filho”, no uso de suas atribuições, em especial, a prevista no inciso III do art. 24 do Regimento Geral da Unesp,\n\nCONSIDERANDO os termos do art. 28, § 1º, da Lei Complementar 1.354-2020, que determina o estabelecimento, até 31 de dezembro de cada ano, relativamente ao pagamento do abono de permanência no exercício seguinte, dos cargos, classes e carreiras de servidores que farão jus ao abono de permanência, bem como dos respectivos valores;\n\nCONSIDERANDO os critérios a serem utilizados, isolada ou conjuntamente, para definição dos cargos, classes e carreira, bem como dos valores para fins de pagamento do abono de permanência, previstos no art. 28, § 2º, da Lei Complementar 1.354-2020;\n\nCONSIDERANDO que a qualificação dos docentes e pesquisadores que integram os quadros da Unesp, por si só, já recomendam a retenção desses profissionais que contribuem diretamente para a realização da missão institucional da Universidade;\n\nCONSIDERANDO o elevado percentual acumulado de vacância de cargos e funções autárquicas em virtude de aposentadorias e desligamentos ocorridos nos últimos anos na Unesp, bem como a falta de reposição de servidores desde 2014; e\n\nCONSIDERANDO a previsão orçamentária para o exercício de 2022 aprovada pelo Conselho Universitário em 9-12-2021, baixa a seguinte PORTARIA:\n   Score: 0.6001 (Vet: 0.0000, Graf: 0.7501)\n\n5. [graph] Unesp anuncia previsões de economia orçamentária e financeira - Data: 15/05/2020\n\nComunicado da Pró-Reitoria de Planejamento Estratégico e Gestão sobre medidas de contenção\n\n 4 - Suspensão temporária de despesas com a folha de pagamento (abono pecuniário, terço de férias, antecipação de 50% de 13º salário e pagamento antecipado de férias).\n\n   Score: 0.6314 (Vet: 0.0000, Graf: 0.7893)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Lei Complementar 1/2000",
+      "Portaria 167/2025",
+      "Portaria 126/2024",
+      "Portaria 148/2021",
+      "regimento */0"
+    ],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 5,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 5,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 7.183267899905331,
+    "latency_total_s": 7.183554899995215,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:52:24Z"
+  }
+}

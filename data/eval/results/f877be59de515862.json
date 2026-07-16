@@ -1,0 +1,61 @@
+{
+  "cache_key": "f877be59de515862e99b8f6ce6c47781a16eeab7919ad1c150d7820797651d10",
+  "config": {
+    "question": "Quais os projetos vinculados a Propeg?",
+    "alpha": 1.0,
+    "beta": 0.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Conforme o documento consultado da Pró-Reitoria de Planejamento Estratégico e Gestão (PROPEG), os projetos vinculados à pró-reitoria são:\n\n*   **Projeto de Enfrentamento à Precariedade Menstrual**\n*   **Licença para utilização de Produtos Químicos Controlados**\n*   **Despesas com estudante convocado para órgãos colegiados**\n*   **Escola Unesp de Liderança e Gestão**\n*   **PDI 2019-2028** (Plano de Desenvolvimento Institucional)\n*   **Informações abertas da Unesp**",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: Propeg, projetos vinculados\n   Conceitos: projeto, vinculação\n\n📊 **Contexto do Grafo:**\n1. [both] PROPEG  Pró-Reitoria de Planejamento Estratégico e Gestão - Data: 14/08/2025\n\nProjetos vinculados à Propeg \n Projeto de Enfrentamento a Precariedade Menstrual \n \n Licença para utilização de Produtos Químicos Controlados \n \n Despesas com estudante convocado para órgãos colegiados \n \n Escola Unesp de Liderança e Gestão \n \n PDI 2019-2028 \n \n Informações abertas da Unesp\n   Score: 0.6338 (Vet: 0.6338, Graf: 1.0000)\n\n2. [vector] Conheça o novo pró-reitor de planejamento estratégico e gestão - Data: 01/04/2024\n\nProfessor Edson Capello, que presidia a Fundunesp, assume a Propeg a partir deste mês\n\n Portal da Unesp: Ainda que o senhor tenha acabado de assumir a posição, já é possível apontar algumas prioridades para a atuação da Propeg? Edson Capello: Uma prioridade certamente é atender às demandas das atividades-fim junto às unidades universitárias. A Propeg deve estar focada em garantir as melhores condições para o bom funcionamento das atividades acadêmicas. Uma forma de realizar esse apoio é com a manutenção e melhoria dos programas e ações já iniciados. É fundamental que a gente tenha continuidade nas ações que já foram propostas pela atual gestão e estão em andamento, especialmente para os projetos e para a implementação dos programas de infraestrutura. A Unesp passou vários anos sem melhorias na sua infraestrutura e esse ponto se tornou um anseio muito grande dentro da nossa comunidade. Outra forma de colaborar com as unidades universitárias é por meio de investirmos na formação dos servidores técnico-administrativos na execução das suas atividades. Nos últimos anos, a atual gestão implementou uma política intensa de investimentos, com ampliação do quadro de servidores docentes e técnico- administrativos, incremento das medidas de permanência estudantil e melhoria da infraestrutura, que eu mencionei há pouco. Portanto, é fundamental que neste momento a Propeg ofereça apoio técnico para que estes investimentos sejam executados da melhor forma possível nas unidades, de forma que eles se concretizem e consigam impactar efetivamente as atividades acadêmicas. \n\n   Score: 0.5788 (Vet: 0.5788, Graf: 0.0000)\n\n3. [vector] Conselho Universitário aprova criação da Propeg - Data: 03/05/2018\n\nNovo órgão tem a missão de otimizar e dar agilidade à gestão da universidade\n\nNa semana passada o Conselho Universitário da Unesp aprovou a criação e as atribuições da Pró-Reitoria de Planejamento Estratégico e Gestão (Propeg). O novo órgão tem a missão de otimizar e dar agilidade à gestão da universidade, além de elaborar medidas para a economia de recursos. Quem explica mais sobre como o trabalho da pró-reitoria será desenvolvido é o prof. Leonardo Büll, pró-reitor da Propeg.\n\n   Score: 0.5773 (Vet: 0.5773, Graf: 0.0000)\n\n4. [vector] Conheça o novo pró-reitor de planejamento estratégico e gestão - Data: 01/04/2024\n\nProfessor Edson Capello, que presidia a Fundunesp, assume a Propeg a partir deste mês\n\n É sob a responsabilidade da Propeg que estão temas sensíveis à comunidade unespiana e à sustentabilidade financeira e orçamentária da Universidade. É a partir do oitavo andar da Reitoria que quase 200 profissionais que compõem a Propeg se dedicam a aprimorar as “atividades-meio” da Unesp, o que inclui, por exemplo, a gestão de orçamento, finanças e contabilidade, a relação com os recursos humanos, o planejamento e a execução de serviços de engenharia, as medidas voltadas à saúde e segurança do servidor, entre outras atribuições.\n\n   Score: 0.5769 (Vet: 0.5769, Graf: 0.0000)\n\n5. [vector] Conselho Universitário aprova criação da Propeg - Data: 03/05/2018\n\nNovo órgão tem a missão de otimizar e dar agilidade à gestão da universidade\n\nhttps://www.youtube.com/watch?v=pYShyx-I3Jo\n\n   Score: 0.5827 (Vet: 0.5827, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 15.091055200085975,
+    "latency_total_s": 15.091258600004949,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:47:07Z"
+  }
+}

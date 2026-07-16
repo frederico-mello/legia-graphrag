@@ -1,0 +1,61 @@
+{
+  "cache_key": "0452ff4ae7f9abfb9c5bac19e295421f6f17fa940f11cfc846f72524825c7067",
+  "config": {
+    "question": "até quando precisa fazer transmissão do caged?",
+    "alpha": 0.4,
+    "beta": 0.6,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156447418900
+  },
+  "output": {
+    "answer": "Erro ao gerar resposta: Error code: 429 - {'error': {'message': 'Esta chave de API atingiu seu limite de gastos de R$ 5.00 (período: mensal). Gasto atual: R$ 5.01.', 'type': 'rate_limit_error', 'param': None, 'code': 'api_key_spending_limit_exceeded'}}",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: até precisa, precisa transmissão, transmissão caged, até, precisa\n\n📊 **Contexto do Grafo:**\n1. [graph] Desvendando as ameaças de hantavírus - Data: 18/06/2018\n\nEstudo aponta necessidade de investigar papel de morcegos no ciclo de transmissão do vírus\n\n Dinâmica da transmissão de hantavírus na região de estudo. O papel dos morcegos no ciclo ainda precisa ser melhor investigado (fonte da imagem: Sabino-Santos Jr et al., 2018 Scientific Reports). Imagem retirada de https://www.nature.com/articles/s41598-018-27442-w, com licença Creative Commons\n\n   Score: 0.3566 (Vet: 0.0000, Graf: 0.5943)\n\n2. [graph] Professora da Unesp recebe Prêmio Jabuti - Data: 08/11/2017\n\nLivro foi o segundo colocado na categoria Psicologia, Psicanálise e Comportamento\n\n “É preciso uma atenção maior dos pais e dos educadores, pois há um forte impacto da internet na formação de fantasias, na tolerância a frustrações e na capacidade de o adolescente avaliar a vida. Vejo que é preciso ensinar, por exemplo, a como pesquisar conteúdo confiável ou não. É o que chamamos de educação para as mídias. É preciso também uma educação consistente. É possível fazer um bom uso da internet, mas é preciso primeiro ter uma visão crítica sobre essas manipulações psicológicas que existem na internet por parte das empresas de entretenimento”, disse Prioste à Agência FAPESP.\n\n   Score: 0.3936 (Vet: 0.0000, Graf: 0.6560)\n\n3. [graph] Caracterização espectral da cultura de cana-de-açúcar - Data: 09/12/2015\n\nPesquisa estuda uso de câmara digital aerotransportada \n\n Dessa forma com a determinação precisa do posicionamento das regiões afetadas pode-se fazer uma dosagem diferenciada de insumos de acordo com a necessidade.\n\n   Score: 0.3516 (Vet: 0.0000, Graf: 0.5859)\n\n4. [graph] Programa de Formação de Valores na Unesp de Botucatu - Data: 17/06/2015\n\nPalestra sobre o tema disciplina ministrada por Capitão de Infantaria\n\n O palestrante ressaltou a importância da disciplina para o sucesso na vida pessoal e profissional dos indivíduos. “Independentemente do sistema em que uma pessoa está inserida ela sabe o que precisa fazer para alcançar o ápice. É possível ter coisa mais fantástica do que saber que o futuro das nossas vidas estar em nossas próprias mãos? Disciplina nada mais é do que uma pessoa ajudar a si mesmo. Nem sempre é fácil, nem sempre gostamos. Mas é preciso olhar para as consequências dos atos e identificar o que é necessário e importante para nossas vidas”.\n\n   Score: 0.3385 (Vet: 0.0000, Graf: 0.5641)\n\n5. [graph] Bullying: o que faço quando meu filho é o agressor? - Data: 27/06/2017\n\nEspecialista da Unesp é entrevistada pelo 'O Globo'\n\n A primeira coisa que os pais devem fazer, segundo Tognetta, é ajudar o filho a reconhecer o quanto ele está errado. Mas se engana, contudo, quem imagina se tratar de dar uma lição de moral ou fazer um sermão. Diz respeito, sobretudo, a dar à criança ou ao jovem a possibilidade de ver o quanto o outro é parecido com ele em outras coisas que não aquela que ele distinguiu como preconceito. Esse pai precisa ir à escola para acompanhar todo o processo e seu filho precisa pedir desculpas ao aluno ofendido/agredido. \n\n   Score: 0.3716 (Vet: 0.0000, Graf: 0.6194)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 3.740236100042239,
+    "latency_total_s": 3.7404315000167117,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:52:48Z"
+  }
+}

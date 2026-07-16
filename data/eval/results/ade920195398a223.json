@@ -1,0 +1,76 @@
+{
+  "cache_key": "ade920195398a223e686bcbda8b043f01516a405cc308714586ef9b21eeb1f67",
+  "config": {
+    "question": "O que diz o artigo 9 do estatuto da unesp?",
+    "alpha": 1.0,
+    "beta": 0.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Não encontrei informações sobre o conteúdo do Artigo 9 do Estatuto da UNESP na base de legislação consultada. \n\nAs normas retornadas tratam de alterações em outros artigos do Estatuto (como o Artigo 17 e o Artigo 22) e de outros regulamentos internos, mas não fazem menção ao texto do Artigo 9.\n\nPara obter o texto oficial e atualizado, sugiro consultar diretamente o documento \"Estatuto da Universidade Estadual Paulista 'Júlio de Mesquita Filho' (UNESP)\" no site institucional da UNESP ou no portal da Reitoria.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: Estatuto da UNESP, artigo 9\n   Conceitos: autonomia universitária, administração acadêmica\n\n📊 **Contexto do Grafo:**\n1. [vector] RESOLUÇÃO UNESP Nº 65, DE 14 DE SETEMBRO DE 2017.\n\nAltera dispositivos do Estatuto da Unesp\n\nArtigo 1º - Os dispositivos abaixo especificados do Estatuto da Universidade Estadual Paulista “Júlio de Mesquita Filho” – Unesp, aprovado pela Resolução Unesp 21, de 21-02-1989, e pelo Decreto 29.720, de 03-03-1989, passam a vigorar com a seguinte redação:\n\nI - Artigo 17, incisos IV, VII e VIII:\n\n“IV - os Diretores das Unidades Universitárias e Coordenadores Executivos dos Câmpus Experimentais;\n\n...\n\nVII - treze representantes discentes, vedado mais de um representante por câmpus;\n\nVIII - catorze representantes do corpo técnico e administrativo, eleitos por seus pares, vedado mais de um representante por câmpus ou da Reitoria;”\n\nII - Artigo 22, § 2ºA, inciso III:\n\n“III - um representante da carreira de Pesquisador de Unidades Universitárias, Unidades Complementares ou Câmpus Experimentais, eleito por seus pares;”\n   Score: 0.6024 (Vet: 0.6024, Graf: 0.0000)\n\n2. [vector] RESOLUÇÃO UNESP Nº 09, DE 20 DE FEVEREIRO DE 1998.\n\nAltera o Estatuto dos Servidores Docentes do Ensino Superior e dos Pesquisadores da UNESP, aprovado pela Resolução UNESP nº 46, de 12 de julho de 1995.\n\n“Artigo 132 - VII - quando em RDIDP, residir e ter domicílio no município da Unidade onde exerce a função, ou em município distante até 80 km, desde que tenha autorização do Diretor da Unidade, ouvidos o Conselho do Departamento e a Congregação”.\n   Score: 0.6083 (Vet: 0.6083, Graf: 0.0000)\n\n3. [vector] RESOLUÇÃO UNESP Nº 09, DE 23 DE JANEIRO DE 1991.\n\nRegulamenta a implantação de Unidade auxiliar e de Centro Interdepartamental.\n\nO REITOR DA UNIVERSIDADE ESTADUAL PAULISTA, tendo em vista o deliberado pelo Conselho Universitário, em sessão de 20/12/90, com fundamento no inciso IX do artigo 24 do Regimento Geral, Resolve:\n   Score: 0.6021 (Vet: 0.6021, Graf: 0.0000)\n\n4. [vector] RESOLUÇÃO UNESP Nº 09, DE 09 DE FEVEREIRO DE 1987.\n\nAltera o anexo à Resolução Unesp 55/85, que trata do Regimento Do Conselho Universitário.\n\nO REITOR DA UNIVERSIDADE ESTADUAL PAULISTA, com fundamento no inciso IX do artigo 24 do Regimento Geral e à vista do deliberado pelo Conselho Universitário, em sessão de 29/01/87, Resolve:\n   Score: 0.6149 (Vet: 0.6149, Graf: 0.0000)\n\n5. [vector] RESOLUÇÃO UNESP Nº 09, DE 09 DE FEVEREIRO DE 1987.\n\nAltera o anexo à Resolução Unesp 55/85, que trata do Regimento Do Conselho Universitário.\n\nArtigo 2º - Esta Resolução entrará em vigor na data de sua publicação.\n   Score: 0.6068 (Vet: 0.6068, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['artigo:9']\n   Queries executadas: 1\n",
+    "cited_norms_answer": [
+      "estatuto */0"
+    ],
+    "cited_norms_context": [
+      "Resolução 55/2085",
+      "Resolução 65/2017",
+      "Resolução 09/1998",
+      "Resolução 46/1995",
+      "Resolução 09/1991",
+      "Resolução 09/1987",
+      "estatuto */0",
+      "regimento */0"
+    ],
+    "ground_truth_citations": [
+      "estatuto */0"
+    ],
+    "metrics_from_answer": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "metrics_from_context": {
+      "tp": 1,
+      "fp": 7,
+      "fn": 0,
+      "precision": 0.125,
+      "recall": 1.0,
+      "f1": 0.2222222222222222
+    },
+    "metrics_from_union": {
+      "tp": 1,
+      "fp": 7,
+      "fn": 0,
+      "precision": 0.125,
+      "recall": 1.0,
+      "f1": 0.2222222222222222
+    },
+    "latency_retrieval_s": 7.3395840000594035,
+    "latency_total_s": 7.339728999999352,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "artigo:9"
+      ],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 2428,
+      "norms_returned": 1214,
+      "subgraph_density": 0.0016488046166529267,
+      "fallback_used": null
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:49:57Z"
+  }
+}

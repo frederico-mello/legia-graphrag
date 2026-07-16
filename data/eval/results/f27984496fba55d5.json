@@ -1,0 +1,55 @@
+{
+  "cache_key": "f27984496fba55d5fe5c70ab1e78175aa51c17d193be64b3f77e77103be71056",
+  "config": {
+    "question": "Foi criado algum comitê relacionado a Coleções e Museus?",
+    "alpha": 0.0,
+    "beta": 1.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "graph",
+    "replica": 1,
+    "seed": 1782818766037255101
+  },
+  "output": {
+    "answer": "Sim.  \n\n- **Comitê Central de Coleções e Museus Universitários (CCMU Central)** – criado pelo Artigo 11 da Resolução UNESP Nº 09, de 05 de março de 2024, como órgão assessor e consultivo da Pró‑reitoria de Extensão Universitária e Cultura.  \n\n- **Comitês Locais de Coleções e Museus Universitários (CCMU Locais)** – previstos no Artigo 12 da mesma resolução, podendo ser instituídos nas Unidades Universitárias, Unidades Complementares, Unidades Auxiliares ou Campus que possuam coleções e museus.  \n\nEsses comitês são responsáveis por ordenar e coordenar as atividades relacionadas às coleções e museus da UNESP.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: comitê de coleções, comitê de museus, gestão de acervos, política cultural, acervo museológico\n   Conceitos: comitê, cultura\n\n📊 **Contexto do Grafo:**\n1. [graph] RESOLUÇÃO UNESP Nº 09, DE 05 DE MARÇO DE 2024.\n\nDispõe sobre a regulamentação das Coleções e Museus Universitários da UNESP.\n\n\n<strong>CAPÍTULO II</strong>\n\n<strong>Dos Comitês de Coleções e Museus Universitários da UNESP</strong>\n\n<strong>SEÇÃO I</strong>\n\n<strong>Das Atribuições, Competências e Finalidades dos Comitês de Coleções e Museus Universitários da UNESP</strong>\n\n<strong>Artigo 11 -</strong> Fica criado o Comitê Central de Coleções e Museus Universitários (CCMU Central), órgão assessor e consultivo da Pró-reitoria de Extensão Universitária e Cultura, com o objetivo de ordenar os assuntos relativos à Política de Coleções e Museus Universitários da UNESP.\n   Score: 0.9263 (Vet: 0.0000, Graf: 0.9263)\n\n2. [graph] RESOLUÇÃO UNESP Nº 09, DE 05 DE MARÇO DE 2024.\n\nDispõe sobre a regulamentação das Coleções e Museus Universitários da UNESP.\n\n\n<strong>CAPÍTULO II</strong>\n\n<strong>Dos Comitês de Coleções e Museus Universitários da UNESP</strong>\n\n<strong>SEÇÃO I</strong>\n\n<strong>Das Atribuições, Competências e Finalidades dos Comitês de Coleções e Museus Universitários da UNESP</strong>\n\n<strong>Artigo 12 -</strong> No âmbito das Unidades Universitárias, Unidades Complementares, Unidades Auxiliares ou Campus que têm Coleções e Museus Universitários poderão ser criados os Comitês Locais de Coleções e Museus Universitários (CCMU Locais).\n   Score: 0.9432 (Vet: 0.0000, Graf: 0.9432)\n\n3. [graph] RESOLUÇÃO UNESP Nº 09, DE 05 DE MARÇO DE 2024.\n\nDispõe sobre a regulamentação das Coleções e Museus Universitários da UNESP.\n\n\n<strong>CAPÍTULO II</strong>\n\n<strong>Dos Comitês de Coleções e Museus Universitários da UNESP</strong>\n\n<strong>SEÇÃO I</strong>\n\n<strong>Das Atribuições, Competências e Finalidades dos Comitês de Coleções e Museus Universitários da UNESP</strong>\n\n<strong>Artigo 16 -</strong> A organização e realização de atividades de ensino, pesquisa e extensão pelos Comitês de Coleções e Museus Universitários (CCMU) deverão seguir as diretrizes gerais da Política de Coleções e Museus Universitários da UNESP.\n   Score: 0.8949 (Vet: 0.0000, Graf: 0.8949)\n\n4. [graph] RESOLUÇÃO UNESP Nº 09, DE 05 DE MARÇO DE 2024.\n\nDispõe sobre a regulamentação das Coleções e Museus Universitários da UNESP.\n\n\n<strong>SEÇÃO II</strong>\n\n<strong>Composição e Funcionamento dos Comitês de Coleções e Museus Universitários da UNESP</strong>\n\n<strong>Artigo 19 -</strong> O CCMU Central terá reuniões ordinárias bimestrais, que poderão ser realizadas de modo presencial ou por videoconferência.\n\n<strong>§ 1º -</strong> Reuniões extraordinárias poderão ser convocadas pelo seu Coordenador ou solicitadas pela maioria absoluta de seus membros.\n\n<strong>§ 2º -</strong> A aprovação de propostas de política cultural e de programas requererá maioria absoluta dos votos de seus membros.\n\n<strong>§ 3º -</strong> A critério do Coordenador, ou por solicitação de seus membros, poderão participar das reuniões convidados com direito a voz.\n   Score: 0.7320 (Vet: 0.0000, Graf: 0.7320)\n\n5. [graph] RESOLUÇÃO UNESP Nº 09, DE 05 DE MARÇO DE 2024.\n\nDispõe sobre a regulamentação das Coleções e Museus Universitários da UNESP.\n\n\n<strong>CAPÍTULO II</strong>\n\n<strong>Dos Comitês de Coleções e Museus Universitários da UNESP</strong>\n\n<strong>SEÇÃO I</strong>\n\n<strong>Das Atribuições, Competências e Finalidades dos Comitês de Coleções e Museus Universitários da UNESP</strong>\n\n<strong>Artigo 14 -</strong> Os CCMU Locais, no âmbito das respectivas unidades ou campus, deverão alinhar-se às atribuições e competências do CCMU Central.\n   Score: 0.8011 (Vet: 0.0000, Graf: 0.8011)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 1\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [],
+    "ground_truth_citations": [
+      "Resolução 9/2024"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 603.6582798000309,
+    "latency_total_s": 603.6585211000056,
+    "categoria": "outros",
+    "graph_metadata": {}
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-06-30T13:57:34Z"
+  }
+}

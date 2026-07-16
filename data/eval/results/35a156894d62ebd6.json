@@ -1,0 +1,65 @@
+{
+  "cache_key": "35a156894d62ebd6925aaa22dd85f26fdd0d52b04476fa2c0e6ebf0eb89ba5a3",
+  "config": {
+    "question": "Quem realiza exame médico pericial ?",
+    "alpha": 1.0,
+    "beta": 0.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Erro ao gerar resposta: Error code: 429 - {'error': {'message': 'Esta chave de API atingiu seu limite de gastos de R$ 5.00 (período: mensal). Gasto atual: R$ 5.01.', 'type': 'rate_limit_error', 'param': None, 'code': 'api_key_spending_limit_exceeded'}}",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: realiza exame, exame médico, médico pericial, realiza, exame\n\n📊 **Contexto do Grafo:**\n1. [vector] PORTARIA UNESP Nº 408, DE 07 DE AGOSTO DE 2003.\n\nDispõe sobre Perícia Médica e Junta Médica e dá outras providências.\n\nArtigo 3º - Em cada Campus da Unesp haverá necessariamente, pelo menos, um (1) Perito Médico, podendo, excepcionalmente, haver mais de um (1) Perito quando a demanda do serviço assim exigir.\n\n§ 1º As atribuições de Perito Médico ficarão a cargo de um dos médicos da Unamos do Campus, que, sem prejuízo de suas atribuições normais, será designado como responsável pela peritagem.\n\n§2º - Ao médico designado para exercer as atribuições de peritagem, poderá ser atribuída Gratificação de Representação, bem como honorário pela prestação de serviços efetivamente executados, correspondentes a 3.17% do Nível 36 da Escala de Vencimentos – Funções Efetivas, correspondente a jornada de 40 horas semanais de trabalho, a que se refere a Resolução Unesp 70/2008.\n\n<a href=\"/legislacao-web?docid=286\">(Alterado pela Portaria 286/2010)</a>\n\n§ 3º Cabe ao Coordenador do PGSST propor a designação dos Peritos Médicos, e ao Reitor, após manifestação do Pró-Reitor de Administração, designá-los.\n   Score: 0.5754 (Vet: 0.5754, Graf: 0.0000)\n\n2. [vector] Perícia Médica - Data: null\n\n\n\nApós a reestruturação do PGSST indicada pelo CADE em 2005, o Sistema de Perícias Médicas passou a contar com 14 médicos peritos designados que atuam em Unidades diferentes das de origem, visando afastar a possibilidade do médico atuar como perito de seu próprio paciente.\n   Score: 0.5906 (Vet: 0.5906, Graf: 0.0000)\n\n3. [both] Perícia Médica - Data: null\n\n\n\nEm 2003, a UNESP ofereceu aos médicos das UNAMOS um curso de habilitação para médicos peritos, referendado pela Diretoria do DPME à época, que os capacitou para exames médico-periciais. Após o curso, foram designados peritos médicos em todas as Unidades.\n   Score: 0.5785 (Vet: 0.5785, Graf: 1.0000)\n\n4. [vector] Perícia Médica - Data: null\n\n\n\nEm 1996, já com autorização do DPME, iniciaram-se as perícias médicas em Botucatu, após a contratação de um médico perito. O segundo médico perito foi contratado em 1997.\n   Score: 0.5757 (Vet: 0.5757, Graf: 0.0000)\n\n5. [vector] Perícia Médica - Data: null\n\n\n\nA Resolução SS-95 de 29/07/2002 da Secretaria de Estado da Saúde delegou à Coordenadoria Geral do PGSST a indicação das Unidades de Atendimento vinculadas à UNESP para a realização das perícias. O Coordenador Geral à época designou todas as Unidades para a realização das perícias, de sorte que todas as UNAMOS passaram a desfrutar da autorização para esses procedimentos. Essa resolução nunca foi revogada, estando, portanto, em vigência.\n   Score: 0.5853 (Vet: 0.5853, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Resolução 70/2008",
+      "Portaria 286/2010",
+      "Portaria 408/2003"
+    ],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 6.193526200018823,
+    "latency_total_s": 6.193699599942192,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:51:39Z"
+  }
+}
