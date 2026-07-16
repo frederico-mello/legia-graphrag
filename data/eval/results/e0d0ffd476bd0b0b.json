@@ -1,0 +1,67 @@
+{
+  "cache_key": "e0d0ffd476bd0b0bb6c56920c7eebe1435e1363b016c5a9ec8587b02811521c2",
+  "config": {
+    "question": "Como funciona a averiguação de autodeclarações em processos de vestibular?",
+    "alpha": 0.2,
+    "beta": 0.8,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "A base de legislação da UNESP consultada não contém normas específicas para o Vestibular de um ano letivo específico. As informações abaixo referem-se às diretrizes gerais estabelecidas a partir de 2016 e às normas de concursos públicos da universidade, que seguem o mesmo princípio metodológico.\n\nPara o ingresso em cursos de graduação (Vestibular), a UNESP implementou a **Comissão de Heteroidentificação** com o objetivo de averiguar a fidedignidade das autodeclarações étnico-raciais apresentadas por candidatos(as) pretos e pardos. O funcionamento desse processo baseia-se nos seguintes pontos:\n\n1. **Critério Fenotípico:** A avaliação da comissão utiliza exclusivamente o critério fenotípico. Isso significa que a banca analisa as características físicas visíveis do indivíduo — predominantemente a cor da pele, a textura do cabelo e o formato do rosto — para confirmar a veracidade da autodeclaração.\n\n2. **Submissão Obrigatória:** A pessoa candidata que se autodeclara preta ou parda e que busca as vagas reservadas pelas políticas de ações afirmativas é submetida à banca de heteroidentificação.\n\n3. **Comissão Recursal e Ampla Defesa:** Para garantir o direito à ampla defesa, a UNESP constituiu uma Comissão Recursal. Caso a autodeclaração não seja confirmada na primeira avaliação, o(a) candidato(a) tem o direito de recorrer dessa decisão.\n\n4. **Consequências da Não Confirmação:** Se a autodeclaração de pertença racial não for confirmada pela banca e o recurso for indeferido, o(a) candidato(a) perde o direito à vaga reservada pelo sistema de cotas.\n\nPara obter as regras detalhadas e atualizadas referentes a um processo seletivo específico (como o Vestibular 2024 ou 2025), recomenda-se consultar diretamente o **Manual do Candidato** ou o **Edital** correspondente, disponíveis no site da Vunesp (Fundação Vunesp) ou no portal da Pró-Reitoria de Graduação (PROGRAD) da UNESP.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: autodeclaração racial, comissão de heteroidentificação, processo seletivo, cotas raciais\n   Conceitos: verificação, autodeclaração\n\n📊 **Contexto do Grafo:**\n1. [graph] Comissão de Averiguação de Autodeclarações de Pretos e Pardos - Data: 21/05/2025\n\n\n\nA Unesp a partir da implementação das políticas de ações afirmativas, na modalidade de sistemas de reserva de vagas, teve que estabelecer, a partir de 2016, algo inédito até então em toda a sua existência que foi criar e conceber a Comissão de heteroidentificação com o intuito de averiguar e/ou de verificar a fidedignidade das autodeclarações étnico-raciais apresentadas por pessoas pretas e pardas, baseadas no critério fenotípico, dado pela referência cor/raça, para ingresso em seus cursos de graduação. Dentro deste processo foi constituída, também, a Comissão Recursal para garantir aos/as estudantes a ampla defesa no referido processo.\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n2. [graph] Regulamenta e baixa parâmetros para a efetivação da política afirmativa para pessoas pretas, pardas e indígenas, em concursos públicos e processos seletivos de contratação de servidores técnico-administrativos na UNESP.\n\n<strong>Artigo 2º -</strong> Para que faça jus à pontuação diferenciada, a pessoa candidata autodeclarada preta ou parda será submetida a uma banca de heteroidentificação que utilizará, exclusivamente, o critério fenotípico, definido como o conjunto de características visíveis do indivíduo, predominantemente a cor da pele, a textura do cabelo e o formato do rosto, as quais, combinadas ou não, permitam confirmar a veracidade da autodeclaração.\n\n<strong>§ 1º -</strong> A autodeclaração da pessoa preta ou parda candidata do concurso será sujeita a confirmação por meio de banca de heteroidentificação, conforme composição e ritos específicos.\n\n<strong>§ 2º -</strong> Na hipótese da não confirmação da autodeclaração de pertença racial, a pessoa candidata não terá a...\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n3. [graph] Unesp apura possíveis fraudes na autodeclaração racial - Data: 07/04/2017\n\nVeja reportagem na TV Unesp\n\nO Conselho de Ensino, Pesquisa e Extensão da Unesp criou no início deste ano uma comissão que tem o objetivo de apurar possíveis casos de falsidade ideológica na autodeclaração racial do vestibular da Unesp. A iniciativa acompanha outras denúncias de fraudes em sistemas de cotas raciais que ocorreram em outras universidades do país. O repórter Murilo Barbosa conversou com o professor Juarez Xavier, membro do Núcleo Negro da Unesp de Pesquisa e Extensão, o Nupe. Ele explica como os casos serão investigados e as penalidades previstas aos culpados.\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [graph] Vestibular 2019 da Unesp: 242 candidatos aprovados em 7ª chamada - Data: 26/02/2019\n\nA matrícula para esses calouros ocorre nesta terça-feira (26) e também nesta quarta-feira\n\n Dúvidas sobre o Vestibular Unesp 2019 podem ser tiradas no Disque Vunesp, pelo telefone (11) 3874-6300, que funciona de segunda-feira a sábado, das 8h às 18h.\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] Laboratório de Processos de Criação Atorais abre inscrições - Data: 11/04/2016\n\nMãos-cabeça: o processo de criação nas artes cênicas segundo atores e atrizes\n\nO LAPCA – Laboratório de Processos de Criação Atorais é um projeto de extensão da Unesp que funciona no Instituto de Artes, em São Paulo, SP, desde 2013. Desenvolve atividades sobre o fazer práxico dos atores e atrizes nas artes cênicas, com a coordenação da atriz, pesquisadora e professora da Unesp Lucia Romano.\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['tema:vestibular']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [],
+    "ground_truth_citations": [
+      "Resolução 18/2023"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 17.841855800012127,
+    "latency_total_s": 17.842022400000133,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "tema:vestibular"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "norms_por_tema_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:31:49Z"
+  }
+}

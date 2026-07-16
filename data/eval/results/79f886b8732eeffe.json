@@ -1,0 +1,79 @@
+{
+  "cache_key": "79f886b8732eeffe6fa1cf66c010f55ea522d16177921592025af037e6b9c47c",
+  "config": {
+    "question": "QUais os direitos de um egresso da graduaçao?",
+    "alpha": 0.8,
+    "beta": 0.2,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Não encontrei informações sobre os direitos de um egresso da graduação na base de legislação da UNESP.\n\nAs normas consultadas tratam dos direitos do corpo discente (estudantes regularmente matriculados) em cursos de nível técnico e de pós-graduação (mestrado), mas não abordam prerrogativas específicas para egressos (ex-alunos que já concluíram o curso). \n\nPara obter essa informação, sugiro consultar:\n1. O Regimento Geral dos Cursos de Graduação da UNESP (disponível no site da Pró-Reitoria de Graduação - PROGRAD);\n2. A secretaria acadêmica da unidade/campus específico onde o curso foi concluído;\n3. A Diretoria Acadêmica da UNESP.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: egresso de graduação, direitos acadêmicos, diploma universitário\n   Conceitos: egresso, graduação\n\n📊 **Contexto do Grafo:**\n1. [vector] RESOLUÇÃO UNESP Nº 47, DE 17 DE JULHO DE 2024.\n\nAprova o Regimento Escolar dos Colégios Técnicos da Unesp.\n\n\n<strong>CAPÍTULO III</strong>\n\n<strong>Do Corpo Discente</strong>\n\n\n<strong>SEÇÃO I</strong>\n\n<strong>Dos Direitos</strong>\n\n<strong>Artigo 130 -</strong> São direitos dos estudantes:\n\n<strong>I -</strong> ter asseguradas as condições necessárias ao desenvolvimento de sua potencialidade na perspectiva social e individual;\n\n<strong>II -</strong> ter assegurado o respeito aos direitos da pessoa humana e às suas liberdades fundamentais;\n\n<strong>III -</strong> ter as asseguradas condições de aprendizagem devendo ser-lhes propiciada assistência por parte do docente e acesso aos recursos materiais e didáticos da Unidade Escolar;\n\n<strong>IV -</strong> recorrer dos resultados de avaliações bimestrais, avaliações de recuperação semestral e recuperação intensiva, obedecendo aos prazos legais constantes no Plano Escolar;\n\n<strong>V -</strong> formular petições ou representar sobre assuntos pertinentes à vida escolar;\n\n<strong>VI -</strong> reunir-se com seus colegas para organização de agremiações e campanhas de cunho educativo, nas condições aprovadas pela Direção da Unidade Escolar;\n\n<strong>VII -</strong> procurar o auxílio do Pedagogo ou Coordenadores ou da Direção para resolver as dificuldades no âmbito escolar.\n   Score: 0.5005 (Vet: 0.6256, Graf: 0.0000)\n\n2. [vector] RESOLUÇÃO UNESP Nº 97, DE 26 DE OUTUBRO DE 2005.\n\nAprova o Regulamento do Programa de Pós-graduação em Educação, Curso de Mestrado Acadêmico, da Faculdade de Ciências e Tecnologia do câmpus de Presidente Prudente.\n\n\nCAPÍTULO III\n\nDO CORPO DISCENTE\n\nArtigo 16 - Terá direito à matrícula o candidato aprovado no processo de seleção e que possua um orientador.\n\nParágrafo único - O candidato aprovado para cursar Mestrado que, no ato de inscrição, não tiver concluído a Graduação, deverá, no momento da matrícula, apresentar comprovante de conclusão do curso de Graduação.\n   Score: 0.4714 (Vet: 0.5892, Graf: 0.0000)\n\n3. [vector] RESOLUÇÃO UNESP Nº 47, DE 17 DE JULHO DE 2024.\n\nAprova o Regimento Escolar dos Colégios Técnicos da Unesp.\n\n\n<strong>CAPÍTULO IV</strong>\n\n<strong>Dos Pais ou Responsáveis Legais pelos Discentes dos Colégios Técnicos</strong>\n\n\n<strong>SEÇÃO I</strong>\n\n<strong>Dos Direitos</strong>\n\n<strong>Artigo 133 -</strong> Aos pais ou responsáveis legais dos estudantes regularmente matriculados, além dos direitos concedidos por legislações vigentes, possuem as prerrogativas de:\n\n<strong>I -</strong> serem respeitados na condição de pais ou responsáveis legais;\n\n<strong>II -</strong> sugerir ações que viabilizem melhor funcionamento das atividades escolares;\n\n<strong>III -</strong> ter conhecimento efetivo do Projeto Político Pedagógico e das disposições contidas neste Regimento;\n\n<strong>IV -</strong> ser informado sobre o Sistema de Avaliação da Unidade Escolar;\n\n<strong>V -</strong> ser informado sobre o sistema acadêmico da Unidade Escolar;\n\n<strong>VI -</strong> ter acesso ao Calendário Escolar;\n\n<strong>VII -</strong> ser atendido pela equipe técnico-pedagógico-administrativa da Unidade Escolar;\n\n<strong>VIII -</strong> assegurar autonomia na definição dos seus representantes no Conselho Deliberativo, Comissões e associações afins;\n\n<strong>IX -</strong> ter assegurado o direito de votar e/ou ser votado para representante no Conselho Deliberativo, Comissões e associações afins;\n\n<strong>X -</strong> representar e/ou ser representado, na condição de segmento, no Conselho Deliberativo.\n   Score: 0.4767 (Vet: 0.5959, Graf: 0.0000)\n\n4. [vector] RESOLUÇÃO UNESP Nº 42, DE 10 DE MAIO DE 2005.\n\nAprova o Regulamento do Programa de Pós-graduação em Engenharia Civil, Curso de Mestrado, da Faculdade de Engenharia do Campus de Ilha Solteira.\n\n\n<strong>CAPÍTULO IV -Do Corpo Discente</strong>\n\n\nDo Corpo Docente\n\nArtigo 7º - É considerado aluno regularmente matriculado no PPGEC com direitos e deveres prescritos neste Regulamento, aquele que tenha efetivado sua matrícula no Programa.\n\n§ 1º - Os procedimentos de indicação de orientador, assim como os relativos à transferência de orientação, serão estabelecidos pelo Conselho do PPGEC.\n\n§ 2º - Para a efetivação da primeira matrícula o aluno deverá apresentar carta de aceitação de seu orientador.\n\n§ 3º - O aluno deverá confirmar sua matrícula no início de cada período letivo.\n\n§ 4º - É facultada ao aluno a suspensão de matrícula conforme artigos 20 e 21 do RGPG da Unesp.\n\n§ 5º - Poderão ser aceitas transferências de alunos regulares de Programas de Pós-graduação de áreas afins, com mesmo nível, respeitando-se o artigo 24 do RGPG da Unesp.\n\n§ 6º - Com relação ao prontuário de cada aluno deverá ser respeitado o artigo 22 do RGPG da Unesp.\n\n§ 7º - Com relação ao histórico escolar de cada aluno deverá ser respeitado o artigo 23 do RGPG da Unesp.\n   Score: 0.4745 (Vet: 0.5932, Graf: 0.0000)\n\n5. [vector] RESOLUÇÃO UNESP Nº 22, DE 13 DE MARÇO DE 2019.\n\nDispõe sobre o Regimento Geral da Pós-graduação da Unesp.\n\n\nCAPÍTULO VIII\n\nREGIME DIDÁTICO\n\n\nSeção V\n\nDas licenças\n\nArt. 52. O aluno matriculado em curso de mestrado ou de doutorado terá direito a licença-maternidade, paternidade e adoção, e a licença por doenças que o incapacitem temporária e comprovadamente de realizar as atividades acadêmicas.\n   Score: 0.4913 (Vet: 0.6142, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['tema:graduacao', 'orgao:QUAIS']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [
+      "regimento */0"
+    ],
+    "cited_norms_context": [
+      "Resolução 47/2024",
+      "Resolução 97/2005",
+      "Resolução 42/2005",
+      "Resolução 22/2019",
+      "regimento */0"
+    ],
+    "ground_truth_citations": [
+      "Portaria 385/2012",
+      "Resolução 57/2019",
+      "Resolução 90/2024"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 3,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 5,
+      "fn": 3,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 5,
+      "fn": 3,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 11.660930400015786,
+    "latency_total_s": 11.661221699905582,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "tema:graduacao",
+        "orgao:QUAIS"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "norms_por_tema_tool",
+        "expanded_orgao_graph_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:44:11Z"
+  }
+}

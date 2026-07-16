@@ -1,0 +1,67 @@
+{
+  "cache_key": "6483da28922ca42d90e83611ac6909e40b6c68eedb9665d827a3b7b4892a8dd5",
+  "config": {
+    "question": "Como funciona a averiguação de autodeclarações em processos de vestibular?",
+    "alpha": 0.4,
+    "beta": 0.6,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "A base de legislação da UNESP consultada não contém normas específicas para o processo de averiguação de autodeclarações do Vestibular de um ano específico recente. As informações abaixo referem-se a procedimentos registrados em torno do Vestibular 2019 e em normativas internas da universidade, e podem ter sofrido alterações desde então.\n\nNo âmbito da UNESP, o procedimento de averiguação de autodeclarações raciais funciona da seguinte maneira:\n\n1. **Notificação no Ato da Inscrição:** Os candidatos que se autodeclaram pretos ou pardos são alertados no próprio formulário de inscrição de que suas autodeclarações estão sujeitas a verificação pela universidade.\n\n2. **Banca de Heteroidentificação:** A confirmação da autodeclaração é feita por meio de uma banca de heteroidentificação. Conforme as normativas internas da UNESP, esta banca utiliza **exclusivamente o critério fenotípico**. Isso significa que os avaliadores observam características físicas visíveis do indivíduo — predominantemente a cor da pele, a textura do cabelo e o formato do rosto — para confirmar a veracidade da declaração.\n\n3. **Momento da Verificação:** A universidade reserva-se o direito de convocar o candidato aprovado a qualquer tempo para a realização desse procedimento de verificação.\n\n4. **Consequências da Não Confirmação:** Caso a autodeclaração não seja confirmada pela banca, o candidato perde o direito à vaga ou à pontuação diferenciada destinada às ações afirmativas.\n\n5. **Apuração de Fraudes:** Além do procedimento padrão da banca, a UNESP possui histórico de criação de comissões específicas (como relatado pelo Conselho de Ensino, Pesquisa e Extensão - CEPE) para apurar denúncias e possíveis casos de falsidade ideológica, aplicando as penalidades cabíveis aos responsáveis.\n\nPara obter as regras exatas e atualizadas referentes ao ano do seu interesse, recomendo consultar o Manual do Candidato ou o edital específico do Vestibular no site oficial da Vunesp/UNESP, ou entrar em contato com a Assessoria de Concursos e Vestibulares da UNESP.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: autodeclaração racial, processo seletivo vestibular, comissão de heteroidentificação, verificação de autodeclaração\n   Conceitos: cotas raciais, validação\n\n📊 **Contexto do Grafo:**\n1. [graph] Veja as regras para a distribuição de vagas do Vestibular 2019 - Data: 24/09/2018\n\nInscrições vão até 8/10; parte das ações afirmativas, autodeclaração pode ser verificada\n\nOs candidatos do Vestibular 2019 da Unesp que se autodeclararem pretos ou pardos estão sendo alertados no formulário de inscrição para o exame a respeito do procedimento de averiguação das autodeclarações em vigor na Universidade, que pode chamar a qualquer tempo o candidato aprovado em um dos cursos de graduação para verificação da autodeclaração.\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n2. [graph] Regulamenta e baixa parâmetros para a efetivação da política afirmativa para pessoas pretas, pardas e indígenas, em concursos públicos e processos seletivos de contratação de servidores técnico-administrativos na UNESP.\n\n<strong>Artigo 2º -</strong> Para que faça jus à pontuação diferenciada, a pessoa candidata autodeclarada preta ou parda será submetida a uma banca de heteroidentificação que utilizará, exclusivamente, o critério fenotípico, definido como o conjunto de características visíveis do indivíduo, predominantemente a cor da pele, a textura do cabelo e o formato do rosto, as quais, combinadas ou não, permitam confirmar a veracidade da autodeclaração.\n\n<strong>§ 1º -</strong> A autodeclaração da pessoa preta ou parda candidata do concurso será sujeita a confirmação por meio de banca de heteroidentificação, conforme composição e ritos específicos.\n\n<strong>§ 2º -</strong> Na hipótese da não confirmação da autodeclaração de pertença racial, a pessoa candidata não terá a...\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n3. [graph] Unesp apura possíveis fraudes na autodeclaração racial - Data: 07/04/2017\n\nVeja reportagem na TV Unesp\n\nO Conselho de Ensino, Pesquisa e Extensão da Unesp criou no início deste ano uma comissão que tem o objetivo de apurar possíveis casos de falsidade ideológica na autodeclaração racial do vestibular da Unesp. A iniciativa acompanha outras denúncias de fraudes em sistemas de cotas raciais que ocorreram em outras universidades do país. O repórter Murilo Barbosa conversou com o professor Juarez Xavier, membro do Núcleo Negro da Unesp de Pesquisa e Extensão, o Nupe. Ele explica como os casos serão investigados e as penalidades previstas aos culpados.\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [graph] Vestibular 2019 da Unesp: 536 candidatos aprovados em 5ª chamada - Data: 20/02/2019\n\nA matrícula para esses calouros ocorre nesta quarta-feira e também nesta quinta-feira (21)\n\n Dúvidas sobre o Vestibular Unesp 2019 podem ser tiradas no Disque Vunesp, pelo telefone (11) 3874-6300, que funciona de segunda-feira a sábado, das 8h às 18h.\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] Vestibular 2019 da Unesp: 242 candidatos aprovados em 7ª chamada - Data: 26/02/2019\n\nA matrícula para esses calouros ocorre nesta terça-feira (26) e também nesta quarta-feira\n\n Dúvidas sobre o Vestibular Unesp 2019 podem ser tiradas no Disque Vunesp, pelo telefone (11) 3874-6300, que funciona de segunda-feira a sábado, das 8h às 18h.\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['tema:vestibular']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [],
+    "ground_truth_citations": [
+      "Resolução 18/2023"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 15.86033990001306,
+    "latency_total_s": 15.860503699979745,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "tema:vestibular"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "norms_por_tema_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:31:53Z"
+  }
+}

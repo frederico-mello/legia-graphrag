@@ -1,0 +1,73 @@
+{
+  "cache_key": "f828e057ef648b32d0b2441a09d5cbf08b32997b24f51c8b6eca3b449c82a971",
+  "config": {
+    "question": "Quais documentos são necessários apresentar para solicitar auxílio acadêmico da Prograd?",
+    "alpha": 0.8,
+    "beta": 0.2,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "A base de legislação da UNESP consultada não contém normas específicas para o auxílio acadêmico da PROGRAD do ano corrente. As informações abaixo referem-se à **Resolução UNESP nº 04, de 06 de janeiro de 2017**, que pode ter sofrido alterações desde então. Para obter a versão atualizada, consulte o site da UNESP (Pró-Reitoria de Graduação - PROGRAD) ou os editais abertos no portal da universidade.\n\nDe acordo com a Resolução UNESP nº 04/2017, o candidato ao Auxílio Acadêmico deverá apresentar pedido à Unidade Universitária, em formulário próprio, indicando a dimensão (Ensino, Pesquisa ou Extensão), acompanhado dos seguintes documentos, conforme o caso:\n\n**I – Para exposição de trabalho em eventos:**\na) Cópia do trabalho completo ou resumo a ser apresentado, constando a filiação dos autores à Unidade Universitária da UNESP;\nb) Regulamento do evento para apresentação do trabalho;\nc) Parecer do professor orientador recomendando a participação do aluno no evento;\nd) Cópia de documento declarando o aceite do trabalho, expedido pela comissão organizadora do evento (deve ser apresentado até o recebimento do recurso).\n\n**II – Para realização de cursos de curta duração correlatos com a área de formação:**\na) Parecer do professor orientador da atividade acadêmica recomendando a participação do aluno no curso;\nb) Programação do curso.\n\nEsses são os documentos exigidos pela norma consultada. Recomenda-se verificar no edital específico do ano de interesse (ex: Edital PROGRAD nº 01/2018) se há exigências adicionais ou atualizadas.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: auxílio acadêmico, documentação exigida, processo seletivo, pró-reitoria de graduação\n   Conceitos: benefício estudantil, assistência estudantil\n\n📊 **Contexto do Grafo:**\n1. [vector] RESOLUÇÃO UNESP Nº 04, DE 06 DE JANEIRO DE 2017.\n\nEstabelece normas para a concessão de Auxílio Acadêmico, coordenado pela Pró-Reitoria de Extensão Universitária (PROEX), Pró-Reitoria de Graduação (PROGRAD) e Pró-Reitoria de Pesquisa (PROPE).\n\nArtigo 5° - O candidato ao Auxílio Acadêmico deverá apresentar pedido à Unidade Universitária, em formulário próprio, indicando a dimensão (Ensino, Pesquisa ou Extensão), acompanhado dos seguintes documentos:\n\nI – para o caso de exposição de trabalho em eventos:\n\na) cópia do trabalho completo ou resumo a ser apresentado, constando a filiação do (s) autor (es) da Unidade Universitária da Unesp;\n\nb) regulamento do evento para apresentação do trabalho;\n\nc) parecer do professor orientador recomendando a participação do aluno no evento;\n\nd) cópia de documento declarando o aceite do trabalho, expedido pela comissão organizadora do evento, devendo ser apresentado até o recebimento do recurso.\n\nII – para o caso da realização de cursos de curta duração correlatos com a área de formação:\n\na) parecer do professor orientador da atividade acadêmica recomendando a participação do aluno no curso;\n\nb) a programação do curso.\n\nIII – para o caso de participação de atividades de campo ou em instituições publicas e/ou privadas:\n\na) plano de atividades a ser desenvolvido, contemplando a carga horária a ser cumprida;\n\nb) parecer do professor orientador da atividade acadêmica recomendando a participação do aluno;\n\nc) quando da execução de atividades de campo, declaração do coordenador do projeto quanto à exequibilidade, bem como quanto ao atendimento de normas que garantam a segurança do aluno;\n\nd) quando da execução de atividades em instituições públicas e/ou privadas, declaração da instituição quanto à concordância de participação do interessado nas atividades pretendidas;\n\ne) apólice de seguro obrigatório, a ser contratado pelo interessado.\n   Score: 0.4988 (Vet: 0.6235, Graf: 0.0000)\n\n2. [vector] RESOLUÇÃO UNESP Nº 04, DE 06 DE JANEIRO DE 2017.\n\nEstabelece normas para a concessão de Auxílio Acadêmico, coordenado pela Pró-Reitoria de Extensão Universitária (PROEX), Pró-Reitoria de Graduação (PROGRAD) e Pró-Reitoria de Pesquisa (PROPE).\n\nArtigo 8° - Até 30 (trinta) dias após a utilização do Auxílio Acadêmico, o aluno beneficiado deverá apresentar à Unidade Universitária, para apreciação, os seguintes documentos:\n\nI – o relatório circunstanciado das atividades realizadas, com a devida ciência do orientador;\n\nII – a prestação de contas do auxílio recebido;\n\nIII – quando da participação em eventos, o comprovante de participação e apresentação do trabalho, cópia do resumo apresentado constando a filiação do (s) autor (es) à Unidade Universitária da UNESP;\n\nIV – quando da realização de cursos, o certificado de participação.\n   Score: 0.4958 (Vet: 0.6198, Graf: 0.0000)\n\n3. [vector] PROGRAD torna público o Edital nº 01/2018 - Data: 05/04/2018\n\nPROGRAD - Auxílios Acadêmicos\n\nA Pró-Reitoria de Graduação torna público o Edital nº 01/2018-PROGRAD e convoca os alunos(as) interessados(as) a apresentarem propostas para recebimento de auxílio acadêmico para o desenvolvimento de atividades acadêmicas e para a participação em eventos acadêmicos de ensino e de extensão, científicos ou tecnológicos no âmbito da Graduação da Unesp, em conformidade com a Resolução Unesp nº 02/2018. https://www2.unesp.br/portal#!/prograd/editais/editais-abertos Acesse RESOLUÇÃO UNESP Nº 02, DE 03 DE JANEIRO DE 2018 aqui. \n\n   Score: 0.5380 (Vet: 0.6725, Graf: 0.0000)\n\n4. [vector] INSTRUÇÃO NORMATIVA PROPG Nº 01, DE 06 DE AGOSTO DE 2019.\n\nDispõe sobre licenças maternidade, paternidade e adoção, e licença por doenças, para discentes dos curso de pós-graduação. Aprovada pelo Despacho nº 153/2019-CCPG/SG.\n\n\nArt. 11.  O discente requerente deverá entregar à seção técnica de pós-graduação \nrequerimento assinado e com ciência do orientador, solicitando licença-maternidade ou \npaternidade ou adoção, no prazo máximo de cinco dias a contar da expedição dos \ndocumentos abaixo, conforme o caso: \nI - certidão de nascimento da criança; \nII - documentos comprobatórios de adoção, a saber: \na) sentença judicial deferindo a adoção ou; \nb) certidão de nascimento com a nova situação da criança; \nIII - atestado médico a partir do 8º mês de gestação; \nIV - certidão de óbito do natimorto.  \n\n   Score: 0.4871 (Vet: 0.6089, Graf: 0.0000)\n\n5. [vector] Editais - Data: 12/08/2024\n\n\n\nEnvio do relatório acadêmico PROPG/PROGRAD 13/2023 - Apoio à permanência de discentes em período de licença maternidade e adoção na Graduação e Pós-graduação A Pró-Reitoria de Pós-Graduação (PROPG) e Pró-Reitoria de Graduação (PROGRAD) tornam público o presente Edital e convocam estudantes de cursos de graduação ou pós-graduação stricto sensu (mestrado ou doutorado acadêmicos e profissionais) da Unesp que estejam, comprovadamente, em período de licença maternidade ou adoção a participarem da presente chamada. Inscrições: 16/02/2023 a 06/10/2023\n   Score: 0.4957 (Vet: 0.6196, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['artigo:a', 'tema:documentos']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [
+      "Resolução 04/2017"
+    ],
+    "cited_norms_context": [
+      "Resolução 04/2017",
+      "Resolução 02/2018"
+    ],
+    "ground_truth_citations": [
+      "Resolução 40/2024"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 18.183049900108017,
+    "latency_total_s": 18.18327409995254,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "artigo:a",
+        "tema:documentos"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "norms_por_tema_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:28:42Z"
+  }
+}

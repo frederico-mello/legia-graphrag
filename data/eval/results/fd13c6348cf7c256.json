@@ -1,0 +1,63 @@
+{
+  "cache_key": "fd13c6348cf7c256e21461a666cd5e9e38fadbdb7722c39741e4cf1999c654f2",
+  "config": {
+    "question": "Qual a equipe da secretaria geral?",
+    "alpha": 0.6,
+    "beta": 0.4,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "A equipe da Secretaria Geral da UNESP é composta pelas seguintes unidades e cargos, conforme os documentos institucionais:\n\n**Estrutura Organizacional (Resolução UNESP nº 47/2019):**\nA Secretaria Geral é formada por quatro Grupos Técnicos:\n1. Grupo Técnico de Apoio às Atividades dos Colegiados Centrais (GTAACC);\n2. Grupo Técnico de Informação e Documentação (GTID);\n3. Grupo Técnico de Registros Acadêmicos (GTRA);\n4. Grupo Técnico de Análise e Padronização de Documentos Normativos (GTAPD).\n\nAlém desses grupos, a estrutura operacional inclui a **Seção de Expediente da Reitoria** e o suporte direto composto por um **Secretário Geral, um assessor e uma secretária**.\n\n**Equipe Atual (Dados de março de 2025):**\n*   **Secretária:** Lilita Balaniuk Greve (E-mail: lilita.greve@unesp.br)\n*   **Estagiários:**\n    *   Ana Júlia Lopes Alves de Brito (E-mail: alves.brito@unesp.br)\n    *   Rafael Oliveira de Souza (E-mail: rafael.o.souza@unesp.br)\n\n**Contato geral da unidade:**\n*   E-mail: secgeral@unesp.br",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: secretaria geral, equipe administrativa\n   Conceitos: estrutura organizacional, composição de equipe\n\n📊 **Contexto do Grafo:**\n1. [vector] RESOLUÇÃO UNESP Nº 47, DE 25 DE JUNHO DE 2019.\n\nFixa a estrutura administrativa da Reitoria\n\n\n<strong>DOCUMENTO DISPONÍVEL APENAS NA VERSÃO COMPILADA</strong>\n\n<strong>COMPILADO EM 03 DE OUTUBRO DE 2025</strong>\n\n<strong>Artigo 3º</strong> - A Secretaria Geral é composta por:\n\n<strong>I </strong>- Grupo Técnico de Apoio às Atividades dos Colegiados Centrais - GTAACC;\n\n<strong>II</strong> - Grupo Técnico de Informação e Documentação - GTID;\n\n<strong>III</strong> - Grupo Técnico de Registros Acadêmicos - GTRA;\n\n<strong>IV</strong> - Grupo Técnico de Análise e Padronização de Documentos Normativos - GTAPD.\n   Score: 0.3787 (Vet: 0.6312, Graf: 0.0000)\n\n2. [both] Equipe - Secretaria Geral - Data: 06/03/2025\n\n\n\nEstagiários\n \n Ana Júlia Lopes Alves de Brito (11) 5627-0548 alves.brito@unesp.br \n Rafael Oliveira de Souza (11) 5627-0325 rafael.o.souza@unesp.br\n   Score: 0.7476 (Vet: 0.5793, Graf: 1.0000)\n\n3. [graph] Carta de Serviços - Data: 09/04/2024\n\n\n\n \nEquipe - Secretário Geral, assessor, secretária \nGrupo de Apoio às Atividades do Colegiados Centrais \nGrupo de Informações Acadêmicas \nGrupo de Informações Documentárias Grupo de Registros Acadêmicos \nSeção de Expediente da Reitoria \nÓrgãos Colegiados \nPautas on-line – Pautas dos órgãos – CO, CADE, CEPE, CCG, CCPG, CCPe, CCEU E CE\n   Score: 0.4000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [graph] Equipe - Secretaria Geral - Data: 06/03/2025\n\n\n\nSecretária \n \nLilita Balaniuk Greve (11) 5627-0452/454 lilita.greve@unesp.br\n   Score: 0.4000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] Equipe - Secretaria Geral - Data: 06/03/2025\n\n\n\n \n \nsecgeral@unesp.br\n   Score: 0.4000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Resolução 47/2019"
+    ],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 13.578008600044996,
+    "latency_total_s": 13.578115300042555,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:46:46Z"
+  }
+}

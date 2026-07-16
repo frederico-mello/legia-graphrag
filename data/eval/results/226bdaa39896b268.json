@@ -1,0 +1,72 @@
+{
+  "cache_key": "226bdaa39896b268cf687724623b5d6bcf74cbbb1b7aac9e66200a259f9074b5",
+  "config": {
+    "question": "O que é PROFNIT ?",
+    "alpha": 0.2,
+    "beta": 0.8,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "O PROFNIT (Programa de Pós-graduação em Propriedade Intelectual e Transferência de Tecnologia para Inovação) é um curso de **mestrado profissional**, de natureza **interinstitucional em rede nacional**, oferecido pela UNESP por meio da Faculdade de Ciências Agronômicas, no câmpus de Botucatu.\n\nO programa foi criado pela **Resolução UNESP nº 32, de 29 de abril de 2024**, com o objetivo de formar profissionais na área de propriedade intelectual e transferência de tecnologia, fomentando a cultura da inovação e do empreendedorismo.\n\nPara a obtenção do título de mestre no PROFNIT, o aluno deve cumprir um total de créditos distribuídos da seguinte forma, conforme o regulamento do programa:\n- **62 créditos** na elaboração da dissertação de mestrado ou trabalho equivalente;\n- **24 créditos** em disciplinas obrigatórias e optativas do catálogo do PROFNIT (podendo também cursar disciplinas de outros programas da UNESP ou de outras instituições);\n- **10 créditos** em atividades complementares.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: PROFNIT, mestrado profissional, propriedade intelectual, inovação tecnológica\n   Conceitos: pós-graduação, titulação acadêmica\n\n📊 **Contexto do Grafo:**\n1. [both] RESOLUÇÃO UNESP Nº 32, DE 29 DE ABRIL DE 2024.\n\nDispõe sobre a criação do Programa de Pós-graduação em Propriedade Intelectual e Transferência de Tecnologia para Inovação (PROFNIT), curso de mestrado profissional, interinstitucional em rede nacional, da Faculdade de Ciências Agronômicas, câmpus de Botucatu.\n\n<strong>Artigo 1º -</strong> Fica autorizada a criação do Programa de Pós-graduação em Propriedade Intelectual e Transferência de Tecnologia para Inovação (PROFNIT), curso de mestrado profissional, interinstitucional em rede nacional, da Faculdade de Ciências Agronômicas, câmpus de Botucatu.\n   Score: 0.9175 (Vet: 0.5875, Graf: 1.0000)\n\n2. [graph] Dispõe sobre a criação do Programa de Pós-graduação em Propriedade Intelectual e Transferência de Tecnologia para Inovação (PROFNIT), curso de mestrado profissional, interinstitucional em rede nacional, da Faculdade de Ciências Agronômicas, câmpus de Botucatu.\n\n<strong>Artigo 1º -</strong> Fica autorizada a criação do Programa de Pós-graduação em Propriedade Intelectual e Transferência de Tecnologia para Inovação (PROFNIT), curso de mestrado profissional, interinstitucional em rede nacional, da Faculdade de Ciências Agronômicas, câmpus de Botucatu.\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n3. [graph] Aprova o Regulamento do Programa de Pós-graduação em Propriedade Intelectual e Transferência de Tecnologia para Inovação (PROFNIT), curso de mestrado profissional, interinstitucional em rede nacional, da Faculdade de Ciências Agronômicas, câmpus de Botucatu.\n\n\n<strong>CAPÍTULO I<br />Dos Requisitos para Titulação</strong>\n\n<strong>Artigo 18 -</strong> Para a obtenção do título de mestre o aluno deverá integralizar o número de créditos para a conclusão do curso de mestrado conforme o estabelecido no RGPG e normas nacionais do PROFNIT, na seguinte proporção:\n\n<strong>I -</strong> 62 (sessenta e dois) créditos na elaboração da dissertação de mestrado ou de trabalho equivalente;\n\n<strong>II -</strong> 24 (vinte e quatro) créditos em disciplinas de acordo com o catálogo de disciplinas do PROFNIT; adicionalmente, poderão ser cursadas disciplinas de outros programas da UNESP e de instituições brasileiras ou estrangeiras;\n\n<strong>III -</strong> 10 (dez) créditos em atividades complementares,...\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [graph] Unesp lança mestrado profissional focado na cultura da inovação e inaugura FabLab no câmpus de Botucatu  - Data: 17/03/2025\n\nNa FCA, foi lançado o Programa de Pós-Graduação em Propriedade Intelectual e Transferência de Tecnologia para a Inovação (ProfNIT) e, na Fazenda Lageado, inaugurado o FabLab no último dia 14\n\nNo dia 14 de março, a Fazenda Experimental Lageado, câmpus da Unesp em Botucatu, sediou dois eventos que colaboram para impulsionar a adesão da Universidade à cultura da inovação e do empreendedorismo como fatores para o desenvolvimento social.\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] Curso a Distância Avaliação de Tecnologias - Data: 29/12/2016\n\nInscrições devem ser feitas pela Internet e podem ser iniciados a qualquer momento\n\nO curso a distância Avaliação de Tecnologias, em parceria com a Unesp, está disponível em plataforma digital. É voltado para a formação de pessoal na área de gestão de propriedade intelectual de núcleos de inovação tecnológica. As inscrições devem ser feitas pela Internet e podem ser iniciados a qualquer momento pelos participantes.\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['orgao:PROFNIT']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [
+      "Resolução 32/2024"
+    ],
+    "cited_norms_context": [
+      "Resolução 32/2024"
+    ],
+    "ground_truth_citations": [
+      "Portaria 50/2024",
+      "Resolução 32/2024"
+    ],
+    "metrics_from_answer": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 1,
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1": 0.6666666666666666
+    },
+    "metrics_from_context": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 1,
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1": 0.6666666666666666
+    },
+    "metrics_from_union": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 1,
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1": 0.6666666666666666
+    },
+    "latency_retrieval_s": 10.899805099936202,
+    "latency_total_s": 10.899964699987322,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "orgao:PROFNIT"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "orgao_by_sigla_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:26:34Z"
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "cache_key": "ab5968b72997abf8d0aef4f8ce47562f84028473c3a8029a1a2689bf4a71ebaf",
+  "config": {
+    "question": "O que é o EGD?",
+    "alpha": 1.0,
+    "beta": 0.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "O EGD (Escritório de Gestão de Dados) da UNESP é uma iniciativa institucional voltada para a governança e o gerenciamento de dados da universidade. De acordo com os documentos consultados, o EGD possui as seguintes características:\n\n1. **Objetivo e Estratégia:** É uma organização dinâmica alinhada às novas tendências de gerenciamento de projetos e governança de dados. Busca promover um trabalho colaborativo e participativo, focado em resultados e na entrega de valor, atuando como uma \"nova lente\" para analisar os dados e informações da Unesp.\n\n2. **Sistema Integrado:** Opera um sistema integrado de dados que é alimentado pelos sistemas computacionais corporativos da universidade, além de algumas fontes externas devidamente autorizadas para uso.\n\n3. **Segurança e Conformidade:** O EGD preza rigorosamente pela segurança da informação, atuando em conformidade com a Lei Geral de Proteção de Dados (LGPD). O escritório interage com os órgãos competentes da universidade para regularizar o armazenamento, o uso e a divulgação das informações institucionais.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: estágio de desenvolvimento\n   Conceitos: estágio, desenvolvimento gerencial\n\n📊 **Contexto do Grafo:**\n1. [vector] Apresentação - Data: 07/03/2025\n\n\n\nDe modo geral, o EGD constitui uma organização dinâmica, alinhado às novas tendências de gerenciamento de projetos e governança de dados, buscando as adaptações necessárias para um trabalho colaborativo e participativo, voltado a resultados e entregas de valores. A implantação do EGD é certamente uma iniciativa de grande impacto social e estratégico na Unesp, constituindo uma nova lente para se ver os dados e as informações.\n   Score: 0.6482 (Vet: 0.6482, Graf: 0.0000)\n\n2. [vector] Apresentação - Data: 07/03/2025\n\n\n\nO sistema integrado de dados é alimentado pelos dados dos sistemas computacionais corporativos, bem como por algumas fontes externas, devidamente liberadas para uso. O EGD preza pela segurança dos dados, segundo a Lei Geral de Proteção aos Dados (LGPD) e interage com os órgãos competentes pela regularização do armazenamento, uso e divulgação dos dados.\n   Score: 0.5459 (Vet: 0.5459, Graf: 0.0000)\n\n3. [vector] Coordenação e equipe - Data: 20/01/2025\n\n\n\n \n Coordenador\n \n \nElmer Mateus Gennaro Doutor em Engenharia Mecânica pela USP, com período na Universidad Politécnica de Madrid. Mestre em Engenharia Mecânica pela USP. Bacharel em Matemática pela UFSCar. Professor da Unesp desde 2014, atua no programa de Pós-Graduação em Engenharia da FEG/Unesp. Atua nas áreas Mecânica dos Fluidos, Aerodinâmica Computacional e Métodos Numéricos. Atuou como coordenador executivo do Campus de São João da Boa Vista 2020-2022, vice-coordenador do EGD e assessor técnico de gabinete no período de 2022-2025. \nCurrículo Lattes http://lattes.cnpq.br/5153133418311775 \ne-mail: egd@unesp.br \n(11) 5627-0456\n   Score: 0.5082 (Vet: 0.5082, Graf: 0.0000)\n\n4. [vector] DELIBERAÇÃO CEE N° 170/2019\n\nFixa normas para autorização, reconhecimento, renovação do reconhecimento de cursos de graduação na modalidade a distância para as Instituições vinculadas ao sistema de ensino do Estado de São Paulo, e dá outras providências.\n\n\nArt. 1º Educação a Distância – EaD – é modalidade educacional na qual a mediação didático-\npedagógica nos processos de ensino e de aprendizagem ocorre com a utilização de meios e tecnologias de \ninformação e comunicação, com uso de material multimídia e hipermídia de qualidade, pessoal qualificado, \npolíticas de acesso, acompanhamento e avaliação compatíveis, e que desenvolva atividades educativas por \nestudantes e profissionais que estejam em lugares e tempos diversos. \n\n   Score: 0.5095 (Vet: 0.5095, Graf: 0.0000)\n\n5. [vector] Como se adequar e avançar com os novos modelos educacionais - Data: 22/05/2023\n\nUnesp reúne especialistas para entender os desafios e discutir possibilidades do EaD\n\n O encontro foi promovido pela Pró-reitoria de Graduação (Prograd), a Pró-reitoria de Pós-graduação (Propg) e a Pró-reitoria de Extensão Universitária e Cultura (Proec) da Unesp e teve a participação de docentes, pesquisadores, servidores técnico-administrativos e especialistas em educação. Transmitido integralmente pela TV Unesp, o evento teve como proposta envolver a comunidade universitária em um debate sobre a modalidade EaD, apresentar alguns conceitos que envolvem essa temática (como aula síncrona, ensino remoto e híbrido), analisar seus principais desafios e estabelecer conexões com experiências internacionais.\n\n   Score: 0.4906 (Vet: 0.4906, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['orgao:EGD']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [],
+    "ground_truth_citations": [
+      "Portaria 63/2022"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 45.88386529998388,
+    "latency_total_s": 45.884025900042616,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "orgao:EGD"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "orgao_by_sigla_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:35:43Z"
+  }
+}

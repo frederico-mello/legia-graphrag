@@ -1,0 +1,72 @@
+{
+  "cache_key": "519048eb1dbd4aec8b0787f05a138a0e0f430dd3e52d41ed5e0cff0cdec7398d",
+  "config": {
+    "question": "Quais departamentos foram criados em itapeva desde 2023?",
+    "alpha": 0.6,
+    "beta": 0.4,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "Desde 2023, foram criados dois departamentos no câmpus de Itapeva da UNESP, ambos vinculados ao Instituto de Ciências e Engenharia (ICE) e com vigência a partir de 1º de abril de 2023:\n\n1. **Departamento de Ciências e Tecnologia** — criado pela Resolução UNESP nº 28, de 1º de março de 2023.\n2. **Departamento de Engenharia** — criado pela Resolução UNESP nº 29, de 1º de março de 2023.\n\nAmbas as resoluções fundamentam a criação no artigo 52 do Estatuto da UNESP e entraram em vigor na data de sua publicação no Diário Oficial do Estado.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: departamentos municipais, administração municipal, Itapeva\n   Conceitos: estrutura administrativa, criação de órgãos\n\n📊 **Contexto do Grafo:**\n1. [graph] RESOLUÇÃO UNESP Nº 28, DE 01 DE MARÇO DE 2023.\n\nCria o Departamento de Ciências e Tecnologia do Instituto de Ciências e Engenharia do câmpus de Itapeva.\n\n<strong>Artigo 1º -</strong> Fica criado, a partir de 1-4-2023, nos termos do artigo 52 do Estatuto da Unesp, o Departamento de Ciências e Tecnologia do Instituto de Ciências e Engenharia do câmpus de Itapeva.\n   Score: 0.4000 (Vet: 0.0000, Graf: 1.0000)\n\n2. [graph] RESOLUÇÃO UNESP Nº 29, DE 01 DE MARÇO DE 2023.\n\nCria o Departamento de Engenharia do Instituto de Ciências e Engenharia do câmpus de Itapeva.\n\n<strong>Artigo 1º -</strong> Fica criado, a partir de 1-4-2023, nos termos do artigo 52 do Estatuto da Unesp, o Departamento de Engenharia do Instituto de Ciências e Engenharia do câmpus de Itapeva.\n   Score: 0.4000 (Vet: 0.0000, Graf: 1.0000)\n\n3. [graph] RESOLUÇÃO UNESP Nº 28, DE 01 DE MARÇO DE 2023.\n\nCria o Departamento de Ciências e Tecnologia do Instituto de Ciências e Engenharia do câmpus de Itapeva.\n\n<strong>Artigo 3º -</strong> Esta Resolução entra em vigor na data de sua publicação.\n   Score: 0.3206 (Vet: 0.0000, Graf: 0.8015)\n\n4. [graph] RESOLUÇÃO UNESP Nº 29, DE 01 DE MARÇO DE 2023.\n\nCria o Departamento de Engenharia do Instituto de Ciências e Engenharia do câmpus de Itapeva.\n\n<strong>Artigo 3º -</strong> Esta Resolução entra em vigor na data de sua publicação.\n   Score: 0.3239 (Vet: 0.0000, Graf: 0.8097)\n\n5. [graph] RESOLUÇÃO UNESP Nº 29, DE 01 DE MARÇO DE 2023.\n\nCria o Departamento de Engenharia do Instituto de Ciências e Engenharia do câmpus de Itapeva.\n\n(Proc. 243-2022-ICE)\n\nPub. DOE nº 44, de 03/03/2023, p. 75\n\nFIM DO DOCUMENTO\n   Score: 0.3232 (Vet: 0.0000, Graf: 0.8080)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [
+      "Resolução 28/2023",
+      "Resolução 29/2023",
+      "estatuto */0"
+    ],
+    "cited_norms_context": [
+      "Resolução 28/2023",
+      "Resolução 29/2023",
+      "estatuto */0"
+    ],
+    "ground_truth_citations": [
+      "Resolução 28/2023",
+      "Resolução 29/2023"
+    ],
+    "metrics_from_answer": {
+      "tp": 2,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.6666666666666666,
+      "recall": 1.0,
+      "f1": 0.8
+    },
+    "metrics_from_context": {
+      "tp": 2,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.6666666666666666,
+      "recall": 1.0,
+      "f1": 0.8
+    },
+    "metrics_from_union": {
+      "tp": 2,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.6666666666666666,
+      "recall": 1.0,
+      "f1": 0.8
+    },
+    "latency_retrieval_s": 5.464629099937156,
+    "latency_total_s": 5.464742899988778,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:34:43Z"
+  }
+}

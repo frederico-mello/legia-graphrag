@@ -1,0 +1,636 @@
+question,mode,alpha,beta,top_k,llm_model,replica,categoria,answer_chars,error,latency_retrieval_s,latency_total_s,precision,recall,f1,tp,fp,fn,n_gt_citations,n_answer_citations,n_context_citations,timestamp
+Quais departamentos foram criados em itapeva desde 2023?,ablation,1.0,0.0,5,inception/mercury-2:nitro,0,outros,426,,603.9315401000204,603.9316775000188,0.0,0.0,0.0,0,2,2,2,0,2,2026-07-01T05:39:54Z
+Como é o processo ou formulário de candidatura no Processo Seletivo Olimpíadas Científicas ?,graph,0.0,1.0,5,inception/mercury-2:nitro,0,outros,503,,3.76870209997287,3.76872849999927,0.0,0.0,0.0,0,3,4,4,3,0,2026-06-30T14:39:55Z
+Como é o processo ou formulário de candidatura no Processo Seletivo Olimpíadas Científicas 2024?,ablation,0.8,0.2,5,inception/mercury-2:nitro,0,outros,2452,,12.460074100003112,12.460328799963463,0.0,0.0,0.0,0,2,1,1,1,2,2026-06-30T21:01:04Z
+Como é o processo ou formulário de candidatura no Processo Seletivo Olimpíadas Científicas ?,ablation,0.8,0.2,5,inception/mercury-2:nitro,0,outros,3117,,605.3914445000119,605.3917968000169,0.2,0.25,0.22222222222222224,1,4,3,4,2,5,2026-06-30T20:50:15Z
+Quais legislações existem sobre averiguação de autodeclarações em processos de vestibular?,ablation,0.2,0.8,5,inception/mercury-2:nitro,0,outros,2442,,7.933646499994211,7.933798299985938,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T23:35:41Z
+Como são classificados os veículos oficiais da Unesp?,ablation,0.4,0.6,5,inception/mercury-2:nitro,0,outros,436,,603.5867334000068,603.5868380999891,0.0,0.0,0.0,0,5,1,1,2,3,2026-07-01T02:38:41Z
+Como é o processo ou formulário de candidatura no Processo Seletivo Olimpíadas Científicas 2024?,ablation,1.0,0.0,5,inception/mercury-2:nitro,0,outros,1772,,10.008548100013286,10.0087927999557,0.0,0.0,0.0,0,2,1,1,1,2,2026-06-30T21:01:14Z
+O que é PROFNIT ?,hybrid,0.6,0.4,5,inception/mercury-2:nitro,0,outros,1100,,604.6489945000503,604.649251899973,0.0,0.0,0.0,0,1,2,2,1,1,2026-06-30T14:28:14Z
+O que é PROFNIT ?,hybrid,0.6,0.4,5,inception/mercury-2:nitro,2,outros,1021,,7.881771799991839,7.881976499978919,0.0,0.0,0.0,0,0,2,2,0,0,2026-06-30T14:28:34Z
+O que é PROFNIT ?,ablation,0.6,0.4,5,inception/mercury-2:nitro,0,outros,1041,,8.1586175999837,8.158771099988371,0.6666666666666666,1.0,0.8,2,1,0,2,3,3,2026-06-30T20:02:22Z
+Quais documentos são necessários apresentar para solicitar auxílio acadêmico da Prograd?,ablation,0.2,0.8,5,inception/mercury-2:nitro,0,outros,737,,24.989110100024845,24.989235099987127,0.3333333333333333,1.0,0.5,1,2,0,1,0,3,2026-06-30T21:01:39Z
+Quais são as vagas para Processo Seletivo Unesp - ENEM 2023?,ablation,1.0,0.0,5,inception/mercury-2:nitro,0,outros,1844,,6.573373300023377,6.573542300029658,1.0,1.0,1.0,1,0,0,1,1,1,2026-06-30T22:02:43Z
+Como são classificados os veículos oficiais da Unesp?,ablation,1.0,0.0,5,inception/mercury-2:nitro,0,outros,2099,,604.1578713000054,604.1579987000441,0.0,0.0,0.0,0,2,1,1,2,2,2026-07-01T03:08:54Z
+Qual é a legislação que define o plano de carreira dos servidores técnico-administrativos ?,ablation,1.0,0.0,5,inception/mercury-2:nitro,0,outros,741,,603.4113043999532,603.4115151000442,1.0,1.0,1.0,1,0,0,1,1,1,2026-07-01T02:28:31Z
+Existe algum comitê relacionado a Coleções e Museus?,graph,0.0,1.0,5,inception/mercury-2:nitro,1,outros,1046,,603.2625579000451,603.2627664000029,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T12:27:00Z
+Como é o processo ou formulário de candidatura no Processo Seletivo Olimpíadas Científicas 2024?,hybrid,0.6,0.4,5,inception/mercury-2:nitro,1,outros,1903,,605.9404893000028,605.9407502999529,0.0,0.0,0.0,0,1,1,1,1,0,2026-06-30T15:10:57Z
+O que é PROFNIT ?,ablation,0.2,0.8,5,inception/mercury-2:nitro,0,outros,1347,,11.547839000006206,11.547999200003687,1.0,0.5,0.6666666666666666,1,0,1,2,1,1,2026-06-30T20:38:50Z
+Como funciona o processo seletivo para os Centros de Convivência Infantil?,ablation,1.0,0.0,5,inception/mercury-2:nitro,0,outros,2181,,7.914553700014949,7.914697699947283,1.0,1.0,1.0,1,0,0,1,0,1,2026-06-30T23:14:52Z
+Foi criado algum comitê relacionado a Coleções e Museus?,vector,1.0,0.0,5,inception/mercury-2:nitro,1,outros,627,,603.6412873999798,603.6415222000214,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T12:57:13Z
+Foi criado algum comitê relacionado a Coleções e Museus?,hybrid,0.6,0.4,5,inception/mercury-2:nitro,2,outros,831,,604.2445105999941,604.2447111000074,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T13:37:27Z
+O que diz a legislação sobre coletar dados na portaria 63 de 2022?,ablation,0.4,0.6,5,inception/mercury-2:nitro,0,outros,551,,603.2816209999146,603.2817297000438,0.5,0.5,0.5,1,1,1,2,0,2,2026-07-01T03:29:03Z
+Qual é a legislação que define o plano de carreira dos servidores técnico-administrativos ?,ablation,0.4,0.6,5,inception/mercury-2:nitro,0,outros,866,,603.7102286000736,603.7103792999405,1.0,1.0,1.0,1,0,0,1,1,1,2026-07-01T01:58:09Z
+Como é o processo ou formulário de candidatura no Processo Seletivo Olimpíadas Científicas ?,hybrid,0.6,0.4,5,inception/mercury-2:nitro,0,outros,3680,,8.810887600004207,8.811236300040036,0.5,0.25,0.3333333333333333,1,1,3,4,2,0,2026-06-30T14:29:35Z
+"Qual o percentual para Pretos, Pardos ou Indígenas no Processo Seletivo Unesp Enem 2023?",ablation,0.6,0.4,5,inception/mercury-2:nitro,0,outros,591,,9.583764699986205,9.583878999983426,0.0,0.0,0.0,0,2,1,1,0,2,2026-06-30T22:03:24Z
+Quais departamentos foram criados no campus itapeva desde 2023?,ablation,0.8,0.2,5,inception/mercury-2:nitro,0,outros,1122,,603.2416818999918,603.2417768000159,0.6666666666666666,1.0,0.8,2,1,0,2,2,3,2026-07-01T04:39:30Z
+O que é PROFNIT ?,graph,0.0,1.0,5,inception/mercury-2:nitro,0,outros,428,,7.110767500009388,7.11079340003198,0.0,0.0,0.0,0,3,2,2,3,0,2026-06-30T14:28:41Z
+Existe algum comitê relacionado a Coleções e Museus?,ablation,1.0,0.0,5,inception/mercury-2:nitro,0,outros,975,,17.087751300015952,17.107342700008303,1.0,1.0,1.0,1,0,0,1,1,1,2026-06-30T19:03:25Z
+Existe algum comitê relacionado a Coleções e Museus?,ablation,0.6,0.4,5,inception/mercury-2:nitro,0,outros,1950,,32.246622500009835,32.26831139996648,1.0,1.0,1.0,1,0,0,1,1,1,2026-07-01T13:51:37Z
+Como é o processo ou formulário de candidatura no Processo Seletivo Olimpíadas Científicas 2024?,graph,0.0,1.0,5,inception/mercury-2:nitro,1,outros,507,,10.781428200018127,10.781453099974897,0.0,0.0,0.0,0,3,1,1,3,0,2026-06-30T15:21:22Z
+Qual a estrutura curricular do Curso Engenharia Ambiental em Rio Claro?,ablation,0.8,0.2,5,inception/mercury-2:nitro,0,outros,1405,,606.5945265000919,606.5946637999732,0.6666666666666666,1.0,0.8,2,1,0,2,3,3,2026-07-01T00:57:19Z
+Quais documentos são necessários apresentar para solicitar auxílio acadêmico da Prograd?,vector,1.0,0.0,5,inception/mercury-2:nitro,1,outros,995,,605.7302582999691,605.7304767000023,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T15:31:47Z
+Como é o processo ou formulário de candidatura no Processo Seletivo Olimpíadas Científicas 2024?,vector,1.0,0.0,5,inception/mercury-2:nitro,2,outros,1780,,606.0839200000046,606.0841761000338,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T15:00:42Z
+Como funciona a inscrição para os Centros de Convivência Infantil?,ablation,1.0,0.0,5,inception/mercury-2:nitro,0,outros,2525,,13.401683300035074,13.401858400087804,0.5,1.0,0.6666666666666666,1,1,0,1,1,1,2026-06-30T22:44:19Z
+Quais departamentos foram criados no campus itapeva desde 2023?,ablation,0.2,0.8,5,inception/mercury-2:nitro,0,outros,333,,606.2838063999079,606.2839649000671,0.0,0.0,0.0,0,0,2,2,0,0,2026-07-01T04:09:20Z
+Como é o processo ou formulário de candidatura no Processo Seletivo Olimpíadas Científicas 2024?,hybrid,0.6,0.4,5,inception/mercury-2:nitro,2,outros,2338,,606.8196279000258,606.8198879000265,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T15:21:04Z
+Como é o processo ou formulário de candidatura no Processo Seletivo Olimpíadas Científicas 2024?,ablation,0.6,0.4,5,inception/mercury-2:nitro,0,outros,2385,,9.59955159999663,9.599805400008336,0.0,0.0,0.0,0,2,1,1,1,2,2026-06-30T20:02:41Z
+Foi criado algum comitê relacionado a Coleções e Museus?,ablation,0.2,0.8,5,inception/mercury-2:nitro,0,outros,654,,13.040553300001193,13.058010299981106,1.0,1.0,1.0,1,0,0,1,1,1,2026-06-30T20:08:28Z
+Quais são as vagas para Processo Seletivo Unesp - ENEM 2023?,ablation,0.4,0.6,5,inception/mercury-2:nitro,0,outros,1056,,606.201934200013,606.2020391999977,0.0,0.0,0.0,0,1,1,1,0,1,2026-06-30T21:42:26Z
+Quais documentos são necessários apresentar para solicitar auxílio acadêmico da Prograd?,vector,1.0,0.0,5,inception/mercury-2:nitro,2,outros,374,,6.59188439999707,6.592080099973828,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T15:31:54Z
+Quais são as vagas para Processo Seletivo Unesp - ENEM 2023?,ablation,0.6,0.4,5,inception/mercury-2:nitro,0,outros,1619,,604.9774756000261,604.9776602999773,1.0,1.0,1.0,1,0,0,1,1,1,2026-06-30T21:52:31Z
+Como é o processo ou formulário de candidatura no Processo Seletivo Olimpíadas Científicas ?,hybrid,0.6,0.4,5,inception/mercury-2:nitro,1,outros,2271,,9.532374599948525,9.532745300035458,0.0,0.0,0.0,0,0,4,4,0,0,2026-06-30T14:29:45Z
+Existe algum comitê relacionado a Coleções e Museus?,graph,0.0,1.0,5,inception/mercury-2:nitro,0,outros,1227,,603.8319319000002,603.8321338000242,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T12:16:57Z
+"Qual é a legislação que define o plano de carreira dos servidores técnico-administrativos da UNESP, incluindo  disposições sobre progressão, promoção, acesso,  e outros institutos relacionados à vida funcional desses servidores?",ablation,1.0,0.0,5,inception/mercury-2:nitro,0,outros,2722,,605.5347933999728,605.5350122000091,0.3333333333333333,1.0,0.5,1,2,0,1,2,3,2026-07-01T01:37:59Z
+Como é o processo ou formulário de candidatura no Processo Seletivo Olimpíadas Científicas ?,graph,0.0,1.0,5,inception/mercury-2:nitro,1,outros,503,,3.776919200026896,3.776943900040351,0.0,0.0,0.0,0,3,4,4,3,0,2026-06-30T14:39:59Z
+"Qual é a legislação que define o plano de carreira dos servidores técnico-administrativos da UNESP, incluindo  disposições sobre progressão, promoção, acesso,  e outros institutos relacionados à vida funcional desses servidores?",ablation,0.8,0.2,5,inception/mercury-2:nitro,0,outros,3014,,607.3925611999584,607.3927896999521,0.25,1.0,0.4,1,3,0,1,3,3,2026-07-01T01:27:54Z
+O que é PROFNIT ?,vector,1.0,0.0,5,inception/mercury-2:nitro,1,outros,398,,605.3478621999966,605.3481556999614,0.0,0.0,0.0,0,1,2,2,0,1,2026-06-30T14:18:03Z
+Quais legislações existem sobre averiguação de autodeclarações em processos de vestibular?,ablation,0.8,0.2,5,inception/mercury-2:nitro,0,outros,1480,,10.606849299976602,10.607002800097689,0.0,0.0,0.0,0,2,0,0,2,2,2026-06-30T23:36:15Z
+"Qual é a legislação que define o plano de carreira dos servidores técnico-administrativos da UNESP, incluindo  disposições sobre progressão, promoção, acesso,  e outros institutos relacionados à vida funcional desses servidores?",ablation,0.2,0.8,5,inception/mercury-2:nitro,0,outros,2096,,8.258668900001794,8.258794300025329,0.0,0.0,0.0,0,0,1,1,0,0,2026-07-01T00:57:34Z
+Quais documentos são necessários apresentar para solicitar auxílio acadêmico da Prograd?,vector,1.0,0.0,5,inception/mercury-2:nitro,0,outros,312,,15.917257699999027,15.917441199999303,1.0,1.0,1.0,1,0,0,1,1,0,2026-06-30T15:21:42Z
+O que é PROFNIT ?,ablation,0.8,0.2,5,inception/mercury-2:nitro,0,outros,805,,7.371624199964572,7.371774999948684,0.6666666666666666,1.0,0.8,2,1,0,2,1,3,2026-06-30T20:39:14Z
+Quais departamentos foram criados em itapeva desde 2023?,ablation,0.6,0.4,5,inception/mercury-2:nitro,0,outros,1262,,603.5706531999167,603.5707681999775,0.4,1.0,0.5714285714285715,2,3,0,2,3,5,2026-07-01T05:19:47Z
+Foi criado algum comitê relacionado a Coleções e Museus?,vector,1.0,0.0,5,inception/mercury-2:nitro,0,outros,734,,604.3556067000027,604.3558435000014,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T12:47:09Z
+Como funciona o processo seletivo para os Centros de Convivência Infantil?,ablation,0.6,0.4,5,inception/mercury-2:nitro,0,outros,2395,,606.746076200041,606.7462058999809,1.0,1.0,1.0,1,0,0,1,0,1,2026-06-30T23:04:39Z
+Quais legislações existem sobre averiguação de autodeclarações em processos de vestibular?,ablation,0.4,0.6,5,inception/mercury-2:nitro,0,outros,3222,,11.03575889999047,11.035917300032452,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T23:35:52Z
+Existe algum comitê relacionado a Coleções e Museus?,vector,1.0,0.0,5,inception/mercury-2:nitro,1,outros,1703,,33.4476787999738,33.47449310001684,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T11:26:39Z
+"Qual é a legislação que define o plano de carreira dos servidores técnico-administrativos da UNESP, incluindo  disposições sobre progressão, promoção, acesso,  e outros institutos relacionados à vida funcional desses servidores?",ablation,0.6,0.4,5,inception/mercury-2:nitro,0,outros,2428,,606.7959733000025,606.7962032000069,0.3333333333333333,1.0,0.5,1,2,0,1,2,3,2026-07-01T01:17:46Z
+"Qual o percentual para Pretos, Pardos ou Indígenas no Processo Seletivo Unesp Enem 2023?",ablation,0.4,0.6,5,inception/mercury-2:nitro,0,outros,537,,13.984229900001083,13.984333299973514,0.0,0.0,0.0,0,2,1,1,0,2,2026-06-30T22:03:14Z
+Foi criado algum comitê relacionado a Coleções e Museus?,hybrid,0.6,0.4,5,inception/mercury-2:nitro,1,outros,551,,603.086670299992,603.0868700999999,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T13:27:22Z
+Quais departamentos foram criados em itapeva desde 2023?,ablation,0.8,0.2,5,inception/mercury-2:nitro,0,outros,471,,603.7843955000862,603.7845306999516,0.0,0.0,0.0,0,2,2,2,0,2,2026-07-01T05:29:50Z
+Como funciona a averiguação de autodeclarações em processos de vestibular?,ablation,0.8,0.2,5,inception/mercury-2:nitro,0,outros,2276,,6.361292799934745,6.361435900093056,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T23:25:27Z
+Foi criado algum comitê relacionado a Coleções e Museus?,hybrid,0.6,0.4,5,inception/mercury-2:nitro,0,outros,612,,603.0110709000146,603.0113270999864,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T13:17:19Z
+Como funciona a averiguação de autodeclarações em processos de vestibular?,ablation,0.4,0.6,5,inception/mercury-2:nitro,0,outros,512,,7.335077999974601,7.335371699999087,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T23:15:16Z
+Foi criado algum comitê relacionado a Coleções e Museus?,ablation,0.8,0.2,5,inception/mercury-2:nitro,0,outros,604,,603.3083188000019,603.3084913999774,1.0,1.0,1.0,1,0,0,1,1,1,2026-06-30T20:28:34Z
+Como funciona o processo seletivo para os Centros de Convivência Infantil?,ablation,0.2,0.8,5,inception/mercury-2:nitro,0,outros,1471,,8.07827359996736,8.078399699996226,0.5,1.0,0.6666666666666666,1,1,0,1,1,2,2026-06-30T22:44:27Z
+Foi criado algum comitê relacionado a Coleções e Museus?,graph,0.0,1.0,5,inception/mercury-2:nitro,2,outros,681,,603.7884262999869,603.7887441000203,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:07:38Z
+Como é o processo ou formulário de candidatura no Processo Seletivo Olimpíadas Científicas 2024?,vector,1.0,0.0,5,inception/mercury-2:nitro,1,outros,1949,,606.8929280999582,606.8931857999996,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:50:36Z
+Como são classificados os veículos oficiais da Unesp?,ablation,0.6,0.4,5,inception/mercury-2:nitro,0,outros,2902,,604.2107838999946,604.2109213999938,0.0,0.0,0.0,0,2,1,1,2,2,2026-07-01T02:48:46Z
+O que diz a legislação sobre coletar dados na portaria 63 de 2022?,ablation,0.2,0.8,5,inception/mercury-2:nitro,0,outros,583,,606.0523926999886,606.0525413999567,0.3333333333333333,0.5,0.4,1,2,1,2,1,3,2026-07-01T03:19:00Z
+Foi criado algum comitê relacionado a Coleções e Museus?,graph,0.0,1.0,5,inception/mercury-2:nitro,0,outros,647,,604.1170092999819,604.1173135999707,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T13:47:31Z
+Quais documentos são necessários apresentar para solicitar auxílio acadêmico da Prograd?,ablation,1.0,0.0,5,inception/mercury-2:nitro,0,outros,1774,,605.3437826000154,605.3439905000268,0.0,0.0,0.0,0,2,1,1,1,2,2026-06-30T21:32:12Z
+Existe algum comitê relacionado a Coleções e Museus?,vector,1.0,0.0,5,inception/mercury-2:nitro,0,outros,1644,,16.365475400001742,16.38000569998985,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T08:51:24Z
+Como funciona o processo seletivo para os Centros de Convivência Infantil?,ablation,0.4,0.6,5,inception/mercury-2:nitro,0,outros,1335,,604.6762073000427,604.6763315000571,0.5,1.0,0.6666666666666666,1,1,0,1,1,2,2026-06-30T22:54:32Z
+Existe algum comitê relacionado a Coleções e Museus?,ablation,0.8,0.2,5,inception/mercury-2:nitro,0,outros,704,,12.260448700049892,12.280681299977005,1.0,1.0,1.0,1,0,0,1,1,1,2026-06-30T19:53:41Z
+Como são classificados os veículos oficiais da Unesp?,ablation,0.2,0.8,5,inception/mercury-2:nitro,0,outros,456,,6.301650899928063,6.301747300080024,0.0,0.0,0.0,0,3,1,1,0,3,2026-07-01T02:28:38Z
+Como é o processo ou formulário de candidatura no Processo Seletivo Olimpíadas Científicas 2024?,ablation,0.2,0.8,5,inception/mercury-2:nitro,0,outros,2796,,21.273189899977297,21.273334899975453,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T21:00:42Z
+O que diz a legislação sobre coletar dados na portaria 63 de 2022?,ablation,1.0,0.0,5,inception/mercury-2:nitro,0,outros,1365,,603.4901903000427,603.4903468999546,0.2857142857142857,1.0,0.4444444444444445,2,5,0,2,3,7,2026-07-01T03:59:14Z
+"Qual o percentual para Pretos, Pardos ou Indígenas no Processo Seletivo Unesp Enem 2023?",ablation,0.8,0.2,5,inception/mercury-2:nitro,0,outros,1332,,606.6780689000152,606.6783749999595,0.0,0.0,0.0,0,6,1,1,1,6,2026-06-30T22:13:31Z
+Existe algum comitê relacionado a Coleções e Museus?,ablation,0.2,0.8,5,inception/mercury-2:nitro,0,outros,1453,,11.889654800004791,11.908368100004736,1.0,1.0,1.0,1,0,0,1,1,1,2026-06-30T19:40:11Z
+Como é o processo ou formulário de candidatura no Processo Seletivo Olimpíadas Científicas 2024?,vector,1.0,0.0,5,inception/mercury-2:nitro,0,outros,1958,,26.23582110001007,26.236080100003164,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:40:29Z
+Qual é a legislação que define o plano de carreira dos servidores técnico-administrativos ?,ablation,0.6,0.4,5,inception/mercury-2:nitro,0,outros,357,,613.5653151000151,613.5654899999499,1.0,1.0,1.0,1,0,0,1,1,1,2026-07-01T02:08:23Z
+Existe algum comitê relacionado a Coleções e Museus?,hybrid,0.6,0.4,5,inception/mercury-2:nitro,0,outros,904,,603.230532800022,603.2307065000059,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T11:46:46Z
+Como funciona a escolha de reitor e vice reitor da Unesp?,ablation,0.6,0.4,5,inception/mercury-2:nitro,0,outros,2320,,603.9367369000101,603.9368833000772,0.0,0.0,0.0,0,2,0,0,0,2,2026-07-01T00:06:42Z
+Como são classificados os veículos oficiais da Unesp?,ablation,0.8,0.2,5,inception/mercury-2:nitro,0,outros,2142,,603.7013599999482,603.7014907000121,0.0,0.0,0.0,0,2,1,1,2,2,2026-07-01T02:58:49Z
+Quais legislações existem sobre averiguação de autodeclarações em processos de vestibular?,ablation,0.6,0.4,5,inception/mercury-2:nitro,0,outros,2136,,11.904918299987912,11.90504979994148,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T23:36:04Z
+Como funciona a escolha de reitor e vice reitor da Unesp?,ablation,1.0,0.0,5,inception/mercury-2:nitro,0,outros,2999,,605.8866308999714,605.886783999973,0.0,0.0,0.0,0,2,0,0,1,2,2026-07-01T00:26:53Z
+Como funciona o processo seletivo para os Centros de Convivência Infantil?,ablation,0.8,0.2,5,inception/mercury-2:nitro,0,outros,2566,,605.287871700013,605.2880194999743,1.0,1.0,1.0,1,0,0,1,1,1,2026-06-30T23:14:44Z
+Foi criado algum comitê relacionado a Coleções e Museus?,vector,1.0,0.0,5,inception/mercury-2:nitro,2,outros,714,,603.3102295999997,603.3104811999947,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T13:07:16Z
+O que é PROFNIT ?,vector,1.0,0.0,5,inception/mercury-2:nitro,0,outros,741,,18.939687700010836,18.93989519996103,0.0,0.0,0.0,0,1,2,2,0,1,2026-06-30T14:07:57Z
+Foi criado algum comitê relacionado a Coleções e Museus?,ablation,1.0,0.0,5,inception/mercury-2:nitro,0,outros,601,,603.8449588000076,603.8451675000251,1.0,1.0,1.0,1,0,0,1,1,1,2026-06-30T20:38:38Z
+O que é PROFNIT ?,ablation,1.0,0.0,5,inception/mercury-2:nitro,0,outros,1131,,21.380440600041766,21.380594399990514,0.6666666666666666,1.0,0.8,2,1,0,2,3,3,2026-06-30T20:39:35Z
+Existe algum comitê relacionado a Coleções e Museus?,hybrid,0.6,0.4,5,inception/mercury-2:nitro,2,outros,823,,603.0194421000197,603.0196489000227,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T12:06:53Z
+Como é o processo ou formulário de candidatura no Processo Seletivo Olimpíadas Científicas ?,vector,1.0,0.0,5,inception/mercury-2:nitro,0,outros,3380,,12.458343199978117,12.458707900019363,0.3333333333333333,0.25,0.28571428571428575,1,2,3,4,3,0,2026-06-30T14:29:07Z
+Existe algum comitê relacionado a Coleções e Museus?,graph,0.0,1.0,5,inception/mercury-2:nitro,2,outros,941,,604.5067849999759,604.5069933000486,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T12:37:05Z
+Qual a estrutura curricular do Curso Engenharia Ambiental em Rio Claro?,ablation,1.0,0.0,5,inception/mercury-2:nitro,0,outros,1990,,6.267942100064829,6.268078799941577,0.6666666666666666,1.0,0.8,2,1,0,2,2,3,2026-07-01T00:57:25Z
+Como funciona a inscrição para os Centros de Convivência Infantil?,ablation,0.2,0.8,5,inception/mercury-2:nitro,0,outros,3939,,9.184774499968626,9.184891500044614,0.25,1.0,0.4,1,3,0,1,2,4,2026-06-30T22:23:46Z
+Como é o processo ou formulário de candidatura no Processo Seletivo Olimpíadas Científicas ?,hybrid,0.6,0.4,5,inception/mercury-2:nitro,2,outros,2871,,606.07845000003,606.0788039999898,0.2,0.25,0.22222222222222224,1,4,3,4,5,0,2026-06-30T14:39:51Z
+Qual é a legislação que define o plano de carreira dos servidores técnico-administrativos ?,ablation,0.8,0.2,5,inception/mercury-2:nitro,0,outros,500,,604.8355615000473,604.8357597999275,1.0,1.0,1.0,1,0,0,1,1,1,2026-07-01T02:18:28Z
+O que é PROFNIT ?,vector,1.0,0.0,5,inception/mercury-2:nitro,2,outros,934,,6.680493700027,6.680738200026099,0.0,0.0,0.0,0,1,2,2,1,1,2026-06-30T14:18:09Z
+O que é PROFNIT ?,ablation,0.4,0.6,5,inception/mercury-2:nitro,0,outros,827,,16.193213899969123,16.193387599952985,1.0,0.5,0.6666666666666666,1,0,1,2,1,1,2026-06-30T20:39:06Z
+Como é o processo ou formulário de candidatura no Processo Seletivo Olimpíadas Científicas ?,vector,1.0,0.0,5,inception/mercury-2:nitro,1,outros,2192,,8.127041700005066,8.12743789999513,0.0,0.0,0.0,0,0,4,4,0,0,2026-06-30T14:29:15Z
+Como funciona a averiguação de autodeclarações em processos de vestibular?,ablation,1.0,0.0,5,inception/mercury-2:nitro,0,outros,1845,,606.5665711000329,606.5667188999942,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T23:35:33Z
+Existe algum comitê relacionado a Coleções e Museus?,hybrid,0.6,0.4,5,inception/mercury-2:nitro,1,outros,856,,603.6922846999951,603.6924848000053,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T11:56:50Z
+O que diz a legislação sobre coletar dados na portaria 63 de 2022?,ablation,0.8,0.2,5,inception/mercury-2:nitro,0,outros,1328,,603.695594400051,603.695753899985,0.2857142857142857,1.0,0.4444444444444445,2,5,0,2,5,7,2026-07-01T03:49:10Z
+"Qual é a legislação que define o plano de carreira dos servidores técnico-administrativos da UNESP, incluindo  disposições sobre progressão, promoção, acesso,  e outros institutos relacionados à vida funcional desses servidores?",ablation,0.4,0.6,5,inception/mercury-2:nitro,0,outros,1930,,605.5224703999702,605.5226054000668,0.0,0.0,0.0,0,0,1,1,0,0,2026-07-01T01:07:39Z
+Como funciona a inscrição para os Centros de Convivência Infantil?,ablation,0.8,0.2,5,inception/mercury-2:nitro,0,outros,2232,,607.2094999999972,607.20967380004,1.0,1.0,1.0,1,0,0,1,0,1,2026-06-30T22:44:06Z
+Existe algum comitê relacionado a Coleções e Museus?,ablation,0.0,1.0,5,inception/mercury-2:nitro,0,outros,899,,15.232492400042247,15.253484999993816,1.0,1.0,1.0,1,0,0,1,1,1,2026-06-30T18:58:16Z
+Como é o processo ou formulário de candidatura no Processo Seletivo Olimpíadas Científicas ?,graph,0.0,1.0,5,inception/mercury-2:nitro,2,outros,503,,3.8390740000177175,3.8390983000281267,0.0,0.0,0.0,0,3,4,4,3,0,2026-06-30T14:40:02Z
+Como é o processo ou formulário de candidatura no Processo Seletivo Olimpíadas Científicas ?,vector,1.0,0.0,5,inception/mercury-2:nitro,2,outros,3035,,10.969847500033211,10.970358300022781,0.0,0.0,0.0,0,0,4,4,0,0,2026-06-30T14:29:26Z
+Como funciona a inscrição para os Centros de Convivência Infantil?,ablation,0.6,0.4,5,inception/mercury-2:nitro,0,outros,2119,,6.889397099963389,6.889548799954355,0.5,1.0,0.6666666666666666,1,1,0,1,0,2,2026-06-30T22:33:58Z
+Quais departamentos foram criados no campus itapeva desde 2023?,ablation,1.0,0.0,5,inception/mercury-2:nitro,0,outros,514,,603.5340785000008,603.5341785000637,0.6666666666666666,1.0,0.8,2,1,0,2,3,3,2026-07-01T04:49:34Z
+O que é PROFNIT ?,graph,0.0,1.0,5,inception/mercury-2:nitro,2,outros,428,,3.5134973999811336,3.513522399996873,0.0,0.0,0.0,0,3,2,2,3,0,2026-06-30T14:28:55Z
+Quais departamentos foram criados no campus itapeva desde 2023?,ablation,0.4,0.6,5,inception/mercury-2:nitro,0,outros,281,,603.5868360999739,603.5869659000309,0.0,0.0,0.0,0,0,2,2,0,0,2026-07-01T04:19:24Z
+Como é o processo ou formulário de candidatura no Processo Seletivo Olimpíadas Científicas 2024?,graph,0.0,1.0,5,inception/mercury-2:nitro,0,outros,507,,7.478508800035343,7.478535900008865,0.0,0.0,0.0,0,3,1,1,3,0,2026-06-30T15:21:11Z
+"Qual o percentual para Pretos, Pardos ou Indígenas no Processo Seletivo Unesp Enem 2023?",ablation,0.2,0.8,5,inception/mercury-2:nitro,0,outros,530,,17.423974099976476,17.4240676999907,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T22:03:00Z
+Quais documentos são necessários apresentar para solicitar auxílio acadêmico da Prograd?,ablation,0.6,0.4,5,inception/mercury-2:nitro,0,outros,907,,605.0588835999952,605.0590774000157,0.3333333333333333,1.0,0.5,1,2,0,1,2,3,2026-06-30T21:21:51Z
+Quais são as vagas para Processo Seletivo Unesp - ENEM 2023?,ablation,0.2,0.8,5,inception/mercury-2:nitro,0,outros,620,,7.4023655000492,7.402470099972561,0.0,0.0,0.0,0,1,1,1,0,1,2026-06-30T21:32:20Z
+Quais departamentos foram criados em itapeva desde 2023?,ablation,0.4,0.6,5,inception/mercury-2:nitro,0,outros,690,,603.5158176000696,603.5159341999097,0.3333333333333333,1.0,0.5,2,4,0,2,3,6,2026-07-01T05:09:43Z
+Quais legislações existem sobre averiguação de autodeclarações em processos de vestibular?,ablation,1.0,0.0,5,inception/mercury-2:nitro,0,outros,1991,,9.575089499936439,9.575245500076562,0.0,0.0,0.0,0,2,0,0,0,2,2026-06-30T23:36:25Z
+Como é o processo ou formulário de candidatura no Processo Seletivo Olimpíadas Científicas ?,ablation,1.0,0.0,5,inception/mercury-2:nitro,0,outros,2663,,605.2562004000065,605.2565371000092,0.2,0.25,0.22222222222222224,1,4,3,4,0,5,2026-06-30T21:00:20Z
+Existe algum comitê relacionado a Coleções e Museus?,ablation,0.4,0.6,5,inception/mercury-2:nitro,0,outros,1099,,11.619141900038812,11.640651600027923,1.0,1.0,1.0,1,0,0,1,0,1,2026-06-30T19:41:22Z
+Qual a estrutura curricular do Curso Engenharia Ambiental em Rio Claro?,ablation,0.4,0.6,5,inception/mercury-2:nitro,0,outros,670,,604.5404401000123,604.5405183000257,0.0,0.0,0.0,0,0,2,2,0,0,2026-07-01T00:37:06Z
+Como funciona a inscrição para os Centros de Convivência Infantil?,ablation,0.4,0.6,5,inception/mercury-2:nitro,0,outros,3390,,605.7413280999754,605.7414435000392,0.25,1.0,0.4,1,3,0,1,1,4,2026-06-30T22:33:51Z
+Quais departamentos foram criados no campus itapeva desde 2023?,ablation,0.6,0.4,5,inception/mercury-2:nitro,0,outros,334,,603.1292042999994,603.1293269000016,0.0,0.0,0.0,0,2,2,2,0,2,2026-07-01T04:29:27Z
+Como é o processo ou formulário de candidatura no Processo Seletivo Olimpíadas Científicas 2024?,ablation,0.4,0.6,5,inception/mercury-2:nitro,0,outros,2769,,10.094650199986063,10.094797099998686,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T21:00:52Z
+Como é o processo ou formulário de candidatura no Processo Seletivo Olimpíadas Científicas ?,ablation,0.4,0.6,5,inception/mercury-2:nitro,0,outros,2211,,21.35511410003528,21.35525860002963,0.0,0.0,0.0,0,0,4,4,0,0,2026-06-30T20:40:09Z
+Como funciona a averiguação de autodeclarações em processos de vestibular?,ablation,0.2,0.8,5,inception/mercury-2:nitro,0,outros,1391,,16.29474719997961,16.294867200078443,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T23:15:08Z
+Qual a estrutura curricular do Curso Engenharia Ambiental em Rio Claro?,ablation,0.6,0.4,5,inception/mercury-2:nitro,0,outros,2301,,606.3017211999977,606.3018594000023,0.6666666666666666,1.0,0.8,2,1,0,2,2,3,2026-07-01T00:47:12Z
+Qual a estrutura curricular do Curso Engenharia Ambiental em Rio Claro?,ablation,0.2,0.8,5,inception/mercury-2:nitro,0,outros,608,,8.222152599948458,8.22223249997478,0.0,0.0,0.0,0,0,2,2,0,0,2026-07-01T00:27:01Z
+Foi criado algum comitê relacionado a Coleções e Museus?,ablation,0.4,0.6,5,inception/mercury-2:nitro,0,outros,788,,603.336427400005,603.3366012999904,1.0,1.0,1.0,1,0,0,1,1,1,2026-06-30T20:18:31Z
+Existe algum comitê relacionado a Coleções e Museus?,vector,1.0,0.0,5,inception/mercury-2:nitro,2,outros,1656,,603.5209834999987,603.5213135000085,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T11:36:43Z
+Foi criado algum comitê relacionado a Coleções e Museus?,ablation,0.6,0.4,5,inception/mercury-2:nitro,0,outros,633,,12.127085699990857,12.144060599966906,1.0,1.0,1.0,1,0,0,1,0,1,2026-06-30T20:02:14Z
+Como é o processo ou formulário de candidatura no Processo Seletivo Olimpíadas Científicas ?,ablation,0.6,0.4,5,inception/mercury-2:nitro,0,outros,2924,,9.181737100007012,9.18208080000477,0.2,0.25,0.22222222222222224,1,4,3,4,1,5,2026-06-30T20:02:31Z
+"Qual o percentual para Pretos, Pardos ou Indígenas no Processo Seletivo Unesp Enem 2023?",ablation,1.0,0.0,5,inception/mercury-2:nitro,0,outros,629,,605.401097599999,605.4014478999889,0.0,0.0,0.0,0,6,1,1,0,6,2026-06-30T22:23:36Z
+Quais documentos são necessários apresentar para solicitar auxílio acadêmico da Prograd?,ablation,0.4,0.6,5,inception/mercury-2:nitro,0,outros,1020,,606.5625774000073,606.562737900007,0.3333333333333333,1.0,0.5,1,2,0,1,0,3,2026-06-30T21:11:46Z
+O que é PROFNIT ?,graph,0.0,1.0,5,inception/mercury-2:nitro,1,outros,428,,9.838568100007251,9.83859240001766,0.0,0.0,0.0,0,3,2,2,3,0,2026-06-30T14:28:51Z
+Como funciona a escolha de reitor e vice reitor da Unesp?,ablation,0.4,0.6,5,inception/mercury-2:nitro,0,outros,3214,,606.099321299931,606.0995116999839,0.0,0.0,0.0,0,1,0,0,0,1,2026-06-30T23:56:38Z
+Quais departamentos foram criados em itapeva desde 2023?,ablation,0.2,0.8,5,inception/mercury-2:nitro,0,outros,605,,605.7823595999507,605.7824751000153,0.3333333333333333,1.0,0.5,2,4,0,2,2,6,2026-07-01T04:59:39Z
+Quais são as vagas para Processo Seletivo Unesp - ENEM 2023?,ablation,0.8,0.2,5,inception/mercury-2:nitro,0,outros,2433,,605.3652633999591,605.3654368999996,1.0,1.0,1.0,1,0,0,1,0,1,2026-06-30T22:02:36Z
+Foi criado algum comitê relacionado a Coleções e Museus?,graph,0.0,1.0,5,inception/mercury-2:nitro,1,outros,613,,603.6582798000309,603.6585211000056,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T13:57:34Z
+Como é o processo ou formulário de candidatura no Processo Seletivo Olimpíadas Científicas 2024?,graph,0.0,1.0,5,inception/mercury-2:nitro,2,outros,507,,3.3467414000188,3.346768199990038,0.0,0.0,0.0,0,3,1,1,3,0,2026-06-30T15:21:26Z
+Como funciona a escolha de reitor e vice reitor da Unesp?,ablation,0.2,0.8,5,inception/mercury-2:nitro,0,outros,4283,,607.5733440999174,607.5735365999863,0.0,0.0,0.0,0,2,0,0,2,1,2026-06-30T23:46:32Z
+O que diz a legislação sobre coletar dados na portaria 63 de 2022?,ablation,0.6,0.4,5,inception/mercury-2:nitro,0,outros,527,,603.1751563999569,603.1752988999942,0.3333333333333333,0.5,0.4,1,2,1,2,1,3,2026-07-01T03:39:06Z
+O que é PROFNIT ?,hybrid,0.6,0.4,5,inception/mercury-2:nitro,1,outros,693,,11.990959200018551,11.991145999985747,0.0,0.0,0.0,0,1,2,2,0,1,2026-06-30T14:28:26Z
+Quais documentos são necessários apresentar para solicitar auxílio acadêmico da Prograd?,ablation,0.8,0.2,5,inception/mercury-2:nitro,0,outros,1583,,15.769492499995977,15.769720699987374,0.0,0.0,0.0,0,2,1,1,1,2,2026-06-30T21:22:07Z
+Qual é a legislação que define o plano de carreira dos servidores técnico-administrativos ?,ablation,0.2,0.8,5,inception/mercury-2:nitro,0,outros,901,,606.481211300008,606.4813660000218,1.0,1.0,1.0,1,0,0,1,1,1,2026-07-01T01:48:06Z
+Como é o processo ou formulário de candidatura no Processo Seletivo Olimpíadas Científicas 2024?,hybrid,0.6,0.4,5,inception/mercury-2:nitro,0,outros,2064,,9.17605559999356,9.176297899975907,0.0,0.0,0.0,0,1,1,1,1,0,2026-06-30T15:00:51Z
+Como funciona a escolha de reitor e vice reitor da Unesp?,ablation,0.8,0.2,5,inception/mercury-2:nitro,0,outros,1872,,604.7208491000347,604.7210005999077,0.0,0.0,0.0,0,3,0,0,1,2,2026-07-01T00:16:47Z
+Como é o processo ou formulário de candidatura no Processo Seletivo Olimpíadas Científicas ?,ablation,0.2,0.8,5,inception/mercury-2:nitro,0,outros,2493,,12.761922199977562,12.762067000032403,0.0,0.0,0.0,0,0,4,4,0,0,2026-06-30T20:39:48Z
+Como funciona a averiguação de autodeclarações em processos de vestibular?,ablation,0.6,0.4,5,inception/mercury-2:nitro,0,outros,2280,,604.6816817999352,604.6818295000121,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T23:25:20Z
+Quem é responsável pelo projeto Sistema Orçamentário Financeiro no NDSI?,retrieval_only,0.0,1.0,5,,,legislacao,0,,6.422520599968266,6.422520599968266,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:28:14Z
+Quem participou de reuniões da Cada em 2022? Procure em ATAS,retrieval_only,0.2,0.8,5,,,legislacao,0,,5.977941299963277,5.977941299963277,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:39:59Z
+Quais as atribuições da secretaria geral?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,0.9606357000302523,0.9606357000302523,0.0,0.0,0.0,0,3,0,0,0,3,2026-06-30T14:38:22Z
+Qual a equipe da secretaria geral?,retrieval_only,0.4,0.6,5,,,legislacao,0,,0.9324790999526158,0.9324790999526158,0.0,0.0,0.0,0,1,0,0,0,1,2026-06-30T14:38:26Z
+a quem se aplica abono de permanência?,retrieval_only,0.2,0.8,5,,,legislacao,0,,0.9807352999923751,0.9807352999923751,0.0,0.0,0.0,0,5,0,0,0,5,2026-06-30T14:45:22Z
+Quais departamentos foram criados no campus itapeva desde 2023?,retrieval_only,1.0,0.0,5,,,legislacao,0,,1.002108999993652,1.002108999993652,0.6666666666666666,1.0,0.8,2,1,0,2,0,3,2026-06-30T14:17:55Z
+Quem é a coordenadora do EGD?,retrieval_only,0.0,1.0,5,,,legislacao,0,,4.913872100005392,4.913872100005392,0.0,0.0,0.0,0,3,1,1,0,3,2026-06-30T14:32:54Z
+Como é o processo ou formulário de candidatura no Processo Seletivo Olimpíadas Científicas 2024?,retrieval_only,0.6,0.4,5,,,legislacao,0,,3.0888688000268303,3.0888688000268303,0.0,0.0,0.0,0,2,1,1,0,2,2026-06-30T14:14:28Z
+Como é o processo ou formulário de candidatura no Processo Seletivo Olimpíadas Científicas 2024?,retrieval_only,0.2,0.8,5,,,legislacao,0,,2.5779224000289105,2.5779224000289105,0.5,1.0,0.6666666666666666,1,1,0,1,0,2,2026-06-30T14:14:22Z
+O que diz o artigo 10 do estatuto do servidor?,retrieval_only,0.2,0.8,5,,,legislacao,0,,4.058671800012235,4.058671800012235,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:43:45Z
+"Qual o percentual para Pretos, Pardos ou Indígenas no Processo Seletivo Unesp Enem 2023?",retrieval_only,0.2,0.8,5,,,legislacao,0,,2.312059900024906,2.312059900024906,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:15:13Z
+"A minha esposa estava grávida, mas ela faleceu no parto. Como servidor (docente ou técnico-administrativo) da Unesp, eu possuo direito à licença gestante, neste caso?",retrieval_only,0.2,0.8,5,,,legislacao,0,,0.9147203000029549,0.9147203000029549,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:33:20Z
+Como funciona o processo seletivo para os Centros de Convivência Infantil?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,2.0949574999976903,2.0949574999976903,0.5,1.0,0.6666666666666666,1,1,0,1,0,2,2026-06-30T14:15:59Z
+O que é unidade gestora do RPPS?,retrieval_only,0.6,0.4,5,,,legislacao,0,,0.9788828999735415,0.9788828999735415,0.0,0.0,0.0,0,2,0,0,0,2,2026-06-30T14:44:42Z
+existe campus da unesp em araras?,retrieval_only,0.4,0.6,5,,,legislacao,0,,2.131368400005158,2.131368400005158,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:34:21Z
+Quais documentos são necessários para matrícula nas Olimpíadas Científicas?,retrieval_only,0.0,1.0,5,,,legislacao,0,,2.882674099993892,2.882674099993892,0.0,0.0,0.0,0,3,1,1,0,3,2026-06-30T14:25:44Z
+Como funciona o credenciamento das instituições gestoras de recursos do RPPS?,retrieval_only,0.6,0.4,5,,,legislacao,0,,2.7371051000081934,2.7371051000081934,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:45:07Z
+Quais requisitos mínimos para participação e recebimento de bolsa na função de Supervisor?,retrieval_only,0.6,0.4,5,,,legislacao,0,,4.1995566000114195,4.1995566000114195,0.0,0.0,0.0,0,2,0,0,0,2,2026-06-30T14:36:54Z
+"A minha esposa estava grávida, mas ela faleceu no parto. Como servidor (docente ou técnico-administrativo) da Unesp, eu possuo direito à licença gestante, neste caso?",retrieval_only,0.0,1.0,5,,,legislacao,0,,1.186969400034286,1.186969400034286,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:33:19Z
+como registrar abono de permanência no sistema da folha de pagamento?,retrieval_only,0.6,0.4,5,,,legislacao,0,,0.9462944000260904,0.9462944000260904,0.0,0.0,0.0,0,4,0,0,0,4,2026-06-30T14:45:30Z
+O que diz o artigo 17 do estatuto da unesp?,retrieval_only,0.4,0.6,5,,,legislacao,0,,5.099335799983237,5.099335799983237,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:42:11Z
+Quais documentos associados ao lato sensu?,retrieval_only,0.6,0.4,5,,,legislacao,0,,2.618742399965413,2.618742399965413,0.0,0.0,0.0,0,1,0,0,0,1,2026-06-30T14:38:08Z
+"Do que trata a Portaria Unesp-469, de 25-7-2012 ?",retrieval_only,1.0,0.0,5,,,legislacao,0,,2.9595154999988154,2.9595154999988154,1.0,1.0,1.0,1,0,0,1,0,1,2026-06-30T14:32:49Z
+Qual a equipe da secretaria geral?,retrieval_only,0.2,0.8,5,,,legislacao,0,,0.9008173000183888,0.9008173000183888,0.0,0.0,0.0,0,1,0,0,0,1,2026-06-30T14:38:25Z
+QUais os direitos de um egresso da graduaçao?,retrieval_only,0.4,0.6,5,,,legislacao,0,,5.263816700025927,5.263816700025927,0.0,0.0,0.0,0,0,3,3,0,0,2026-06-30T14:34:48Z
+Quais legislações existem sobre averiguação de autodeclarações em processos de vestibular?,retrieval_only,0.0,1.0,5,,,legislacao,0,,2.7243481000186875,2.7243481000186875,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:16:22Z
+"Qual é a legislação que define o plano de carreira dos servidores técnico-administrativos da UNESP, incluindo  disposições sobre progressão, promoção, acesso,  e outros institutos relacionados à vida funcional desses servidores?",retrieval_only,0.0,1.0,5,,,legislacao,0,,9.283393999969121,9.283393999969121,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:17:07Z
+Quais são as vagas para Processo Seletivo Unesp - ENEM 2023?,retrieval_only,0.4,0.6,5,,,legislacao,0,,1.9341468999627978,1.9341468999627978,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:14:59Z
+O que é EGD?,retrieval_only,0.0,1.0,5,,,legislacao,0,,5.218442399986088,5.218442399986088,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:18:28Z
+Quem realiza exame médico pericial ?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,0.9096775000216439,0.9096775000216439,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:44:37Z
+Quem se beneficia dos Centros de Convivência Infantil da Unesp?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,2.6500416999915615,2.6500416999915615,0.3333333333333333,1.0,0.5,1,2,0,1,0,3,2026-06-30T14:32:13Z
+Quem é responsável pelo projeto Sistema Orçamentário Financeiro no NDSI?,retrieval_only,0.2,0.8,5,,,legislacao,0,,4.4236593000241555,4.4236593000241555,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:28:19Z
+Como funciona a transmissão de cargos no Audesp?,retrieval_only,0.6,0.4,5,,,legislacao,0,,0.9533070999896154,0.9533070999896154,0.0,0.0,0.0,0,4,0,0,0,4,2026-06-30T14:46:52Z
+Como são classificados os veículos oficiais da Unesp?,retrieval_only,0.0,1.0,5,,,legislacao,0,,1.2513498000334948,1.2513498000334948,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:17:38Z
+quais os links de oficios circulares sobre abono de permanencia?,retrieval_only,0.6,0.4,5,,,legislacao,0,,1.0104206000105478,1.0104206000105478,0.0,0.0,0.0,0,2,0,0,0,2,2026-06-30T14:45:36Z
+Como é o processo ou formulário de candidatura no Processo Seletivo Olimpíadas Científicas 2024?,retrieval_only,0.0,1.0,5,,,legislacao,0,,4.085862199950498,4.085862199950498,0.5,1.0,0.6666666666666666,1,1,0,1,0,2,2026-06-30T14:14:20Z
+Qual tabela define a duração do acesso a serviços de TI por categoria?,retrieval_only,0.6,0.4,5,,,legislacao,0,,3.8936198000446893,3.8936198000446893,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:40:50Z
+Existe algum comitê relacionado a Coleções e Museus?,retrieval_only,0.6,0.4,5,,,legislacao,0,,0.9641311999876052,0.9641311999876052,0.1111111111111111,1.0,0.19999999999999998,1,8,0,1,0,9,2026-06-30T14:03:28Z
+Como funciona a inscrição para os Centros de Convivência Infantil?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,2.6700475999969058,2.6700475999969058,0.5,1.0,0.6666666666666666,1,1,0,1,0,2,2026-06-30T14:15:44Z
+O que devo fazer se me considero vítima de TROTE VIOLENTO ou se assisto a uma cena que desejo denunciar?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,3.749226300045848,3.749226300045848,0.0,0.0,0.0,0,0,2,2,0,0,2026-06-30T14:34:07Z
+"O que é ""juntada irregular""?",retrieval_only,0.4,0.6,5,,,legislacao,0,,0.9269160000258125,0.9269160000258125,0.0,0.0,0.0,0,1,0,0,0,1,2026-06-30T14:39:46Z
+Quais departamentos foram criados no campus itapeva desde 2023?,retrieval_only,0.4,0.6,5,,,legislacao,0,,1.0178062000195496,1.0178062000195496,0.0,0.0,0.0,0,0,2,2,0,0,2026-06-30T14:17:52Z
+Como funciona o processo seletivo para os Centros de Convivência Infantil?,retrieval_only,1.0,0.0,5,,,legislacao,0,,2.141284299956169,2.141284299956169,0.5,1.0,0.6666666666666666,1,1,0,1,0,2,2026-06-30T14:16:01Z
+Quais as disciplinas do Curso Engenharia Ambiental em Rio Claro? Avalie anexos de resoluções.,retrieval_only,0.2,0.8,5,,,legislacao,0,,2.742181100009475,2.742181100009475,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:27:58Z
+O que estatuto do servidor diz sobre laudo médico?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,0.93115979997674,0.93115979997674,0.0,0.0,0.0,0,5,1,1,0,5,2026-06-30T14:44:05Z
+Quais as disciplinas do Curso de Medicina de Botucatu?,retrieval_only,0.2,0.8,5,,,legislacao,0,,0.9240860000136308,0.9240860000136308,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:29:30Z
+Quais legislações existem sobre averiguação de autodeclarações em processos de vestibular?,retrieval_only,1.0,0.0,5,,,legislacao,0,,2.7489412000286393,2.7489412000286393,0.0,0.0,0.0,0,1,0,0,0,1,2026-06-30T14:16:34Z
+O que é NDSI?,retrieval_only,1.0,0.0,5,,,legislacao,0,,5.16075360000832,5.16075360000832,0.5,1.0,0.6666666666666666,1,1,0,1,0,2,2026-06-30T14:24:57Z
+quais os links de oficios circulares sobre abono de permanencia?,retrieval_only,0.0,1.0,5,,,legislacao,0,,1.1644919000100344,1.1644919000100344,0.0,0.0,0.0,0,2,0,0,0,2,2026-06-30T14:45:33Z
+onde baixo o sistema caged?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,0.9162311000400223,0.9162311000400223,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:45:43Z
+Como funciona o credenciamento das instituições gestoras de recursos do RPPS?,retrieval_only,0.4,0.6,5,,,legislacao,0,,3.125051600043662,3.125051600043662,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:45:04Z
+Qual tabela define a duração do acesso a serviços de TI por categoria?,retrieval_only,0.2,0.8,5,,,legislacao,0,,5.073804900050163,5.073804900050163,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:40:41Z
+Quais os tipos de instituições de ensino superior?,retrieval_only,1.0,0.0,5,,,legislacao,0,,2.6701022000052035,2.6701022000052035,0.0,0.0,0.0,0,1,1,1,0,1,2026-06-30T14:37:53Z
+O que é entidade no Audesp?,retrieval_only,0.0,1.0,5,,,legislacao,0,,1.082777499977965,1.082777499977965,0.0,0.0,0.0,0,1,0,0,0,1,2026-06-30T14:46:55Z
+Quem realiza exame médico pericial ?,retrieval_only,1.0,0.0,5,,,legislacao,0,,0.9165254000108689,0.9165254000108689,0.0,0.0,0.0,0,5,0,0,0,5,2026-06-30T14:44:38Z
+"A minha esposa estava grávida, mas ela faleceu no parto. Como servidor (docente ou técnico-administrativo) da Unesp, eu possuo direito à licença gestante, neste caso?",retrieval_only,0.4,0.6,5,,,legislacao,0,,0.9258731000008993,0.9258731000008993,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:33:21Z
+Quem é presidente do EGD?,retrieval_only,0.6,0.4,5,,,legislacao,0,,4.01166540000122,4.01166540000122,0.2,1.0,0.33333333333333337,1,4,0,1,0,5,2026-06-30T14:29:22Z
+Quais os projetos vinculados a Propeg?,retrieval_only,0.2,0.8,5,,,legislacao,0,,0.9328989000059664,0.9328989000059664,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:38:31Z
+Quais departamentos foram criados no campus itapeva desde 2023?,retrieval_only,0.0,1.0,5,,,legislacao,0,,1.285476099990774,1.285476099990774,0.0,0.0,0.0,0,0,2,2,0,0,2026-06-30T14:17:50Z
+Quem é o coordenador do CTINF?,retrieval_only,1.0,0.0,5,,,legislacao,0,,3.481984000012744,3.481984000012744,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:33:45Z
+Quais os tipos de instituições de ensino superior?,retrieval_only,0.6,0.4,5,,,legislacao,0,,3.52098540001316,3.52098540001316,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:37:47Z
+como registrar abono de permanência no sistema da folha de pagamento?,retrieval_only,1.0,0.0,5,,,legislacao,0,,0.9358498000074178,0.9358498000074178,0.0,0.0,0.0,0,4,0,0,0,4,2026-06-30T14:45:32Z
+até quando precisa fazer transmissão do caged?,retrieval_only,1.0,0.0,5,,,legislacao,0,,0.9677608999772929,0.9677608999772929,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:45:51Z
+O que é EGD?,retrieval_only,0.6,0.4,5,,,legislacao,0,,2.35460449999664,2.35460449999664,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:18:36Z
+O que diz o artigo 10 do estatuto do servidor?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,3.2470220999675803,3.2470220999675803,0.0,0.0,0.0,0,2,1,1,0,2,2026-06-30T14:43:57Z
+Quais são as vagas para Processo Seletivo Unesp - ENEM 2023?,retrieval_only,0.6,0.4,5,,,legislacao,0,,2.125654600036796,2.125654600036796,1.0,1.0,1.0,1,0,0,1,0,1,2026-06-30T14:15:02Z
+Quem é a coordenadora do EGD?,retrieval_only,0.2,0.8,5,,,legislacao,0,,2.5051986999460496,2.5051986999460496,0.0,0.0,0.0,0,3,1,1,0,3,2026-06-30T14:32:57Z
+O QUE É TEA (autismo)?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,6.203270400001202,6.203270400001202,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:39:12Z
+O que é entidade no Audesp?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,0.9277516000438482,0.9277516000438482,0.0,0.0,0.0,0,2,0,0,0,2,2026-06-30T14:46:59Z
+Qual tabela define a duração do acesso a serviços de TI por categoria?,retrieval_only,0.4,0.6,5,,,legislacao,0,,5.563846799952444,5.563846799952444,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:40:46Z
+O que diz a legislação sobre coletar dados na portaria 63 de 2022?,retrieval_only,0.2,0.8,5,,,legislacao,0,,0.9611832999507897,0.9611832999507897,0.0,0.0,0.0,0,0,2,2,0,0,2026-06-30T14:17:45Z
+O que estatuto do servidor diz sobre laudo médico?,retrieval_only,0.0,1.0,5,,,legislacao,0,,1.0966674000374041,1.0966674000374041,0.0,0.0,0.0,0,6,1,1,0,6,2026-06-30T14:44:01Z
+Quem se beneficia dos Centros de Convivência Infantil da Unesp?,retrieval_only,1.0,0.0,5,,,legislacao,0,,3.128153800033033,3.128153800033033,0.3333333333333333,1.0,0.5,1,2,0,1,0,3,2026-06-30T14:32:16Z
+Qual o percentual de vagas para pretos pardos e indigenas no vestibular unesp 2023?,retrieval_only,0.0,1.0,5,,,legislacao,0,,7.6134407999925315,7.6134407999925315,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:30:14Z
+Quais as espécies e formas de ato administrativo?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,0.9176597000332549,0.9176597000332549,0.0,0.0,0.0,0,5,0,0,0,5,2026-06-30T14:38:39Z
+Quais documentos associados ao lato sensu?,retrieval_only,0.0,1.0,5,,,legislacao,0,,4.6670413999818265,4.6670413999818265,0.0,0.0,0.0,0,1,0,0,0,1,2026-06-30T14:37:57Z
+onde baixo o sistema caged?,retrieval_only,0.0,1.0,5,,,legislacao,0,,1.1099173999973573,1.1099173999973573,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:45:39Z
+Quem realiza exame médico pericial ?,retrieval_only,0.0,1.0,5,,,legislacao,0,,21.091497000015806,21.091497000015806,0.0,0.0,0.0,0,3,0,0,0,3,2026-06-30T14:44:33Z
+Como são classificados os veículos oficiais da Unesp?,retrieval_only,0.6,0.4,5,,,legislacao,0,,0.9533871000166982,0.9533871000166982,0.0,0.0,0.0,0,2,1,1,0,2,2026-06-30T14:17:41Z
+Para a função de biólogo existe registro em órgão?,retrieval_only,0.4,0.6,5,,,legislacao,0,,2.34112360002473,2.34112360002473,0.0,0.0,0.0,0,3,0,0,0,3,2026-06-30T14:47:07Z
+"O que é ""juntada irregular""?",retrieval_only,1.0,0.0,5,,,legislacao,0,,0.9470282000256702,0.9470282000256702,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:39:49Z
+Quais as disciplinas do Curso Engenharia Ambiental em Rio Claro?,retrieval_only,0.2,0.8,5,,,legislacao,0,,3.814524999994319,3.814524999994319,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:27:41Z
+Quais as disciplinas do Curso Engenharia Ambiental em Rio Claro? Avalie anexos de resoluções.,retrieval_only,0.0,1.0,5,,,legislacao,0,,3.2072967999847606,3.2072967999847606,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:27:55Z
+Como funciona a transmissão de cargos no Audesp?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,0.9389606000040658,0.9389606000040658,0.0,0.0,0.0,0,4,0,0,0,4,2026-06-30T14:46:53Z
+Quem é responsável pelo SISRH no NDSI?,retrieval_only,0.2,0.8,5,,,legislacao,0,,2.1332946000038646,2.1332946000038646,0.0,0.0,0.0,0,2,1,1,0,2,2026-06-30T14:28:46Z
+quando ocorreram as últimas reuniões da CADA?,retrieval_only,0.0,1.0,5,,,legislacao,0,,7.4598016000236385,7.4598016000236385,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:41:04Z
+QUais os direitos de um egresso da graduaçao?,retrieval_only,0.6,0.4,5,,,legislacao,0,,6.537357499997597,6.537357499997597,0.0,0.0,0.0,0,4,3,3,0,4,2026-06-30T14:34:55Z
+Quais as atribuições da secretaria geral?,retrieval_only,1.0,0.0,5,,,legislacao,0,,0.9150064999703318,0.9150064999703318,0.0,0.0,0.0,0,3,0,0,0,3,2026-06-30T14:38:23Z
+O que é PROFNIT ?,retrieval_only,0.0,1.0,5,,,legislacao,0,,6.108171200030483,6.108171200030483,1.0,0.5,0.6666666666666666,1,0,1,2,0,1,2026-06-30T14:03:43Z
+Mostre o artigo 26 da portaria unesp 101 de 2022,retrieval_only,0.2,0.8,5,,,legislacao,0,,6.326805799966678,6.326805799966678,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:35:22Z
+Quais as disciplinas do Curso Engenharia Ambiental em Rio Claro?,retrieval_only,0.4,0.6,5,,,legislacao,0,,2.9780807999777608,2.9780807999777608,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:27:44Z
+"Qual o percentual para Pretos, Pardos ou Indígenas no Processo Seletivo Unesp Enem 2023?",retrieval_only,0.0,1.0,5,,,legislacao,0,,3.2260184999904595,3.2260184999904595,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:15:11Z
+o que é econsig?,retrieval_only,1.0,0.0,5,,,legislacao,0,,0.9262801000149921,0.9262801000149921,0.0,0.0,0.0,0,1,0,0,0,1,2026-06-30T14:46:25Z
+Como funciona a transmissão de cargos no Audesp?,retrieval_only,0.0,1.0,5,,,legislacao,0,,1.3985408000298776,1.3985408000298776,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:46:49Z
+O que é NDSI?,retrieval_only,0.0,1.0,5,,,legislacao,0,,5.677401699998882,5.677401699998882,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:24:31Z
+Mostre o artigo 26 da portaria unesp 101 de 2022,retrieval_only,0.0,1.0,5,,,legislacao,0,,11.646117000025697,11.646117000025697,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:35:15Z
+a quem se aplica abono de permanência?,retrieval_only,1.0,0.0,5,,,legislacao,0,,0.9725890000117943,0.9725890000117943,0.0,0.0,0.0,0,4,0,0,0,4,2026-06-30T14:45:26Z
+Como funciona o processo seletivo para os Centros de Convivência Infantil?,retrieval_only,0.6,0.4,5,,,legislacao,0,,2.5808385999989696,2.5808385999989696,0.5,1.0,0.6666666666666666,1,1,0,1,0,2,2026-06-30T14:15:57Z
+Quais legislações falam sobre previdência de servidores?,retrieval_only,0.0,1.0,5,,,legislacao,0,,1.1392052000155672,1.1392052000155672,0.0,0.0,0.0,0,5,0,0,0,5,2026-06-30T14:45:15Z
+Mostre o artigo 26 da portaria unesp 101 de 2022,retrieval_only,0.4,0.6,5,,,legislacao,0,,5.939348899992183,5.939348899992183,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:35:28Z
+O que é CDeP3?,retrieval_only,0.6,0.4,5,,,legislacao,0,,3.420077799994033,3.420077799994033,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:25:17Z
+Quais departamentos foram criados em itapeva desde 2023?,retrieval_only,0.4,0.6,5,,,legislacao,0,,0.9437651999760419,0.9437651999760419,0.6666666666666666,1.0,0.8,2,1,0,2,0,3,2026-06-30T14:17:59Z
+"Do que trata a Portaria Unesp-469, de 25-7-2012 ?",retrieval_only,0.4,0.6,5,,,legislacao,0,,4.372074300015811,4.372074300015811,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:32:38Z
+existe campus da unesp em araras?,retrieval_only,1.0,0.0,5,,,legislacao,0,,0.9392536000232212,0.9392536000232212,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:34:24Z
+Existe algum comitê relacionado a Coleções e Museus?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,1.122987600043416,1.122987600043416,0.1111111111111111,1.0,0.19999999999999998,1,8,0,1,0,9,2026-06-30T14:03:29Z
+Como funciona o credenciamento das instituições gestoras de recursos do RPPS?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,3.7673500000382774,3.7673500000382774,0.0,0.0,0.0,0,2,0,0,0,2,2026-06-30T14:45:11Z
+Quais departamentos foram criados no campus itapeva desde 2023?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,1.0216986000305042,1.0216986000305042,0.6666666666666666,1.0,0.8,2,1,0,2,0,3,2026-06-30T14:17:54Z
+O que é NDSI?,retrieval_only,0.2,0.8,5,,,legislacao,0,,10.791332299995702,10.791332299995702,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:24:41Z
+qual o prazo para declaração de bens?,retrieval_only,0.0,1.0,5,,,legislacao,0,,7.098596099996939,7.098596099996939,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:45:58Z
+O que é unidade gestora do RPPS?,retrieval_only,0.2,0.8,5,,,legislacao,0,,0.9282316999742761,0.9282316999742761,0.0,0.0,0.0,0,2,0,0,0,2,2026-06-30T14:44:40Z
+Qual o percentual de vagas para pretos pardos e indigenas no vestibular unesp 2023?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,6.710884900006931,6.710884900006931,1.0,1.0,1.0,1,0,0,1,0,1,2026-06-30T14:30:44Z
+Houve alteração nos artigos da portaria capes 90 de 2025?,retrieval_only,0.6,0.4,5,,,legislacao,0,,4.697416800016072,4.697416800016072,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:37:23Z
+Como é o processo ou formulário de candidatura no Processo Seletivo Olimpíadas Científicas ?,retrieval_only,0.0,1.0,5,,,legislacao,0,,6.194330199970864,6.194330199970864,0.6666666666666666,0.5,0.5714285714285715,2,1,2,4,0,3,2026-06-30T14:13:59Z
+Opção para órgão de pessoal no sistema de folha,retrieval_only,0.4,0.6,5,,,legislacao,0,,3.260931500000879,3.260931500000879,0.0,0.0,0.0,0,3,0,0,0,3,2026-06-30T14:46:35Z
+O que diz o artigo 9 do estatuto da unesp?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,2.4572349000372924,2.4572349000372924,0.0,0.0,0.0,0,6,1,1,0,6,2026-06-30T14:41:55Z
+Foi criado algum comitê relacionado a Coleções e Museus?,retrieval_only,0.2,0.8,5,,,legislacao,0,,0.9301396000082605,0.9301396000082605,0.1111111111111111,1.0,0.19999999999999998,1,8,0,1,0,9,2026-06-30T14:03:33Z
+Como funciona a inscrição para os Centros de Convivência Infantil?,retrieval_only,0.4,0.6,5,,,legislacao,0,,2.6120883999974467,2.6120883999974467,0.25,1.0,0.4,1,3,0,1,0,4,2026-06-30T14:15:39Z
+"Do que trata a Portaria Unesp-469, de 25-7-2012 ?",retrieval_only,0.2,0.8,5,,,legislacao,0,,5.06396830000449,5.06396830000449,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:32:33Z
+O que é entidade no Audesp?,retrieval_only,0.4,0.6,5,,,legislacao,0,,0.9828781000105664,0.9828781000105664,0.0,0.0,0.0,0,1,0,0,0,1,2026-06-30T14:46:57Z
+Quais as disciplinas do Curso de Medicina de Botucatu?,retrieval_only,0.6,0.4,5,,,legislacao,0,,0.9646692000096664,0.9646692000096664,0.0,0.0,0.0,0,5,1,1,0,5,2026-06-30T14:29:32Z
+"Qual é a legislação que define o plano de carreira dos servidores técnico-administrativos da UNESP, incluindo  disposições sobre progressão, promoção, acesso,  e outros institutos relacionados à vida funcional desses servidores?",retrieval_only,0.2,0.8,5,,,legislacao,0,,2.424089299980551,2.424089299980551,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:17:09Z
+Qual tabela define a duração do acesso a serviços de TI por categoria?,retrieval_only,0.0,1.0,5,,,legislacao,0,,4.56429740000749,4.56429740000749,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:40:36Z
+Como funciona a escolha de reitor e vice reitor da Unesp?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,0.9755293999915011,0.9755293999915011,0.0,0.0,0.0,0,1,0,0,0,1,2026-06-30T14:16:41Z
+"A minha esposa estava grávida, mas ela faleceu no parto. Como servidor (docente ou técnico-administrativo) da Unesp, eu possuo direito à licença gestante, neste caso?",retrieval_only,0.6,0.4,5,,,legislacao,0,,0.969759100000374,0.969759100000374,0.2,1.0,0.33333333333333337,1,4,0,1,0,5,2026-06-30T14:33:22Z
+Quais legislações falam sobre previdência de servidores?,retrieval_only,0.2,0.8,5,,,legislacao,0,,1.3862486999714747,1.3862486999714747,0.0,0.0,0.0,0,5,0,0,0,5,2026-06-30T14:45:16Z
+Quais as atribuições da secretaria geral?,retrieval_only,0.0,1.0,5,,,legislacao,0,,1.1579973999760114,1.1579973999760114,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:38:18Z
+"Qual é a legislação que define o plano de carreira dos servidores técnico-administrativos da UNESP, incluindo  disposições sobre progressão, promoção, acesso,  e outros institutos relacionados à vida funcional desses servidores?",retrieval_only,0.6,0.4,5,,,legislacao,0,,3.4021937999641523,3.4021937999641523,0.5,1.0,0.6666666666666666,1,1,0,1,0,2,2026-06-30T14:17:24Z
+Quais são as atribuições de uma Seção Técnica de Finanças?,retrieval_only,0.0,1.0,5,,,legislacao,0,,1.1945561000029556,1.1945561000029556,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:32:17Z
+O que são os Centros de Convivência Infantil da Unesp?,retrieval_only,1.0,0.0,5,,,legislacao,0,,5.126893199980259,5.126893199980259,0.3333333333333333,1.0,0.5,1,2,0,1,0,3,2026-06-30T14:31:49Z
+é preciso registro em órgão para ASSISTENTE TÉCNICO ADMINISTRATIVO I ?,retrieval_only,1.0,0.0,5,,,legislacao,0,,2.1903193999896757,2.1903193999896757,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:47:39Z
+No plano de classificação de documentos o que é o código 08.02.03.01 ?,retrieval_only,0.0,1.0,5,,,legislacao,0,,3.9386691999970935,3.9386691999970935,0.0,0.0,0.0,0,2,0,0,0,2,2026-06-30T14:39:21Z
+Resumidamente qual a finalidade dos Centros de Convivência Infantil da Unesp?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,2.800632900034543,2.800632900034543,0.3333333333333333,1.0,0.5,1,2,0,1,0,3,2026-06-30T14:27:28Z
+a quem se aplica abono de permanência?,retrieval_only,0.0,1.0,5,,,legislacao,0,,1.1185654000146315,1.1185654000146315,0.0,0.0,0.0,0,5,0,0,0,5,2026-06-30T14:45:21Z
+Quais requisitos mínimos para participação e recebimento de bolsa na função de Supervisor?,retrieval_only,0.2,0.8,5,,,legislacao,0,,29.738482100015972,29.738482100015972,0.0,0.0,0.0,0,4,0,0,0,4,2026-06-30T14:36:41Z
+Resumidamente qual a finalidade dos Centros de Convivência Infantil da Unesp?,retrieval_only,0.2,0.8,5,,,legislacao,0,,4.459751000045799,4.459751000045799,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:27:19Z
+Quem participou de reuniões da Cada em 2022? Procure em ATAS,retrieval_only,0.4,0.6,5,,,legislacao,0,,6.561554499960039,6.561554499960039,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:40:05Z
+"Qual é a legislação que define o plano de carreira dos servidores técnico-administrativos da UNESP, incluindo  disposições sobre progressão, promoção, acesso,  e outros institutos relacionados à vida funcional desses servidores?",retrieval_only,0.4,0.6,5,,,legislacao,0,,11.62050249997992,11.62050249997992,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:17:21Z
+qual o prazo para declaração de bens?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,4.728428200003691,4.728428200003691,0.0,0.0,0.0,0,3,0,0,0,3,2026-06-30T14:46:17Z
+"qual é o Regimento Geral - Artigo 47, inciso IV",retrieval_only,0.0,1.0,5,,,legislacao,0,,17.17496099998243,17.17496099998243,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:42:44Z
+O que diz o artigo 17 do estatuto da unesp?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,5.650178799987771,5.650178799987771,0.0,0.0,0.0,0,4,1,1,0,4,2026-06-30T14:42:24Z
+Existe algum comitê relacionado a Coleções e Museus?,retrieval_only,0.4,0.6,5,,,legislacao,0,,0.9339842000044882,0.9339842000044882,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:03:27Z
+"A minha esposa estava grávida, mas ela faleceu no parto. Como servidor (docente ou técnico-administrativo) da Unesp, eu possuo direito à licença gestante, neste caso?",retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,1.000953299982939,1.000953299982939,0.2,1.0,0.33333333333333337,1,4,0,1,0,5,2026-06-30T14:33:23Z
+a quem se aplica abono de permanência?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,0.9097802999895066,0.9097802999895066,0.0,0.0,0.0,0,4,0,0,0,4,2026-06-30T14:45:25Z
+"Do que trata a Portaria Unesp-469, de 25-7-2012 ?",retrieval_only,0.6,0.4,5,,,legislacao,0,,4.831657400005497,4.831657400005497,1.0,1.0,1.0,1,0,0,1,0,1,2026-06-30T14:32:43Z
+O que é PROFNIT ?,retrieval_only,0.4,0.6,5,,,legislacao,0,,4.056350899976678,4.056350899976678,1.0,0.5,0.6666666666666666,1,0,1,2,0,1,2026-06-30T14:03:50Z
+O que é o EGD?,retrieval_only,0.2,0.8,5,,,legislacao,0,,2.5268347000237554,2.5268347000237554,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:18:09Z
+O que devo fazer se me considero vítima de TROTE VIOLENTO ou se assisto a uma cena que desejo denunciar?,retrieval_only,1.0,0.0,5,,,legislacao,0,,9.206775500031654,9.206775500031654,0.0,0.0,0.0,0,0,2,2,0,0,2026-06-30T14:34:17Z
+Quais as disciplinas do Curso Engenharia Ambiental em Rio Claro? Avalie anexos de resoluções.,retrieval_only,0.4,0.6,5,,,legislacao,0,,2.004181199998129,2.004181199998129,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:28:00Z
+Como funciona o credenciamento das instituições gestoras de recursos do RPPS?,retrieval_only,0.0,1.0,5,,,legislacao,0,,14.584509899956174,14.584509899956174,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:44:59Z
+Quem é a coordenadora do EGD?,retrieval_only,0.6,0.4,5,,,legislacao,0,,3.053627300017979,3.053627300017979,0.0,0.0,0.0,0,4,1,1,0,4,2026-06-30T14:33:02Z
+Quem é o coordenador do CTINF?,retrieval_only,0.4,0.6,5,,,legislacao,0,,3.2498430000268854,3.2498430000268854,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:33:36Z
+Quais as disciplinas do Curso de Medicina de Botucatu?,retrieval_only,0.0,1.0,5,,,legislacao,0,,1.237490199971944,1.237490199971944,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:29:29Z
+Quais documentos são necessários apresentar para solicitar auxílio acadêmico da Prograd?,retrieval_only,0.0,1.0,5,,,legislacao,0,,3.7627539999666624,3.7627539999666624,0.5,1.0,0.6666666666666666,1,1,0,1,0,2,2026-06-30T14:14:38Z
+Quem é responsável pelo SISRH no NDSI?,retrieval_only,0.4,0.6,5,,,legislacao,0,,3.046896400046535,3.046896400046535,0.0,0.0,0.0,0,2,1,1,0,2,2026-06-30T14:28:49Z
+Quais legislações existem sobre averiguação de autodeclarações em processos de vestibular?,retrieval_only,0.2,0.8,5,,,legislacao,0,,2.629096299991943,2.629096299991943,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:16:24Z
+Quem é presidente do EGD?,retrieval_only,0.0,1.0,5,,,legislacao,0,,2.9582720999605954,2.9582720999605954,0.0,0.0,0.0,0,2,1,1,0,2,2026-06-30T14:29:14Z
+Quais as disciplinas do Curso Engenharia Ambiental em Rio Claro? Avalie anexos de resoluções.,retrieval_only,1.0,0.0,5,,,legislacao,0,,2.412461899977643,2.412461899977643,0.3333333333333333,1.0,0.5,1,2,0,1,0,3,2026-06-30T14:28:08Z
+Como funciona a escolha de reitor e vice reitor da Unesp?,retrieval_only,0.2,0.8,5,,,legislacao,0,,1.9590662000118755,1.9590662000118755,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:16:38Z
+Como funciona a escolha de reitor e vice reitor da Unesp?,retrieval_only,0.0,1.0,5,,,legislacao,0,,1.3480400000116788,1.3480400000116788,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:16:36Z
+O que diz o artigo 17 do estatuto da unesp?,retrieval_only,0.0,1.0,5,,,legislacao,0,,4.1563767999759875,4.1563767999759875,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:42:02Z
+Qual a estrutura curricular do Curso Engenharia Ambiental em Rio Claro?,retrieval_only,0.0,1.0,5,,,legislacao,0,,4.2064317999756895,4.2064317999756895,0.0,0.0,0.0,0,0,2,2,0,0,2026-06-30T14:16:46Z
+Mostre o artigo 26 da portaria unesp 101 de 2022,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,9.380906199978199,9.380906199978199,0.0,0.0,0.0,0,3,1,1,0,3,2026-06-30T14:35:43Z
+Quais requisitos mínimos para participação e recebimento de bolsa na função de Supervisor?,retrieval_only,0.4,0.6,5,,,legislacao,0,,8.4548163000145,8.4548163000145,0.0,0.0,0.0,0,4,0,0,0,4,2026-06-30T14:36:49Z
+O que é CDeP3?,retrieval_only,0.0,1.0,5,,,legislacao,0,,4.795495699974708,4.795495699974708,0.0,0.0,0.0,0,2,1,1,0,2,2026-06-30T14:25:01Z
+Como funciona a inscrição para os Centros de Convivência Infantil?,retrieval_only,0.6,0.4,5,,,legislacao,0,,2.6764204999781214,2.6764204999781214,0.3333333333333333,1.0,0.5,1,2,0,1,0,3,2026-06-30T14:15:41Z
+Quais são as vagas para Processo Seletivo Unesp - ENEM 2023?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,2.558189500006847,2.558189500006847,1.0,1.0,1.0,1,0,0,1,0,1,2026-06-30T14:15:05Z
+Quem é o gerente de projeto do sistema Central de Acessos no NDSI?,retrieval_only,0.2,0.8,5,,,legislacao,0,,4.313283699972089,4.313283699972089,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:29:46Z
+Quem é responsável pelo SISRH no NDSI?,retrieval_only,0.0,1.0,5,,,legislacao,0,,3.7121565000270493,3.7121565000270493,0.0,0.0,0.0,0,2,1,1,0,2,2026-06-30T14:28:44Z
+Quais legislações falam sobre previdência de servidores?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,0.9684225000091828,0.9684225000091828,0.0,0.0,0.0,0,2,0,0,0,2,2026-06-30T14:45:19Z
+Quais documentos associados ao lato sensu?,retrieval_only,0.2,0.8,5,,,legislacao,0,,3.7607723000110127,3.7607723000110127,0.0,0.0,0.0,0,1,0,0,0,1,2026-06-30T14:38:01Z
+Qual é a legislação que define o plano de carreira dos servidores técnico-administrativos ?,retrieval_only,0.4,0.6,5,,,legislacao,0,,0.9716700999997556,0.9716700999997556,0.0,0.0,0.0,0,1,1,1,0,1,2026-06-30T14:17:34Z
+Qual a equipe da secretaria geral?,retrieval_only,0.0,1.0,5,,,legislacao,0,,1.115850700007286,1.115850700007286,0.0,0.0,0.0,0,1,0,0,0,1,2026-06-30T14:38:24Z
+Quem se beneficia dos Centros de Convivência Infantil da Unesp?,retrieval_only,0.2,0.8,5,,,legislacao,0,,3.8385698000201955,3.8385698000201955,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:31:56Z
+Opção para órgão de pessoal no sistema de folha,retrieval_only,0.6,0.4,5,,,legislacao,0,,4.14024789998075,4.14024789998075,0.0,0.0,0.0,0,3,0,0,0,3,2026-06-30T14:46:39Z
+Qual é a legislação que define o plano de carreira dos servidores técnico-administrativos ?,retrieval_only,0.2,0.8,5,,,legislacao,0,,0.9483047000248916,0.9483047000248916,0.0,0.0,0.0,0,1,1,1,0,1,2026-06-30T14:17:33Z
+Como funciona o credenciamento das instituições gestoras de recursos do RPPS?,retrieval_only,1.0,0.0,5,,,legislacao,0,,3.089646600012202,3.089646600012202,0.0,0.0,0.0,0,2,0,0,0,2,2026-06-30T14:45:14Z
+Quais as atribuições da secretaria geral?,retrieval_only,0.4,0.6,5,,,legislacao,0,,0.9606468999991193,0.9606468999991193,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:38:20Z
+Houve alteração nos artigos da portaria capes 90 de 2025?,retrieval_only,1.0,0.0,5,,,legislacao,0,,3.153390899999067,3.153390899999067,0.0,0.0,0.0,0,9,0,0,0,9,2026-06-30T14:37:30Z
+Como funciona a transmissão de cargos no Audesp?,retrieval_only,0.4,0.6,5,,,legislacao,0,,0.9519891000236385,0.9519891000236385,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:46:51Z
+O que diz o artigo 9 do estatuto da unesp?,retrieval_only,0.2,0.8,5,,,legislacao,0,,4.676342999970075,4.676342999970075,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:41:43Z
+Quais os projetos vinculados a Propeg?,retrieval_only,0.6,0.4,5,,,legislacao,0,,0.957742500002496,0.957742500002496,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:38:33Z
+No plano de classificação de documentos o que é o código 08.02.03.01 ?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,2.9332104999921285,2.9332104999921285,0.0,0.0,0.0,0,1,0,0,0,1,2026-06-30T14:39:38Z
+O que é EGD?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,2.015082700003404,2.015082700003404,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:18:38Z
+Quem é responsável pelo SISRH no NDSI?,retrieval_only,0.6,0.4,5,,,legislacao,0,,2.676055299991276,2.676055299991276,0.3333333333333333,1.0,0.5,1,2,0,1,0,3,2026-06-30T14:28:51Z
+como registrar abono de permanência no sistema da folha de pagamento?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,0.9253046000376344,0.9253046000376344,0.0,0.0,0.0,0,4,0,0,0,4,2026-06-30T14:45:31Z
+O que é NDSI?,retrieval_only,0.6,0.4,5,,,legislacao,0,,3.190386899979785,3.190386899979785,0.5,1.0,0.6666666666666666,1,1,0,1,0,2,2026-06-30T14:24:49Z
+Resumidamente qual a finalidade dos Centros de Convivência Infantil da Unesp?,retrieval_only,0.6,0.4,5,,,legislacao,0,,2.8879388999775983,2.8879388999775983,0.3333333333333333,1.0,0.5,1,2,0,1,0,3,2026-06-30T14:27:25Z
+Quais documentos são necessários apresentar para solicitar auxílio acadêmico da Prograd?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,3.252214099979028,3.252214099979028,0.0,0.0,0.0,0,3,1,1,0,3,2026-06-30T14:14:49Z
+Quais as disciplinas do Curso Engenharia Ambiental em Rio Claro? Avalie anexos de resoluções.,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,2.749169000016991,2.749169000016991,0.3333333333333333,1.0,0.5,1,2,0,1,0,3,2026-06-30T14:28:05Z
+Quais documentos são necessários para matrícula nas Olimpíadas Científicas?,retrieval_only,1.0,0.0,5,,,legislacao,0,,20.069948900025338,20.069948900025338,0.2,1.0,0.33333333333333337,1,4,0,1,0,5,2026-06-30T14:27:07Z
+O que é CDeP3?,retrieval_only,1.0,0.0,5,,,legislacao,0,,16.946206599997822,16.946206599997822,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:25:41Z
+Como funciona a averiguação de autodeclarações em processos de vestibular?,retrieval_only,0.4,0.6,5,,,legislacao,0,,4.5784042999730445,4.5784042999730445,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:16:11Z
+Quais são as vagas para Processo Seletivo Unesp - ENEM 2023?,retrieval_only,1.0,0.0,5,,,legislacao,0,,3.0884606000036,3.0884606000036,1.0,1.0,1.0,1,0,0,1,0,1,2026-06-30T14:15:08Z
+onde baixo o sistema caged?,retrieval_only,0.6,0.4,5,,,legislacao,0,,0.9745620000176132,0.9745620000176132,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:45:42Z
+Houve alteração nos artigos da portaria capes 90 de 2025?,retrieval_only,0.4,0.6,5,,,legislacao,0,,3.943428800033871,3.943428800033871,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:37:18Z
+Legislação sobre posse em cargo público,retrieval_only,0.4,0.6,5,,,legislacao,0,,0.9395968000171706,0.9395968000171706,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:44:09Z
+Quais departamentos foram criados em itapeva desde 2023?,retrieval_only,0.0,1.0,5,,,legislacao,0,,1.1743029000354,1.1743029000354,0.6666666666666666,1.0,0.8,2,1,0,2,0,3,2026-06-30T14:17:57Z
+Quais são as atribuições de uma Seção Técnica de Finanças?,retrieval_only,0.2,0.8,5,,,legislacao,0,,0.9551939999801107,0.9551939999801107,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:32:18Z
+Quais os tipos de instituições de ensino superior?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,3.1257332999957725,3.1257332999957725,0.0,0.0,0.0,0,1,1,1,0,1,2026-06-30T14:37:50Z
+Para a função de biólogo existe registro em órgão?,retrieval_only,0.2,0.8,5,,,legislacao,0,,2.08384279999882,2.08384279999882,0.0,0.0,0.0,0,3,0,0,0,3,2026-06-30T14:47:05Z
+Quais as disciplinas do Curso Engenharia Ambiental em Rio Claro?,retrieval_only,0.6,0.4,5,,,legislacao,0,,2.1873922999948263,2.1873922999948263,0.3333333333333333,1.0,0.5,1,2,0,1,0,3,2026-06-30T14:27:46Z
+Qual o percentual de vagas para pretos pardos e indigenas no vestibular unesp 2023?,retrieval_only,1.0,0.0,5,,,legislacao,0,,43.26869979995536,43.26869979995536,1.0,1.0,1.0,1,0,0,1,0,1,2026-06-30T14:31:27Z
+Quem realiza exame médico pericial ?,retrieval_only,0.2,0.8,5,,,legislacao,0,,0.9633475000155158,0.9633475000155158,0.0,0.0,0.0,0,3,0,0,0,3,2026-06-30T14:44:34Z
+quando ocorreram as últimas reuniões da CADA?,retrieval_only,0.2,0.8,5,,,legislacao,0,,3.1408037999644876,3.1408037999644876,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:41:07Z
+é preciso registro em órgão para ASSISTENTE TÉCNICO ADMINISTRATIVO I ?,retrieval_only,0.0,1.0,5,,,legislacao,0,,2.4799804000067525,2.4799804000067525,0.0,0.0,0.0,0,2,0,0,0,2,2026-06-30T14:47:20Z
+"qual é o Regimento Geral - Artigo 47, inciso IV",retrieval_only,0.2,0.8,5,,,legislacao,0,,7.953854399966076,7.953854399966076,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:42:52Z
+O QUE É TEA (autismo)?,retrieval_only,0.6,0.4,5,,,legislacao,0,,3.4448351999744773,3.4448351999744773,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:39:06Z
+Como são classificados os veículos oficiais da Unesp?,retrieval_only,0.4,0.6,5,,,legislacao,0,,0.9831242000218481,0.9831242000218481,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:17:40Z
+O que é o EGD?,retrieval_only,0.4,0.6,5,,,legislacao,0,,2.573255600000266,2.573255600000266,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:18:11Z
+O que são os Centros de Convivência Infantil da Unesp?,retrieval_only,0.6,0.4,5,,,legislacao,0,,2.3556858000229113,2.3556858000229113,0.3333333333333333,1.0,0.5,1,2,0,1,0,3,2026-06-30T14:31:40Z
+Quais documentos são necessários apresentar para solicitar auxílio acadêmico da Prograd?,retrieval_only,0.6,0.4,5,,,legislacao,0,,2.5310452999547124,2.5310452999547124,0.3333333333333333,1.0,0.5,1,2,0,1,0,3,2026-06-30T14:14:46Z
+"Qual é a legislação que define o plano de carreira dos servidores técnico-administrativos da UNESP, incluindo  disposições sobre progressão, promoção, acesso,  e outros institutos relacionados à vida funcional desses servidores?",retrieval_only,1.0,0.0,5,,,legislacao,0,,3.2488017000141554,3.2488017000141554,0.5,1.0,0.6666666666666666,1,1,0,1,0,2,2026-06-30T14:17:31Z
+Quem é o coordenador do CTINF?,retrieval_only,0.2,0.8,5,,,legislacao,0,,2.5490215999889188,2.5490215999889188,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:33:33Z
+Quais documentos associados ao lato sensu?,retrieval_only,1.0,0.0,5,,,legislacao,0,,3.5958637000294402,3.5958637000294402,0.0,0.0,0.0,0,2,0,0,0,2,2026-06-30T14:38:17Z
+Como funciona o credenciamento das instituições gestoras de recursos do RPPS?,retrieval_only,0.2,0.8,5,,,legislacao,0,,2.654174699971918,2.654174699971918,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:45:01Z
+Quais documentos são necessários para matrícula nas Olimpíadas Científicas?,retrieval_only,0.6,0.4,5,,,legislacao,0,,8.633478700008709,8.633478700008709,0.0,0.0,0.0,0,3,1,1,0,3,2026-06-30T14:26:37Z
+QUais os direitos de um egresso da graduaçao?,retrieval_only,0.2,0.8,5,,,legislacao,0,,3.2021646999637596,3.2021646999637596,0.0,0.0,0.0,0,0,3,3,0,0,2026-06-30T14:34:43Z
+O que é o EGD?,retrieval_only,0.6,0.4,5,,,legislacao,0,,2.758407800050918,2.758407800050918,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:18:14Z
+O que é unidade gestora do RPPS?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,0.962808899988886,0.962808899988886,0.0,0.0,0.0,0,2,0,0,0,2,2026-06-30T14:44:43Z
+Quem participou de reuniões da Cada em 2022? Procure em ATAS,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,8.70623340003658,8.70623340003658,0.0,0.0,0.0,0,1,0,0,0,1,2026-06-30T14:40:22Z
+"O que é ""juntada irregular""?",retrieval_only,0.0,1.0,5,,,legislacao,0,,1.2008217999828048,1.2008217999828048,0.0,0.0,0.0,0,1,0,0,0,1,2026-06-30T14:39:44Z
+Quais os tipos de instituições de ensino superior?,retrieval_only,0.4,0.6,5,,,legislacao,0,,3.449922300002072,3.449922300002072,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:37:43Z
+Opção para órgão de pessoal no sistema de folha,retrieval_only,0.0,1.0,5,,,legislacao,0,,3.5914634999935515,3.5914634999935515,0.0,0.0,0.0,0,3,0,0,0,3,2026-06-30T14:46:28Z
+Como funciona a averiguação de autodeclarações em processos de vestibular?,retrieval_only,0.0,1.0,5,,,legislacao,0,,2.867153099970892,2.867153099970892,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:16:04Z
+Existe algum comitê relacionado a Coleções e Museus?,retrieval_only,0.0,1.0,5,,,legislacao,0,,5.603679699997883,5.603679699997883,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:03:25Z
+O que devo fazer se me considero vítima de TROTE VIOLENTO ou se assisto a uma cena que desejo denunciar?,retrieval_only,0.0,1.0,5,,,legislacao,0,,3.702801499981433,3.702801499981433,0.0,0.0,0.0,0,0,2,2,0,0,2026-06-30T14:33:49Z
+Quais as atribuições da secretaria geral?,retrieval_only,0.6,0.4,5,,,legislacao,0,,0.9146310999640264,0.9146310999640264,0.0,0.0,0.0,0,3,0,0,0,3,2026-06-30T14:38:21Z
+quando ocorreram as últimas reuniões da CADA?,retrieval_only,0.6,0.4,5,,,legislacao,0,,4.493436699965969,4.493436699965969,0.0,0.0,0.0,0,3,0,0,0,3,2026-06-30T14:41:25Z
+Quais os projetos vinculados a Propeg?,retrieval_only,1.0,0.0,5,,,legislacao,0,,0.9161221999675035,0.9161221999675035,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:38:34Z
+Legislação sobre posse em cargo público,retrieval_only,0.2,0.8,5,,,legislacao,0,,0.9167517999885604,0.9167517999885604,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:44:08Z
+Quais requisitos mínimos para participação e recebimento de bolsa na função de Supervisor?,retrieval_only,0.0,1.0,5,,,legislacao,0,,14.308485499990638,14.308485499990638,0.0,0.0,0.0,0,4,0,0,0,4,2026-06-30T14:36:11Z
+Foi criado algum comitê relacionado a Coleções e Museus?,retrieval_only,0.4,0.6,5,,,legislacao,0,,0.9299272999633104,0.9299272999633104,0.1111111111111111,1.0,0.19999999999999998,1,8,0,1,0,9,2026-06-30T14:03:34Z
+quando ocorreram as últimas reuniões da CADA?,retrieval_only,0.4,0.6,5,,,legislacao,0,,13.945276600017678,13.945276600017678,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:41:21Z
+Houve alteração nos artigos da portaria capes 90 de 2025?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,4.356714800000191,4.356714800000191,0.0,0.0,0.0,0,9,0,0,0,9,2026-06-30T14:37:27Z
+Quem é presidente do EGD?,retrieval_only,0.4,0.6,5,,,legislacao,0,,1.6349157000076957,1.6349157000076957,0.0,0.0,0.0,0,2,1,1,0,2,2026-06-30T14:29:18Z
+Qual a equipe da secretaria geral?,retrieval_only,1.0,0.0,5,,,legislacao,0,,0.9122161000268534,0.9122161000268534,0.0,0.0,0.0,0,1,0,0,0,1,2026-06-30T14:38:29Z
+Qual a estrutura curricular do Curso Engenharia Ambiental em Rio Claro?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,2.024211700016167,2.024211700016167,0.6666666666666666,1.0,0.8,2,1,0,2,0,3,2026-06-30T14:16:55Z
+até quando precisa fazer transmissão do caged?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,0.9664677000255324,0.9664677000255324,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:45:50Z
+Como é o processo ou formulário de candidatura no Processo Seletivo Olimpíadas Científicas 2024?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,3.177529600041453,3.177529600041453,0.0,0.0,0.0,0,2,1,1,0,2,2026-06-30T14:14:31Z
+Como é o processo ou formulário de candidatura no Processo Seletivo Olimpíadas Científicas 2024?,retrieval_only,1.0,0.0,5,,,legislacao,0,,2.6172665000194684,2.6172665000194684,0.0,0.0,0.0,0,2,1,1,0,2,2026-06-30T14:14:34Z
+Quem é o coordenador do CTINF?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,2.473650500003714,2.473650500003714,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:33:41Z
+O que são os Centros de Convivência Infantil da Unesp?,retrieval_only,0.4,0.6,5,,,legislacao,0,,3.79878589999862,3.79878589999862,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:31:38Z
+Quem se beneficia dos Centros de Convivência Infantil da Unesp?,retrieval_only,0.4,0.6,5,,,legislacao,0,,11.324806899996474,11.324806899996474,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:32:07Z
+Quais as disciplinas do Curso Engenharia Ambiental em Rio Claro? Avalie anexos de resoluções.,retrieval_only,0.6,0.4,5,,,legislacao,0,,2.6870453000301495,2.6870453000301495,0.3333333333333333,1.0,0.5,1,2,0,1,0,3,2026-06-30T14:28:02Z
+Como são classificados os veículos oficiais da Unesp?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,0.9927868000231683,0.9927868000231683,0.0,0.0,0.0,0,2,1,1,0,2,2026-06-30T14:17:42Z
+Quem é responsável pelo projeto Sistema Orçamentário Financeiro no NDSI?,retrieval_only,0.4,0.6,5,,,legislacao,0,,3.3537395000457764,3.3537395000457764,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:28:22Z
+"Do que trata a Portaria Unesp-469, de 25-7-2012 ?",retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,3.6476051000063308,3.6476051000063308,1.0,1.0,1.0,1,0,0,1,0,1,2026-06-30T14:32:46Z
+qual o prazo para declaração de bens?,retrieval_only,0.6,0.4,5,,,legislacao,0,,2.136769299977459,2.136769299977459,0.0,0.0,0.0,0,3,0,0,0,3,2026-06-30T14:46:12Z
+Qual tabela define a duração do acesso a serviços de TI por categoria?,retrieval_only,1.0,0.0,5,,,legislacao,0,,3.1782739999471232,3.1782739999471232,0.0,0.0,0.0,0,2,0,0,0,2,2026-06-30T14:40:56Z
+"O que é ""juntada irregular""?",retrieval_only,0.2,0.8,5,,,legislacao,0,,0.9439719999791123,0.9439719999791123,0.0,0.0,0.0,0,1,0,0,0,1,2026-06-30T14:39:45Z
+O que é PROFNIT ?,retrieval_only,0.2,0.8,5,,,legislacao,0,,2.9745008999598213,2.9745008999598213,1.0,0.5,0.6666666666666666,1,0,1,2,0,1,2026-06-30T14:03:46Z
+O que diz o artigo 9 do estatuto da unesp?,retrieval_only,0.0,1.0,5,,,legislacao,0,,4.428409600048326,4.428409600048326,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:41:39Z
+O que estatuto do servidor diz sobre laudo médico?,retrieval_only,0.4,0.6,5,,,legislacao,0,,1.1573017000337131,1.1573017000337131,0.0,0.0,0.0,0,6,1,1,0,6,2026-06-30T14:44:03Z
+Quem participou de reuniões da Cada em 2022? Procure em ATAS,retrieval_only,1.0,0.0,5,,,legislacao,0,,9.312970499973744,9.312970499973744,0.0,0.0,0.0,0,1,0,0,0,1,2026-06-30T14:40:31Z
+No plano de classificação de documentos o que é o código 08.02.03.01 ?,retrieval_only,0.4,0.6,5,,,legislacao,0,,6.990228199982084,6.990228199982084,0.0,0.0,0.0,0,2,0,0,0,2,2026-06-30T14:39:31Z
+quais os links de oficios circulares sobre abono de permanencia?,retrieval_only,1.0,0.0,5,,,legislacao,0,,0.9185317999799736,0.9185317999799736,0.0,0.0,0.0,0,3,0,0,0,3,2026-06-30T14:45:38Z
+O que diz o artigo 10 do estatuto do servidor?,retrieval_only,1.0,0.0,5,,,legislacao,0,,3.0395320000243373,3.0395320000243373,0.0,0.0,0.0,0,2,1,1,0,2,2026-06-30T14:44:00Z
+Quais são as vagas para Processo Seletivo Unesp - ENEM 2023?,retrieval_only,0.0,1.0,5,,,legislacao,0,,3.3061179000069387,3.3061179000069387,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:14:55Z
+é preciso registro em órgão para ASSISTENTE TÉCNICO ADMINISTRATIVO I ?,retrieval_only,0.2,0.8,5,,,legislacao,0,,4.6225553000112996,4.6225553000112996,0.0,0.0,0.0,0,2,0,0,0,2,2026-06-30T14:47:25Z
+Quais documentos associados ao lato sensu?,retrieval_only,0.4,0.6,5,,,legislacao,0,,4.300160599988885,4.300160599988885,0.0,0.0,0.0,0,1,0,0,0,1,2026-06-30T14:38:06Z
+o que é econsig?,retrieval_only,0.2,0.8,5,,,legislacao,0,,1.0036509999772534,1.0036509999772534,0.0,0.0,0.0,0,1,0,0,0,1,2026-06-30T14:46:21Z
+Qual o percentual de vagas para pretos pardos e indigenas no vestibular unesp 2023?,retrieval_only,0.4,0.6,5,,,legislacao,0,,7.391553100023884,7.391553100023884,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:30:26Z
+O que estatuto do servidor diz sobre laudo médico?,retrieval_only,0.6,0.4,5,,,legislacao,0,,0.9735493000480346,0.9735493000480346,0.0,0.0,0.0,0,6,1,1,0,6,2026-06-30T14:44:04Z
+a quem se aplica abono de permanência?,retrieval_only,0.6,0.4,5,,,legislacao,0,,0.9126616999856196,0.9126616999856196,0.0,0.0,0.0,0,4,0,0,0,4,2026-06-30T14:45:24Z
+"Qual o percentual para Pretos, Pardos ou Indígenas no Processo Seletivo Unesp Enem 2023?",retrieval_only,1.0,0.0,5,,,legislacao,0,,2.8846016000024974,2.8846016000024974,0.0,0.0,0.0,0,5,1,1,0,5,2026-06-30T14:15:26Z
+O que diz o artigo 9 do estatuto da unesp?,retrieval_only,1.0,0.0,5,,,legislacao,0,,3.008877499960363,3.008877499960363,0.0,0.0,0.0,0,6,1,1,0,6,2026-06-30T14:41:58Z
+O que é PROFNIT ?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,5.364090299990494,5.364090299990494,1.0,1.0,1.0,2,0,0,2,0,2,2026-06-30T14:04:00Z
+Quem é o gerente de projeto do sistema Central de Acessos no NDSI?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,3.8181115000043064,3.8181115000043064,0.3333333333333333,1.0,0.5,1,2,0,1,0,3,2026-06-30T14:30:02Z
+Quais as espécies e formas de ato administrativo?,retrieval_only,0.6,0.4,5,,,legislacao,0,,0.9089527999749407,0.9089527999749407,0.0,0.0,0.0,0,5,0,0,0,5,2026-06-30T14:38:38Z
+Como é o processo ou formulário de candidatura no Processo Seletivo Olimpíadas Científicas ?,retrieval_only,0.4,0.6,5,,,legislacao,0,,4.683000499964692,4.683000499964692,0.6666666666666666,0.5,0.5714285714285715,2,1,2,4,0,3,2026-06-30T14:14:09Z
+O que são os Centros de Convivência Infantil da Unesp?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,3.5901078000315465,3.5901078000315465,0.3333333333333333,1.0,0.5,1,2,0,1,0,3,2026-06-30T14:31:44Z
+Quem é o coordenador do CTINF?,retrieval_only,0.6,0.4,5,,,legislacao,0,,3.2183678000001237,3.2183678000001237,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:33:39Z
+Quais os tipos de instituições de ensino superior?,retrieval_only,0.2,0.8,5,,,legislacao,0,,5.180947799992282,5.180947799992282,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:37:40Z
+No plano de classificação de documentos o que é o código 08.02.03.01 ?,retrieval_only,1.0,0.0,5,,,legislacao,0,,5.188872699975036,5.188872699975036,0.0,0.0,0.0,0,1,0,0,0,1,2026-06-30T14:39:43Z
+O que devo fazer se me considero vítima de TROTE VIOLENTO ou se assisto a uma cena que desejo denunciar?,retrieval_only,0.6,0.4,5,,,legislacao,0,,4.100265799963381,4.100265799963381,0.0,0.0,0.0,0,0,2,2,0,0,2026-06-30T14:34:04Z
+Houve alteração nos artigos da portaria capes 90 de 2025?,retrieval_only,0.0,1.0,5,,,legislacao,0,,6.173141299979761,6.173141299979761,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:37:11Z
+O que é NDSI?,retrieval_only,0.4,0.6,5,,,legislacao,0,,4.098872900009155,4.098872900009155,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:24:45Z
+Para a função de biólogo existe registro em órgão?,retrieval_only,0.6,0.4,5,,,legislacao,0,,3.260980599967297,3.260980599967297,0.0,0.0,0.0,0,4,0,0,0,4,2026-06-30T14:47:10Z
+O que diz a legislação sobre coletar dados na portaria 63 de 2022?,retrieval_only,1.0,0.0,5,,,legislacao,0,,0.9530801000073552,0.9530801000073552,0.16666666666666666,0.5,0.25,1,5,1,2,0,6,2026-06-30T14:17:49Z
+O que é entidade no Audesp?,retrieval_only,1.0,0.0,5,,,legislacao,0,,0.9263729000231251,0.9263729000231251,0.0,0.0,0.0,0,2,0,0,0,2,2026-06-30T14:47:00Z
+O que estatuto do servidor diz sobre laudo médico?,retrieval_only,0.2,0.8,5,,,legislacao,0,,1.5789415999897756,1.5789415999897756,0.0,0.0,0.0,0,6,1,1,0,6,2026-06-30T14:44:02Z
+O que são os Centros de Convivência Infantil da Unesp?,retrieval_only,0.2,0.8,5,,,legislacao,0,,3.513856899982784,3.513856899982784,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:31:34Z
+O que diz o artigo 9 do estatuto da unesp?,retrieval_only,0.4,0.6,5,,,legislacao,0,,3.116659899998922,3.116659899998922,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:41:46Z
+Legislação sobre posse em cargo público,retrieval_only,1.0,0.0,5,,,legislacao,0,,0.9315682000014931,0.9315682000014931,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:44:12Z
+existe campus da unesp em araras?,retrieval_only,0.2,0.8,5,,,legislacao,0,,0.9704098000074737,0.9704098000074737,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:34:19Z
+qual o prazo para declaração de bens?,retrieval_only,1.0,0.0,5,,,legislacao,0,,1.905865399981849,1.905865399981849,0.0,0.0,0.0,0,3,0,0,0,3,2026-06-30T14:46:19Z
+Quem realiza exame médico pericial ?,retrieval_only,0.6,0.4,5,,,legislacao,0,,0.9710104999830946,0.9710104999830946,0.0,0.0,0.0,0,2,0,0,0,2,2026-06-30T14:44:36Z
+Para a função de biólogo existe registro em órgão?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,4.943757899978664,4.943757899978664,0.0,0.0,0.0,0,3,0,0,0,3,2026-06-30T14:47:15Z
+o que é econsig?,retrieval_only,0.4,0.6,5,,,legislacao,0,,0.9368942999863066,0.9368942999863066,0.0,0.0,0.0,0,1,0,0,0,1,2026-06-30T14:46:22Z
+Quem é o gerente de projeto do sistema Central de Acessos no NDSI?,retrieval_only,1.0,0.0,5,,,legislacao,0,,5.160612799983937,5.160612799983937,0.3333333333333333,1.0,0.5,1,2,0,1,0,3,2026-06-30T14:30:07Z
+Quais documentos são necessários para matrícula nas Olimpíadas Científicas?,retrieval_only,0.4,0.6,5,,,legislacao,0,,9.912697300023865,9.912697300023865,0.0,0.0,0.0,0,3,1,1,0,3,2026-06-30T14:26:28Z
+Como funciona a inscrição para os Centros de Convivência Infantil?,retrieval_only,1.0,0.0,5,,,legislacao,0,,3.2940786999533884,3.2940786999533884,0.5,1.0,0.6666666666666666,1,1,0,1,0,2,2026-06-30T14:15:47Z
+QUais os direitos de um egresso da graduaçao?,retrieval_only,1.0,0.0,5,,,legislacao,0,,4.1361344999750145,4.1361344999750145,0.0,0.0,0.0,0,4,3,3,0,4,2026-06-30T14:35:04Z
+Opção para órgão de pessoal no sistema de folha,retrieval_only,0.2,0.8,5,,,legislacao,0,,3.381983000028413,3.381983000028413,0.0,0.0,0.0,0,3,0,0,0,3,2026-06-30T14:46:31Z
+Como funciona a escolha de reitor e vice reitor da Unesp?,retrieval_only,1.0,0.0,5,,,legislacao,0,,0.9464317999663763,0.9464317999663763,0.0,0.0,0.0,0,1,0,0,0,1,2026-06-30T14:16:42Z
+Quais requisitos mínimos para participação e recebimento de bolsa na função de Supervisor?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,3.9495844000484794,3.9495844000484794,0.0,0.0,0.0,0,2,0,0,0,2,2026-06-30T14:36:58Z
+Como são classificados os veículos oficiais da Unesp?,retrieval_only,1.0,0.0,5,,,legislacao,0,,0.9603080000379123,0.9603080000379123,0.0,0.0,0.0,0,2,1,1,0,2,2026-06-30T14:17:43Z
+Quais as espécies e formas de ato administrativo?,retrieval_only,0.0,1.0,5,,,legislacao,0,,1.138284599990584,1.138284599990584,0.0,0.0,0.0,0,7,0,0,0,7,2026-06-30T14:38:36Z
+Existe algum comitê relacionado a Coleções e Museus?,retrieval_only,0.2,0.8,5,,,legislacao,0,,0.9810079999733716,0.9810079999733716,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:03:26Z
+Como funciona a averiguação de autodeclarações em processos de vestibular?,retrieval_only,0.2,0.8,5,,,legislacao,0,,2.593596399994567,2.593596399994567,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:16:07Z
+Qual a equipe da secretaria geral?,retrieval_only,0.6,0.4,5,,,legislacao,0,,0.9065748000284657,0.9065748000284657,0.0,0.0,0.0,0,1,0,0,0,1,2026-06-30T14:38:27Z
+O QUE É TEA (autismo)?,retrieval_only,0.4,0.6,5,,,legislacao,0,,8.49827019998338,8.49827019998338,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:39:02Z
+Quais documentos são necessários apresentar para solicitar auxílio acadêmico da Prograd?,retrieval_only,0.2,0.8,5,,,legislacao,0,,2.827609499974642,2.827609499974642,0.5,1.0,0.6666666666666666,1,1,0,1,0,2,2026-06-30T14:14:41Z
+Resumidamente qual a finalidade dos Centros de Convivência Infantil da Unesp?,retrieval_only,0.4,0.6,5,,,legislacao,0,,3.2874368999619037,3.2874368999619037,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:27:22Z
+O que é unidade gestora do RPPS?,retrieval_only,0.4,0.6,5,,,legislacao,0,,0.9788687999825925,0.9788687999825925,0.0,0.0,0.0,0,2,0,0,0,2,2026-06-30T14:44:41Z
+quais os links de oficios circulares sobre abono de permanencia?,retrieval_only,0.4,0.6,5,,,legislacao,0,,0.9990494000376202,0.9990494000376202,0.0,0.0,0.0,0,2,0,0,0,2,2026-06-30T14:45:35Z
+Quais documentos são necessários para matrícula nas Olimpíadas Científicas?,retrieval_only,0.2,0.8,5,,,legislacao,0,,34.336662199988496,34.336662199988496,0.0,0.0,0.0,0,3,1,1,0,3,2026-06-30T14:26:18Z
+Quais documentos são necessários apresentar para solicitar auxílio acadêmico da Prograd?,retrieval_only,1.0,0.0,5,,,legislacao,0,,2.615485800022725,2.615485800022725,0.0,0.0,0.0,0,3,1,1,0,3,2026-06-30T14:14:52Z
+Como funciona a transmissão de cargos no Audesp?,retrieval_only,1.0,0.0,5,,,legislacao,0,,0.9198286000173539,0.9198286000173539,0.0,0.0,0.0,0,4,0,0,0,4,2026-06-30T14:46:54Z
+Quais as disciplinas do Curso Engenharia Ambiental em Rio Claro?,retrieval_only,0.0,1.0,5,,,legislacao,0,,4.456687999947462,4.456687999947462,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:27:37Z
+Como funciona o processo seletivo para os Centros de Convivência Infantil?,retrieval_only,0.4,0.6,5,,,legislacao,0,,2.2916610999964178,2.2916610999964178,0.3333333333333333,1.0,0.5,1,2,0,1,0,3,2026-06-30T14:15:54Z
+O QUE É TEA (autismo)?,retrieval_only,0.2,0.8,5,,,legislacao,0,,9.389286299992818,9.389286299992818,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:38:54Z
+O que é o EGD?,retrieval_only,0.0,1.0,5,,,legislacao,0,,4.497504499973729,4.497504499973729,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:18:06Z
+O QUE É TEA (autismo)?,retrieval_only,0.0,1.0,5,,,legislacao,0,,3.9458120999624953,3.9458120999624953,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:38:44Z
+O que é CDeP3?,retrieval_only,0.2,0.8,5,,,legislacao,0,,7.764265900012106,7.764265900012106,0.0,0.0,0.0,0,2,1,1,0,2,2026-06-30T14:25:09Z
+Como funciona a escolha de reitor e vice reitor da Unesp?,retrieval_only,0.6,0.4,5,,,legislacao,0,,1.0832648999639787,1.0832648999639787,0.0,0.0,0.0,0,1,0,0,0,1,2026-06-30T14:16:40Z
+Quem é presidente do EGD?,retrieval_only,1.0,0.0,5,,,legislacao,0,,3.0109227999928407,3.0109227999928407,0.2,1.0,0.33333333333333337,1,4,0,1,0,5,2026-06-30T14:29:28Z
+"Do que trata a Portaria Unesp-469, de 25-7-2012 ?",retrieval_only,0.0,1.0,5,,,legislacao,0,,4.996437599998899,4.996437599998899,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:32:28Z
+Quais as disciplinas do Curso de Medicina de Botucatu?,retrieval_only,1.0,0.0,5,,,legislacao,0,,0.9700048000086099,0.9700048000086099,0.0,0.0,0.0,0,6,1,1,0,6,2026-06-30T14:29:34Z
+"qual é o Regimento Geral - Artigo 47, inciso IV",retrieval_only,1.0,0.0,5,,,legislacao,0,,13.894628199981526,13.894628199981526,0.0,0.0,0.0,0,1,1,1,0,1,2026-06-30T14:43:37Z
+Qual é a legislação que define o plano de carreira dos servidores técnico-administrativos ?,retrieval_only,0.6,0.4,5,,,legislacao,0,,0.9419075000332668,0.9419075000332668,0.0,0.0,0.0,0,1,1,1,0,1,2026-06-30T14:17:35Z
+Quem é a coordenadora do EGD?,retrieval_only,1.0,0.0,5,,,legislacao,0,,12.63286720000906,12.63286720000906,0.2,1.0,0.33333333333333337,1,4,0,1,0,5,2026-06-30T14:33:18Z
+Quem é o coordenador do CTINF?,retrieval_only,0.0,1.0,5,,,legislacao,0,,6.00176630000351,6.00176630000351,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:33:30Z
+O que é CDeP3?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,6.9607395000057295,6.9607395000057295,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:25:24Z
+até quando precisa fazer transmissão do caged?,retrieval_only,0.4,0.6,5,,,legislacao,0,,2.0255817999714054,2.0255817999714054,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:45:48Z
+Resumidamente qual a finalidade dos Centros de Convivência Infantil da Unesp?,retrieval_only,0.0,1.0,5,,,legislacao,0,,7.294229399994947,7.294229399994947,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:27:14Z
+Quais departamentos foram criados em itapeva desde 2023?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,0.9452530999551527,0.9452530999551527,0.0,0.0,0.0,0,1,2,2,0,1,2026-06-30T14:18:01Z
+onde baixo o sistema caged?,retrieval_only,0.2,0.8,5,,,legislacao,0,,0.9672516999999061,0.9672516999999061,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:45:40Z
+O que devo fazer se me considero vítima de TROTE VIOLENTO ou se assisto a uma cena que desejo denunciar?,retrieval_only,0.4,0.6,5,,,legislacao,0,,7.984023800003342,7.984023800003342,0.0,0.0,0.0,0,0,2,2,0,0,2026-06-30T14:34:00Z
+Quais documentos associados ao lato sensu?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,5.225862499966752,5.225862499966752,0.0,0.0,0.0,0,2,0,0,0,2,2026-06-30T14:38:13Z
+QUais os direitos de um egresso da graduaçao?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,5.153635599999689,5.153635599999689,0.0,0.0,0.0,0,4,3,3,0,4,2026-06-30T14:35:00Z
+O que diz a legislação sobre coletar dados na portaria 63 de 2022?,retrieval_only,0.4,0.6,5,,,legislacao,0,,0.954859999998007,0.954859999998007,0.0,0.0,0.0,0,0,2,2,0,0,2026-06-30T14:17:46Z
+Como funciona o processo seletivo para os Centros de Convivência Infantil?,retrieval_only,0.0,1.0,5,,,legislacao,0,,2.596485099988058,2.596485099988058,0.3333333333333333,1.0,0.5,1,2,0,1,0,3,2026-06-30T14:15:50Z
+Como é o processo ou formulário de candidatura no Processo Seletivo Olimpíadas Científicas ?,retrieval_only,0.2,0.8,5,,,legislacao,0,,5.342783800035249,5.342783800035249,0.6666666666666666,0.5,0.5714285714285715,2,1,2,4,0,3,2026-06-30T14:14:04Z
+Qual é a legislação que define o plano de carreira dos servidores técnico-administrativos ?,retrieval_only,0.0,1.0,5,,,legislacao,0,,1.24761820002459,1.24761820002459,0.0,0.0,0.0,0,1,1,1,0,1,2026-06-30T14:17:32Z
+Mostre o artigo 26 da portaria unesp 101 de 2022,retrieval_only,1.0,0.0,5,,,legislacao,0,,13.483926799963228,13.483926799963228,0.0,0.0,0.0,0,3,1,1,0,3,2026-06-30T14:35:57Z
+O que é PROFNIT ?,retrieval_only,1.0,0.0,5,,,legislacao,0,,5.510373299999628,5.510373299999628,1.0,1.0,1.0,2,0,0,2,0,2,2026-06-30T14:04:05Z
+a quem se aplica abono de permanência?,retrieval_only,0.4,0.6,5,,,legislacao,0,,0.955454999988433,0.955454999988433,0.0,0.0,0.0,0,5,0,0,0,5,2026-06-30T14:45:23Z
+Quais são as atribuições de uma Seção Técnica de Finanças?,retrieval_only,1.0,0.0,5,,,legislacao,0,,2.112850699981209,2.112850699981209,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:32:23Z
+Resumidamente qual a finalidade dos Centros de Convivência Infantil da Unesp?,retrieval_only,1.0,0.0,5,,,legislacao,0,,4.961165399989113,4.961165399989113,0.3333333333333333,1.0,0.5,1,2,0,1,0,3,2026-06-30T14:27:33Z
+Como funciona a escolha de reitor e vice reitor da Unesp?,retrieval_only,0.4,0.6,5,,,legislacao,0,,0.9618285999749787,0.9618285999749787,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:16:39Z
+Como funciona a transmissão de cargos no Audesp?,retrieval_only,0.2,0.8,5,,,legislacao,0,,0.9696800999809057,0.9696800999809057,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:46:50Z
+"O que é ""juntada irregular""?",retrieval_only,0.6,0.4,5,,,legislacao,0,,0.9200093999970704,0.9200093999970704,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:39:47Z
+Quem é responsável pelo projeto Sistema Orçamentário Financeiro no NDSI?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,9.64914419996785,9.64914419996785,1.0,1.0,1.0,1,0,0,1,0,1,2026-06-30T14:28:37Z
+Houve alteração nos artigos da portaria capes 90 de 2025?,retrieval_only,0.2,0.8,5,,,legislacao,0,,3.207018499961123,3.207018499961123,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:37:14Z
+Como funciona a inscrição para os Centros de Convivência Infantil?,retrieval_only,0.2,0.8,5,,,legislacao,0,,3.1099576000124216,3.1099576000124216,0.25,1.0,0.4,1,3,0,1,0,4,2026-06-30T14:15:36Z
+o que é econsig?,retrieval_only,0.6,0.4,5,,,legislacao,0,,0.9347353000193834,0.9347353000193834,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:46:23Z
+Quais as disciplinas do Curso Engenharia Ambiental em Rio Claro?,retrieval_only,1.0,0.0,5,,,legislacao,0,,2.6531793999602087,2.6531793999602087,0.3333333333333333,1.0,0.5,1,2,0,1,0,3,2026-06-30T14:27:52Z
+O que diz o artigo 17 do estatuto da unesp?,retrieval_only,0.6,0.4,5,,,legislacao,0,,7.338938600034453,7.338938600034453,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:42:18Z
+Quem é responsável pelo SISRH no NDSI?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,9.251362800016068,9.251362800016068,0.3333333333333333,1.0,0.5,1,2,0,1,0,3,2026-06-30T14:29:01Z
+Quais legislações falam sobre previdência de servidores?,retrieval_only,1.0,0.0,5,,,legislacao,0,,0.9784645999898203,0.9784645999898203,0.0,0.0,0.0,0,2,0,0,0,2,2026-06-30T14:45:20Z
+Quais são as atribuições de uma Seção Técnica de Finanças?,retrieval_only,0.4,0.6,5,,,legislacao,0,,0.9503401000401936,0.9503401000401936,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:32:19Z
+Quais legislações falam sobre previdência de servidores?,retrieval_only,0.4,0.6,5,,,legislacao,0,,0.9077816000208259,0.9077816000208259,0.0,0.0,0.0,0,5,0,0,0,5,2026-06-30T14:45:17Z
+O que diz a legislação sobre coletar dados na portaria 63 de 2022?,retrieval_only,0.6,0.4,5,,,legislacao,0,,1.0286892000003718,1.0286892000003718,0.0,0.0,0.0,0,0,2,2,0,0,2026-06-30T14:17:47Z
+"qual é o Regimento Geral - Artigo 47, inciso IV",retrieval_only,0.4,0.6,5,,,legislacao,0,,13.7540144000086,13.7540144000086,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:43:05Z
+O que diz o artigo 17 do estatuto da unesp?,retrieval_only,1.0,0.0,5,,,legislacao,0,,2.7118917999905534,2.7118917999905534,0.0,0.0,0.0,0,4,1,1,0,4,2026-06-30T14:42:26Z
+como registrar abono de permanência no sistema da folha de pagamento?,retrieval_only,0.2,0.8,5,,,legislacao,0,,0.940072700032033,0.940072700032033,0.0,0.0,0.0,0,4,0,0,0,4,2026-06-30T14:45:28Z
+O que diz o artigo 17 do estatuto da unesp?,retrieval_only,0.2,0.8,5,,,legislacao,0,,3.959047800046392,3.959047800046392,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:42:06Z
+até quando precisa fazer transmissão do caged?,retrieval_only,0.0,1.0,5,,,legislacao,0,,1.1178300000028685,1.1178300000028685,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:45:45Z
+Quais departamentos foram criados em itapeva desde 2023?,retrieval_only,0.6,0.4,5,,,legislacao,0,,0.9643818000331521,0.9643818000331521,0.6666666666666666,1.0,0.8,2,1,0,2,0,3,2026-06-30T14:18:00Z
+Quem participou de reuniões da Cada em 2022? Procure em ATAS,retrieval_only,0.6,0.4,5,,,legislacao,0,,7.658920300018508,7.658920300018508,0.0,0.0,0.0,0,1,0,0,0,1,2026-06-30T14:40:13Z
+Quais departamentos foram criados no campus itapeva desde 2023?,retrieval_only,0.6,0.4,5,,,legislacao,0,,0.9985754999797791,0.9985754999797791,0.0,0.0,0.0,0,0,2,2,0,0,2026-06-30T14:17:53Z
+O que é unidade gestora do RPPS?,retrieval_only,0.0,1.0,5,,,legislacao,0,,1.2100394000299275,1.2100394000299275,0.0,0.0,0.0,0,2,0,0,0,2,2026-06-30T14:44:39Z
+Quais documentos são necessários para matrícula nas Olimpíadas Científicas?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,10.414104800031055,10.414104800031055,0.2,1.0,0.33333333333333337,1,4,0,1,0,5,2026-06-30T14:26:47Z
+Para a função de biólogo existe registro em órgão?,retrieval_only,1.0,0.0,5,,,legislacao,0,,2.443698499992024,2.443698499992024,0.0,0.0,0.0,0,3,0,0,0,3,2026-06-30T14:47:18Z
+O que diz o artigo 10 do estatuto do servidor?,retrieval_only,0.4,0.6,5,,,legislacao,0,,3.4973509999690577,3.4973509999690577,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:43:48Z
+Quais as espécies e formas de ato administrativo?,retrieval_only,1.0,0.0,5,,,legislacao,0,,0.9553374000242911,0.9553374000242911,0.0,0.0,0.0,0,5,0,0,0,5,2026-06-30T14:38:40Z
+Como são classificados os veículos oficiais da Unesp?,retrieval_only,0.2,0.8,5,,,legislacao,0,,0.9889885999727994,0.9889885999727994,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:17:39Z
+o que é econsig?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,1.0255766999907792,1.0255766999907792,0.0,0.0,0.0,0,1,0,0,0,1,2026-06-30T14:46:24Z
+Quem realiza exame médico pericial ?,retrieval_only,0.4,0.6,5,,,legislacao,0,,1.0076864999718964,1.0076864999718964,0.0,0.0,0.0,0,3,0,0,0,3,2026-06-30T14:44:35Z
+Qual a estrutura curricular do Curso Engenharia Ambiental em Rio Claro?,retrieval_only,1.0,0.0,5,,,legislacao,0,,2.9730309000005946,2.9730309000005946,0.6666666666666666,1.0,0.8,2,1,0,2,0,3,2026-06-30T14:16:58Z
+O que diz o artigo 10 do estatuto do servidor?,retrieval_only,0.0,1.0,5,,,legislacao,0,,4.263788699987344,4.263788699987344,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:43:41Z
+Como é o processo ou formulário de candidatura no Processo Seletivo Olimpíadas Científicas ?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,2.589172400010284,2.589172400010284,0.2,0.25,0.22222222222222224,1,4,3,4,0,5,2026-06-30T14:14:14Z
+Qual o percentual de vagas para pretos pardos e indigenas no vestibular unesp 2023?,retrieval_only,0.2,0.8,5,,,legislacao,0,,4.445922899991274,4.445922899991274,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:30:19Z
+Como é o processo ou formulário de candidatura no Processo Seletivo Olimpíadas Científicas ?,retrieval_only,1.0,0.0,5,,,legislacao,0,,2.0371672000037506,2.0371672000037506,0.2,0.25,0.22222222222222224,1,4,3,4,0,5,2026-06-30T14:14:16Z
+"qual é o Regimento Geral - Artigo 47, inciso IV",retrieval_only,0.6,0.4,5,,,legislacao,0,,5.828953599964734,5.828953599964734,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:43:11Z
+Quem é a coordenadora do EGD?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,3.761418899986893,3.761418899986893,0.0,0.0,0.0,0,4,1,1,0,4,2026-06-30T14:33:05Z
+Quem participou de reuniões da Cada em 2022? Procure em ATAS,retrieval_only,0.0,1.0,5,,,legislacao,0,,4.091174000001047,4.091174000001047,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:39:53Z
+"Qual é a legislação que define o plano de carreira dos servidores técnico-administrativos da UNESP, incluindo  disposições sobre progressão, promoção, acesso,  e outros institutos relacionados à vida funcional desses servidores?",retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,3.239678699988872,3.239678699988872,0.5,1.0,0.6666666666666666,1,1,0,1,0,2,2026-06-30T14:17:28Z
+Como é o processo ou formulário de candidatura no Processo Seletivo Olimpíadas Científicas ?,retrieval_only,0.6,0.4,5,,,legislacao,0,,2.1537132000084966,2.1537132000084966,0.2,0.25,0.22222222222222224,1,4,3,4,0,5,2026-06-30T14:14:11Z
+Legislação sobre posse em cargo público,retrieval_only,0.6,0.4,5,,,legislacao,0,,0.9712817999534309,0.9712817999534309,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:44:10Z
+Quais legislações existem sobre averiguação de autodeclarações em processos de vestibular?,retrieval_only,0.4,0.6,5,,,legislacao,0,,2.787844500038773,2.787844500038773,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:16:27Z
+como registrar abono de permanência no sistema da folha de pagamento?,retrieval_only,0.0,1.0,5,,,legislacao,0,,1.2458244999870658,1.2458244999870658,0.0,0.0,0.0,0,4,0,0,0,4,2026-06-30T14:45:27Z
+Quais as disciplinas do Curso de Medicina de Botucatu?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,1.0044689999776892,1.0044689999776892,0.0,0.0,0.0,0,6,1,1,0,6,2026-06-30T14:29:33Z
+Quais as disciplinas do Curso Engenharia Ambiental em Rio Claro?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,3.0029413999873213,3.0029413999873213,0.3333333333333333,1.0,0.5,1,2,0,1,0,3,2026-06-30T14:27:49Z
+Qual o percentual de vagas para pretos pardos e indigenas no vestibular unesp 2023?,retrieval_only,0.6,0.4,5,,,legislacao,0,,10.67591230000835,10.67591230000835,1.0,1.0,1.0,1,0,0,1,0,1,2026-06-30T14:30:37Z
+Opção para órgão de pessoal no sistema de folha,retrieval_only,1.0,0.0,5,,,legislacao,0,,3.162505600019358,3.162505600019358,0.0,0.0,0.0,0,3,0,0,0,3,2026-06-30T14:46:48Z
+Quem é o gerente de projeto do sistema Central de Acessos no NDSI?,retrieval_only,0.6,0.4,5,,,legislacao,0,,6.976433100004215,6.976433100004215,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:29:58Z
+até quando precisa fazer transmissão do caged?,retrieval_only,0.2,0.8,5,,,legislacao,0,,0.9305390000226907,0.9305390000226907,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:45:46Z
+Quais as atribuições da secretaria geral?,retrieval_only,0.2,0.8,5,,,legislacao,0,,0.9497398000094108,0.9497398000094108,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:38:19Z
+O que estatuto do servidor diz sobre laudo médico?,retrieval_only,1.0,0.0,5,,,legislacao,0,,0.9105979999876581,0.9105979999876581,0.0,0.0,0.0,0,5,1,1,0,5,2026-06-30T14:44:06Z
+No plano de classificação de documentos o que é o código 08.02.03.01 ?,retrieval_only,0.6,0.4,5,,,legislacao,0,,3.32196600001771,3.32196600001771,0.0,0.0,0.0,0,1,0,0,0,1,2026-06-30T14:39:35Z
+O que diz o artigo 9 do estatuto da unesp?,retrieval_only,0.6,0.4,5,,,legislacao,0,,5.718785400036722,5.718785400036722,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:41:52Z
+Qual a equipe da secretaria geral?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,0.9678754999767989,0.9678754999767989,0.0,0.0,0.0,0,1,0,0,0,1,2026-06-30T14:38:28Z
+Existe algum comitê relacionado a Coleções e Museus?,retrieval_only,1.0,0.0,5,,,legislacao,0,,0.9787511000176892,0.9787511000176892,0.1111111111111111,1.0,0.19999999999999998,1,8,0,1,0,9,2026-06-30T14:03:30Z
+"O que é ""juntada irregular""?",retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,0.9246524999616668,0.9246524999616668,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:39:48Z
+O que devo fazer se me considero vítima de TROTE VIOLENTO ou se assisto a uma cena que desejo denunciar?,retrieval_only,0.2,0.8,5,,,legislacao,0,,2.932190100022126,2.932190100022126,0.0,0.0,0.0,0,0,2,2,0,0,2026-06-30T14:33:52Z
+é preciso registro em órgão para ASSISTENTE TÉCNICO ADMINISTRATIVO I ?,retrieval_only,0.4,0.6,5,,,legislacao,0,,4.622175999975298,4.622175999975298,0.0,0.0,0.0,0,2,0,0,0,2,2026-06-30T14:47:30Z
+Qual tabela define a duração do acesso a serviços de TI por categoria?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,2.9968194999964908,2.9968194999964908,0.0,0.0,0.0,0,2,0,0,0,2,2026-06-30T14:40:53Z
+O que são os Centros de Convivência Infantil da Unesp?,retrieval_only,0.0,1.0,5,,,legislacao,0,,3.9593310999916866,3.9593310999916866,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:31:31Z
+Quais os projetos vinculados a Propeg?,retrieval_only,0.4,0.6,5,,,legislacao,0,,0.9422834999859333,0.9422834999859333,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:38:32Z
+Quais as espécies e formas de ato administrativo?,retrieval_only,0.4,0.6,5,,,legislacao,0,,0.9340921999537386,0.9340921999537386,0.0,0.0,0.0,0,7,0,0,0,7,2026-06-30T14:38:37Z
+Quais as disciplinas do Curso de Medicina de Botucatu?,retrieval_only,0.4,0.6,5,,,legislacao,0,,0.9412243000115268,0.9412243000115268,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:29:31Z
+Como funciona a inscrição para os Centros de Convivência Infantil?,retrieval_only,0.0,1.0,5,,,legislacao,0,,6.579569099994842,6.579569099994842,0.25,1.0,0.4,1,3,0,1,0,4,2026-06-30T14:15:33Z
+Quais os tipos de instituições de ensino superior?,retrieval_only,0.0,1.0,5,,,legislacao,0,,4.605021999974269,4.605021999974269,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:37:35Z
+Como é o processo ou formulário de candidatura no Processo Seletivo Olimpíadas Científicas 2024?,retrieval_only,0.4,0.6,5,,,legislacao,0,,2.8272583999787457,2.8272583999787457,0.5,1.0,0.6666666666666666,1,1,0,1,0,2,2026-06-30T14:14:25Z
+Quais os projetos vinculados a Propeg?,retrieval_only,0.0,1.0,5,,,legislacao,0,,1.1514751000213437,1.1514751000213437,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:38:30Z
+quais os links de oficios circulares sobre abono de permanencia?,retrieval_only,0.2,0.8,5,,,legislacao,0,,0.9868984000058845,0.9868984000058845,0.0,0.0,0.0,0,2,0,0,0,2,2026-06-30T14:45:34Z
+Qual é a legislação que define o plano de carreira dos servidores técnico-administrativos ?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,1.0401831999770366,1.0401831999770366,1.0,1.0,1.0,1,0,0,1,0,1,2026-06-30T14:17:36Z
+Legislação sobre posse em cargo público,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,0.9512736999895424,0.9512736999895424,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:44:11Z
+Quais departamentos foram criados no campus itapeva desde 2023?,retrieval_only,0.2,0.8,5,,,legislacao,0,,1.044501099968329,1.044501099968329,0.0,0.0,0.0,0,0,2,2,0,0,2026-06-30T14:17:51Z
+Quais departamentos foram criados em itapeva desde 2023?,retrieval_only,1.0,0.0,5,,,legislacao,0,,0.9691535999882035,0.9691535999882035,0.0,0.0,0.0,0,1,2,2,0,1,2026-06-30T14:18:01Z
+Quais os projetos vinculados a Propeg?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,0.9184981999569573,0.9184981999569573,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:38:34Z
+existe campus da unesp em araras?,retrieval_only,0.6,0.4,5,,,legislacao,0,,0.9439276999910362,0.9439276999910362,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:34:22Z
+Quais requisitos mínimos para participação e recebimento de bolsa na função de Supervisor?,retrieval_only,1.0,0.0,5,,,legislacao,0,,7.176640099962242,7.176640099962242,0.0,0.0,0.0,0,2,0,0,0,2,2026-06-30T14:37:05Z
+Quem é o gerente de projeto do sistema Central de Acessos no NDSI?,retrieval_only,0.4,0.6,5,,,legislacao,0,,5.179759499966167,5.179759499966167,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:29:51Z
+Como funciona a averiguação de autodeclarações em processos de vestibular?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,2.353665800008457,2.353665800008457,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:16:16Z
+Quais são as atribuições de uma Seção Técnica de Finanças?,retrieval_only,0.6,0.4,5,,,legislacao,0,,0.9660978999454528,0.9660978999454528,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:32:20Z
+"Qual o percentual para Pretos, Pardos ou Indígenas no Processo Seletivo Unesp Enem 2023?",retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,2.5600305999978445,2.5600305999978445,0.0,0.0,0.0,0,5,1,1,0,5,2026-06-30T14:15:23Z
+como registrar abono de permanência no sistema da folha de pagamento?,retrieval_only,0.4,0.6,5,,,legislacao,0,,0.9334316999884322,0.9334316999884322,0.0,0.0,0.0,0,4,0,0,0,4,2026-06-30T14:45:29Z
+Quem é a coordenadora do EGD?,retrieval_only,0.4,0.6,5,,,legislacao,0,,1.947818599990569,1.947818599990569,0.0,0.0,0.0,0,3,1,1,0,3,2026-06-30T14:32:59Z
+O que diz o artigo 10 do estatuto do servidor?,retrieval_only,0.6,0.4,5,,,legislacao,0,,4.950369900034275,4.950369900034275,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:43:53Z
+Para a função de biólogo existe registro em órgão?,retrieval_only,0.0,1.0,5,,,legislacao,0,,3.2925737999612466,3.2925737999612466,0.0,0.0,0.0,0,3,0,0,0,3,2026-06-30T14:47:03Z
+Quem é o gerente de projeto do sistema Central de Acessos no NDSI?,retrieval_only,0.0,1.0,5,,,legislacao,0,,7.49452210002346,7.49452210002346,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:29:41Z
+Quem se beneficia dos Centros de Convivência Infantil da Unesp?,retrieval_only,0.0,1.0,5,,,legislacao,0,,2.952209600014612,2.952209600014612,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:31:52Z
+Foi criado algum comitê relacionado a Coleções e Museus?,retrieval_only,1.0,0.0,5,,,legislacao,0,,0.9357375000254251,0.9357375000254251,0.1111111111111111,1.0,0.19999999999999998,1,8,0,1,0,9,2026-06-30T14:03:37Z
+onde baixo o sistema caged?,retrieval_only,1.0,0.0,5,,,legislacao,0,,0.9186426000087522,0.9186426000087522,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:45:44Z
+O que diz a legislação sobre coletar dados na portaria 63 de 2022?,retrieval_only,0.0,1.0,5,,,legislacao,0,,1.1714051000308245,1.1714051000308245,0.0,0.0,0.0,0,0,2,2,0,0,2026-06-30T14:17:44Z
+O que diz a legislação sobre coletar dados na portaria 63 de 2022?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,0.9436167000094429,0.9436167000094429,0.16666666666666666,0.5,0.25,1,5,1,2,0,6,2026-06-30T14:17:48Z
+O que é CDeP3?,retrieval_only,0.4,0.6,5,,,legislacao,0,,4.3012881000177,4.3012881000177,0.0,0.0,0.0,0,2,1,1,0,2,2026-06-30T14:25:13Z
+O que é o EGD?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,4.682447600003798,4.682447600003798,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:18:19Z
+até quando precisa fazer transmissão do caged?,retrieval_only,0.6,0.4,5,,,legislacao,0,,0.954864599974826,0.954864599974826,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:45:49Z
+o que é econsig?,retrieval_only,0.0,1.0,5,,,legislacao,0,,1.1138277999707498,1.1138277999707498,0.0,0.0,0.0,0,1,0,0,0,1,2026-06-30T14:46:20Z
+O que é unidade gestora do RPPS?,retrieval_only,1.0,0.0,5,,,legislacao,0,,0.9539940999820828,0.9539940999820828,0.0,0.0,0.0,0,2,0,0,0,2,2026-06-30T14:44:44Z
+Qual a estrutura curricular do Curso Engenharia Ambiental em Rio Claro?,retrieval_only,0.2,0.8,5,,,legislacao,0,,1.9612403999781236,1.9612403999781236,0.0,0.0,0.0,0,0,2,2,0,0,2026-06-30T14:16:48Z
+Quais são as vagas para Processo Seletivo Unesp - ENEM 2023?,retrieval_only,0.2,0.8,5,,,legislacao,0,,2.2122355999890715,2.2122355999890715,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:14:57Z
+Mostre o artigo 26 da portaria unesp 101 de 2022,retrieval_only,0.6,0.4,5,,,legislacao,0,,6.2663708999753,6.2663708999753,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:35:34Z
+O que é EGD?,retrieval_only,1.0,0.0,5,,,legislacao,0,,2.679078200017102,2.679078200017102,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:18:41Z
+O que é EGD?,retrieval_only,0.2,0.8,5,,,legislacao,0,,3.3396138999960385,3.3396138999960385,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:18:31Z
+"Qual o percentual para Pretos, Pardos ou Indígenas no Processo Seletivo Unesp Enem 2023?",retrieval_only,0.6,0.4,5,,,legislacao,0,,4.884513800032437,4.884513800032437,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:15:21Z
+Quais legislações existem sobre averiguação de autodeclarações em processos de vestibular?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,1.9408130999654531,1.9408130999654531,0.0,0.0,0.0,0,1,0,0,0,1,2026-06-30T14:16:31Z
+Quem é responsável pelo SISRH no NDSI?,retrieval_only,1.0,0.0,5,,,legislacao,0,,10.131180199969094,10.131180199969094,0.3333333333333333,1.0,0.5,1,2,0,1,0,3,2026-06-30T14:29:11Z
+é preciso registro em órgão para ASSISTENTE TÉCNICO ADMINISTRATIVO I ?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,4.338621200004127,4.338621200004127,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:47:36Z
+Quais legislações falam sobre previdência de servidores?,retrieval_only,0.6,0.4,5,,,legislacao,0,,0.9591775000444613,0.9591775000444613,0.0,0.0,0.0,0,2,0,0,0,2,2026-06-30T14:45:18Z
+O que é EGD?,retrieval_only,0.4,0.6,5,,,legislacao,0,,2.1136701000505127,2.1136701000505127,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:18:33Z
+Foi criado algum comitê relacionado a Coleções e Museus?,retrieval_only,0.6,0.4,5,,,legislacao,0,,0.9272882000077516,0.9272882000077516,0.1111111111111111,1.0,0.19999999999999998,1,8,0,1,0,9,2026-06-30T14:03:35Z
+"qual é o Regimento Geral - Artigo 47, inciso IV",retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,11.463484700012486,11.463484700012486,0.0,0.0,0.0,0,1,1,1,0,1,2026-06-30T14:43:23Z
+Foi criado algum comitê relacionado a Coleções e Museus?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,0.9622101999702863,0.9622101999702863,0.1111111111111111,1.0,0.19999999999999998,1,8,0,1,0,9,2026-06-30T14:03:36Z
+Qual a estrutura curricular do Curso Engenharia Ambiental em Rio Claro?,retrieval_only,0.6,0.4,5,,,legislacao,0,,2.6372528999927454,2.6372528999927454,0.6666666666666666,1.0,0.8,2,1,0,2,0,3,2026-06-30T14:16:53Z
+existe campus da unesp em araras?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,0.9594766999944113,0.9594766999944113,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:34:23Z
+Opção para órgão de pessoal no sistema de folha,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,5.459259899973404,5.459259899973404,0.0,0.0,0.0,0,3,0,0,0,3,2026-06-30T14:46:44Z
+"A minha esposa estava grávida, mas ela faleceu no parto. Como servidor (docente ou técnico-administrativo) da Unesp, eu possuo direito à licença gestante, neste caso?",retrieval_only,1.0,0.0,5,,,legislacao,0,,0.9226899999775924,0.9226899999775924,0.2,1.0,0.33333333333333337,1,4,0,1,0,5,2026-06-30T14:33:24Z
+O que é PROFNIT ?,retrieval_only,0.6,0.4,5,,,legislacao,0,,4.451728800020646,4.451728800020646,1.0,1.0,1.0,2,0,0,2,0,2,2026-06-30T14:03:54Z
+O que é o EGD?,retrieval_only,1.0,0.0,5,,,legislacao,0,,4.259157199994661,4.259157199994661,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:18:23Z
+Como funciona o processo seletivo para os Centros de Convivência Infantil?,retrieval_only,0.2,0.8,5,,,legislacao,0,,2.2177772000432014,2.2177772000432014,0.3333333333333333,1.0,0.5,1,2,0,1,0,3,2026-06-30T14:15:52Z
+No plano de classificação de documentos o que é o código 08.02.03.01 ?,retrieval_only,0.2,0.8,5,,,legislacao,0,,3.3489642000058666,3.3489642000058666,0.0,0.0,0.0,0,2,0,0,0,2,2026-06-30T14:39:24Z
+Legislação sobre posse em cargo público,retrieval_only,0.0,1.0,5,,,legislacao,0,,1.1039765999885276,1.1039765999885276,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:44:07Z
+qual o prazo para declaração de bens?,retrieval_only,0.2,0.8,5,,,legislacao,0,,2.7692223000340164,2.7692223000340164,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:46:01Z
+O que é entidade no Audesp?,retrieval_only,0.6,0.4,5,,,legislacao,0,,0.9648636999772862,0.9648636999772862,0.0,0.0,0.0,0,2,0,0,0,2,2026-06-30T14:46:58Z
+QUais os direitos de um egresso da graduaçao?,retrieval_only,0.0,1.0,5,,,legislacao,0,,15.809274500003085,15.809274500003085,0.0,0.0,0.0,0,0,3,3,0,0,2026-06-30T14:34:40Z
+"Qual o percentual para Pretos, Pardos ou Indígenas no Processo Seletivo Unesp Enem 2023?",retrieval_only,0.4,0.6,5,,,legislacao,0,,2.5618077000253834,2.5618077000253834,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:15:16Z
+é preciso registro em órgão para ASSISTENTE TÉCNICO ADMINISTRATIVO I ?,retrieval_only,0.6,0.4,5,,,legislacao,0,,2.446706400020048,2.446706400020048,0.0,0.0,0.0,0,2,0,0,0,2,2026-06-30T14:47:32Z
+Quem é presidente do EGD?,retrieval_only,0.2,0.8,5,,,legislacao,0,,2.311797900008969,2.311797900008969,0.0,0.0,0.0,0,2,1,1,0,2,2026-06-30T14:29:16Z
+Quem é responsável pelo projeto Sistema Orçamentário Financeiro no NDSI?,retrieval_only,0.6,0.4,5,,,legislacao,0,,5.156275300018024,5.156275300018024,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:28:27Z
+Como funciona a averiguação de autodeclarações em processos de vestibular?,retrieval_only,1.0,0.0,5,,,legislacao,0,,2.5061636000173166,2.5061636000173166,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:16:19Z
+Quais legislações existem sobre averiguação de autodeclarações em processos de vestibular?,retrieval_only,0.6,0.4,5,,,legislacao,0,,2.4465305999619886,2.4465305999619886,0.0,0.0,0.0,0,1,0,0,0,1,2026-06-30T14:16:30Z
+Quem se beneficia dos Centros de Convivência Infantil da Unesp?,retrieval_only,0.6,0.4,5,,,legislacao,0,,3.1548779000295326,3.1548779000295326,0.5,1.0,0.6666666666666666,1,1,0,1,0,2,2026-06-30T14:32:10Z
+quando ocorreram as últimas reuniões da CADA?,retrieval_only,1.0,0.0,5,,,legislacao,0,,6.126885699981358,6.126885699981358,0.0,0.0,0.0,0,3,0,0,0,3,2026-06-30T14:41:34Z
+Quem é responsável pelo projeto Sistema Orçamentário Financeiro no NDSI?,retrieval_only,1.0,0.0,5,,,legislacao,0,,3.12644880003063,3.12644880003063,1.0,1.0,1.0,1,0,0,1,0,1,2026-06-30T14:28:40Z
+Como funciona a averiguação de autodeclarações em processos de vestibular?,retrieval_only,0.6,0.4,5,,,legislacao,0,,2.8108890000148676,2.8108890000148676,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:16:14Z
+O que é entidade no Audesp?,retrieval_only,0.2,0.8,5,,,legislacao,0,,0.9523879000335,0.9523879000335,0.0,0.0,0.0,0,1,0,0,0,1,2026-06-30T14:46:56Z
+O que é NDSI?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,2.818712799984496,2.818712799984496,0.5,1.0,0.6666666666666666,1,1,0,1,0,2,2026-06-30T14:24:51Z
+Quais departamentos foram criados em itapeva desde 2023?,retrieval_only,0.2,0.8,5,,,legislacao,0,,0.9976579999784008,0.9976579999784008,0.6666666666666666,1.0,0.8,2,1,0,2,0,3,2026-06-30T14:17:58Z
+Quais são as atribuições de uma Seção Técnica de Finanças?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,0.9343420999939553,0.9343420999939553,0.0,0.0,0.0,0,0,1,1,0,0,2026-06-30T14:32:21Z
+Quais documentos são necessários apresentar para solicitar auxílio acadêmico da Prograd?,retrieval_only,0.4,0.6,5,,,legislacao,0,,2.971249700000044,2.971249700000044,0.5,1.0,0.6666666666666666,1,1,0,1,0,2,2026-06-30T14:14:44Z
+quando ocorreram as últimas reuniões da CADA?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,2.6095205000019632,2.6095205000019632,0.0,0.0,0.0,0,3,0,0,0,3,2026-06-30T14:41:28Z
+qual o prazo para declaração de bens?,retrieval_only,0.4,0.6,5,,,legislacao,0,,8.994143399992026,8.994143399992026,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:46:10Z
+quais os links de oficios circulares sobre abono de permanencia?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,0.9156705000204965,0.9156705000204965,0.0,0.0,0.0,0,3,0,0,0,3,2026-06-30T14:45:37Z
+Foi criado algum comitê relacionado a Coleções e Museus?,retrieval_only,0.0,1.0,5,,,legislacao,0,,1.619100499956403,1.619100499956403,0.1111111111111111,1.0,0.19999999999999998,1,8,0,1,0,9,2026-06-30T14:03:32Z
+Qual a estrutura curricular do Curso Engenharia Ambiental em Rio Claro?,retrieval_only,0.4,0.6,5,,,legislacao,0,,2.2639465000247583,2.2639465000247583,0.0,0.0,0.0,0,0,2,2,0,0,2026-06-30T14:16:50Z
+Qual é a legislação que define o plano de carreira dos servidores técnico-administrativos ?,retrieval_only,1.0,0.0,5,,,legislacao,0,,0.958555500023067,0.958555500023067,1.0,1.0,1.0,1,0,0,1,0,1,2026-06-30T14:17:37Z
+onde baixo o sistema caged?,retrieval_only,0.4,0.6,5,,,legislacao,0,,0.940136999997776,0.940136999997776,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:45:41Z
+Quais as espécies e formas de ato administrativo?,retrieval_only,0.2,0.8,5,,,legislacao,0,,0.9653219999745488,0.9653219999745488,0.0,0.0,0.0,0,7,0,0,0,7,2026-06-30T14:38:37Z
+O QUE É TEA (autismo)?,retrieval_only,1.0,0.0,5,,,legislacao,0,,5.420762600027956,5.420762600027956,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:39:17Z
+existe campus da unesp em araras?,retrieval_only,0.0,1.0,5,,,legislacao,0,,1.1316391000291333,1.1316391000291333,0.0,0.0,0.0,0,0,0,0,0,0,2026-06-30T14:34:18Z
+Quem é presidente do EGD?,retrieval_only,0.8,0.19999999999999996,5,,,legislacao,0,,2.9747629000339657,2.9747629000339657,0.2,1.0,0.33333333333333337,1,4,0,1,0,5,2026-06-30T14:29:25Z

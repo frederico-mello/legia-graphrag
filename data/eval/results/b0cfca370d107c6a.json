@@ -1,0 +1,65 @@
+{
+  "cache_key": "b0cfca370d107c6a092d900f8e59c3349bf8029d41d39262daff73c25dd00f91",
+  "config": {
+    "question": "Quais legislações falam sobre previdência de servidores?",
+    "alpha": 0.8,
+    "beta": 0.2,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Erro ao gerar resposta: Error code: 429 - {'error': {'message': 'Esta chave de API atingiu seu limite de gastos de R$ 5.00 (período: mensal). Gasto atual: R$ 5.01.', 'type': 'rate_limit_error', 'param': None, 'code': 'api_key_spending_limit_exceeded'}}",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: legislações falam, falam previdência, previdência servidores, legislações, falam\n\n📊 **Contexto do Grafo:**\n1. [vector] PORTARIA MTP Nº 1.467, DE 02 DE JUNHO DE 2022\n\nDisciplina os parâmetros e as diretrizes gerais para organização e funcionamento dos regimes próprios de previdência social dos servidores públicos da União, dos Estados, do Distrito Federal e dos Municípios, em cumprimento à Lei nº 9.717, de 1998, aos arts. 1º e 2º da Lei nº 10.887, de 2004 e à Emenda Constitucional nº 103, de 2019.\n\nArt. 230. As normas constitucionais acerca dos regimes previdenciários de que tratam os arts. 40 \ne 201 da Constituição Federal de 1988, bem como as respectivas regras de transição das Emendas \nConstitucionais, inclusive a legislação infraconstitucional geral e de cada ente federativo editadas \nem consonância com o disposto da Constituição Federal, devem incidir quando da apuração da \nprestação teórica, em consonância com o campo material de aplicação do acordo internacional. \n§ 1º As normas internacionais de totalização dos acordos internacionais de previdência social, \naprovados com status jurídico de lei ordinária, não derrogam as normas constitucionais \npermanentes a respeito de RPPS, nem as transitórias das reformas previdenciárias, inclusive as \nque dizem respeito restritamente à condição jurídica do servidor público da Administração Pública \nbrasileira, como as referentes ao tempo de exercício no serviço público, tempo na carreira, tempo \nno cargo efetivo ou à data de ingresso no serviço público brasileiro. \n§ 2º Os períodos de seguro cumpridos sob um regime previdenciário especial no Estado Acordante, \nem face da condição pessoal, profissional ou de exercício da atividade, conforme o disposto no \nacordo internacional de previdência social, somente serão levados em conta com suas \n \n96 \n \ncaracterísticas diferenciadas para a concessão de benefício por totalização no RPPS, se houver um \nregime previdenciário especial equivalente no Brasil.\n   Score: 0.4985 (Vet: 0.6231, Graf: 0.0000)\n\n2. [vector] PORTARIA MTP Nº 1.467, DE 02 DE JUNHO DE 2022\n\nDisciplina os parâmetros e as diretrizes gerais para organização e funcionamento dos regimes próprios de previdência social dos servidores públicos da União, dos Estados, do Distrito Federal e dos Municípios, em cumprimento à Lei nº 9.717, de 1998, aos arts. 1º e 2º da Lei nº 10.887, de 2004 e à Emenda Constitucional nº 103, de 2019.\n\nArt. 8º Aos RPPS cujos entes federativos referendarem, em dispositivo de lei de iniciativa privativa \ndo respectivo Poder Executivo, as alterações promovidas no art. 149 da Constituição Federal pela \n \n16 \n \nEmenda Constitucional nº 103, de 2019, aplicam-se as seguintes disposições, observadas as regras \nsobre limites previstas no art. 11: \nI - poderão instituir alíquotas progressivas de acordo com o valor da base de contribuição ou dos \nproventos de aposentadoria e de pensões por morte; e \nII - quando houver deficit atuarial, o ente federativo poderá, por meio de lei, estabelecer que a \ncontribuição dos beneficiários incidirá sobre o valor dos proventos de aposentadoria e de pensões \npor morte que supere o valor a partir do salário mínimo, na forma prevista na citada lei.\n   Score: 0.5025 (Vet: 0.6281, Graf: 0.0000)\n\n3. [vector] PORTARIA MTP Nº 1.467, DE 02 DE JUNHO DE 2022\n\nDisciplina os parâmetros e as diretrizes gerais para organização e funcionamento dos regimes próprios de previdência social dos servidores públicos da União, dos Estados, do Distrito Federal e dos Municípios, em cumprimento à Lei nº 9.717, de 1998, aos arts. 1º e 2º da Lei nº 10.887, de 2004 e à Emenda Constitucional nº 103, de 2019.\n\nArt. 179. É assegurada a concessão, a qualquer tempo, de aposentadoria aos segurados, bem \ncomo pensão por morte aos seus dependentes, que, até 31 de dezembro de 2003, tenham \ncumprido todos os requisitos para obtenção desses benefícios, com base nos critérios da legislação \nentão vigente. \n§ 1º Os proventos da aposentadoria a ser concedida aos segurados de acordo com este artigo, em \ntermos integrais ou proporcionais ao tempo de contribuição já exercido até 31 de dezembro de \n2003, bem como as pensões por morte devidas a seus dependentes, serão calculados de acordo \ncom a legislação em vigor à época em que foram atendidos os requisitos nela estabelecidos para \na concessão desses benefícios ou nas condições da legislação vigente, conforme opção do \nsegurado. \n§ 2º No cálculo do benefício concedido de acordo com a legislação em vigor à época da aquisição \ndo direito, será utilizada, em observância à regra de integralidade, a remuneração do segurado no \ncargo efetivo ou o subsídio devido no momento da concessão da aposentadoria. \n§ 3º No benefício concedido conforme o caput, será considerado o tempo de contribuição \ncumprido até a aquisição do direito, observando-se que o cômputo de tempo posterior a essa data, \nsomente será utilizado para fins de cumprimento dos requisitos exigidos para outra regra vigente \nno mesmo RPPS.\n   Score: 0.4949 (Vet: 0.6187, Graf: 0.0000)\n\n4. [vector] PORTARIA MTP Nº 1.467, DE 02 DE JUNHO DE 2022\n\nDisciplina os parâmetros e as diretrizes gerais para organização e funcionamento dos regimes próprios de previdência social dos servidores públicos da União, dos Estados, do Distrito Federal e dos Municípios, em cumprimento à Lei nº 9.717, de 1998, aos arts. 1º e 2º da Lei nº 10.887, de 2004 e à Emenda Constitucional nº 103, de 2019.\n\nArt. 163. Até que entre em vigor lei complementar do Estado que discipline o § 4º-B do art. 40 da \nConstituição Federal, a aposentadoria especial do servidor que, em razão do exercício de atividade \nde risco, se enquadrar na hipótese do inciso II do § 4º do art. 40 da Constituição Federal, na \nredação dada pela Emenda Constitucional nº 47, de 5 de julho de 2005, será concedida, na forma \nda Lei Complementar n° 51, de 20 de dezembro de 1985, apenas ao servidor público policial.  \nParágrafo único. Não será considerado tempo de exercício em cargo de natureza estritamente \npolicial, para os fins do inciso II do art. 1º da Lei Complementar nº 51, de 1985, o tempo em que o \nsegurado policial estiver em exercício de mandato eletivo, ou quando estiver cedido a órgão ou \nentidade da administração direta ou indireta, do mesmo ou de outro ente federativo, com ou sem \nônus para o cessionário, ou afastado por licenciamento. \n \n74\n   Score: 0.4964 (Vet: 0.6205, Graf: 0.0000)\n\n5. [vector] PORTARIA MTP Nº 1.467, DE 02 DE JUNHO DE 2022\n\nDisciplina os parâmetros e as diretrizes gerais para organização e funcionamento dos regimes próprios de previdência social dos servidores públicos da União, dos Estados, do Distrito Federal e dos Municípios, em cumprimento à Lei nº 9.717, de 1998, aos arts. 1º e 2º da Lei nº 10.887, de 2004 e à Emenda Constitucional nº 103, de 2019.\n\nArt. 12. Os proventos de aposentadoria dos segurados e as pensões devidas a seus dependentes \npagos pelos RPPS, em fruição em 31 de dezembro de 2003, serão revistos na mesma proporção e \nna mesma data, sempre que se modificar a remuneração dos segurados em atividade, sendo \n \n140 \n \ntambém estendidos aos aposentados e pensionistas quaisquer benefícios ou vantagens \nposteriormente concedidas aos segurados em atividade, inclusive quando decorrentes da \ntransformação ou reclassificação do cargo ou função em que se deu a aposentadoria ou que serviu \nde referência para a concessão da pensão por morte, na forma da lei. \nParágrafo único. Aplica-se o disposto no caput aos proventos das aposentadorias concedidas \nconforme os arts. 8º e 9º, observando-se igual critério de revisão às pensões derivadas dos \nproventos de segurados falecidos que tenham se aposentado em conformidade com o art. 9º.\n   Score: 0.4916 (Vet: 0.6145, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Lei Complementar 51/2000",
+      "Lei 9.717/1998",
+      "Lei 10.887/2004"
+    ],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 3.740009899949655,
+    "latency_total_s": 3.740487699978985,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:52:04Z"
+  }
+}

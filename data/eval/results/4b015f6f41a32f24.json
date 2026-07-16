@@ -1,0 +1,72 @@
+{
+  "cache_key": "4b015f6f41a32f2410d47afba946dcb8863e81dd2615be6f534cf4722bd14731",
+  "config": {
+    "question": "Quais requisitos mínimos para participação e recebimento de bolsa na função de Supervisor?",
+    "alpha": 0.6,
+    "beta": 0.4,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Conforme o Artigo 45 da Portaria CAPES nº 90, de 25 de março de 2024, os requisitos mínimos para participação e recebimento de bolsa na função de Supervisor do Programa Institucional de Bolsa de Iniciação à Docência (PIBID) são:\n\n1. Ser aprovado no processo seletivo do PIBID realizado pela Instituição de Ensino Superior (IES).\n2. Possuir diploma de licenciatura em área do conhecimento correspondente à área do Subprojeto (com exceções previstas nos parágrafos 2º a 6º para subprojetos específicos, como computação e educação indígena).\n3. Possuir experiência mínima de 2 (dois) anos no magistério da educação básica.\n4. Ser Docente efetivo na Escola Parceira que abrigará o Subprojeto, atuando em sala de aula na área, modalidade ou etapa correspondente ao curso que compõe o Subprojeto.\n5. Possuir disponibilidade de tempo para se dedicar às atividades relacionadas à sua função no PIBID.\n\n**Observações adicionais:**\n* Para Subprojetos interdisciplinares, a formação em licenciatura do Supervisor deve ser em uma das áreas que compõem o Subprojeto.\n* Para Subprojetos de computação, o Supervisor pode possuir licenciatura em área diversa, desde que esteja atuando em projetos ou atividades de informática na Escola Parceira.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: bolsa de supervisão, supervisor de estágio, requisitos mínimos, estágio supervisionado\n   Conceitos: bolsa, supervisão\n\n📊 **Contexto do Grafo:**\n1. [both] PORTARIA CAPES Nº 90, DE 25 DE MARÇO DE 2024\n\nDispõe sobre o regulamento do Programa Institucional de Bolsa de Iniciação à Docência - PIBID.\n\n\nArt. 45. São requisitos mínimos para participação e recebimento de bolsa na \nfunção de Supervisor: \nI - ser aprovado no processo seletivo do PIBID realizado pela IES; \nII - possuir diploma de licenciatura em área do conhecimento correspondente à \nárea do Subprojeto, exceto para os Subprojetos mencionados nos § 2º a §6; \nIII - possuir experiência mínima de 2 (dois) anos no magistério da educação básica; \nIV - ser Docente efetivo na Escola Parceira que abrigará o Subprojeto, atuando em \nsala de aula na área, modalidade ou etapa correspondente ao curso que compõe o \nSubprojeto; e \nV - possuir disponibilidade de tempo para se dedicar às atividades relacionadas à \nsua função no PIBID. \n§ 1º Nos Subprojetos interdisciplinares a formação em licenciatura do Supervisor \ndeverá ser em uma das áreas que compõem o Subprojeto. \n§ 2º Nos Subprojetos de computação o Supervisor poderá possuir licenciatura em \nárea diversa, desde que esteja atuando em projetos ou atividades de informática na Escola \nParceira. \n§ 3º Nos Subprojetos de Educação Indígena, Educação do Campo ou Educação \nQuilombola, o Supervisor poderá possuir licenciatura em área diversa, desde que esteja \natuando em Escola Parceira indígena, do campo ou quilombola, respectivamente. \n§ 4º Nos Subprojetos de Formação Técnica e Profissional, o Supervisor poderá \npossuir licenciatura em área diversa, desde que esteja atuando em Escola Parceira que ofereça \ncurso técnico de Ensino Médio. \n§ 5º Nos Subprojetos de Educação Especial Inclusiva, de Libras ou de Educação \nBilíngue de Surdos, o Supervisor poderá possuir licenciatura em área diversa, desde que atue \nno atendimento do público da educação especial, no ensino de Libras, ou na educação bilíngue \nde surdos, respectivamente. \n§ 6º Nos Subprojetos de Educação de Jovens e Adultos (EJA) o Supervisor poderá \nter licenciatura em área diversa, desde que ministre aulas em turma(s) dessa modalidade. \n\n   Score: 0.8550 (Vet: 0.7584, Graf: 1.0000)\n\n2. [graph] PORTARIA UNESP Nº 05, DE 23 DE JANEIRO DE 1978.\n\nFixa a estrutura administrativa do “Campus” de Franca.\n\nArtigo 6º - As funções em nível de Direção, Chefia, Encarregatura e de Secretário CD-2, são consideradas de confiança.\n\n§ 1º - Os indicados deverão preencher os requisitos mínimos exigidos por lei para exercício das respectivas funções.\n\n§ 2º - O servidor designado para responder por qualquer das funções de confiança enumeradas no “caput” deste artigo, fará jus, a título de “pró-labore”, à diferença entre os vencimentos do padrão de seu cargo ou função e a remuneração daquela para a qual foi designado.\n   Score: 0.4000 (Vet: 0.0000, Graf: 1.0000)\n\n3. [both] PORTARIA CAPES Nº 90, DE 25 DE MARÇO DE 2024\n\nDispõe sobre o regulamento do Programa Institucional de Bolsa de Iniciação à Docência - PIBID.\n\n\nArt. 46. São requisitos mínimos para participação e recebimento de bolsa de \niniciação à docência: \nI - estar regularmente matriculado em curso de licenciatura participante do \nSubprojeto da IES responsável pelo Projeto Institucional; \n \n \n \n \n14 \n \n \nAssociação Brasileira de Mantenedoras de Ensino Superior \nSHN Quadra 01, Bloco F, Entrada A, Conjunto A, 9º andar -  \nEdifício Vision Work & Live, Asa Norte – Brasília/DF CEP: 70.701-060 \nTelefone: (61) 3961-9832 - E-mail: abmes@abmes.org.br - Website: www.abmes.org.br \nII - ser aprovado em processo seletivo realizado pela IES; \nIII - possuir bom desempenho acadêmico, evidenciado pelo histórico escolar, \nconsoante as normas da IES; e \nIV - possuir disponibilidade de tempo para se dedicar às atividades do PIBID, \nconforme carga horária mensal estabelecida em edital. \n\n   Score: 0.7573 (Vet: 0.5955, Graf: 1.0000)\n\n4. [graph] Ativação da Identificação Unesp - Data: 27/04/2020\n\n\n\n7. Escolha sua senha, atendendo aos seguintes requisitos: \n-Mínimo de 8 caracteres \n-Mínimo de 1 caractere MAIÚSCULO; \n-Mínimo de 1 caractere minúsculo; \n-Mínimo de 1 caractere numérico.\n   Score: 0.4000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] PORTARIA CAPES Nº 5, DE 9 DE JANEIRO DE 2025\n\nDisciplina os princípios, os objetivos e os requisitos mínimos de composição e de funcionamento, de natureza procedimental, das Comissões de Avaliação destinadas às ações da Avaliação de Permanência da pós-graduação stricto sensu no Brasil.\n\n\nArt. 1º Esta portaria disciplina os princípios, os objetivos e os \nrequisitos mínimos de composição e de funcionamento de natureza \nprocedimental das Comissões de Avaliação destinadas às ações da Avaliação \nde Permanência da pós-graduação stricto sensu no Brasil, no âmbito da \nDiretoria de Avaliação da Coordenação de Aperfeiçoamento de Pessoal de \nNível Superior - Capes. \n\n   Score: 0.4000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['artigo:a', 'tema:bolsa']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [
+      "Portaria 90/2024"
+    ],
+    "cited_norms_context": [
+      "Portaria 90/2024",
+      "Portaria 05/1978",
+      "Portaria 5/2025"
+    ],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 12.463246900006197,
+    "latency_total_s": 12.463572999928147,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "artigo:a",
+        "tema:bolsa"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "norms_por_tema_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:44:45Z"
+  }
+}

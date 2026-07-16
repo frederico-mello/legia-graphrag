@@ -1,0 +1,74 @@
+{
+  "cache_key": "4885f8d4c335732baa07e73ff886968367988dc67e7ec4b0f72c108e61c3d231",
+  "config": {
+    "question": "Do que trata a Portaria Unesp-469, de 25-7-2012 ?",
+    "alpha": 0.8,
+    "beta": 0.2,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "A Portaria UNESP nº 469, de 25 de julho de 2012, trata da **regulamentação da fixação das atribuições das Unidades Administrativas** que compõem a estrutura da Universidade Estadual Paulista \"Júlio de Mesquita Filho\" (UNESP).\n\nEm resumo, a norma estabelece:\n* As funções e responsabilidades das diversas Unidades Administrativas previstas na estrutura da universidade (Resolução Unesp nº 24/11);\n* As atribuições de seus respectivos dirigentes;\n* As atribuições das secretarias de departamento de ensino.\n\nAlém disso, o Artigo 5º determina que essas regras também se aplicam às Unidades Administrativas dos Campi Experimentais, respeitando a estrutura e o estágio de desenvolvimento de cada campus. A portaria entrou em vigor na data de sua publicação, revogando disposições anteriores, especialmente a Portaria Unesp nº 89, de 05 de março de 2009.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: Portaria Unesp 469, regime de trabalho, dedicação exclusiva, servidor público\n   Conceitos: regime, carreira\n\n📊 **Contexto do Grafo:**\n1. [vector] PORTARIA UNESP Nº 469, DE 25 DE JULHO DE 2012.\n\nRegulamenta a fixação das atribuições das unidades administrativas que integram a estrutura da Unesp.\n\nArtigo 1º - Ficam fixadas as atribuições das Unidades Administrativas que integram a estrutura administrativa da Unesp prevista na Resolução Unesp n° 24/11, seus respectivos dirigentes, bem como das secretarias de departamento de ensino, conforme disposto nesta Portaria.\n   Score: 0.5532 (Vet: 0.6915, Graf: 0.0000)\n\n2. [vector] PORTARIA UNESP Nº 469, DE 25 DE JULHO DE 2012.\n\nRegulamenta a fixação das atribuições das unidades administrativas que integram a estrutura da Unesp.\n\nO Pró-Reitor de Administração, no exercício da Reitoria, da Universidade Estadual Paulista “Júlio de Mesquita Filho”, no uso da atribuição que lhe confere o inciso III do artigo 24 do Regimento Geral, e em cumprimento ao deliberado pelo Conselho de Administração e Desenvolvimento, em sessão de 23/2//2011, e conforme disposto no artigo 4° da Resolução Unesp n° 24, de 13/5/2011, expede a seguinte PORTARIA:\n   Score: 0.5326 (Vet: 0.6657, Graf: 0.0000)\n\n3. [vector] PORTARIA UNESP Nº 469, DE 25 DE JULHO DE 2012.\n\nRegulamenta a fixação das atribuições das unidades administrativas que integram a estrutura da Unesp.\n\nArtigo 5° - O disposto nesta Portaria aplica-se às Unidades Administrativas dos Campi Experimentais, conforme sua estrutura administrativa e o estágio de desenvolvimento de cada um.\n   Score: 0.5617 (Vet: 0.7021, Graf: 0.0000)\n\n4. [vector] PORTARIA UNESP Nº 469, DE 25 DE JULHO DE 2012.\n\nRegulamenta a fixação das atribuições das unidades administrativas que integram a estrutura da Unesp.\n\nArtigo 7° - A presente Portaria entrará em vigor na data de sua publicação, revogadas as disposições em contrário, especialmente a Portaria Unesp n° 89 de 05.03.2009.\n   Score: 0.5804 (Vet: 0.7255, Graf: 0.0000)\n\n5. [vector] PORTARIA UNESP Nº 469, DE 25 DE JULHO DE 2012.\n\nRegulamenta a fixação das atribuições das unidades administrativas que integram a estrutura da Unesp.\n\nProcesso n° 1573/50/3/1999\n\nPub.DOE.nº 139 de 26/07/2012, p.46\n\nFIM DO DOCUMENTO\n   Score: 0.5760 (Vet: 0.7200, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['norma:469']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [
+      "Portaria 469/2012",
+      "Portaria 89/2009"
+    ],
+    "cited_norms_context": [
+      "Portaria 469/2012",
+      "regimento */0"
+    ],
+    "ground_truth_citations": [
+      "Portaria 469/2012"
+    ],
+    "metrics_from_answer": {
+      "tp": 1,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666
+    },
+    "metrics_from_context": {
+      "tp": 1,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666
+    },
+    "metrics_from_union": {
+      "tp": 1,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5
+    },
+    "latency_retrieval_s": 9.642733999993652,
+    "latency_total_s": 9.642855299985968,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "norma:469"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "normas_relacionadas_tool",
+        "orgaos_aplicadores_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:42:14Z"
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "cache_key": "5d99577b69c749e8009966b79338a25609c3d61c0779adfb4d54fb48261ab166",
+  "config": {
+    "question": "Quais documentos são necessários apresentar para solicitar auxílio acadêmico da Prograd?",
+    "alpha": 0.0,
+    "beta": 1.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "Não encontrei informações sobre os documentos específicos necessários para solicitar o auxílio acadêmico da Prograd na base de legislação da UNESP consultada. \n\nAs normas encontradas (Resolução UNESP nº 40/2024) estabelecem as regras gerais do programa — como a limitação de um auxílio por estudante ao ano e a exigência de ser autor principal ou expositor do trabalho —, mas não detalham a documentação exigida no processo de solicitação.\n\n**Sugestão:** Para obter a lista completa e atualizada de documentos, consulte o **edital específico** publicado pela Pró-Reitoria de Graduação (PROGRAD) para o período de solicitação desejado, disponível no site oficial da UNESP: [www.unesp.br/portal#!/prograd/auxilio-academico/](http://www.unesp.br/portal#!/prograd/auxilio-academico/). Os editais costumam listar todos os formulários, comprovantes e declarações necessários.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: auxílio acadêmico, documentos necessários, processo seletivo, assistência estudantil\n   Conceitos: benefício, solicitação\n\n📊 **Contexto do Grafo:**\n1. [graph] Carta de Serviços - Data: 09/04/2024\n\n\n\nAuxilio Acadêmico - RESOLUÇÃO UNESP Nº 02, DE 03 DE JANEIRO DE 2018 \nEstabelece normas para a concessão de Auxílio Acadêmico, coordenado pela Pró- \nReitoria de Graduação. \nResolução na íntegra no site: www.unesp.br/portal#!/prograd/auxilio-academico/\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n2. [graph] RESOLUÇÃO UNESP Nº 40, DE 05 DE JUNHO DE 2024.\n\nEstabelece normas para a concessão de Auxílio Acadêmico, coordenado pela Pró-Reitoria de Graduação - Prograd.\n\n<strong>Artigo 3º -</strong> Apenas o estudante na qualidade de autor principal ou expositor do trabalho a ser apresentado poderá ser contemplado com o Auxílio Acadêmico.\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n3. [graph] RESOLUÇÃO UNESP Nº 40, DE 05 DE JUNHO DE 2024.\n\nEstabelece normas para a concessão de Auxílio Acadêmico, coordenado pela Pró-Reitoria de Graduação - Prograd.\n\n<strong>Artigo 4º -</strong> O estudante será contemplado com o Auxílio Acadêmico apenas uma vez ao ano.\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [graph] RESOLUÇÃO UNESP Nº 04, DE 06 DE JANEIRO DE 2017.\n\nEstabelece normas para a concessão de Auxílio Acadêmico, coordenado pela Pró-Reitoria de Extensão Universitária (PROEX), Pró-Reitoria de Graduação (PROGRAD) e Pró-Reitoria de Pesquisa (PROPE).\n\nArtigo 7° - A concessão do Auxílio Acadêmico será coordenada pela Pró-Reitoria de Extensão Universitária – PROEX, Pró-Reitoria de Graduação – PROGRAD e pela Pró-Reitoria de Pesquisa – PROPe.\n\n§ 1° - A implementação do Auxilio Acadêmico será realizada pela Pró-Reitoria pertinente (PROEX, PROGRAD ou PROPe), considerando-se a disponibilidade financeira.\n\n§ 2° - Os recursos financeiros para atendimento do Auxílio Acadêmico deverão estar previstos no orçamento da PROEX, PROGRAD e PROPe.\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] RESOLUÇÃO UNESP Nº 40, DE 05 DE JUNHO DE 2024.\n\nEstabelece normas para a concessão de Auxílio Acadêmico, coordenado pela Pró-Reitoria de Graduação - Prograd.\n\n<strong>Artigo 7º -</strong> A concessão do Auxílio Acadêmico será coordenada pela Pró-reitoria de Graduação - Prograd por meio de edital específico.\n\n<strong>§ 1º -</strong> A implementação do Auxílio Acadêmico será realizada pela Pró-reitoria de Graduação - Prograd considerando-se a disponibilidade financeira.\n\n<strong>§ 2º -</strong> Os recursos financeiros para atendimento do Auxílio Acadêmico deverão estar previstos no orçamento da Pró-reitoria de Graduação - Prograd.\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['artigo:a', 'tema:documentos']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Resolução 02/2018",
+      "Resolução 40/2024",
+      "Resolução 04/2017"
+    ],
+    "ground_truth_citations": [
+      "Resolução 40/2024"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 1,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5
+    },
+    "metrics_from_union": {
+      "tp": 1,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5
+    },
+    "latency_retrieval_s": 13.121124500059523,
+    "latency_total_s": 13.121256799902767,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "artigo:a",
+        "tema:documentos"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "artigo_by_numero_tool",
+        "norms_por_tema_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:28:12Z"
+  }
+}

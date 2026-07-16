@@ -1,0 +1,69 @@
+{
+  "cache_key": "0849e4d98ce22f609091e912e4a4e1f12e36895189d18c335ff7e84feb4ba189",
+  "config": {
+    "question": "Quais documentos associados ao lato sensu?",
+    "alpha": 1.0,
+    "beta": 0.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "A base de legislação da UNESP consultada não contém normas específicas sobre os **documentos necessários para registro de diplomas de pós-graduação *lato sensu***. \n\nNo entanto, a norma encontrada sobre o tema (Resolução UNESP nº 51/2024) estabelece o regulamento geral para os cursos de especialização, e a Portaria UNESP nº 33/2005, que trata do registro de diplomas, detalha os documentos exigidos especificamente para a pós-graduação *stricto sensu* (Mestrado e Doutorado). \n\nPara referência, os documentos exigidos para o **stricto sensu** pela Portaria UNESP nº 33/2005 são:\n1. Ofício de encaminhamento;\n2. Fotocópia da cédula de identidade (RG ou RNE) do diplomado;\n3. Histórico escolar do programa concluído;\n4. Documento da Congregação comprovando a homologação do título;\n5. Documento do Conselho Deliberativo (no caso de Unidades Complementares);\n6. Fotocópia do diploma de graduação;\n7. Fotocópia da certidão de nascimento ou casamento (quando houver divergência de dados no RG);\n8. Diploma original.\n\n**Sugestão:** Para obter a lista exata e atualizada de documentos exigidos para a expedição e registro de diplomas de **pós-graduação *lato sensu***, recomendo consultar diretamente a Secretaria Geral da UNESP ou a secretaria do seu curso de especialização, pois eles aplicarão as diretrizes da Resolução UNESP nº 51/2024 na prática administrativa.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: pós-graduação lato sensu, certificado de conclusão, histórico escolar\n   Conceitos: documentação acadêmica, diploma\n\n📊 **Contexto do Grafo:**\n1. [vector] PORTARIA UNESP Nº 33, DE 03 DE FEVEREIRO DE 2005.\n\nEstabelece normas para registro de diplomas e títulos expedidos pela Universidade.\n\nArt. 6º - Os processos encaminhados para expedição e/ou registro de diplomas de pós-graduação “stricto sensu”, deverão estar constituídos com os seguintes documentos:\n\nI. ofício de encaminhamento;\n\nII. fotocópia da cédula de identidade (RG ou RNE) do diplomado;\n\nIII. histórico escolar do programa de pós-graduação “stricto sensu” concluído na UNESP;\n\nIV. fotocópia do documento expedido pela Congregação da Unidade Universitária, comprovando a homologação do título;\n\nV. fotocópia do documento expedido pelo Conselho Deliberativo, comprovando a aprovação do título, no caso de Unidades Complementares;\n\nVI. fotocópia do diploma de graduação;\n\nVII. fotocópia da certidão de nascimento ou casamento;\n\nVIII. diploma original.\n\n§ 1º - O documento mencionado no inciso VII deverá constar do processo sempre que for necessário comprovar dados que por ventura constaram incorretamente ou foram omissos na cédula de identidade.\n\n§ 2º - Os diplomas deverão ser encaminhados à Secretaria Geral, por portador credenciado, em pastas identificadas pelas Unidades da UNESP, por meio de relação de remessa.\n\n§ 3º - Os processos deverão ser encaminhados, pelas Unidades Universitárias, ao Setor de Protocolo e Expedição da Reitoria, por meio de relação de remessa.\n\n§ 4º - Os documentos para a autuação dos processos referentes às Unidades Complementares deverão ser encaminhados ao Setor de Protocolo e Expedição da Reitoria, por meio de relação de remessa.\n   Score: 0.5046 (Vet: 0.5046, Graf: 0.0000)\n\n2. [both] RESOLUÇÃO UNESP Nº 51, DE 07 DE AGOSTO DE 2024.\n\nDispõe sobre o Regulamento da Pós-graduação lato sensu, modalidade especialização, prevista no Regimento Geral da Pós-graduação da Unesp.\n\n\n<strong>TÍTULO I</strong>\n\n<strong>Da Pós-graduação Lato Sensu Modalidade Especialização</strong>\n\n<strong>Artigo 1º -</strong> A especialização, Pós-graduação lato sensu, tem como objetivos preparar profissionais graduados em setores determinados das atividades acadêmicas e profissionais, aprofundar seus conhecimentos para atuação no mundo do trabalho e impactar positivamente o meio social, cultural e econômico do país.\n   Score: 0.5300 (Vet: 0.5300, Graf: 1.0000)\n\n3. [vector] RESOLUÇÃO UNESP Nº 51, DE 07 DE AGOSTO DE 2024.\n\nDispõe sobre o Regulamento da Pós-graduação lato sensu, modalidade especialização, prevista no Regimento Geral da Pós-graduação da Unesp.\n\n\n<strong>CAPÍTULO VII</strong>\n\n<strong>Da Oferta e Organização de Cursos</strong>\n\n\n<strong>Seção IV</strong>\n\n<strong>Da avaliação do rendimento acadêmico e da frequência</strong>\n\n<strong>Artigo 28 -</strong> A oferta e o acompanhamento do curso e da turma vinculada a curso existente serão tramitados no SisESP.\n   Score: 0.4991 (Vet: 0.4991, Graf: 0.0000)\n\n4. [vector] RESOLUÇÃO UNESP Nº 51, DE 07 DE AGOSTO DE 2024.\n\nDispõe sobre o Regulamento da Pós-graduação lato sensu, modalidade especialização, prevista no Regimento Geral da Pós-graduação da Unesp.\n\n<strong>Artigo 2º -</strong> Esta Resolução entra em vigor na data de sua publicação.\n   Score: 0.4986 (Vet: 0.4986, Graf: 0.0000)\n\n5. [vector] RESOLUÇÃO UNESP Nº 51, DE 07 DE AGOSTO DE 2024.\n\nDispõe sobre o Regulamento da Pós-graduação lato sensu, modalidade especialização, prevista no Regimento Geral da Pós-graduação da Unesp.\n\n\n<strong>TÍTULO II</strong>\n\n<strong>Das Disposições Gerais</strong>\n\n\n<strong>Seção IV</strong>\n\n<strong>Da avaliação do rendimento acadêmico e da frequência</strong>\n\n<strong>Artigo 36 -</strong> Ficam revogadas, instruções normativas e demais atos administrativos em contrário.\n   Score: 0.4995 (Vet: 0.4995, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['tema:documentos']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Resolução 51/2024",
+      "Portaria 33/2005",
+      "regimento */0"
+    ],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 19.094898500014096,
+    "latency_total_s": 19.095112899900414,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "tema:documentos"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "norms_por_tema_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:45:56Z"
+  }
+}

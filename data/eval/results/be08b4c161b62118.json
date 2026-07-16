@@ -1,0 +1,63 @@
+{
+  "cache_key": "be08b4c161b62118396ebcf0640d881ca98062d83a0af5b6508a1e1c2c002788",
+  "config": {
+    "question": "existe campus da unesp em araras?",
+    "alpha": 0.0,
+    "beta": 1.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Não encontrei informações sobre a existência de um campus da UNESP em Araras na base de legislação consultada.\n\nNo entanto, o contexto menciona eventos e pesquisas relacionados a Araras envolvendo a UNESP, mas sempre em colaboração com outras instituições (como a UFSCar - Araras) ou referindo-se a localidades externas. Os campi da UNESP mencionados no contexto são Araraquara, São José do Rio Preto, Presidente Prudente e Rio Claro.\n\nPara confirmar a informação, sugiro consultar a lista oficial de campi da UNESP no site institucional da universidade.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: campus universitário, campus Araras, Universidade Estadual Paulista, UNESP Araras\n   Conceitos: ensino superior, instituição de ensino\n\n📊 **Contexto do Grafo:**\n1. [graph] Instituto de Química sediou Encontro dos PET Química de SP\n - Data: 26/03/2015\n\nEvento aconteceu em Araraquara\n\nNo dia 14 de março, o grupo PET Química do Instituto de Química do Câmpus de Araraquara da Unesp sediou a sétima edição do Encontro dos PET Química do Estado de São Paulo (EPQuiSP). O evento abordou o tema \"Diversidade na Química, acendendo novas ideias\", contando com a presença de diversos grupos PET Química do Estado de São Paulo. Estiveram presentes 74 petianos de 6 IES diferentes, sendo elas: USP - São Carlos, UFSCar - Araras, USP - Ribeirão Preto, Unesp - São José do Rio Preto, Unesp - Presidente Prudente e Unesp - Araraquara.\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n2. [graph] Dispõe sobre doação de bens móveis do Campus Universitário de Araraquara.\n\nO Vice Reitor em exercício da Universidade Estadual Paulista “Júlio de Mesquita Filho”, nos termos do inciso XIV, artigo 25, do Estatuto da UNESP e em conformidade com o Parecer da Comissão Permanente de Patrimônio do Campus Universitário de Araraquara, expede a seguinte Portaria:\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n3. [graph] Dezenas de pessoas participam de evento sobre astronomia  - Data: 01/06/2015\n\nAtividade ocorreu na Unesp de Rio Claro\n\nO evento Projetos e Observação Astronômica na Unesp promovido pelo Projeto de Extensão “Escola dos Astros” (Projeto PROEX) e pelo GEARC (Grupo de Estudos Astronômicos de Rio Claro) na quarta-feira (27) foi um sucesso de público. Dezenas de pessoas compareceram ao Anfiteatro do IGCE (Instituto de Geociências e Ciências Exatas da Unesp de Rio Claro para participar da atividade. O evento reuniu não somente estudantes e pesquisadores do tema, mas também integrantes da comunidade, inclusive crianças. Os participantes puderam conhecer projetos de astronomia desenvolvidos pela Unesp (Escola dos Astros), pela UFSCar de Araras e pelo GEARC.\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [graph] Identificado nematoide que ataca gramado de campo de golfe - Data: 27/03/2018\n\nPesquisa inédita de Unesp, Instituto Biológico (IB-APTA) e Universidade de Coimbra\n\nPesquisa realizada em parceria entre a Faculdade de Coiências Agronômicas da Unesp de Botucatu (FCA), o Instituto Biológico (IB-APTA), da Secretaria de Agricultura e Abastecimento do Estado de São Paulo e a Universidade de Coimbra, de Portugal identificou pela primeira vez no Brasil a ocorrência de nematoide da espécie Melodogyne graminis em campo de golfe do município de Araras, interior paulista.\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] Fixa a subfrota de veículos do Campus Universitário de Ilha Solteira\n\nO Reitor da Universidade Estadual Paulista “Júlio de Mesquita Filho”, com fundamento na Portaria UNESP nº 15/76, baixa a seguinte Portaria:\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "estatuto */0"
+    ],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 4.480199999990873,
+    "latency_total_s": 4.480401400011033,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:43:43Z"
+  }
+}

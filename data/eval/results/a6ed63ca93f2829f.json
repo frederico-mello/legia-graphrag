@@ -1,0 +1,67 @@
+{
+  "cache_key": "a6ed63ca93f2829fa7d1cb0cb2ee8efb73494424b8a6c5461f877f75aba57be8",
+  "config": {
+    "question": "Quem participou de reuniões da Cada em 2022? Procure em ATAS",
+    "alpha": 0.2,
+    "beta": 0.8,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Não encontrei informações sobre os participantes específicos das reuniões da \"Cada\" em 2022 na base de legislação da UNESP. \n\nO contexto retornado contém apenas o índice de datas das reuniões da CPPE (Comissão de Pessoal Docente e Ensino) de 2022, sem listar os nomes dos membros presentes. Além disso, não há menção a uma comissão ou órgão chamado \"Cada\" nos documentos consultados.\n\n**Sugestões para localizar essa informação:**\n1. Verifique se a sigla correta do órgão não seria **CPPE** (Comissão Permanente de Pessoal Docente) ou outro comitê da UNESP.\n2. Consulte diretamente o **Arquivo Geral da UNESP** ou o site da **Pró-Reitoria de Gestão de Pessoas (PROGEPE)**, que costumam armazenar as atas completas com a lista de presença.\n3. Caso \"Cada\" se refira a um órgão específico de um campus, entre em contato com a **secretaria administrativa** desse campus para solicitar a ata correspondente. \n\nSe puder esclarecer o nome completo ou a função do órgão \"Cada\", posso tentar uma nova busca.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: reuniões CADA, atas de reunião, comissão avaliação desempenho\n   Conceitos: participantes, registro\n\n📊 **Contexto do Grafo:**\n1. [both] Atas das Reuniões da CPPE - Data: 17/10/2024\n\n\n\n 2022 88 - Reunião de 09 de fevereiro de 2022 89 - Reunião de 23 de março de 2022 90 - Reunião de 14 de abril de 2022 91 - Reunião de 18 de maio de 2022 92 - Reunião de 30 de junho de 2022 93 - Reunião de 94 - Reunião de 06 de outubro de 2022 95 - 96 - Reunião de 07 de novembro de 2022 97 - Reunião de 01 de dezembro de 2022\n   Score: 0.8195 (Vet: 0.5532, Graf: 0.8860)\n\n2. [both] Atas das Reuniões da CPPE - Data: 17/10/2024\n\n\n\n 2018 46 - Reunião de 20 de fevereiro de 2018 47 - Reunião de 20 de março de 2018 48 - Reunião de 25 de abril de 2018 49 - Reunião de 21 de maio de 2018 50 - Reunião de 05 de julho de 2018 51 - Reunião de 28/29 de agosto de 2018 - ata a ser aprovada 52 - Reunião de 26 de setembro de 2018 - ata a ser aprovada 53 - Reunião de 23 de outubro de 2018 - ata a ser aprovada 54 - Reunião de 13 de novembro de 2018 55 - Reunião de 11 de dezembro de 2018\n   Score: 0.6712 (Vet: 0.5052, Graf: 0.7127)\n\n3. [both] Atas das Reuniões da CPPE - Data: 17/10/2024\n\n\n\n 2016 25 - Reunião de 23 de fevereiro de 2016 26 - Reunião de 17 de março de 2016 - Ata a ser aprovada 27 - Reunião de 08 de abril de 2016 28 - Reunião de 10 de maio de 2016 29 - Reunião de 29 de junho de 2016 30 - Reunião de 16 de agosto de 2016 - Ata a ser aprovada 31 - Reunião de 02 de setembro 2016 - Ata a ser aprovada 32 - Reunião de 25 de outubro de 2016 - Ata a ser aprovada 33 - Reunião de 17 de novembro de 2016 - Ata a ser aprovada 34 - Reunião de 15 de dezembro de 2016 - Ata a ser aprovada\n   Score: 0.6911 (Vet: 0.5066, Graf: 0.7372)\n\n4. [graph] PORTARIA UNESP Nº 147, DE 11 DE AGOSTO DE 1986.\n\nDispõe sobre Promoção dos Servidores Autárquicos.\n\n3) emitir ATA das reuniões na qual deverá constar minuciosamente as decisões do Grupo;\n   Score: 0.6501 (Vet: 0.0000, Graf: 0.8126)\n\n5. [graph] Atas das Reuniões da CPPE - Data: 17/10/2024\n\n\n\n 2013 1 - Reunião de 15 de outubro de 2013 2 - Reunião de 29 de novembro de 2013 3 - Reunião de 5 dezembro de 2013\n   Score: 0.6367 (Vet: 0.0000, Graf: 0.7959)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['orgao:ATAS']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Portaria 147/1986"
+    ],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 19.10469649999868,
+    "latency_total_s": 19.10480930004269,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "orgao:ATAS"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "orgao_by_sigla_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:48:34Z"
+  }
+}

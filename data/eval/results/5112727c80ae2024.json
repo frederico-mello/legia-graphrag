@@ -1,0 +1,68 @@
+{
+  "cache_key": "5112727c80ae2024a079ceeeebfd1897978c87cff1cee6ffab5c307f42afbd9d",
+  "config": {
+    "question": "Qual a estrutura curricular do Curso Engenharia Ambiental em Rio Claro?",
+    "alpha": 0.0,
+    "beta": 1.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "Não encontrei informações detalhadas sobre a grade de disciplinas e a estrutura curricular específica do Curso de Engenharia Ambiental do Instituto de Geociências e Ciências Exatas (IGCE) do Campus de Rio Claro na base de legislação consultada. \n\nO contexto localizado apenas confirma a existência da estrutura curricular do curso em Rio Claro, mas não apresenta os detalhes (disciplinas, carga horária, núcleos de formação, etc.) que você procura.\n\n**Sugestão de fontes alternativas:**\nPara obter a matriz curricular atualizada e completa, recomendo consultar:\n1. O site oficial do **Instituto de Geociências e Ciências Exatas (IGCE) da UNESP de Rio Claro**, na seção do Departamento de Planejamento e Gestão Ambiental ou do próprio curso.\n2. O portal da **Pró-Reitoria de Graduação (PROGRAD) da UNESP**, que costuma disponibilizar os projetos pedagógicos dos cursos.\n3. A secretaria acadêmica do curso, que pode fornecer o Projeto Pedagógico do Curso (PPC) vigente.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: estrutura curricular, Engenharia Ambiental, Rio Claro\n   Conceitos: currículo, grade curricular\n\n📊 **Contexto do Grafo:**\n1. [graph] Estabelece a estrutura curricular do Curso de Engenharia Ambiental junto ao Instituto de Geociências e Ciências Exatas do Campus de Rio Claro\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n2. [graph] Formandos do curso de Engenharia Ambiental visitam Fazenda - Data: 31/05/2016\n\nAtividade ocorreu na disciplina 'Planejamento e Gestão Ambiental' da Unesp de Rio Claro\n\nEm 24/05/2016 tivemos o prazer de receber aqui na Fazenda Retiro Santo Antônio, os formandos do curso de Engenharia Ambiental da UNESP, Câmpus de Rio Claro, da disciplina “Planejamento e Gestão Ambiental”, conduzidos pela professora doutora Clauciana Schmidt.\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n3. [graph] Estabelece a estrutura curricular do Curso de Engenharia Ambiental, da Faculdade Ciências e Tecnologia, do Campus de Presidente Prudente\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [graph] Estabelece a estrutura curricular do Curso de Engenharia Ambiental do Instituto de Ciência e Tecnologia de São José dos Campos.\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] Estabelece a estrutura curricular do Curso de Engenharia Ambiental na Unidade Diferenciada de Sorocaba/Iperó.\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['tema:ambiental']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [],
+    "ground_truth_citations": [
+      "Resolução 32/2023",
+      "Resolução 55/2024"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 2,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 2,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 2,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 15.991781999939121,
+    "latency_total_s": 15.9918658999959,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "tema:ambiental"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "norms_por_tema_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:33:10Z"
+  }
+}

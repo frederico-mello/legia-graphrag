@@ -1,0 +1,65 @@
+{
+  "cache_key": "1072950e89e3a200639ed6419aabbd27b89c99c5fc601c42eafbf70fcfa16fcd",
+  "config": {
+    "question": "Qual tabela define a duração do acesso a serviços de TI por categoria?",
+    "alpha": 0.2,
+    "beta": 0.8,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Não encontrei informações sobre uma tabela que defina a duração do acesso a serviços de TI por categoria na base de legislação da UNESP. \n\nO contexto consultado menciona apenas uma norma sobre o \"acesso aos serviços de infraestrutura de rede aos usuários de Tecnologia da Informação e Comunicação da Unesp\", mas não detalha regras de duração ou tabelas por categoria. \n\nPara obter essa informação específica, sugiro consultar diretamente a Diretoria de Tecnologia da Informação (DTI) da UNESP ou verificar os manuais e regulamentos disponíveis no portal de serviços de TI da universidade.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: tabela define, define duração, duração acesso, acesso serviços, serviços categoria\n\n📊 **Contexto do Grafo:**\n1. [graph] Dispõe sobre o acesso aos serviços de infraestrutura de rede aos usuários de Tecnologia da Informação e Comunicação da Unesp.\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n2. [graph] Avaliação e Acesso a Documentos - Data: 02/10/2015\n\nTreinamento sobre Normas Processuais da Unesp \n\nA Comissão de Avaliação de Documentos e Acesso - CADA da Unesp finalizou a revisão do Manual de Protocolo e Normas Processuais da Unesp e a elaboração da Tabela de Temporalidade de Documentos da Unesp: atividades-meio.\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n3. [graph] Aprova o Plano de Classificação de Documentos e a Tabela de Temporalidade de Documentos da Universidade Estadual Paulista “Júlio de Mesquita Filho”: Atividades-Meio.\n\nConsiderando o Decreto Estadual n° 48.897, de 27 de agosto de 2004, que dispõe sobre os Arquivos Públicos, os documentos de arquivo e sua gestão, os Planos de Classificação e a Tabela de Temporalidade de Documentos da Administração Pública do Estado de São Paulo, define normas para a avaliação, guarda e eliminação de documentos de arquivo e dá providências correlatas”;\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [graph] Orientação sobre a eliminação de documentos - Data: 02/04/2018\n\nComissão de Avaliação de Documentos e Acesso visitará Unidades \n\nNeste ano, a Comissão de Avaliação de Documentos e Acesso - CADA Unesp visitará as unidade universitárias e as administrações gerais para orientar a respeito da eliminação de documentos conforme o que define as tabelas de temporalidade de documentos das atividades-meio e das atividades-fim e para fazer um novo diagnóstico dos arquivos administrativos e técnicos. O último diagnóstico dos arquivos da Universidade foi feito em 2013.\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] Capacitação - Modelagem de FLuxos - Data: 29/03/2021\n\n\n\nO Grupo Occam disponibiliza à comunidade unespiana a Capacitação em Modelagem de Fluxos da Unesp, seu acesso pode ser feito pelo link (https://reitoriaunespbr.sharepoint.com/sites/bpm). O conteúdo foi pensado para que o(a) servidor(a) possa assimilar e ser capaz de: \n Compreender os fundamentos básicos relacionados à Gestão de Processos de Negócio; Compreender a notação BPMN; Modelar os fluxos de processos na plataforma Bizagi. Para ter acesso à plataforma, é necessário que a(o) servidora(o) técnico-administrativo esteja com os serviços da Microsoft 365 habilitados, além de estar logado nesta plataforma com seu e-mail e senha institucionais. Caso o serviço não esteja habilitado, segue o link com instruções para habilitação no GSRedes (https://www2.unesp.br/portal#!/ai/servicos/ativacao-dos-servicos-de-rede/). \n Grupo Occam gt-fluxos@unesp.br\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['tema:acesso']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 20.38085659989156,
+    "latency_total_s": 20.380990599980578,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "tema:acesso"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "norms_por_tema_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:49:04Z"
+  }
+}

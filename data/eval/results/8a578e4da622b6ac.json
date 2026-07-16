@@ -1,0 +1,65 @@
+{
+  "cache_key": "8a578e4da622b6ac8c2c40aaca93719ff3ec0fae83e70ba0790baed8671893f0",
+  "config": {
+    "question": "Legislação sobre posse em cargo público",
+    "alpha": 0.6,
+    "beta": 0.4,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Erro ao gerar resposta: Error code: 429 - {'error': {'message': 'Esta chave de API atingiu seu limite de gastos de R$ 5.00 (período: mensal). Gasto atual: R$ 5.01.', 'type': 'rate_limit_error', 'param': None, 'code': 'api_key_spending_limit_exceeded'}}",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: legislação posse, posse cargo, cargo público, legislação, posse\n\n📊 **Contexto do Grafo:**\n1. [vector] LEI N° 10.261, DE 28 DE OUTUBRO DE 1968\n\nDispõe sobre o Estatuto dos Funcionários Públicos Civis do Estado\n\nArtigo 47 - São requisitos para a posse em cargo público: I - ser brasileiro; II - ter completado 18 (dezoito) anos de idade; III - estar em dia com as obrigações militares; IV - estar no gozo dos direitos políticos; V - ter boa conduta;\n\nVI - gozar de boa saúde, comprovada em inspeção realizada em órgão médico oficial; VI - gozar de boa saúde, comprovada em inspeção realizada por órgão médico oficial do Estado, para provimento de cargo efetivo, ou mediante apresentação de Atestado de Saúde Ocupacional, expedido por médico registrado no Conselho Regional correspondente, para provimento de cargo em comissão; (NR) - Inciso VI com redação dada pela Lei Complementar n° 1.123, de 01/07/2010.\n\nVII -\n\npossuir aptidão para o exercício do cargo; e\n\nVIII -\n\nter atendido às condições especiais prescritas para o cargo.\n\nParágrafo único -\n\nA deficiência da capacidade física, comprovadamente estacionária, não será considerada impedimento para a caracterização da capacidade psíquica e somática a que se refere o item VI deste artigo, desde que tal deficiência não impeça o desempenho normal das funções inerentes ao cargo de cujo provimento se trata.\n   Score: 0.3925 (Vet: 0.6542, Graf: 0.0000)\n\n2. [both] LEI N° 10.261, DE 28 DE OUTUBRO DE 1968\n\nDispõe sobre o Estatuto dos Funcionários Públicos Civis do Estado\n\nCAPÍTULO XII\n\nDa Posse\n\n\nArtigo 46 - Posse é o ato que investe o cidadão em cargo público.\n   Score: 0.7726 (Vet: 0.6210, Graf: 1.0000)\n\n3. [vector] LEI N° 10.261, DE 28 DE OUTUBRO DE 1968\n\nDispõe sobre o Estatuto dos Funcionários Públicos Civis do Estado\n\nArtigo 49 -\n\nA posse verificar-se-á mediante a assinatura de termo em que o funcionário prometa cumprir fielmente os deveres do cargo.\n\nParágrafo único -\n\nO termo será lavrado em livro próprio e assinado pela autoridade que der posse.\n   Score: 0.3842 (Vet: 0.6403, Graf: 0.0000)\n\n4. [graph] LEI N° 10.261, DE 28 DE OUTUBRO DE 1968\n\nDispõe sobre o Estatuto dos Funcionários Públicos Civis do Estado\n\nTÍTULO I\n\nDisposições Preliminares\n\nArtigo 1° -\n\nEsta lei institui o regime jurídico dos funcionários públicos civis do Estado.\n\nParágrafo único -\n\nAs suas disposições, exceto no que colidirem com a legislação especial, aplicam-se aos funcionários dos 3 Poderes do Estado e aos do Tribunal de Contas do Estado.\n\nArtigo 2° -\n\nAs disposições desta lei não se aplicam aos empregados das autarquias, entidades paraestatais e serviços públicos de natureza industrial, ressalvada a situação daqueles que, por lei anterior, já tenham a qualidade de funcionário público.\n\nParágrafo único -\n\nOs direitos, vantagens e regalias dos funcionários públicos só poderão ser estendidos aos empregados das entidades a que se refere este artigo na forma e condições que a lei estabelecer.\n\nArtigo 3° -\n\nFuncionário público, para os fins deste Estatuto, é a pessoa legalmente investida em cargo público.\n\nArtigo 4° -\n\nCargo público é o conjunto de atribuições e responsabilidades cometidas a um funcionário.\n\nArtigo 5° -\n\nOs cargos públicos são isolados ou de carreira.\n\nArtigo 6° -\n\nAos cargos públicos serão atribuídos valores determinados por referências numéricas, seguidas de letras em ordem alfabética, indicadoras de graus.\n\nParágrafo único -\n\nO conjunto de referência e grau constitui o padrão do cargo.\n\nArtigo 7° -\n\nClasse é o conjunto de cargos da mesma denominação.\n\nArtigo 8° -\n\nCarreira é o conjunto de classes da mesma natureza de trabalho, escalonadas segundo o nível de complexidade e o grau de responsabilidade.\n\nArtigo 9° -\n\nQuadro é o conjunto de carreiras e de cargos isolados.\n\n\nArtigo 10 -\n\nÉ vedado atribuir ao funcionário serviços diversos dos inerentes ao seu cargo, exceto as funções de chefia e direção e as comissões legais.\n   Score: 0.4000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [both] LEI N° 10.261, DE 28 DE OUTUBRO DE 1968\n\nDispõe sobre o Estatuto dos Funcionários Públicos Civis do Estado\n\nTÍTULO II\n\nDO PROVIMENTO, DO EXERCÍCIO E DA VACÂNCIA DOS CARGOS PÚBLICOS\n\n\nCAPÍTULO I\n\nDo Provimento\n\n\nArtigo 11 - Os cargos públicos serão providos por: I - nomeação; II - transferência; III - reintegração; IV - acesso; V - reversão; VI - aproveitamento; e VII - readmissão.\n   Score: 0.7584 (Vet: 0.5974, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "estatuto */0"
+    ],
+    "ground_truth_citations": [
+      "estatuto */0"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "metrics_from_union": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "latency_retrieval_s": 3.685727500007488,
+    "latency_total_s": 3.6859257000032812,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:51:24Z"
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "cache_key": "fe0a003b9698da27c185df246be39d17fdc0902838778b291d814fdc48459838",
+  "config": {
+    "question": "Como é o processo ou formulário de candidatura no Processo Seletivo Olimpíadas Científicas 2024?",
+    "alpha": 0.6,
+    "beta": 0.4,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "hybrid",
+    "replica": 0,
+    "seed": 1782818766037255100
+  },
+  "output": {
+    "answer": "**Processo de candidatura – Processo Seletivo Olimpíadas Científicas UNESP 2024‑2**\n\n1. **Inscrição exclusivamente on‑line**  \n   - As inscrições são feitas **apenas pela internet**, preenchendo o formulário disponibilizado no site da Fundação **Vunesp** (www.vunesp.com.br).  \n   - *Conforme Artigo 7º, §§ 1‑4 da Resolução UNESP 03/2024.*\n\n2. **Documentação a ser anexada**  \n   - No ato da inscrição o candidato deve **anexar documentos comprobatórios** da premiação em olimpíada(s) ou competição(ões) de conhecimento **e** o **Histórico Escolar** do Ensino Médio ou da Educação de Jovens e Adultos.  \n   - É permitido **até 2 documentos** (premiação e/ou participação).  \n   - *Conforme Artigo 7º, §§ 2‑3.*\n\n3. **Escolha de cursos**  \n   - O candidato pode se inscrever em **até 2 cursos de graduação**, indicando a **primeira e segunda opção** (1ª e 2ª opção).  \n   - *Conforme Artigo 7º, § 4.*\n\n4. **Informações a serem preenchidas no formulário**  \n   - **I –** Cursos desejados (1ª e 2ª opção).  \n   - **II –** Olimpíada(s) ou competição(ões) de conhecimento nas quais participou.  \n   - *Conforme Artigo 8º, incisos I e II.*\n\n5. **Responsabilidade pelos dados**  \n   - O candidato é **inteiramente responsável** pelas informações fornecidas.  \n   - *Conforme Artigo 8º, § 1.*\n\n6. **Requisitos de escolaridade**  \n   - O candidato deve **já ter concluído o Ensino Médio** (ou Educação de Jovens e Adultos) **ou estar concluindo** durante a vigência da resolução; caso contrário, estará sujeito às sanções previstas na legislação vigente.  \n   - *Conforme Artigo 8º, § 2.*\n\n---\n\n**Resumo**  \nPara concorrer ao processo seletivo de 2024‑2, o candidato preenche online o formulário da Vunesp, anexa até dois documentos de comprovação de premiação e seu histórico escolar, indica até duas opções de curso e informa as olimpíadas/competição que participou, assumindo total responsabilidade pelos dados e atendendo ao requisito de conclusão ou conclusão em curso do Ensino Médio.\n\n*Referência: Resolução UNESP nº 03, de 02 de fevereiro de 2024 – Artigos 7º e 8º.*",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: processo seletivo, Olimpadas Científicas, formulário de candidatura, inscrição 2024, competição científica\n   Conceitos: processo, candidatura\n\n📊 **Contexto do Grafo:**\n1. [vector] RESOLUÇÃO UNESP Nº 03, DE 02 DE FEVEREIRO DE 2024.\n\nEstabelece normas para o Processo Seletivo Olimpíadas Científicas UNESP - chamada 2024-2, para ingresso nos cursos de graduação e dá outras providências.\n\n\n<strong>DA INSCRIÇÃO</strong>\n\n<strong>Artigo 7º -</strong> As inscrições para o Processo Seletivo Olimpíadas Científicas UNESP - chamada 2024-2 serão realizadas exclusivamente pela internet, mediante o preenchimento do formulário de inscrição.\n\n<strong>§ 1º -</strong> As inscrições serão feitas por meio do preenchimento de formulário <em>on-line</em> disponível no site da Fundação Vunesp (www.vunesp.com.br).\n\n<strong>§ 2º -</strong> O candidato deverá, no ato da inscrição, anexar os documentos comprobatórios de sua premiação em olimpíada(s) ou outra(s) competição(ões) de conhecimento e o seu Histórico Escolar do Ensino Médio ou da Educação de Jovens e Adultos.\n\n<strong>§ 3º -</strong> O candidato poderá anexar até, no máximo, 2 documentos comprobatórios de premiação e/ou participação em olimpíada(s) ou outra(s) competição(ões) de conhecimento.\n\n<strong>§ 4º -</strong> O candidato poderá se inscrever em até 2 cursos de graduação, declarando a ordem de sua opção (1ª e 2ª opção).\n\n<strong>§ 5º -</strong> O candidato poderá utilizar somente a pontuação de uma única olimpíada ou competição de conhecimento para cada opção de curso; ou a pontuação de uma mesma olimpíada ou competição de conhecimento para as duas opções de curso.\n\n<strong>§ 6º -</strong> A responsabilidade sobre a legibilidade (resolução) dos arquivos anexados é do candidato, sendo proibida a anexação de documentos após o encerramento das inscrições.\n\n<strong>§ 7º -</strong> É expressamente vedado ao candidato efetivar mais de uma inscrição no Processo Seletivo Olimpíadas Científicas UNESP - chamada 2024-2, sob pena de se anularem todas.\n   Score: 0.4346 (Vet: 0.7243, Graf: 0.0000)\n\n2. [vector] RESOLUÇÃO UNESP Nº 03, DE 02 DE FEVEREIRO DE 2024.\n\nEstabelece normas para o Processo Seletivo Olimpíadas Científicas UNESP - chamada 2024-2, para ingresso nos cursos de graduação e dá outras providências.\n\n\n<strong>DA INSCRIÇÃO</strong>\n\n<strong>Artigo 8º -</strong> No formulário de inscrição para o Processo Seletivo Olimpíadas Científicas UNESP - chamada 2024-2, o candidato indicará:\n\n<strong>I -</strong> o(s) curso(s) pretendido(s), em 1ª e 2ª opção, se assim desejar;\n\n<strong>II -</strong> a(s) olimpíada(s) ou competição(ões) de conhecimento da(s) qual(quais) participou.\n\n<strong>§ 1º -</strong> O candidato é inteiramente responsável pelos dados que fornece na inscrição.\n\n<strong>§ 2º -</strong> O candidato que, no ato da inscrição, não tiver concluído o Ensino Médio ou não o concluir durante a vigência desta resolução estará sujeito à responsabilização nos termos da legislação vigente.\n   Score: 0.4222 (Vet: 0.7037, Graf: 0.0000)\n\n3. [vector] RESOLUÇÃO UNESP Nº 65, DE 25 DE SETEMBRO DE 2024.\n\nEstabelece normas para o Processo Seletivo Olimpíadas Científicas Unesp 2025 para ingresso nos cursos de graduação e dá outras providências.\n\n\n<strong>DA INSCRIÇÃO</strong>\n\n<strong>Artigo 7º -</strong> As inscrições para o Processo Seletivo Olimpíadas Científicas Unesp 2025 serão realizadas exclusivamente pela internet, mediante o preenchimento do formulário de inscrição.\n\n<strong>§ 1º -</strong> As inscrições serão feitas por meio do preenchimento de formulário <em>on-line</em> disponível no site da Fundação Vunesp (www.vunesp.com.br).\n\n<strong>§ 2º -</strong> O candidato deverá, no ato da inscrição, anexar os documentos comprobatórios de sua premiação em olimpíada(s) ou outra(s) competição(ões) de conhecimento.\n\n<strong>§ 3º -</strong> O candidato poderá anexar até, no máximo, 2 (dois) documentos comprobatórios de premiação e/ou participação em olimpíada(s) ou outra(s) competição(ões) de conhecimento.\n\n<strong>§ 4º -</strong> O candidato poderá se inscrever em até 2 (dois) cursos de graduação, declarando a ordem de sua opção (1ª e 2ª opção).\n\n<strong>§ 5º -</strong> O candidato poderá utilizar somente a pontuação de uma única olimpíada ou competição de conhecimento para cada opção de curso; ou a pontuação de uma mesma olimpíada ou competição de conhecimento para as duas opções de curso.\n\n<strong>§ 6º -</strong> A responsabilidade sobre a legibilidade (resolução) dos arquivos anexados é do candidato, sendo proibida a anexação de documentos após o encerramento das inscrições.\n\n<strong>§ 7º -</strong> É expressamente vedado ao candidato efetivar mais de uma inscrição no Processo Seletivo Olimpíadas Científicas Unesp 20255, sob pena de se anularem todas as que fizer.\n   Score: 0.4168 (Vet: 0.6947, Graf: 0.0000)\n\n4. [vector] RESOLUÇÃO UNESP Nº 03, DE 02 DE FEVEREIRO DE 2024.\n\nEstabelece normas para o Processo Seletivo Olimpíadas Científicas UNESP - chamada 2024-2, para ingresso nos cursos de graduação e dá outras providências.\n\n\n<strong>DOS OBJETIVOS E CARACTERÍSTICAS</strong>\n\n<strong>Artigo 2º -</strong> O Processo Seletivo Olimpíadas Científicas UNESP - chamada 2024-2 está aberto a candidato premiado em Olimpíadas de Conhecimento e Competições Científicas ou modalidades similares e:\n\n<strong>I -</strong> que seja portador de Certificado de Conclusão do Ensino Médio ou de Certificado de Conclusão da Educação de Jovens e Adultos; ou,\n\n<strong>II -</strong> que esteja cursando o Ensino Médio ou a Educação de Jovens e Adultos.\n   Score: 0.4158 (Vet: 0.6930, Graf: 0.0000)\n\n5. [both] RESOLUÇÃO UNESP Nº 03, DE 02 DE FEVEREIRO DE 2024.\n\nEstabelece normas para o Processo Seletivo Olimpíadas Científicas UNESP - chamada 2024-2, para ingresso nos cursos de graduação e dá outras providências.\n\n\n<strong>DOS OBJETIVOS E CARACTERÍSTICAS</strong>\n\n<strong>Artigo 1º -</strong> O Processo Seletivo Olimpíadas Científicas Unesp - chamada 2024-2 consiste na seleção e classificação de candidatos premiados em Olimpíadas de Conhecimento e Competições Científicas ou modalidades similares à matrícula inicial nos cursos de graduação da UNESP.\n   Score: 0.8107 (Vet: 0.6845, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['tema:olimpiada', 'tema:cientifica', 'tema:seletivo', 'tema:processo seletivo', 'tema:candidatura']\n   Queries executadas: 1\n",
+    "cited_norms_answer": [
+      "Resolução 03/2024"
+    ],
+    "cited_norms_context": [],
+    "ground_truth_citations": [
+      "Resolução 135/2023"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 9.17605559999356,
+    "latency_total_s": 9.176297899975907,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities": [
+        "['tema:olimpiada'",
+        "'tema:cientifica'",
+        "'tema:seletivo'",
+        "'tema:processo seletivo'",
+        "'tema:candidatura']"
+      ],
+      "queries_executed": 1,
+      "keywords": [
+        "processo seletivo",
+        "Olimpadas Científicas",
+        "formulário de candidatura",
+        "inscrição 2024",
+        "competição científica"
+      ],
+      "concepts": [
+        "processo",
+        "candidatura"
+      ]
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-06-30T15:00:51Z"
+  }
+}

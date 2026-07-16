@@ -1,0 +1,30 @@
+{
+  "status": "completed",
+  "errors": [],
+  "details": [
+    {
+      "file": "ca5a2da8bbb52941.json",
+      "mode": "vector_llm",
+      "alpha": 1.0,
+      "error": null,
+      "f1": 1.0,
+      "latency_total_s": 12.077889600011986,
+      "graph_metadata_keys": [
+        "entities_detected",
+        "use_agent_path",
+        "tools_executed",
+        "chunks_returned",
+        "norms_returned",
+        "subgraph_density",
+        "fallback_used"
+      ],
+      "entities_detected": [],
+      "chunks_returned": 5,
+      "tools_executed": [],
+      "subgraph_density": 0.25
+    }
+  ],
+  "cache_dir": "C:\\Users\\FREDER~1\\AppData\\Local\\Temp\\legia_smoke_212z1jwi",
+  "n_questions": 1,
+  "new_runs": 1
+}

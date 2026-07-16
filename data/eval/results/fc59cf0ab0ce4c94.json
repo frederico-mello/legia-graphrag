@@ -1,0 +1,67 @@
+{
+  "cache_key": "fc59cf0ab0ce4c94155bcda440ca368b87b53d82680c135f827eeafa7282f8bd",
+  "config": {
+    "question": "O que é CDeP3?",
+    "alpha": 0.8,
+    "beta": 0.2,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "Não encontrei informações sobre \"CDeP3\" na base de legislação da UNESP. \n\nNo entanto, com base nos documentos consultados, é possível que haja uma confusão de siglas. O contexto menciona o **IEP³ (Instituto de Educação e Pesquisa em Práticas Pedagógicas)**, que é uma Unidade Complementar da UNESP fruto da união do Centro de Estudos e Práticas Pedagógicas (Cenepp) com o Núcleo de Educação a Distância (NEaD). \n\nSugiro verificar se o termo correto que você procura não seria **IEP³** ou **Cenepp**. Caso contrário, recomendo consultar diretamente o site institucional da UNESP ou entrar em contato com a Vice-Reitoria para esclarecer a sigla \"CDeP3\".",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: CDeP3\n   Conceitos: classificação, padrão remuneratório\n\n📊 **Contexto do Grafo:**\n1. [vector] Conselho Executivo do IEP³ da Unesp toma posse em São Paulo - Data: 09/05/2019\n\nInstituto é fruto da união do Centro de Estudos e Práticas Pedagógicas com o NEaD\n\n O IEP³ é fruto da união do Centro de Estudos e Práticas Pedagógicas (Cenepp) com o Núcleo de Educação a Distância da Unesp (NEaD) e tem dois propósitos principais: promover a pesquisa em práticas pedagógicas e em metodologias inovadoras de ensino, apoiadas no uso das tecnologias digitais de informação e comunicação; e articular políticas para ações relacionadas à formação acadêmica e profissional, em acordo com o Plano de Desenvolvimento Institucional e o plano de gestão.\n\n   Score: 0.4207 (Vet: 0.5259, Graf: 0.0000)\n\n2. [vector] Surge na Unesp instituto para pesquisa em práticas pedagógicas - Data: 06/11/2018\n\nIEP³ nasce da união entre Cenepp e NEaD para apostar em metodologias inovadoras de ensino\n\n Tais propósitos estabelecem para o novo instituto uma ação transversal entre as atividades de formação continuada docente, hoje própria ao Cenepp, e de atendimento a demandas de mobilidade virtual e uso de tecnologias na educação, essência atual do NEaD. Os coordenadores do Cenepp, Alessandra Lopes, e do NEaD, Marcus Maltempi, explicaram aos conselheiros do colegiado os ganhos nas ações de valorização do ensino, articulado a pesquisa e extensão, e na ampliação das possibilidades de formação profissional que decorrerão do surgimento do IEP³, além do ganho de autonomia institucional.\n\n   Score: 0.4077 (Vet: 0.5096, Graf: 0.0000)\n\n3. [vector] Surge na Unesp instituto para pesquisa em práticas pedagógicas - Data: 06/11/2018\n\nIEP³ nasce da união entre Cenepp e NEaD para apostar em metodologias inovadoras de ensino\n\n O IEP³ tem dois propósitos principais: promover a pesquisa em práticas pedagógicas e em metodologias inovadoras de ensino, apoiadas no uso das tecnologias digitais de informação e comunicação; e articular políticas para ações relacionadas à formação acadêmica e profissional, em acordo com o Plano de Desenvolvimento Institucional e o plano de gestão --o instituto foi pensado a partir de demandas das unidades universitárias.\n\n   Score: 0.4067 (Vet: 0.5083, Graf: 0.0000)\n\n4. [vector] Surge na Unesp instituto para pesquisa em práticas pedagógicas - Data: 06/11/2018\n\nIEP³ nasce da união entre Cenepp e NEaD para apostar em metodologias inovadoras de ensino\n\n Serão quatro as áreas de atuação do instituto: pesquisa, produção e divulgação científica em educação e formação profissional; formação continuada de professores e de outros profissionais; apoio e assessoria pedagógica; e produção e organização de material pedagógico e afins. O IEP³ preservará e respeitará as atividades individuais e a identificação histórica associadas ao Cenepp e ao NEaD e não acarretará aumento de despesas para a Universidade.\n\n   Score: 0.4089 (Vet: 0.5111, Graf: 0.0000)\n\n5. [vector] Surge na Unesp instituto para pesquisa em práticas pedagógicas - Data: 06/11/2018\n\nIEP³ nasce da união entre Cenepp e NEaD para apostar em metodologias inovadoras de ensino\n\nO Conselho de Ensino, Pesquisa e Extensão (Cepe) aprovou por unanimidade nesta terça-feira (6) o surgimento do Instituto de Educação e Pesquisa em Práticas Pedagógicas, mais conhecido pela sigla IEP³. Trata-se de uma Unidade Complementar da Unesp fruto da transformação do atual Cenepp (Centro de Estudos e Práticas Pedagógicas da Unesp) e da incorporação do NEaD (Núcleo de Educação a Distância), vinculada diretamente à Vice-Reitoria da Universidade.\n\n   Score: 0.4047 (Vet: 0.5058, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['orgao:CDEP3']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [],
+    "ground_truth_citations": [
+      "Resolução 74/2022"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 11.687974200001918,
+    "latency_total_s": 11.688142200000584,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "orgao:CDEP3"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "orgao_by_sigla_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:36:47Z"
+  }
+}

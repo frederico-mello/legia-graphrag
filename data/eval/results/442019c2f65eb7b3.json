@@ -1,0 +1,67 @@
+{
+  "cache_key": "442019c2f65eb7b3c3ec5f53e8cb75291cad7e6ec6f97b968c19d30984def88e",
+  "config": {
+    "question": "Quais os tipos de instituições de ensino superior?",
+    "alpha": 0.8,
+    "beta": 0.2,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Conforme o Artigo 2º da Deliberação CEE nº 171/2019, que dispõe sobre a regulação do ensino superior no Sistema Estadual de Ensino de São Paulo, as instituições de ensino superior classificam-se em quatro tipos:\n\nI – **Universidades**;\nII – **Centros universitários**;\nIII – **Faculdades integradas**;\nIV – **Faculdades isoladas**.\n\nO parágrafo único da norma esclarece ainda que as faculdades isoladas podem denominar-se também como faculdades, institutos superiores ou escolas superiores.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: instituição de ensino superior, ensino superior, universidade pública, universidade privada\n   Conceitos: educação, graduação\n\n📊 **Contexto do Grafo:**\n1. [vector] DELIBERAÇÃO CEE N° 171/2019\n\nDispõe sobre a regulação, supervisão e avaliação de instituições de ensino superior e cursos superiores de graduação vinculados ao Sistema Estadual de Ensino de São Paulo.\n\n\nArt. 2º As instituições de ensino superior vinculadas ao Sistema Estadual de Ensino classificam-se em: \nI – universidades; \nII – centros universitários; \nIII – faculdades integradas; \nIV – faculdades isoladas. \nParágrafo único. As faculdades isoladas poderão denominar-se como faculdades, institutos superiores e \nescolas superiores. \n\n   Score: 0.5189 (Vet: 0.6486, Graf: 0.0000)\n\n2. [vector] Unesp obtém índice máximo em indicador de qualidade da educação - Data: 30/03/2023\n\nApenas 2% das instituições de ensino superior obtiveram 5 no Índice Geral de Cursos do MEC\n\n Entre as 2012 instituições que obtiveram o IGC, que vai de 1 a 5, apenas 46 (2,29% do total) alcançaram o índice 5, o topo da avaliação, sendo 15 universidades e 31 faculdades. Todas as universidades neste patamar são universidades públicas, como a Unesp. Apenas as instituições classificadas como universidade pelo MEC estão organizadas em torno do tripé indissociável que oferece à sociedade ensino, pesquisa e extensão universitária.\n\n   Score: 0.4853 (Vet: 0.6066, Graf: 0.0000)\n\n3. [vector] Diálogos abordam os desafios globais do ensino superior  - Data: 22/11/2018\n\nEncontro trata de questões como financiamento público e mudanças geradas pelas tecnologias\n\n Schwartzman analisou a situação de USP, Unesp e Unicamp. Ele enfatizou que elas desempenham funções múltiplas, \"que podem estar em contradição ou tensão umas com as outras\". Ele assinalou que 75% das vagas no ensino superior de graduação no Estado são oferecidas pelo setor privado --um espaço que deveria ser mais ocupado pelas instituições públicas. \"Nenhuma instituição pode fazer tudo\", alertou. \"É importante identificar suas prioridades ou nichos, conforme seus recursos e a existência de outras instituições atuando no mesmo contexto.\"\n\n   Score: 0.4989 (Vet: 0.6236, Graf: 0.0000)\n\n4. [vector] Unesp fica com conceito máximo em indicador institucional do MEC - Data: 12/12/2019\n\nSó 42 instituições de ensino superior do Brasil estão na faixa 5 do Índice Geral de Cursos\n\n No IGC 2018, a maioria das instituições de ensino superior (IES) avaliadas posicionou-se na faixa 3, patamar em que estão 1.306 instituições, ou 63,6% do total. Na faixa 4, encontram-se 438 IESs (21,3%); na faixa 2, 259 (12,6%); e na faixa 1, sete instituições (0,3%).\n\n   Score: 0.4971 (Vet: 0.6214, Graf: 0.0000)\n\n5. [vector] Unesp fica com conceito máximo em indicador institucional do MEC - Data: 12/12/2019\n\nSó 42 instituições de ensino superior do Brasil estão na faixa 5 do Índice Geral de Cursos\n\nA Unesp é uma das 42 instituições de ensino superior do Brasil que estão na faixa 5, a mais alta, do Índice Geral de Cursos Avaliados da Instituição (IGC) de 2018, divulgado nesta quinta-feira (12) pelo Instituto Nacional de Estudos e Pesquisas Educacionais Anísio Teixeira (Inep), autarquia do Ministério da Educação (MEC) responsável pelas avaliações educacionais.\n\n   Score: 0.4870 (Vet: 0.6087, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['tema:ensino']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [],
+    "ground_truth_citations": [
+      "Decreto 9235/2017"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 6.498505100025795,
+    "latency_total_s": 6.498675099923275,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "tema:ensino"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "norms_por_tema_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:45:26Z"
+  }
+}

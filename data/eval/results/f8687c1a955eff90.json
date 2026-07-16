@@ -1,0 +1,63 @@
+{
+  "cache_key": "f8687c1a955eff90a513f2ab4d61a2a4dd0be350d739b69a1844b1cc70068447",
+  "config": {
+    "question": "O que é \"juntada irregular\"?",
+    "alpha": 0.8,
+    "beta": 0.2,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Não encontrei informações sobre o termo \"juntada irregular\" na base de legislação da UNESP. \n\nPara esclarecer esse conceito, sugiro consultar:\n1. O glossário de termos jurídicos do Tribunal de Justiça do Estado de São Paulo (TJSP) ou do Tribunal Regional Federal (TRF), pois \"juntada irregular\" é um termo processual.\n2. A legislação processual civil federal (Código de Processo Civil - Lei 13.105/2015), que trata das regras de juntada de documentos em processos judiciais e administrativos.\n3. O setor de Recursos Humanos ou a Assessoria Jurídica da UNESP, caso o termo esteja relacionado a um processo administrativo específico da universidade.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: juntada irregular, juntada de documento\n   Conceitos: processo judicial, irregularidade processual\n\n📊 **Contexto do Grafo:**\n1. [vector] Desconstrução da 'ilegalidade' do imigrante - Data: 10/06/2015\n\nArtigo de pesquisadora do Programa San Tiago Dantas é publicado no Estadão Noite\n\nÉ problemático tratar a imigração indocumentada como uma opção livre e espontânea do imigrante. Apesar de ocorrer, muitas vezes, conscientemente, a opção por um deslocamento de maneira irregular significa tornar-se mais vulnerável, sujeito a violações e sem poder solicitar ajuda ao Estado onde se encontra. Nesse caso, há diversos fatores que influenciam no aumento desse tipo de imigração, que por vezes conta com a forte atuação de grupos criminosos – como coiotes e traficantes de pessoas – e o principal deles é a dificuldade de se conseguir migrar por vias legais, em razão de vários obstáculos que são impostas a estas pessoas. \n\n   Score: 0.3273 (Vet: 0.4092, Graf: 0.0000)\n\n2. [vector] Estado de Emergência Sanitária e os Casos de Microcefalia - Data: 12/11/2015\n\nArtigo é publicado no Estadão Noite\n\n O interessante do Estado de Exceção é que ele encontra-se na situação paradoxal de medidas jurídicas que não seriam legais na situação de normalidade. Ou apresenta-se como a forma legal aquilo que não pode ter a forma legal. Dessa forma nessas situações podem ser praticados atos que seriam considerados ilegais numa situação de normalidade, como a suspensão do direito à privacidade, intimidade e reunião em situações de riscos como aconteceu nos EUA no 11 de setembro por exemplo.\n\n   Score: 0.3576 (Vet: 0.4470, Graf: 0.0000)\n\n3. [vector] Asteroide Bee-Zed tem órbita na contramão - Data: 25/04/2017\n\nPesquisadora da Unesp fizera essa previsão há dois anos\n\n Bee-Zed é incomum por compartilhar a mesma órbita de um planeta, estar na contramão e, principalmente, por ser estável há milhões de anos. “Em vez de ser expulso da órbita por Júpiter, como seria de se esperar, o asteroide está em uma configuração que lhe garante estabilidade, uma vez que seu movimento está sincronizado com o do planeta, evitando colisões com este [ressonância coorbital]”, disse Morais.\n\n   Score: 0.3317 (Vet: 0.4146, Graf: 0.0000)\n\n4. [vector] Asteroide gira ao redor do Sol na contramão dos planetas - Data: 29/06/2017\n\nPrevisão feita há dois anos por pesquisadora da Unesp repercute no exterior\n\n Bee-Zed é incomum por compartilhar a mesma órbita de um planeta, estar na contramão e, principalmente, por ser estável há milhões de anos. “Em vez de ser expulso da órbita por Júpiter, como seria de se esperar, o asteroide está em uma configuração que lhe garante estabilidade, uma vez que seu movimento está sincronizado com o do planeta, evitando colisões com este [ressonância coorbital]”, disse Morais.\n\n   Score: 0.3270 (Vet: 0.4087, Graf: 0.0000)\n\n5. [vector] Arquivo X, desenhos em plantações, navalha de Ockham e ciência - Data: 22/08/2017\n\nArtigo de professor do Instituto de Física Teórica da Unesp\n\nI want to believe. Pluralitas non est ponenda sine neccesitate. Círculos apareceram em chácara de Prudentópolis, no interior do Paraná - Ufólogo afirma estar convencido de que é um sinal de extraterrestres [1]. Afinal, por que essas frases aparentemente desconexas estão todas colocadas aqui? Até o final do texto espero que a conexão entre todas elas fique clara. Antes disso, vamos contar um pouco de história. \n\n   Score: 0.3235 (Vet: 0.4044, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [
+      "Lei 13.105/2015"
+    ],
+    "cited_norms_context": [],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 4.885687300004065,
+    "latency_total_s": 4.885852699982934,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:48:14Z"
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "cache_key": "d8e7b745b3d264617fd249a2a965ed4ad7af92a971370d8accab66dbafe272e8",
+  "config": {
+    "question": "Quem é responsável pelo SISRH no NDSI?",
+    "alpha": 0.2,
+    "beta": 0.8,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "Não encontrei informações sobre a responsabilidade específica pelo SISRH dentro do NDSI na base de legislação da UNESP. \n\nO contexto menciona o SISRH apenas em um título de tutorial (\"Controle de horas de serviço extraordinário Pré-cadastro no SisRH\"), sem detalhar atribuições. Em relação ao NDSI, as normas (Resolução UNESP nº 07/2021) definem que o núcleo é composto por um Responsável, seu Substituto, equipes de Desenvolvimento e Manutenção (EDM) e responsáveis pelo Gerenciamento de Projeto, mas não especificam qual destes é o gestor direto do sistema SISRH.\n\nPara obter essa informação, sugiro consultar a Coordenadoria de Tecnologia da Informação (CTInf) da Reitoria ou a documentação oficial do SISRH disponibilizada pela UNESP.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: SISRH, NDSI, gestão de pessoal\n   Conceitos: responsabilidade administrativa, sistema de informação\n\n📊 **Contexto do Grafo:**\n1. [graph] RESOLUÇÃO UNESP Nº 07, DE 01 DE FEVEREIRO DE 2021.\n\nDispõe sobre a criação e organização do Núcleo de Desenvolvimento de Sistemas Institucionais - NDSI, em função da transformação da Assessoria de Informática (AI) em Coordenadoria de Tecnologia de Informação da Reitoria da Unesp conforme Resolução Unesp 47, de 25-6-2019 e atribuições regulamentadas pela Portaria Unesp 217, de 25-6-2019.\n\nArtigo 4º - O NDSI terá um Responsável e um Substituto indicados pelo Coordenador do CTInf e aprovados pelo CSTI.\n   Score: 0.7218 (Vet: 0.0000, Graf: 0.9023)\n\n2. [graph] RESOLUÇÃO UNESP Nº 06, DE 01 DE FEVEREIRO DE 2021.\n\nDispõe sobre a organização operacional, atribuições e competências para a criação, desenvolvimento, implantação e manutenção de Sistemas Institucionais da Unesp.\n\n\nCAPÍTULO II\n\nDa Organização Operacional\n\nArtigo 24 - Ao Responsável da EDM compete:\n\nI - coordenar as atividades dos membros da EDM;\n\nII - planejar o desenvolvimento das tarefas definidas pelo NDSI e CGS;\n\nIII - informar ao Responsável pelo NDSI sobre a necessidade de treinamento para os membros da EDM;\n\nIV - coordenar reuniões da EDM;\n\nV - nomear um responsável pela elaboração da súmula das reuniões da EDM;\n\nVI - acompanhar o registro das atividades relativas ao desenvolvimento do SI;\n\nVII - substituir e exercer o papel de Responsável pela Gerência de Projetos quando necessário.\n   Score: 0.7058 (Vet: 0.0000, Graf: 0.8822)\n\n3. [graph] PORTARIA UNESP Nº 60, DE 05 DE FEVEREIRO DE 2016.\n\nDispõe sobre a Relação de Corresponsabilidade entre a Reitoria e Unidades Universitárias, Campus Experimentais, Unidades Complementares e Assessoria de Informática no processo de desenvolvimento de Sistemas Institucionais.\n\nArtigo 3º - Cada Termo de Corresponsabilidade firmado entre a Reitoria e a UD será elaborado pelo NDSI e aprovado pelo Comitê Superior de Tecnologia da Informação (CSTI), devendo conter no mínimo as seguintes atribuições:\n\nI - da Reitoria:\n\n1 - Suprir equipamentos de trabalho, conforme previsão periódica do NDSI e aprovação do CSTI;\n\n2 - Suprir treinamentos, conforme previsão do NDSI e aprovação do CSTI;\n\n3 - Repor servidor nos casos de: aposentadoria; rescisão; progressão na carreira ou de assumir cargo de confiança, observados:\n\na. - A reposição deve se dar sob perfil estabelecido pelo NDSI;\n\nb. - A corresponsabilidade sobre a vaga em questão e as atividades junto ao NDSI devem permanecer inalteradas;\n\nII - da UD:\n\n1 - Disponibilizar vaga de seu subquadro da área de informática para o NDSI que definirá o perfil do profissional;\n\n2 - O servidor deverá exercer suas atividades junto a UD;\n\n3 - A UD deverá auxiliar o NDSI no acompanhamento das atividades definidas e exercidas pelo servidor;\n\n4 - Encaminhar solicitação de reposição de vagas nos casos descritos em I.3, garantindo as atividades de desenvolvimento\n   Score: 0.7013 (Vet: 0.0000, Graf: 0.8766)\n\n4. [graph] RESOLUÇÃO UNESP Nº 07, DE 01 DE FEVEREIRO DE 2021.\n\nDispõe sobre a criação e organização do Núcleo de Desenvolvimento de Sistemas Institucionais - NDSI, em função da transformação da Assessoria de Informática (AI) em Coordenadoria de Tecnologia de Informação da Reitoria da Unesp conforme Resolução Unesp 47, de 25-6-2019 e atribuições regulamentadas pela Portaria Unesp 217, de 25-6-2019.\n\nArtigo 2º - O NDSI é composto por:\n\nI - 1 responsável e seu substituto;\n\nII - equipes de Desenvolvimento e Manutenção;\n\nIII - responsáveis pelo Gerenciamento de Projeto.\n   Score: 0.7385 (Vet: 0.0000, Graf: 0.9231)\n\n5. [graph] Tutoriais e apresentações - Data: 26/01/2023\n\n\n\nControle de horas de serviço extraordinário Pré-cadastro no SisRH\n   Score: 0.7127 (Vet: 0.0000, Graf: 0.8909)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['orgao:SISRH', 'orgao:NDSI']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Resolução 07/2021",
+      "Resolução 06/2021",
+      "Portaria 60/2016"
+    ],
+    "ground_truth_citations": [
+      "Portaria 81/2023"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 15.917176200076938,
+    "latency_total_s": 15.917434999952093,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "orgao:SISRH",
+        "orgao:NDSI"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "orgao_by_sigla_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:39:08Z"
+  }
+}

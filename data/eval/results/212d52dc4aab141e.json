@@ -1,0 +1,68 @@
+{
+  "cache_key": "212d52dc4aab141eed06557c6128280eaff6f285be76487670b187f8d7e20fdd",
+  "config": {
+    "question": "quando ocorreram as últimas reuniões da CADA?",
+    "alpha": 1.0,
+    "beta": 0.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Não encontrei informações sobre as datas das últimas reuniões da CADA na base de legislação da UNESP. \n\nAs normas consultadas tratam da estrutura, reorganização e atribuições da Comissão de Avaliação de Documentos e Acesso (CADA), estabelecidas pela Portaria UNESP nº 555/2012 e por portarias internas, mas não contêm o calendário ou atas de reuniões.\n\nPara obter essa informação, sugiro consultar:\n1. O site oficial da UNESP ou o portal da Assessoria de Gestão da Informação (se disponível);\n2. Entrar em contato diretamente com a secretaria da CADA ou com a Assessoria Jurídica da UNESP;\n3. Verificar no Sistema de Acesso à Informação (e-SIC) do Estado de São Paulo, já que a CADA atua com base no Decreto Estadual nº 58.052/2012 (regulamentador da Lei Federal nº 12.527/2011 - Lei de Acesso à Informação).",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: reuniões CADA, Comissão de Acesso a Documentos e Apreciação\n   Conceitos: reunião, órgão colegiado\n\n📊 **Contexto do Grafo:**\n1. [vector] Histórico - Data: 30/09/2021\n\n\n\nA partir desse momento, a CADA passou a contar com um número maior de membros, de modo a permitir que todas as áreas administrativas e técnicas da Universidade estivessem representadas e fossem proativas na tomada de decisões relativas à preservação de documentos e acesso à informação. Desta forma, A CADA se constituiu como uma comissão central deliberativa com quatro subcomissões executivas vinculadas oficialmente: 1) Atualização e manutenção do vocabulário controlado de termos arquivísticos da Unesp – VTArq (Subcomissão criada através da Portaria Interna CADA/UNESP n° 01, de 10 de março de 2014); 2) Grau de sigilo documental da UNESP (Subcomissão criada em 2013 com composição revista através da Portaria Interna CADA/UNESP n° 01, de 20 de abril de 2016); 3) Plano de classificação e tabela de temporalidade de atividades-fim da UNESP (Subcomissão criada através da Portaria Interna CADA/UNESP n°02, de 27 de abril de 2013); 4) Revisão do Manual de Normas Processuais da UNESP (Subcomissão criada através da Portaria Interna CADA/UNESP n°01, de 11 de março de 2013).\n   Score: 0.5626 (Vet: 0.5626, Graf: 0.0000)\n\n2. [vector] Histórico - Data: 30/09/2021\n\n\n\nDesta forma, na Unesp, a Comissão passou por reorganização determinada pela Portaria Unesp n° 555, de 31 de agosto de 2012, quando passou a se denominar CADA e incorporou atribuições relacionadas à definição de políticas de gestão de arquivos e acesso à informação.\n   Score: 0.5558 (Vet: 0.5558, Graf: 0.0000)\n\n3. [vector] Comissão apresenta instrumentos para gestão documental da Unesp - Data: 25/02/2015\n\nPlano de classificação e tabela de temporalidade são finalizados\n\n CADA é a atual denominação da comissão responsável pela avaliação de documentos de arquivos, conforme o Decreto nº 58.052, de 16 de maio de 2012. Na esfera do Estado de São Paulo, esta norma regulamenta a Lei Federal nº.12.527, de 18 de novembro de 2011 - Lei de Acesso à Informação.\n\n   Score: 0.5884 (Vet: 0.5884, Graf: 0.0000)\n\n4. [vector] PORTARIA UNESP Nº 555, DE 31 DE AGOSTO DE 2012.\n\nDispõe sobre a reorganização e a alteração da denominação da Comissão Central de Avaliação de Documentos de Arquivo (CCAD), para Comissão de Avaliação de Documentos e Acesso – CADA, nos termos do Decreto nº 58.052, de 16 de maio de 2012.\n\n<linkInterno numero=\"162\" data=\"02/05/2016\" ano=\"2016\" base=\"P\" > VerPortaria 162/2016</linkInterno>\n   Score: 0.5611 (Vet: 0.5611, Graf: 0.0000)\n\n5. [vector] PORTARIA UNESP Nº 555, DE 31 DE AGOSTO DE 2012.\n\nDispõe sobre a reorganização e a alteração da denominação da Comissão Central de Avaliação de Documentos de Arquivo (CCAD), para Comissão de Avaliação de Documentos e Acesso – CADA, nos termos do Decreto nº 58.052, de 16 de maio de 2012.\n\nArtigo 3º - Comissão de Avaliação de Documentos e Acesso - CADA deverá consultar a Assessoria Jurídica da Unesp quanto à definição de prazos de guarda e destinação dos documentos das atividades-fim, para sua posterior aprovação pela Unidade do Arquivo Público do Estado.\n   Score: 0.5506 (Vet: 0.5506, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['orgao:CADA']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Portaria 162/2016",
+      "Portaria 555/2012"
+    ],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 12.46914010006003,
+    "latency_total_s": 12.469307899940759,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "orgao:CADA"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "orgao_by_sigla_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:49:39Z"
+  }
+}

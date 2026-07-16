@@ -1,0 +1,66 @@
+{
+  "cache_key": "e8cb1a0507cf46f18c090d919cecf2aa3129a1dd6f664d6f654588e130fafe8a",
+  "config": {
+    "question": "Quais são as atribuições de uma Seção Técnica de Finanças?",
+    "alpha": 0.2,
+    "beta": 0.8,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "Não encontrei informações detalhadas sobre as atribuições específicas da Seção Técnica de Finanças na base de legislação da UNESP. \n\nOs documentos consultados mencionam a Seção Técnica de Finanças apenas de forma estrutural (como parte da Divisão Técnica Administrativa) e apresentam dados de contato, como e-mail (financas.reitoria@unesp.br) e telefone da supervisora. Há também uma menção genérica a uma atribuição conjunta com a Seção Técnica de Gestão de Pessoas para elaborar portarias e alimentar o sistema SEFIP (relacionado a FGTS e Previdência Social), conforme a Portaria UNESP nº 08/2022.\n\nPara obter o detalhamento completo das competências e atribuições da Seção Técnica de Finanças, sugiro entrar em contato diretamente com o setor através do e-mail financas.reitoria@unesp.br ou consultar o Regimento Interno da universidade junto à Reitoria ou à Divisão Técnica Administrativa.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: seção técnica de finanças, atribuições funcionais, gestão financeira\n   Conceitos: competência, administração financeira\n\n📊 **Contexto do Grafo:**\n1. [graph] PORTARIA UNESP Nº 103, DE 23 DE NOVEMBRO DE 2022.\n\nDispõe sobre o fluxo operacional e as competências dos responsáveis por cada fase de um processo de convênio ou contrato de repasse, de recursos federais, via Plataforma + Brasil.\n\n<strong>Artigo 4º</strong> - Considerando os meios para obtenção de recursos, quais sejam, emendas parlamentares, proposta voluntária ou proponente específico, devem ser observados os seguintes dispositivos abaixo especificados:\n\n<strong>I </strong>- atos preparatórios:\n\n<strong>a)</strong> elaborar projeto – responsável: Interessado;\n\n<strong>b)</strong> pesquisa de preços – responsável: Interessado;\n\n<strong>c)</strong> análise técnica administrativa processual – responsável: Divisão Técnica Administrativa;\n\n<strong>d)</strong> cadastrar proposta e plano de trabalho – responsável: Interessado;\n\n<strong>e)</strong> elaborar termo de referência / projeto básico – responsável: Interessado;\n\n<strong>f) </strong>preparar documentação de requisitos de celebração – responsável: Divisão Técnica Administrativa;\n\n<strong>g)</strong> acompanhar processo de análise e celebração – responsável: Interessado.\n\n<strong>II </strong>– execução:\n\n<strong>a)</strong> registrar notificação – responsável: Divisão Técnica Administrativa;\n\n<strong>b)</strong> regularizar conta bancária – responsável: Reitoria – COFC/PROPEG;\n\n<strong>c) </strong>preparar procuração para indicação dos ordenadores – responsável: Divisão Técnica Administrativa;\n\n<strong>d)</strong> indicar candidatos a ordenador de despesas – responsável: Divisão Técnica Administrativa;\n\n<strong>e)</strong> selecionar ordenador de despesas – responsável: Reitoria – COFC/PROPEG;\n\n<strong>f) </strong>regularizar cláusula suspensiva – responsável: Interessado;\n\n<strong>g)</strong> iniciar processo de execução (licitação) – responsável: Seção Técnica de Materiais;\n\n<strong>h)</strong> cadastrar comprovante de início do processo de execução – responsável: Seção Técnica de Materiais;\n\n<strong>i)</strong> realizar fases interna e externa do processo de execução – responsável: Seção Técnica de Materiais;\n\n<strong>j) </strong>cadastrar e enviar para análise o processo de execução – responsável: Seção Técnica de Materiais;\n\n<strong>k)</strong> depositar contrapartida – responsável: Seção Técnica de Finanças;\n\n<strong>l)</strong> classificar ingresso de recursos – responsável: Seção Técnica de Finanças;\n\n<strong>m)</strong> cadastrar VRPL (Verificação do Resultado do Processo Licitatório) após processo de execução – responsável: Seção Técnica de Materiais;\n\n<strong>n)</strong> cadastrar conta do credor – responsável: Seção Técnica de Finanças;\n\n<strong>o)</strong> cadastrar contrato – responsável: Seção Técnica de Materiais;\n\n<strong>p)</strong> emitir ordem de serviços ou autorizar execução contratual/obra – responsável: Diretoria Técnica de Serviços ou Área de Atividades Auxiliares;\n\n<strong>q)</strong> emitir ordem de serviços ou autorizar execução contratual/outros – responsável: Seção Técnica de Materiais;\n\n<strong>r)</strong> realizar liquidação e pagamento ao fornecedor – responsável: Seção Técnica de Finanças;\n\n<strong>s)</strong> recolher tributos – responsável: Seção Técnica de Finanças;\n\n<strong>t)</strong> cadastrar comprovante de pagamento de tributos – responsável: Seção Técnica de Finanças.\n\n<strong>III </strong>– fiscalização:\n\n<strong>a)</strong> emitir relatórios de execução e registrar através de fotos, via aplicativo “Fiscalização +Brasil” para cada item do Plano de Trabalho, adquirido ou produzido – responsável: Seção Técnica de Materiais;\n\n<strong>b)</strong> emitir relatórios de execução e registrar através de fotos, via aplicativo “Fiscalização +Brasil” para obras e contratos – responsável: Fiscal e Gestor do contrato;\n\n<strong>c)</strong> preparar declaração, a ser assinada pelo interessado responsável pelo projeto, informando que os equipamentos estão instalados nos locais previstos e atendendo os objetivos pactuados no Plano de Trabalho – responsável: interessado;\n\n<strong>d)</strong> responder diligências (quando for o caso) – responsável: Divisão Técnica Administrativa.\n\n<strong>IV </strong>- prestação de contas:\n\n<strong>a)</strong> cadastrar prestação de contas – responsável: Divisão Técnica Administrativa;\n\n<strong>b) </strong>solicitar resgate de saldo remanescente – responsável: Seção Técnica de Finanças;\n\n<strong>c)</strong> realizar devolução do saldo remanescente – responsável: Seção Técnica de Finanças;\n\n<strong>d)</strong> enviar prestação de contas para análise – responsável: Divisão Técnica Administrativa.\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n2. [graph] PORTARIA UNESP Nº 08, DE 13 DE JANEIRO DE 2022.\n\nAltera dispositivos da Portaria Unesp-469, de 25-7-2012.\n\n“Artigo 3°:\n\n(...)\n\nII – DIVISÃO TÉCNICA ADMINISTRATIVA\n\n(...)\n\na) Seção Técnica de Gestão de Pessoas\n\n(...)\n\nb) Seção Técnica de Finanças\n\n(...)\n\n16. Elaborar portaria CAF e alimentar o SEFIP - Sistema Empresa de Recolhimento de FGTS e informação à Previdência Social juntamente com a Seção Técnica de Gestão de Pessoas.\n\nArtigo 4° -\n\n(...)\n\nII – DOS DIRETORES DA DIVISÃO TÉCNICA ADMINISTRATIVA\n\n(...)\n\na) Supervisores da Seção Técnica de Gestão de Pessoas”\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n3. [both] Divisão Técnica Administrativa - Data: 18/02/2025\n\n\n\nEquipe\n \nSeção Técnica de Comunicações \nSeção Técnica de Contabilidade \nSeção Técnica de Finanças \nSeção Técnica de Gestão de Pessoas \nSeção Técnica de Materiais \nSeção Técnica de Saúde\n   Score: 0.9173 (Vet: 0.5867, Graf: 1.0000)\n\n4. [graph] Seção Técnica de Finanças - Data: 18/06/2024\n\n\n\n\nE-mail - financas.reitoria@unesp.br\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] Seção Técnica de Finanças - Data: 18/06/2024\n\n\n\nSupervisora\n \nTamiris de Macedo Costa \ntamiris.costa@unesp.br \n(11) 5627-0513\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Portaria 103/2022",
+      "Portaria 08/2022"
+    ],
+    "ground_truth_citations": [
+      "Portaria 469/2012"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 4.335967399994843,
+    "latency_total_s": 4.336221300065517,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:41:50Z"
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "cache_key": "ebb924e3a769b7804054d3b88ecd443727c52285a659b1075d15dd41a0f57944",
+  "config": {
+    "question": "Houve alteração nos artigos da portaria capes 90 de 2025?",
+    "alpha": 0.4,
+    "beta": 0.6,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Não encontrei informações sobre alterações na Portaria CAPES nº 90 de 2025 na base de legislação da UNESP. \n\nO contexto retornado contém referências a outras portarias da CAPES de 2024 e 2025 (como as de nº 5, 78, 99, 133 e 288), mas nenhuma delas menciona a Portaria nº 90/2025 especificamente.\n\nPara obter a informação atualizada e confirmar eventuais alterações, sugiro consultar diretamente o site oficial da CAPES (www.capes.gov.br) ou o Diário Oficial da União (DOU), onde as portarias e suas respectivas retificações ou revogações são publicadas.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: portaria capes 90/2025, alteração normativa, regulamentação bolsas\n   Conceitos: portaria, alteração legislativa\n\n📊 **Contexto do Grafo:**\n1. [graph] PORTARIA CAPES Nº 5, DE 9 DE JANEIRO DE 2025\n\nDisciplina os princípios, os objetivos e os requisitos mínimos de composição e de funcionamento, de natureza procedimental, das Comissões de Avaliação destinadas às ações da Avaliação de Permanência da pós-graduação stricto sensu no Brasil.\n\n\nArt. 12. Os casos omissos serão tratados pela Presidente da Capes. \n\n   Score: 0.3983 (Vet: 0.0000, Graf: 0.6638)\n\n2. [graph] PORTARIA CAPES Nº 133, DE 9 DE MAIO DE 2024\n\nAltera a Portaria Capes nº 78, de 8 de março de 2024\n\n\nArt. 2º Ficam revogados o inciso IV do art. 3º e o art. 8º da Portaria CAPES nº 78, de 8 de \nmarço de 2024. \n\n   Score: 0.4011 (Vet: 0.0000, Graf: 0.6685)\n\n3. [graph] PORTARIA CAPES No 99, DE 9 DE ABRIL DE 2024\n\nInstitui o Censo da Pós-Graduação stricto sensu brasileira.\n\n\nArt. 14. Ficam revogadas a Portaria Capes n° 191, de 26 de novembro de 2021 e \na Portaria Capes n° 314, de 29 de dezembro de 2022. \n\n   Score: 0.4029 (Vet: 0.0000, Graf: 0.6716)\n\n4. [graph] Instrução e modelos de regulamento - Data: 12/03/2025\n\n\n\nEm complemento, para atender aos requisitos de acordo com Portaria CAPES nº 78 de 8 de março de 2024, alterada pela Portaria CAPES nº 133, de 9 de maio de 2024, disponibilizamos modelo de regimento interno para programas interinstitucionais:\n   Score: 0.4569 (Vet: 0.0000, Graf: 0.7615)\n\n5. [graph] PORTARIA UNESP Nº 73, DE 19 DE MAIO DE 2025.\n\nDispõe sobre a criação e a implementação do Plano de Aperfeiçoamento da Pós-graduação (PAPG) da Unesp.\n\n- Considerando a Portaria Capes nº 288, de 12 de setembro de 2024, que altera o regulamento do Programa de Excelência Acadêmica (PROEX);\n   Score: 0.3872 (Vet: 0.0000, Graf: 0.6454)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['artigo:s']\n   Queries executadas: 1\n",
+    "cited_norms_answer": [
+      "Portaria 90/2025"
+    ],
+    "cited_norms_context": [
+      "Portaria 5/2025",
+      "Portaria 133/2024",
+      "Portaria 78/2024",
+      "Portaria 99/2024",
+      "Portaria 73/2025",
+      "Portaria 288/2024"
+    ],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 6,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 7,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 10.655124700046144,
+    "latency_total_s": 10.655289100017399,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "artigo:s"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:44:58Z"
+  }
+}

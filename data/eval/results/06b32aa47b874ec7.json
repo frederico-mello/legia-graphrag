@@ -1,0 +1,66 @@
+{
+  "cache_key": "06b32aa47b874ec7d10703f3e3eb1544006a2f221bdff31636f7a5ea024b0861",
+  "config": {
+    "question": "Como são classificados os veículos oficiais da Unesp?",
+    "alpha": 0.4,
+    "beta": 0.6,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "A base de legislação da UNESP consultada não contém o texto integral da norma que estabelece a classificação dos veículos oficiais. No entanto, o contexto indica a existência de uma norma específica sobre o tema:\n\nA **Portaria UNESP 84/1980** (com redação alterada pela Portaria UNESP 173/1980) dispõe expressamente sobre a classificação dos veículos oficiais da UNESP. \n\nAlém disso, há uma norma mais recente que regulamenta a utilização desses veículos:\n* **Portaria UNESP nº 65, de 20/07/2022** - Dispõe sobre a utilização de veículos oficiais.\n\nPara obter a lista exata das categorias de classificação (como veículos de representação, de transporte de materiais, de serviços gerais, etc.), recomenda-se consultar o texto integral da Portaria UNESP 84/1980 junto à Assessoria de Administração da UNESP ou ao setor de transportes da universidade.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: veículo oficial, veículo institucional, classificação veicular\n   Conceitos: veículo, classificação\n\n📊 **Contexto do Grafo:**\n1. [graph] Altera o Artigo 38, e parágrafos, da Portaria UNESP 21, de 29 de março de 1977.\n\n“Artigo 38 – Os veículos oficiais de prestação de serviços terão pintadas, em suas portas dianteiras, dentro de um retângulo, em cor preta, de quinze por quarenta centímetros, a expressão “Serviço Público Estadual”.\n\nParágrafo único – Abaixo da faixa referida, e obedecidas as normas do manual de Identidade Visual da UNESP, serão inscritos:\n\n1. identificação do Campus;\n\n2. o logotipo base da UNESP; e\n\n3. o número do patrimônio do veículo.\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n2. [graph] Dispõe sobre a classificação dos veículos oficiais da UNESP e dá outras providências.\n\nO Reitor da Universidade Estadual Paulista, nos termos dos itens I e II, §§ 1º e 2º do artigo 1º e §§ 1º, 2º, 3º e 4º do artigo 3º da Portaria UNESP 84-80, com a redação alterada pela Portaria UNESP 173-80, expede a seguinte Portaria:\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n3. [graph] Manuais - Data: 27/04/2023\n\n\n\nManual Regulamentação Dispõe sobre a utilização de veículos oficiais Portaria UNESP nº 65, de 20/07/2022 Manual de Importação da UNESP Ano de 2014 Norma de Administração Patrimonal da UNESP Portaria UNESP n° 806, de 06/10/2012\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [graph] Dispõe sobre a alienação dos veículos oficiais da UNESP.\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] Dispõe sobre a utilização de veículos oficiais.\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [
+      "Portaria 84/1980",
+      "Portaria 173/1980"
+    ],
+    "cited_norms_context": [],
+    "ground_truth_citations": [
+      "Portaria 65/2022"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 4.896961000049487,
+    "latency_total_s": 4.897059299983084,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:34:11Z"
+  }
+}

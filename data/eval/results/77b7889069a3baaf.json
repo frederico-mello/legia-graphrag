@@ -1,0 +1,72 @@
+{
+  "cache_key": "77b7889069a3baaf9c795662d713a95771252c2efa0e4661d0d92317fc04123c",
+  "config": {
+    "question": "Quem é presidente do EGD?",
+    "alpha": 0.0,
+    "beta": 1.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "O Presidente do Conselho do Escritório de Gestão de Dados (EGD) é o próprio Coordenador(a) do EGD, conforme estabelecido no Artigo 4º da Portaria UNESP nº 98, de 15 de julho de 2025. \n\nNo entanto, o nome específico da pessoa que ocupa o cargo de Coordenador(a) do EGD não consta nos documentos consultados. Para obter essa informação nominal, recomendo entrar em contato diretamente com o EGD pelo e-mail egd@unesp.br.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: Escola de Governo\n   Conceitos: presidência, gestão\n\n📊 **Contexto do Grafo:**\n1. [both] PORTARIA UNESP Nº 98, DE 15 DE JULHO DE 2025.\n\nAltera a Portaria Unesp nº 63, de 13 de julho de 2022, que dispõe sobre a criação do Escritório de Gestão de Dados da Unesp (EGD).\n\n\"Artigo 4º - O EGD conta com um Conselho para auxiliar a Coordenação no desempenho de suas atividades, com a seguinte composição:\n\nI - Coordenador(a) do EGD, como Presidente do Conselho;\n\nII - Vice-coordenador(a) do EGD, como Vice-presidente do Conselho;\n\nIII - um(a) representante indicado(a) pela Pró-reitoria de Graduação;\n\nIV - um(a) representante indicado(a) pela Pró-reitoria de Pós-graduação;\n\nV - um(a) representante indicado(a) pela Pró-reitoria de Pesquisa;\n\nVI - um(a) representante indicado(a) pela Pró-reitoria de Extensão Universitária e Cultura;\n\nVII - um(a) representante indicado(a) pela Pró-reitoria de Planejamento Estratégico e Gestão;\n\nVIII - um(a) representante indicado(a) pela Pró-reitoria de Ações Afirmativas, Diversidade e Equidade;\n\nIX - um(a) representante indicado(a) pela Coordenadoria Geral de Bibliotecas;\n\nX - um(a) representante indicado(a) pela Coordenadoria de Tecnologia da Informação;\n\nXI - um(a) representante dos Diretores de Unidades Universitárias indicado(a) pelos pares”.\n   Score: 0.5124 (Vet: 0.5681, Graf: 0.5124)\n\n2. [graph] Contato - Data: null\n\n\n\nEscritório de Gestão de Dados \nFone: (011) 5627-0456 \ne-mail: egd@unesp.br\n   Score: 0.4968 (Vet: 0.0000, Graf: 0.4968)\n\n3. [graph] Dispõe sobre a alteração da composição do Conselho do Escritório de Gestão de Dados (EGD).\n   Score: 0.6108 (Vet: 0.0000, Graf: 0.6108)\n\n4. [graph] EGD em foco - Data: 20/03/2025\n\n\n\nEGD na mídia \n Unesp e Unicamp compartilham experiências em gestão de dados institucionais ( artigo publicado na página da CGU-Unicamp 20/03/2025) Cepe aprova critérios de distribuição de 200 vagas de docentes da Unesp (artigo publicado no Portal Unesp em 18/06/2025) EGD presente no I Encontro das Unidades de Gestão de Indicadores das Universidades Públicas de Sâo Paulo (link)\n Projeto executado pelo Escritório de Gestão de Dados facilita a obtenção de informações (artigo publicado no Portal da Unesp em 17/07/2023). Plataforma Somos Unesp reúne painéis de dados institucionais (artigo publicado no Portal da Unesp em 15/07/2023)\n Com investimento em recursos de \"Business Intelligence\", Escritório de Gestão de Dados acelera o processo de transformação digital da Unesp (artigo publicado no Jornal Unesp em 26/10/2022).\n   Score: 0.4920 (Vet: 0.0000, Graf: 0.4920)\n\n5. [graph] EGD           Escritório de Gestão de Dados - Data: 18/01/2025\n\n\n\n \n \n Anuário Estatístico \n \n Unesp nos rankings\n   Score: 0.4993 (Vet: 0.0000, Graf: 0.4993)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['orgao:EGD']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [
+      "Portaria 98/2025"
+    ],
+    "cited_norms_context": [
+      "Portaria 98/2025",
+      "Portaria 63/2022"
+    ],
+    "ground_truth_citations": [
+      "Portaria 75/2024"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 8.032603800063953,
+    "latency_total_s": 8.032786599942483,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "orgao:EGD"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "orgao_by_sigla_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:39:23Z"
+  }
+}

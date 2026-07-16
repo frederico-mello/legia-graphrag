@@ -1,0 +1,75 @@
+{
+  "cache_key": "3e8d086540eee1758d50bd2d93e6c3fbe1dadc4197f1d85ac8aca3c25d7ffad5",
+  "config": {
+    "question": "Quais as disciplinas do Curso Engenharia Ambiental em Rio Claro?",
+    "alpha": 0.6,
+    "beta": 0.4,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "A base de legislação da UNESP consultada não contém a lista específica de disciplinas (obrigatórias e optativas) do Curso de Engenharia Ambiental. \n\nNo entanto, com base nas normas encontradas, posso informar a estrutura geral do curso:\n\nConforme a **Resolução UNESP nº 32, de 07 de março de 2023** (atualizada pela Resolução 55/2024), o currículo pleno do Curso de Engenharia Ambiental do Instituto de Geociências e Ciências Exatas do Campus de Rio Claro é integrado por:\n*   Disciplinas Obrigatórias;\n*   Disciplinas Optativas;\n*   Estágio Supervisionado;\n*   Trabalho de Conclusão de Curso;\n*   Atividades Complementares;\n*   Atividades Curriculares de Extensão Universitária.\n\nA matrícula é feita por disciplina ou conjunto de disciplinas, respeitando o sistema de pré-requisitos do curso.\n\nPara obter a grade curricular completa com a lista detalhada de todas as disciplinas, sugiro consultar diretamente o site do Instituto de Geociências e Ciências Exatas (IGCE) da UNESP de Rio Claro ou o site da Pró-Reitoria de Graduação (PROGRAD) da UNESP.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: Engenharia Ambiental, disciplinas obrigatórias, grade curricular, Rio Claro\n   Conceitos: currículo, matriz curricular\n\n📊 **Contexto do Grafo:**\n1. [vector] RESOLUÇÃO UNESP Nº 68, DE 29 DE JUNHO DE 2005.\n\nEstabelece a estrutura curricular do Curso de Engenharia Ambiental junto ao Instituto de Geociências e Ciências Exatas do Campus de Rio Claro\n\nArtigo 1º - O currículo pleno do Curso de Engenharia Ambiental do Instituto de Geociências e Ciências Exatas do Campus de Rio Claro será integrado por Disciplinas Obrigatórias, Disciplinas Optativas, Trabalho de Formatura e Estágio Supervisionado.\n\nParágrafo único - O número de créditos a ser integralizado no curso a que se refere o caput do artigo será de 274 créditos.\n   Score: 0.4212 (Vet: 0.7020, Graf: 0.0000)\n\n2. [vector] RESOLUÇÃO UNESP Nº 32, DE 07 DE MARÇO DE 2023.\n\nEstabelece a estrutura curricular do Curso de Engenharia Ambiental do Instituto de Geociências e Ciências Exatas do Câmpus de Rio Claro.\n\n<strong>Artigo 1º</strong> - O Currículo pleno do Curso de Engenharia Ambiental do Instituto de Geociências e Ciências Exatas do Câmpus de Rio Claro, será integrado por Disciplinas Obrigatórias, Disciplinas Optativas. Estágio Supervisionado, Trabalho de Conclusão de Curso, Atividades Complementares e Atividades Curriculares de Extensão Universitária.\n\n<a href=\"/legislacao-web?docid=55\">(Alterado pela Resolução 55/2024)</a>\n   Score: 0.4244 (Vet: 0.7073, Graf: 0.0000)\n\n3. [vector] RESOLUÇÃO UNESP Nº 32, DE 07 DE MARÇO DE 2023.\n\nEstabelece a estrutura curricular do Curso de Engenharia Ambiental do Instituto de Geociências e Ciências Exatas do Câmpus de Rio Claro.\n\n<strong>Artigo 3º -</strong> A matrícula será feita por disciplinas, ou conjunto de disciplinas do curso, respeitando o sistema de pré-requisitos estabelecido para o curso.\n   Score: 0.4080 (Vet: 0.6800, Graf: 0.0000)\n\n4. [vector] RESOLUÇÃO UNESP Nº 68, DE 29 DE JUNHO DE 2005.\n\nEstabelece a estrutura curricular do Curso de Engenharia Ambiental junto ao Instituto de Geociências e Ciências Exatas do Campus de Rio Claro\n\nArtigo 6º - O Curso de Engenharia Ambiental será ministrado no prazo mínimo de 5 anos e no máximo de 9 anos.\n   Score: 0.4047 (Vet: 0.6745, Graf: 0.0000)\n\n5. [vector] RESOLUÇÃO UNESP Nº 26, DE 05 DE ABRIL DE 2002.\n\nDispõe sobre a Criação do Curso de Engenharia Ambiental, período integral, no Instituto de Geociências e Ciências Exatas do Campus de Rio Claro.\n\nArt 1º - Fica criado o Curso de Engenharia Ambiental, período integral, no Instituto de Geociências e Ciências Exatas do Campus de Rio Claro.\n   Score: 0.4117 (Vet: 0.6862, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['tema:ambiental']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [
+      "Resolução 55/2024",
+      "Resolução 32/2023"
+    ],
+    "cited_norms_context": [
+      "Resolução 55/2024",
+      "Resolução 68/2005",
+      "Resolução 32/2023",
+      "Resolução 26/2002"
+    ],
+    "ground_truth_citations": [
+      "Resolução 32/2023"
+    ],
+    "metrics_from_answer": {
+      "tp": 1,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666
+    },
+    "metrics_from_context": {
+      "tp": 1,
+      "fp": 3,
+      "fn": 0,
+      "precision": 0.25,
+      "recall": 1.0,
+      "f1": 0.4
+    },
+    "metrics_from_union": {
+      "tp": 1,
+      "fp": 3,
+      "fn": 0,
+      "precision": 0.25,
+      "recall": 1.0,
+      "f1": 0.4
+    },
+    "latency_retrieval_s": 12.567750900052488,
+    "latency_total_s": 12.567878699977882,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "tema:ambiental"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "norms_por_tema_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:38:04Z"
+  }
+}

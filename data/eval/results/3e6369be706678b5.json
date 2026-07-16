@@ -1,0 +1,68 @@
+{
+  "cache_key": "3e6369be706678b5c895a4c6858da9c43cc2d6b146f288eeaf6b4f88acf2ab53",
+  "config": {
+    "question": "Como funciona o credenciamento das instituições gestoras de recursos do RPPS?",
+    "alpha": 0.8,
+    "beta": 0.2,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Erro ao gerar resposta: Error code: 429 - {'error': {'message': 'Esta chave de API atingiu seu limite de gastos de R$ 5.00 (período: mensal). Gasto atual: R$ 5.01.', 'type': 'rate_limit_error', 'param': None, 'code': 'api_key_spending_limit_exceeded'}}",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: credenciamento instituições, instituições gestoras, gestoras recursos, recursos rpps, credenciamento\n\n📊 **Contexto do Grafo:**\n1. [vector] PORTARIA MTP Nº 1.467, DE 02 DE JUNHO DE 2022\n\nDisciplina os parâmetros e as diretrizes gerais para organização e funcionamento dos regimes próprios de previdência social dos servidores públicos da União, dos Estados, do Distrito Federal e dos Municípios, em cumprimento à Lei nº 9.717, de 1998, aos arts. 1º e 2º da Lei nº 10.887, de 2004 e à Emenda Constitucional nº 103, de 2019.\n\nArt. 237. A gestão do Pró-Gestão RPPS, a ser efetuada na forma definida pela SPREV, deverá \ncontemplar, entre outras, as seguintes medidas: \nI - elaboração dos documentos e informações relativos ao Programa; \nII - definição dos parâmetros a serem observados para avaliação e credenciamento das entidades \ncertificadoras; \nIII - estabelecimento dos procedimentos para adesão pelos entes federativos ao programa e para \na renovação, suspensão ou cancelamento da certificação institucional; \nV - definição das ações a serem observadas para obtenção da certificação institucional; \nVI - avaliação das entidades interessadas em se habilitarem como certificadoras e decisão sobre o \nseu credenciamento; e \nVII - acompanhamento e avaliação dos seus resultados. \nParágrafo único. A SPREV disponibilizará na página da Previdência Social na Internet a relação das \nentidades credenciadas como certificadoras, os entes federativos que formalizaram a adesão, os \nRPPS que obtiveram certificação e os demais documentos e informações relativos ao Pró-Gestão \nRPPS.\n   Score: 0.5284 (Vet: 0.6605, Graf: 0.0000)\n\n2. [vector] PORTARIA MTP Nº 1.467, DE 02 DE JUNHO DE 2022\n\nDisciplina os parâmetros e as diretrizes gerais para organização e funcionamento dos regimes próprios de previdência social dos servidores públicos da União, dos Estados, do Distrito Federal e dos Municípios, em cumprimento à Lei nº 9.717, de 1998, aos arts. 1º e 2º da Lei nº 10.887, de 2004 e à Emenda Constitucional nº 103, de 2019.\n\nArt. 95. A gestão das aplicações dos recursos dos RPPS poderá ser própria, por entidade autorizada \ne credenciada, ou mista, nos seguintes termos: \nI - gestão própria, quando a unidade gestora realiza diretamente a execução da política de \ninvestimentos da carteira do regime, decidindo sobre as alocações dos recursos, inclusive por meio \nde fundos de investimento; \nII - gestão realizada exclusivamente por pessoa jurídica devidamente registrada e autorizada para \nadministração de recursos de terceiros pela CVM; e \nIII - gestão mista, quando parte da carteira do RPPS é gerida diretamente pela unidade gestora e \nparte por instituições contratadas para administração de carteiras de valores mobiliários. \n \n54 \n \nParágrafo único. A unidade gestora deverá certificar-se do cumprimento dos limites, condições e \nvedações estabelecidos em resolução do CMN pelas instituições escolhidas para a gestão de \ncarteira administrada.\n   Score: 0.5109 (Vet: 0.6386, Graf: 0.0000)\n\n3. [vector] PORTARIA MTP Nº 1.467, DE 02 DE JUNHO DE 2022\n\nDisciplina os parâmetros e as diretrizes gerais para organização e funcionamento dos regimes próprios de previdência social dos servidores públicos da União, dos Estados, do Distrito Federal e dos Municípios, em cumprimento à Lei nº 9.717, de 1998, aos arts. 1º e 2º da Lei nº 10.887, de 2004 e à Emenda Constitucional nº 103, de 2019.\n\nCAPÍTULO VI \nINVESTIMENTOS DOS RECURSOS \n\nArt. 86. Os recursos financeiros do RPPS deverão ser geridos em conformidade com a política de \ninvestimentos estabelecida e com os critérios para credenciamento de instituições e contratações, \nde forma independente, sendo vedada a realização de convênio ou contrato tendo como base \nexigência de reciprocidade relativa às aplicações dos recursos do regime. \n§ 1º Deverão ser adotadas regras, procedimentos e controles internos que visem à promoção de \nelevados padrões éticos na condução das operações, bem como à eficiência dos procedimentos \ntécnicos, operacionais e de controle das aplicações. \n§ 2º Deverão ser claramente definidas as atribuições e a separação de responsabilidades de todos \nos órgãos e agentes que participem do processo de análise, avaliação, gerenciamento, \nassessoramento e decisão sobre as aplicações dos recursos do RPPS, inclusive com a definição das \nalçadas de decisão de cada instância.\n   Score: 0.5049 (Vet: 0.6311, Graf: 0.0000)\n\n4. [vector] PORTARIA MTP Nº 1.467, DE 02 DE JUNHO DE 2022\n\nDisciplina os parâmetros e as diretrizes gerais para organização e funcionamento dos regimes próprios de previdência social dos servidores públicos da União, dos Estados, do Distrito Federal e dos Municípios, em cumprimento à Lei nº 9.717, de 1998, aos arts. 1º e 2º da Lei nº 10.887, de 2004 e à Emenda Constitucional nº 103, de 2019.\n\nArt. 221. A unidade gestora do RPPS deverá verificar a autenticidade dos dados cadastrais, de \nidentificação e de habilitação constantes do formulário de ligação, e a dos documentos anexos que \no instruem, antes de encaminhá-los, por intermédio do INSS, à instituição congênere do Estado \nAcordante. \nParágrafo único. A unidade gestora do RPPS também encaminhará todos os documentos e \ninformações de que dispuser e que possam ser necessários para a instituição competente do \nEstado Acordante estabelecer a elegibilidade ao benefício.\n   Score: 0.5033 (Vet: 0.6292, Graf: 0.0000)\n\n5. [vector] PORTARIA MTP Nº 1.467, DE 02 DE JUNHO DE 2022\n\nDisciplina os parâmetros e as diretrizes gerais para organização e funcionamento dos regimes próprios de previdência social dos servidores públicos da União, dos Estados, do Distrito Federal e dos Municípios, em cumprimento à Lei nº 9.717, de 1998, aos arts. 1º e 2º da Lei nº 10.887, de 2004 e à Emenda Constitucional nº 103, de 2019.\n\nCAPÍTULO XI \nPROGRAMA DE CERTIFICAÇÃO INSTITUCIONAL E MODERNIZAÇÃO DA GESTÃO DOS RPPS \n\nArt. 236. O Programa de Certificação Institucional e Modernização da Gestão dos Regimes Próprios \nde Previdência Social da União, dos Estados, do Distrito Federal e dos Municípios - Pró-Gestão \nRPPS, instituído pela Portaria MPS nº 185, de 14 de maio de 2015, tem por objetivo incentivar os \n \n97 \n \nRPPS a adotarem melhores práticas de gestão previdenciária, que proporcionem maior controle \ndos seus ativos e passivos e mais transparência no relacionamento com os segurados e a \nsociedade. \n§ 1º A adesão ao Pró-Gestão RPPS é facultativa, devendo ser formalizada por meio de termo \nassinado pelos representantes legais do ente federativo e da unidade gestora do RPPS. \n§ 2º A certificação institucional no âmbito do Pró-Gestão RPPS será concedida aos RPPS que \ncumprirem ações nas dimensões de Controles Internos, Governança Corporativa e Educação \nPrevidenciária, constará de 4 (quatro) níveis de aderência e terá prazo de validade de 3 (três) anos. \n§ 3º A avaliação do cumprimento dos requisitos mínimos a serem observados em cada uma das \nações e a atribuição da certificação institucional será de responsabilidade de entidade credenciada \nna forma do inciso VI do caput do art. 237.\n   Score: 0.5281 (Vet: 0.6601, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['tema:credenciamento']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Lei 9.717/1998",
+      "Lei 10.887/2004"
+    ],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 6.209362099994905,
+    "latency_total_s": 6.209673700039275,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "tema:credenciamento"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "norms_por_tema_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:51:56Z"
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "cache_key": "f75f7dd116c8057d6079afe6e3713da746976dfb194b59f3950016c5b7c426b6",
+  "config": {
+    "question": "O que é PROFNIT ?",
+    "alpha": 0.6,
+    "beta": 0.4,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "hybrid",
+    "replica": 1,
+    "seed": 1782818766037255101
+  },
+  "output": {
+    "answer": "O **PROFNIT** é o **Programa de Pós‑graduação em Propriedade Intelectual e Transferência de Tecnologia para Inovação**, um curso de **mestrado profissional** interinstitucional e em rede nacional, ofertado pela **Faculdade de Ciências Agronômicas da UNESP**, campus de Botucatu.  \n\n- Foi criado e regulamentado pela **Portaria UNESP nº 50, de 29 de abril de 2024** (Norma 114357).  \n- O programa tem como objetivo formar profissionais qualificados, de acordo com a missão da UNESP e critérios de excelência acadêmica, para atuar na área de propriedade intelectual, transferência de tecnologia e inovação tecnológica.  \n\nEssas informações constam do regulamento aprovado pela referida portaria.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: PROFNIT programa, programa de recuperação, norma tributária, legislação brasileira, instrumento legal\n   Conceitos: programa, norma\n\n📊 **Contexto do Grafo:**\n1. [vector] PORTARIA UNESP Nº 50, DE 29 DE ABRIL DE 2024.\n\nAprova o Regulamento do Programa de Pós-graduação em Propriedade Intelectual e Transferência de Tecnologia para Inovação (PROFNIT), curso de mestrado profissional, interinstitucional em rede nacional, da Faculdade de Ciências Agronômicas, câmpus de Botucatu.\n\n\n<strong>TÍTULO I<br />Dos Objetivos do Programa</strong>\n\n<strong>Artigo 3º -</strong> O PROFNIT, de caráter interinstitucional em rede nacional, em associação com instituições de ensino superior, possui normas nacionais que disciplinam a organização e funcionamento do Programa.\n   Score: 0.3819 (Vet: 0.6364, Graf: 0.0000)\n\n2. [vector] PORTARIA UNESP Nº 50, DE 29 DE ABRIL DE 2024.\n\nAprova o Regulamento do Programa de Pós-graduação em Propriedade Intelectual e Transferência de Tecnologia para Inovação (PROFNIT), curso de mestrado profissional, interinstitucional em rede nacional, da Faculdade de Ciências Agronômicas, câmpus de Botucatu.\n\n\n<strong>TÍTULO I<br />Dos Objetivos do Programa</strong>\n\n<strong>Artigo 2º -</strong> O programa, constituído por ciclo de curso em seguimento a Graduação, visa a formação qualificada de pessoas, segundo a missão da UNESP e os critérios de excelência acadêmica das diferentes áreas do saber, para produzir, aplicar e difundir o conhecimento destinado à formação de agentes multiplicadores e pesquisadores na área de Propriedade Intelectual, Transferência de Tecnologia e Inovação Tecnológica.\n   Score: 0.3717 (Vet: 0.6195, Graf: 0.0000)\n\n3. [vector] RESOLUÇÃO UNESP Nº 32, DE 29 DE ABRIL DE 2024.\n\nDispõe sobre a criação do Programa de Pós-graduação em Propriedade Intelectual e Transferência de Tecnologia para Inovação (PROFNIT), curso de mestrado profissional, interinstitucional em rede nacional, da Faculdade de Ciências Agronômicas, câmpus de Botucatu.\n\n(Proc. nº 180/2024-FCA)\n\nPub. DOE nº 85, de 06/05/2024, p. 175\n\nFIM DO DOCUMENTO\n   Score: 0.3620 (Vet: 0.6034, Graf: 0.0000)\n\n4. [vector] PORTARIA UNESP Nº 50, DE 29 DE ABRIL DE 2024.\n\nAprova o Regulamento do Programa de Pós-graduação em Propriedade Intelectual e Transferência de Tecnologia para Inovação (PROFNIT), curso de mestrado profissional, interinstitucional em rede nacional, da Faculdade de Ciências Agronômicas, câmpus de Botucatu.\n\n\n<strong>CAPÍTULO I<br />Do Conselho e Da Coordenação do Programa</strong>\n\n<strong>Artigo 4º -</strong> O Programa será coordenado por um conselho, respeitada a composição e o mandato, previstos no Regimento Geral da Pós-graduação (RGPG) da UNESP, bem como em legislação específica que trata de programas interinstitucionais e demais normas correlacionadas.\n   Score: 0.3614 (Vet: 0.6023, Graf: 0.0000)\n\n5. [vector] PORTARIA UNESP Nº 50, DE 29 DE ABRIL DE 2024.\n\nAprova o Regulamento do Programa de Pós-graduação em Propriedade Intelectual e Transferência de Tecnologia para Inovação (PROFNIT), curso de mestrado profissional, interinstitucional em rede nacional, da Faculdade de Ciências Agronômicas, câmpus de Botucatu.\n\n\n<strong>CAPÍTULO VI<br />Das Comissões Examinadoras de Defesa e Do Exame Geral de Qualificação</strong>\n\n<strong>Artigo 29 -</strong> Caberá ao conselho do programa nos termos do RGPG da UNESP e das normas nacionais do PROFNIT, definir em instrução normativa os membros e as normas para comissão examinadora do exame geral de qualificação.\n   Score: 0.3591 (Vet: 0.5984, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['orgao:PROFNIT']\n   Queries executadas: 1\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "regimento */0"
+    ],
+    "ground_truth_citations": [
+      "Portaria 50/2024",
+      "Resolução 32/2024"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 2,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 2,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 2,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 11.990959200018551,
+    "latency_total_s": 11.991145999985747,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities": [
+        "['orgao:PROFNIT']"
+      ],
+      "queries_executed": 1,
+      "keywords": [
+        "PROFNIT programa",
+        "programa de recuperação",
+        "norma tributária",
+        "legislação brasileira",
+        "instrumento legal"
+      ],
+      "concepts": [
+        "programa",
+        "norma"
+      ]
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-06-30T14:28:26Z"
+  }
+}

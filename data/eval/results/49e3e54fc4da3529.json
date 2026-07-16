@@ -1,0 +1,70 @@
+{
+  "cache_key": "49e3e54fc4da3529374ead5dd8b11c2b15204cd63e2a510721cc6d2b367f5895",
+  "config": {
+    "question": "O que diz a legislação sobre coletar dados na portaria 63 de 2022?",
+    "alpha": 0.0,
+    "beta": 1.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "Não encontrei informações sobre a Portaria 63 de 2022 na base de legislação da UNESP consultada. \n\nAs normas encontradas sobre a Lei Geral de Proteção de Dados Pessoais (LGPD) na UNESP referem-se às Portarias nº 94/2021 (comitê de governança), Portaria do Reitor nº 87/2022 (Política de Privacidade) e à designação da encarregada de dados, mas nenhuma delas é a Portaria 63/2022 mencionada em sua pergunta.\n\nPara obter o texto e as diretrizes corretas dessa portaria específica, sugiro consultar diretamente o portal de legislação ou o sistema de publicações internas da UNESP, ou entrar em contato com a Assessoria Jurídica da universidade.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: portaria 63/2022, coleta de dados, proteção de dados, tratamento de dados\n   Conceitos: privacidade, LGPD\n\n📊 **Contexto do Grafo:**\n1. [both] Legislação - Data: 16/01/2025\n\n\n\nSobre a Lei Geral de Proteção de Dados Pessoais (LGPD)\n Lei 13.709, de 14 de agosto de 2018 \nDispõe sobre o tratamento de dados pessoais com o objetivo de proteger os direitos fundamentais de liberdade e de privacidade. Portaria Unesp nº 94, de 13 de julho de 2021 \nDispõe sobre a composição do Comitê de Governança e Proteção de Dados Pessoais. Portaria do Reitor, de 13 de julho de 2021 \nDesigna a encarregada pelo tratamento de dados pessoais da UNESP. \n Portaria do Reitor nº 87, de 22 de setembro de 2022 \nInstitui a Política de Privacidade e Tratamento de Dados Pessoais da Unesp como parte do processo de adequação da instituição à Lei Geral de Proteção de Dados Pessoais, Lei 13.709-2018, (LGPD). \nResolução CD/ANPD nº 15, de 24 de abril de 2024 \nAprova o Regulamento de Comunicação de Incidente de Segurança.\n   Score: 1.0000 (Vet: 0.5782, Graf: 1.0000)\n\n2. [graph] LGPD - Legislação e Publicações - Data: 06/12/2023\n\n\n\nPublicações\n \n- Cookies e proteção de dados pessoais (ANPD). \n- Tratamento de dados pessoais para fins acadêmicos e para a realização de estudos e pesquisas (ANPD). \n- Tratamento de dados pessoais pelo Poder Público (ANPD).\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n3. [graph] Lei Geral de Proteção de Dados Pessoais - LGPD - Data: 08/11/2022\n\n\n\nPolítica de Privacidade e Tratamento de Dados Pessoais da UNESP\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [graph] Equipe - Ouvidoria Geral - Data: 11/02/2025\n\n\n\nProfa. Dra. Cláudia Maria de Lima \nOuvidora Geral \n(11) 5627-0555 \nEncarregada pelo tratamento de dados da Unesp (Lei Geral de Proteção de Dados)\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] Ondas gravitacionais detectadas em outro par de buracos negros - Data: 15/06/2016\n\nPesquisadores no Brasil contribuem para a descoberta\n\n A próxima coleta de dados do Advanced LIGO começará nos últimos meses de 2016. Até lá melhorias adicionais na sensibilidade dos detectores são esperadas, o que permitirá ao LIGO atingir de 1.5 até 2 vezes mais volume do universo do que atualmente. Espera-se que o detector Virgo possa coletar dados juntos com os LIGOs na segunda metade da próxima coleta de dados.\n\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [
+      "Portaria 63/2022"
+    ],
+    "cited_norms_context": [
+      "Portaria 63/2022",
+      "Portaria 94/2021",
+      "Lei 13.709/2018"
+    ],
+    "ground_truth_citations": [
+      "Portaria 63/2022",
+      "Portaria 68/2024"
+    ],
+    "metrics_from_answer": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 1,
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1": 0.6666666666666666
+    },
+    "metrics_from_context": {
+      "tp": 1,
+      "fp": 2,
+      "fn": 1,
+      "precision": 0.3333333333333333,
+      "recall": 0.5,
+      "f1": 0.4
+    },
+    "metrics_from_union": {
+      "tp": 1,
+      "fp": 2,
+      "fn": 1,
+      "precision": 0.3333333333333333,
+      "recall": 0.5,
+      "f1": 0.4
+    },
+    "latency_retrieval_s": 5.130066100042313,
+    "latency_total_s": 5.130208099959418,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:34:19Z"
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "cache_key": "bac9a072db6f8c22f1e430d17889e81554086b6aff319092c71ea69635c0b72f",
+  "config": {
+    "question": "Quais os projetos vinculados a Propeg?",
+    "alpha": 0.0,
+    "beta": 1.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Os projetos vinculados à PROPEG (Pró-Reitoria de Planejamento Estratégico e Gestão), conforme o documento consultado, são:\n\n1. Projeto de Enfrentamento à Precariedade Menstrual\n2. Licença para utilização de Produtos Químicos Controlados\n3. Despesas com estudante convocado para órgãos colegiados\n4. Escola Unesp de Liderança e Gestão\n5. PDI 2019-2028 (Plano de Desenvolvimento Institucional)\n\nAlém disso, a PROPEG também disponibiliza informações e manuais institucionais, como o Manual de Normas Processuais da Unesp e o Guia Prático sobre Emendas Parlamentares.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: Propeg, projetos vinculados\n   Conceitos: projeto, vinculação\n\n📊 **Contexto do Grafo:**\n1. [both] PROPEG  Pró-Reitoria de Planejamento Estratégico e Gestão - Data: 14/08/2025\n\nProjetos vinculados à Propeg \n Projeto de Enfrentamento a Precariedade Menstrual \n \n Licença para utilização de Produtos Químicos Controlados \n \n Despesas com estudante convocado para órgãos colegiados \n \n Escola Unesp de Liderança e Gestão \n \n PDI 2019-2028 \n \n Informações abertas da Unesp\n   Score: 1.0000 (Vet: 0.6338, Graf: 1.0000)\n\n2. [graph] Unesp lança projeto para modernizar os procedimentos administrativos da Universidade - Data: 20/05/2025\n\n A escolha dos três tipos de processos que inauguram o projeto foi realizada pelo professor e Pró-reitor da PROPEG Edson Capello, a partir das demandas enviadas pelas coordenadorias da PROPEG. A proposta é seguir o mesmo procedimento para acrescentar novos tipos de processos. Segundo Capello, este é um projeto que está inserido no Planejamento Estratégico de Governança e Gestão, e se insere na linha programática da PROPEG Digital, que deve realizar ações para modernizar a Unesp.\n   Score: 0.8115 (Vet: 0.0000, Graf: 0.8115)\n\n3. [graph] Unesp e Unicamp discutem Centros de Serviços Compartilhados - Data: 09/04/2019\n\nPropeg e GT da Unicamp analisam propostas de CSCs\n\n “Nós tivemos a presença da Unicamp, conhecendo o nosso projeto, mas antes disso já tivemos com a USP, que tem um projeto parecido e fez a implantação na área de RH”, expressou Paulo Brito, assessor da Propeg Unesp.\n\n   Score: 0.7950 (Vet: 0.0000, Graf: 0.7950)\n\n4. [graph] PROPEG  Pró-Reitoria de Planejamento Estratégico e Gestão - Data: 14/08/2025\n\nDados úteis \n Registro de Preços \n \n Administração Patrimonial \n \n Legislação \n \n Licitações \n \n Bolsa Eletrônica de Compras \n \n Guia Prático: Emendas Parlamentares \n \n Sistema de Ressarcimento, Diárias e Transportes \n \n Manual de Normas Processuais da Unesp \n \n Atendimento: 2ª a 6ª Feira/9h às 17h\n   Score: 0.8466 (Vet: 0.0000, Graf: 0.8466)\n\n5. [graph] Programa FAPESP de Pesquisa sobre Mudanças Climáticas Globais - Data: 07/07/2017\n\nLaboratório de Combustão e Captura de Carbono da Unesp de Guaratinguetá participa \n\nNeste contexto, é de grande importância conduzir estudos com avaliações cinéticas, os quais considerem também as mudanças estruturais das matérias primas utilizadas nos processos de carbonatação aplicados à tecnologia CCS. Assim, este projeto tem como objetivo contribuir na mitigação das emissões antropogênicas de CO2 na atmosfera e permitir o uso continuado de combustíveis fósseis para geração de energia. Pretende-se contribuir para o entendimento das tecnologias de mitigação de CO2, inserindo um novo assunto, o qual permitirá o fortalecimento do grupo de pesquisa do LC3 dentro da rede temática das mudanças climáticas em projetos vinculados ao PFPMCG.\n   Score: 0.7892 (Vet: 0.0000, Graf: 0.7892)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 4.964824600028805,
+    "latency_total_s": 4.964963500038721,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:46:51Z"
+  }
+}

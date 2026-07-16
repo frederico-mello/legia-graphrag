@@ -10,7 +10,7 @@ from typing import Set
 # =============================================================================
 
 # Padrao para identificar tipos de norma (Lei, Decreto, Resolucao, etc.)
-NORMA_TYPES = r"(?:Lei|Decreto|Resolução|Portaria|Deliberação|Instrução Normativa)"
+NORMA_TYPES = r"(Lei|Decreto|Resolução|Portaria|Deliberação|Instrução Normativa)"
 
 # Padrao para numero de norma: X.Y/Z ou X.Y ou X/Y
 NORMA_NUMBER = r"(\d+(?:\.\d+)?(?:\/\d+)?)"
@@ -106,13 +106,17 @@ def extract_artigos_from_text(text: str) -> Set[str]:
 
 
 def _extract_matches(patterns, text):
-    """Extrai todos os matches do grupo 1 de uma lista de patterns."""
+    """Extrai tuplas (tipo, numero_raw) de uma lista de patterns.
+
+    Com NORMA_TYPES capturante, group(1) = tipo, group(2) = numero_raw.
+    """
     result = set()
     for pattern in patterns:
         for match in pattern.finditer(text):
-            norma_id = match.group(1)
-            if norma_id:
-                result.add(norma_id)
+            tipo = match.group(1)
+            norma_id = match.group(2)
+            if tipo and norma_id:
+                result.add((tipo, norma_id))
     return result
 
 
@@ -124,10 +128,10 @@ def extract_norma_references(text: str) -> dict:
         text: Texto para analisar.
 
     Returns:
-        Dict com listas de IDs de normas para cada tipo de relacionamento:
+        Dict com listas de tuplas (tipo, numero_raw) para cada tipo de relacionamento:
         {
-            'altera': ['10.261/1968', '12.345/2020'],
-            'revoga': ['9.111/2015'],
+            'altera': [('Lei', '10.261/1968'), ('Resolução', '12.345/2020')],
+            'revoga': [('Decreto', '9.111/2015')],
             'superseeds': []
         }
     """

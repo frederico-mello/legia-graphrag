@@ -1,0 +1,67 @@
+{
+  "cache_key": "2c3891f026e0c6318ae5ef3095fce50e5263329b5fa039a94ec0d9da9669db11",
+  "config": {
+    "question": "Qual é a legislação que define o plano de carreira dos servidores técnico-administrativos ?",
+    "alpha": 0.4,
+    "beta": 0.6,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "A legislação que define o plano de carreira dos servidores técnico-administrativos da UNESP é a **Resolução UNESP nº 32, de 28 de julho de 2011**. \n\nEsta norma dispõe sobre o Plano de Carreira e Sistema Retribuitório para os servidores técnicos e administrativos regidos pelos regimes jurídico autárquico e CLT da Universidade Estadual Paulista \"Júlio de Mesquita Filho\" – UNESP.\n\n**Observação importante:** O contexto consultado menciona que existe uma proposta em elaboração para um **novo plano de carreira**, que pretende dar ênfase às competências profissionais na avaliação da atividade. Essa proposta vem sendo debatida desde 2018 por uma comissão específica, com lives de esclarecimento realizadas em 2021. Portanto, é possível que a Resolução nº 32/2011 tenha sofrido ou venha a sofrer atualizações. \n\nPara confirmar se houve alterações recentes, recomendo consultar diretamente a Assessoria de Gestão de Pessoas da UNESP ou o site oficial da universidade.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: plano de carreira, servidores técnico-administrativos, legislação funcional\n   Conceitos: carreira pública, servidor público\n\n📊 **Contexto do Grafo:**\n1. [vector] RESOLUÇÃO UNESP Nº 32, DE 28 DE JULHO DE 2011.\n\nDispõe sobre o Plano de Carreira e Sistema Retribuitório para os servidores técnicos e administrativos regidos pelos regimes jurídico autárquico e CLT, das classes que especifica, da Universidade Estadual Paulista \"Júlio de Mesquita Filho\" – UNESP, revoga disposições em contrário e dá providências correlatas.\n\n\n<strong>DOCUMENTO DISPONÍVEL APENAS NA VERSÃO COMPILADA</strong>\n\n<strong>DOCUMENTO COMPILADO EM 12 DE SETEMBRO</strong><strong>DE 2025</strong>\n\n<strong>Artigo 11B</strong> – O incentivo à qualificação profissional dos servidores técnico-administrativos aplica-se, preferencialmente, aos programas de formação nos cursos regulares da própria Unesp, ou aos cursos de nível médio e nível superior, incluindo a pós-graduação, que obtenham reconhecimento do Ministério da Educação - MEC.\n\n<strong>Parágrafo único</strong> - Para a aplicação do <em>caput</em> deste artigo, é prevista a possibilidade de afastamento parcial conforme disposto na Resolução Unesp n° 37/2006.\n   Score: 0.2533 (Vet: 0.6331, Graf: 0.0000)\n\n2. [graph] Dispõe sobre atualização cadastral e critérios de habilitação para participação no processo de Promoção por nível de escolaridade formal previsto no Plano de Carreira e Sistema Retribuitório para os servidores técnico-administrativos regidos pelos regimes jurídicos autárquico e CLT, das classes que especifica, da Universidade Estadual Paulista “Júlio de Mesquita Filho” - Unesp, revoga disposições em contrário e dá providências correlatas.\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n3. [both] Live esclarece dúvidas sobre proposta de novo plano de carreira - Data: 10/08/2021\n\nEvento voltado aos servidores técnico-administrativos acontece na segunda-feira, 16/08\n\n A nova proposta de carreira para os servidores técnico-administrativos vem sendo elaborada desde 2018 por uma comissão cujos membros foram indicados pelos conselheiros do CADE (Conselho de Administração e Desenvolvimento). A Comissão de Estudo do Plano de Carreira dos Servidores Técnico Administrativos. Ao longo desse período foram realizados diversos encontros e oficinas sobre gestão de competências que envolveram mais de 130 servidores, em sua maioria da área de recursos humanos. \n\n   Score: 0.8709 (Vet: 0.6772, Graf: 1.0000)\n\n4. [graph] Uma nova carreira para o servidor técnico-administrativo - Data: 06/05/2021\n\nProposta pretende dar ênfase às competências profissionais na avaliação da atividade\n\nA Unesp enviará ao Conselho de Administração e Desenvolvimento (CADE) uma nova proposta de plano de carreira de servidores técnico-administrativos para ser debatido pelo colegiado. De forma geral, o texto propõe uma forma de avaliação para a promoção na carreira que valoriza as competências profissionais.\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] Live esclarece dúvidas sobre proposta de novo plano de carreira - Data: 10/08/2021\n\nEvento voltado aos servidores técnico-administrativos acontece na segunda-feira, 16/08\n\n A Comissão de Carreira dos Servidores Técnico Administrativos do Conselho de Administração e Desenvolvimento - CADE da Unesp organiza nesta segunda-feira, 16 de agosto, às 14h30 horas, uma live para esclarecer as principais dúvidas do servidor técnico-administrativo a respeito do novo plano de carreira que está sendo elaborado pela Universidade. O evento será transmitido pelo canal oficial da Unesp, no YouTube.\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [
+      "Resolução 32/2011"
+    ],
+    "cited_norms_context": [
+      "Resolução 32/2011"
+    ],
+    "ground_truth_citations": [
+      "Resolução 32/2011"
+    ],
+    "metrics_from_answer": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "metrics_from_context": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "metrics_from_union": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "latency_retrieval_s": 5.779048299998976,
+    "latency_total_s": 5.779207700048573,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:34:00Z"
+  }
+}

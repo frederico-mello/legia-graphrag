@@ -1,0 +1,71 @@
+{
+  "cache_key": "c02eaae8712c43a549f423610283bb32a13e4896fc045d96d07fd7fffc569f8b",
+  "config": {
+    "question": "Quem se beneficia dos Centros de Convivência Infantil da Unesp?",
+    "alpha": 0.6,
+    "beta": 0.4,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "Os beneficiários dos Centros de Convivência Infantil (CCIs) da Unesp, conforme o Artigo 1º da Resolução UNESP nº 52/2023, são as crianças dependentes de:\n\n*   Servidores docentes, pesquisadores e técnico-administrativos do quadro permanente da Universidade;\n*   Servidores substitutos em exercício de suas funções;\n*   Discentes (estudantes);\n*   Pós-doutorandos;\n*   Funcionários de Fundações de Apoio da Unesp que possuam convênio vigente com a Universidade.\n\nAs crianças atendidas devem ter entre 3 meses e 3 anos e 11 meses de idade. O objetivo é garantir o atendimento educacional e de cuidados, assegurando o pleno desenvolvimento e a formação indispensável para o exercício da cidadania.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: Centros de Convivência Infantil, servidor público, dependente legal, criança, Unesp\n   Conceitos: benefício, assistência\n\n📊 **Contexto do Grafo:**\n1. [graph] Dispõe sobre o Regimento dos Centros de Convivência Infantil da Unesp.\n\n\n<strong>SEÇÃO I</strong>\n\n<strong>Dos Fins e Objetivos</strong>\n\n<strong>Artigo 1º -</strong> Os Centros de Convivência Infantil da Unesp (CCIs), tem por finalidade:\n\n<strong>I -</strong> o atendimento educacional e de cuidados à criança a partir de 3 meses até 3 anos e 11 meses, dependentes de servidores docentes, pesquisadores e técnico-administrativos do quadro permanente da Universidade e substitutos, que estejam no exercício de suas funções, de discentes, de pós-doutorandos e funcionários de Fundações de Apoio da Unesp, com convênio vigente, assegurando à mesma a formação indispensável para o exercício da cidadania e o seu pleno desenvolvimento, observado o que segue:\n\n<strong>a)</strong> de acordo com os termos do artigo 2º, da Resolução CNE/CEB 6, de 20-10-2010, para ingresso na Pré-escola, a criança deverá ter idade de 4 anos completos até o dia 31 de março do ano que ocorrer a matrícula. A criança que...\n   Score: 0.4000 (Vet: 0.0000, Graf: 1.0000)\n\n2. [vector] RESOLUÇÃO UNESP Nº 52, DE 07 DE JUNHO DE 2023.\n\nDispõe sobre o Regimento dos Centros de Convivência Infantil da Unesp.\n\n\n<strong>SEÇÃO I</strong>\n\n<strong>Dos Fins e Objetivos</strong>\n\n<strong>Artigo 2º -</strong> Os CCIs têm por objetivo:\n\n<strong>I -</strong> garantir os direitos fundamentais da criança, conforme legislação nacional e acordos internacionais;\n\n<strong>II -</strong> contribuir com o processo de construção de conhecimentos sobre a infância, a educação e suas instituições;\n\n<strong>III -</strong> contribuir com a formação de profissionais nas diversas áreas do saber da Universidade, por meio da criação, coordenação e manutenção de estágios, projetos de pesquisa e de extensão relacionados à infância;\n\n<strong>IV -</strong> elaborar, avaliar e executar projetos que visem ao intercâmbio social, cultural e educacional com a comunidade em geral.\n   Score: 0.4043 (Vet: 0.6738, Graf: 0.0000)\n\n3. [graph] Política para os Centros de Convivência Infantil da UNESP - Data: 17/07/2023\n\n\n\n\nA “Política para os Centros de Convivência Infantil da UNESP”, foi aprovada pelo Conselho Universitário, em 26/04/2007, propondo ir além da adequação dos CCIs à Lei nº 9.394/96, que estabelece as diretrizes e bases da educação infantil nacional, definindo a qualidade como critério essencial para sua implantação. \nDesta forma, a política aprovada para os CCIs da Unesp pauta-se na indissociabilidade do cuidar e educar e de acordo com os termos do artigo 4ª, das Diretrizes Curriculares Nacionais para a Educação Infantil - DCNEI, 2009, “considera que a criança, centro do planejamento curricular, é sujeito histórico e de direitos, que nas interações, relações e práticas cotidianas que vivencia, constrói sua identidade pessoal e coletiva, brinca, imagina, fantasia, deseja, aprende, observa, experimenta, narra, questiona e constrói sentidos sobre a natureza e sociedade, produzindo cultura”. \nAo projetá-la,...\n   Score: 0.4000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [graph] CCIs - Centros de Convivência Infantil da Unesp - Data: 13/09/2022\n\n\n\nCÂMPUS DE ARAÇATUBA\n   Score: 0.4000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] Regulamenta o contraturno no âmbito dos Centros de Convivência Infantil da UNESP.\n\nO Reitor da Universidade Estadual Paulista \"Julio de Mesquita Filho\" - UNESP, no uso de suas atribuições legais conferidas pelo inciso III, do artigo 24, do Regimento Geral da UNESP, considerando a necessidade de regulamentar o regime de contraturno nos Centros de Convivência Infantil da UNESP, expede a seguinte Portaria:\n   Score: 0.4000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['tema:centro']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Lei 9.394/1996",
+      "Resolução 52/2023",
+      "regimento */0"
+    ],
+    "ground_truth_citations": [
+      "Resolução 52/2023"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 1,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5
+    },
+    "metrics_from_union": {
+      "tp": 1,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5
+    },
+    "latency_retrieval_s": 17.51248520007357,
+    "latency_total_s": 17.512653499958105,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "tema:centro"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "norms_por_tema_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:41:44Z"
+  }
+}

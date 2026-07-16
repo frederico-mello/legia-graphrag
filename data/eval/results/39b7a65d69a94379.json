@@ -1,0 +1,65 @@
+{
+  "cache_key": "39b7a65d69a9437949500b02ded55628893267bdacca649425796d21fa79775c",
+  "config": {
+    "question": "quais os links de oficios circulares sobre abono de permanencia?",
+    "alpha": 0.8,
+    "beta": 0.2,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156447418900
+  },
+  "output": {
+    "answer": "Erro ao gerar resposta: Error code: 429 - {'error': {'message': 'Esta chave de API atingiu seu limite de gastos de R$ 5.00 (período: mensal). Gasto atual: R$ 5.01.', 'type': 'rate_limit_error', 'param': None, 'code': 'api_key_spending_limit_exceeded'}}",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: links oficios, oficios circulares, circulares abono, abono permanencia, links\n\n📊 **Contexto do Grafo:**\n1. [vector] PORTARIA UNESP Nº 126, DE 18 DE DEZEMBRO DE 2024.\n\nEstabelece o enquadramento dos cargos e funções autárquicas da Unesp que farão jus ao abono de permanência e os respectivos valores para o exercício de 2025, nos termos do artigo 28, da Lei Complementar 1.354/2020.\n\n(Processo nº 2587/2022-RUNESP)\n\nPub. DOE nº 246, de 19/12/2024, p. 454\n\nFIM DO DOCUMENTO\n   Score: 0.4172 (Vet: 0.5215, Graf: 0.0000)\n\n2. [vector] PORTARIA UNESP Nº 121, DE 22 DE DEZEMBRO DE 2022.\n\nEstabelece o enquadramento dos cargos e funções autárquicas da Unesp que farão jus ao abono de permanência e os respectivos valores para o exercício de 2023, nos termos do artigo 28, da Lei Complementar 1.354-2020.\n\n(Proc. 2587-2022-Runesp)\n\nPub. DOE nº 255, de 23/12/2022, p. 84\n\nFIM DO DOCUMENTO\n   Score: 0.4173 (Vet: 0.5216, Graf: 0.0000)\n\n3. [vector] PORTARIA UNESP Nº 126, DE 18 DE DEZEMBRO DE 2024.\n\nEstabelece o enquadramento dos cargos e funções autárquicas da Unesp que farão jus ao abono de permanência e os respectivos valores para o exercício de 2025, nos termos do artigo 28, da Lei Complementar 1.354/2020.\n\n<strong>Artigo 2º -</strong> Para os cargos e funções autárquicas da Unesp, o abono de permanência corresponderá a 100% do valor da contribuição previdenciária, nos termos do artigo 28, § 6º, item 5, da Lei Complementar 1.354/2020.\n   Score: 0.4217 (Vet: 0.5271, Graf: 0.0000)\n\n4. [vector] PORTARIA UNESP Nº 121, DE 22 DE DEZEMBRO DE 2022.\n\nEstabelece o enquadramento dos cargos e funções autárquicas da Unesp que farão jus ao abono de permanência e os respectivos valores para o exercício de 2023, nos termos do artigo 28, da Lei Complementar 1.354-2020.\n\n<strong>Artigo 2º</strong> - Para os cargos e funções autárquicas da Unesp, o abono de permanência corresponderá a 100% do valor da contribuição previdenciária, nos termos do art. 28, § 6º, 5, da Lei Complementar 1.354-2020.\n   Score: 0.4238 (Vet: 0.5298, Graf: 0.0000)\n\n5. [both] Ofícios Circulares - Data: 10/03/2025\n\n\n\nOfícios Circulares\n Ofício Circular nº 01/2002-CPA (Atividades Remuneradas Concomitantes) Ofício Circular nº 03/2002-CPA (Esclarecimentos sobre a Portaria Unesp nº 06/2000) Ofício Circular 01/2020-CPA (Fim do relatório anual para uma parcela do corpo docente da Unesp) Estudo para averiguar a eficácia da avaliação de relatórios anuais Termo de responsabilidade de usuário do SisCPA Ofício Circular nº 10/2020-CPA (balanço de 2020 e informações acerca do Planejamento e Avaliação Departamental) Ofício Circular nº 01/2022-CPA (Cumprimento de prazos referentes às solicitações de afastamentos encaminhados a CPA) Ofício Circular nº 01/2024-CPA/RUNESP - (Entrega de Relatórios e Planos - 2024) Esclarecimentos adicionais (Referente às entregas de Relatórios e Plano no SisCPA) Esclarecimentos - (Mais esclarecimentos sobre entregas no SisCPA) Instrução CPA 01/2025 - (Entrega e avaliação do Relatório TrienaL Docente (RTD) e da Proposta de Atividade Docente (PAD) no ano de 2025) - Novo!\n   Score: 0.6173 (Vet: 0.5216, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Lei Complementar 1/2000",
+      "Portaria 126/2024",
+      "Portaria 121/2022"
+    ],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 8.540775900008157,
+    "latency_total_s": 8.540915599907748,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:52:41Z"
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "cache_key": "ba2ae734e5d11bcc3ea432ca56d0aae4700109581272bab8fd611b6ea253f0d3",
+  "config": {
+    "question": "Como é o processo ou formulário de candidatura no Processo Seletivo Olimpíadas Científicas ?",
+    "alpha": 1.0,
+    "beta": 0.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "vector",
+    "replica": 2,
+    "seed": 1782818766037255102
+  },
+  "output": {
+    "answer": "**Processo de candidatura – Resumo das normas da UNESP**\n\nAs resoluções que tratam do Processo Seletivo Olimpíadas Científicas (anos 2021, 2023, 2024, 2025 e 2026) estabelecem, de forma bastante uniforme, o seguinte procedimento de inscrição:\n\n| Etapa | O que determina a norma |\n|-------|--------------------------|\n| **Meio de inscrição** | As inscrições são realizadas **exclusivamente pela internet**, por meio de um **formulário on‑line** disponibilizado no site da **Fundação Vunesp** (www.vunesp.com.br). <br>*(Art. 7º – Resoluções nº 03/2024, nº 135/2023, nº 55/2021, nº 65/2024 e nº 37/2025)* |\n| **Preenchimento do formulário** | O candidato deve preencher todos os campos solicitados no formulário on‑line. |\n| **Documentação a ser anexada** | No momento da inscrição, o candidato deve **anexar**: <br>• **Comprovante de premiação** ou de participação em olimpíada(s) ou outra(s) competição(ões) de conhecimento; <br>• **Histórico escolar** do Ensino Médio (ou documento equivalente, como a Educação de Jovens e Adultos). <br>*(Art. 7º, §§ 2º e 3º – Resoluções nº 03/2024, nº 135/2023, nº 55/2021, nº 65/2024 e nº 37/2025)* |\n| **Limite de documentos** | É permitido **anexar até 2 documentos** (comprovante de premiação/participação e histórico). |\n| **Número de cursos** | O candidato pode **inscrever‑se em até 2 cursos de graduação**, declarando a **ordem de preferência** (1ª e 2ª opção). <br>*(Art. 7º, § 4º – Resoluções nº 03/2024, nº 135/2023, nº 55/2021, nº 65/2024 e nº 37/2025)* |\n| **Responsabilidade pela legibilidade** | A legibilidade dos arquivos anexados é **responsabilidade do candidato**; arquivos ilegíveis podem ser desconsiderados. <br>*(Art. 7º, § 5º – Resolução nº 37/2025)* |\n| **Acesso à internet (opcional)** | Para candidatos sem acesso particular à internet, a Vunesp pode indicar **endereços públicos** (ex.: Programa Acessa São Paulo) – previsto na resolução de 2021. <br>*(Art. 7º, § 1º – Resolução nº 55/2021)* |\n\n### Como proceder, passo a passo (com base nas normas)\n\n1. **Acesse o site da Fundação Vunesp** (www.vunesp.com.br) e procure a página da chamada do Processo Seletivo Olimpíadas Científicas do ano desejado.  \n2. **Preencha o formulário on‑line**, informando dados pessoais, escolares e a escolha de até dois cursos (indicando a ordem de preferência).  \n3. **Anexe os documentos** exigidos:  \n   - Comprovante de premiação/participação em olimpíada ou competição de conhecimento (máximo 2 arquivos).  \n   - Histórico escolar do Ensino Médio (ou documento equivalente).  \n4. **Verifique a legibilidade** dos arquivos antes de enviá‑los.  \n5. **Confirme a inscrição** e guarde o comprovante (gerado pelo sistema).  \n\n> **Referências normativas**: Resolução UNESP nº 03/2024, nº 135/2023, nº 55/2021, nº 65/2024 e nº 37/2025 (todos os artigos e §§ citados acima).  \n\nPara obter a versão mais recente e detalhes específicos da chamada em curso, consulte o **site oficial da UNESP** (seção “Processos Seletivos – Olimpadas Científicas”) ou a **Pró‑Reitoria de Graduação (PROGRAD)**.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: processo seletivo, olimpíadas científicas, formulário de candidatura, procedimento de inscrição\n   Conceitos: seleção, educação científica\n\n📊 **Contexto do Grafo:**\n1. [vector] RESOLUÇÃO UNESP Nº 03, DE 02 DE FEVEREIRO DE 2024.\n\nEstabelece normas para o Processo Seletivo Olimpíadas Científicas UNESP - chamada 2024-2, para ingresso nos cursos de graduação e dá outras providências.\n\n\n<strong>DA INSCRIÇÃO</strong>\n\n<strong>Artigo 7º -</strong> As inscrições para o Processo Seletivo Olimpíadas Científicas UNESP - chamada 2024-2 serão realizadas exclusivamente pela internet, mediante o preenchimento do formulário de inscrição.\n\n<strong>§ 1º -</strong> As inscrições serão feitas por meio do preenchimento de formulário <em>on-line</em> disponível no site da Fundação Vunesp (www.vunesp.com.br).\n\n<strong>§ 2º -</strong> O candidato deverá, no ato da inscrição, anexar os documentos comprobatórios de sua premiação em olimpíada(s) ou outra(s) competição(ões) de conhecimento e o seu Histórico Escolar do Ensino Médio ou da Educação de Jovens e Adultos.\n\n<strong>§ 3º -</strong> O candidato poderá anexar até, no máximo, 2 documentos comprobatórios de premiação e/ou participação em olimpíada(s) ou outra(s) competição(ões) de conhecimento.\n\n<strong>§ 4º -</strong> O candidato poderá se inscrever em até 2 cursos de graduação, declarando a ordem de sua opção (1ª e 2ª opção).\n\n<strong>§ 5º -</strong> O candidato poderá utilizar somente a pontuação de uma única olimpíada ou competição de conhecimento para cada opção de curso; ou a pontuação de uma mesma olimpíada ou competição de conhecimento para as duas opções de curso.\n\n<strong>§ 6º -</strong> A responsabilidade sobre a legibilidade (resolução) dos arquivos anexados é do candidato, sendo proibida a anexação de documentos após o encerramento das inscrições.\n\n<strong>§ 7º -</strong> É expressamente vedado ao candidato efetivar mais de uma inscrição no Processo Seletivo Olimpíadas Científicas UNESP - chamada 2024-2, sob pena de se anularem todas.\n   Score: 0.6827 (Vet: 0.6827, Graf: 0.0000)\n\n2. [vector] RESOLUÇÃO UNESP Nº 55, DE 30 DE DEZEMBRO DE 2021.\n\nEstabelece normas para o Processo Seletivo Olimpíadas Científicas Unesp 2022 para ingresso nos cursos de graduação e dá outras providências.\n\n\nDA INSCRIÇÃO\n\nArtigo 7º - As inscrições para o Processo Seletivo Olimpíadas Científicas Unesp 2022 serão realizadas exclusivamente pela internet, mediante o preenchimento do formulário de inscrição.\n\n§ 1º - Para os candidatos que não têm acesso particular à internet, a Fundação Vunesp informará endereços públicos dessa natureza, na capital e no interior, tais como o Programa Acessa São Paulo, e os das Unidades da Unesp.\n\n§ 2º - As inscrições serão feitas por meio do preenchimento de formulário on-line disponível no site da Fundação Vunesp (www.vunesp.com.br).\n\n§ 3º - O candidato deverá, no ato da inscrição, anexar os documentos comprobatórios de sua premiação e/ou participação em olimpíada(s) ou outra(s) competição(ões) de conhecimento e o seu Histórico Escolar do Ensino Médio ou documento equivalente.\n\n§ 4º - O candidato poderá anexar até, no máximo, 2 documentos comprobatórios de premiação e/ou participação em olimpíada(s) ou outra(s) competição(ões) de conhecimento.\n\n§ 5º - O candidato poderá se inscrever em até 2 cursos de graduação, declarando a ordem de sua opção (1ª e 2ª opção).\n\n§ 6º - O candidato poderá utilizar somente a pontuação de uma única olimpíada ou competição de conhecimento para cada opção de curso; ou a pontuação de uma mesma olimpíada ou competição de conhecimento para as duas opções de curso.\n\n§ 7º - A responsabilidade sobre a legibilidade (resolução) dos arquivos anexados é do candidato, sendo proibida a anexação de documentos após o encerramento das inscrições.\n\n§ 8º - É expressamente vedado ao candidato efetivar mais de uma inscrição no Processo Seletivo Olimpíadas Científicas Unesp 2022, sob pena de se anularem todas.\n   Score: 0.6735 (Vet: 0.6735, Graf: 0.0000)\n\n3. [vector] RESOLUÇÃO UNESP Nº 135, DE 21 DE NOVEMBRO DE 2023.\n\nEstabelece normas para o Processo Seletivo Olimpíadas Científicas Unesp 2024 para ingresso nos cursos de graduação e dá outras providências.\n\n\n<strong>DA INSCRIÇÃO</strong>\n\n<strong>Artigo 7º -</strong> As inscrições para o Processo Seletivo Olimpíadas Científicas Unesp 2024 serão realizadas exclusivamente pela internet, mediante o preenchimento do formulário de inscrição.\n\n<strong>§ 1º -</strong> As inscrições serão feitas por meio do preenchimento de formulário <em>on-line</em> disponível no site da Fundação Vunesp (www.vunesp.com.br).\n\n<strong>§ 2º -</strong> O candidato deverá, no ato da inscrição, anexar os documentos comprobatórios de sua premiação em olimpíada(s) ou outra(s) competição(ões) de conhecimento e o seu Histórico Escolar do Ensino Médio ou da Educação de Jovens e Adultos.\n\n<strong>§ 3º -</strong> O candidato poderá anexar até, no máximo, 2 documentos comprobatórios de premiação e/ou participação em olimpíada(s) ou outra(s) competição(ões) de conhecimento.\n\n<strong>§ 4º -</strong> O candidato poderá se inscrever em até 2 cursos de graduação, declarando a ordem de sua opção (1ª e 2ª opção).\n\n<strong>§ 5º -</strong> O candidato poderá utilizar somente a pontuação de uma única olimpíada ou competição de conhecimento para cada opção de curso; ou a pontuação de uma mesma olimpíada ou competição de conhecimento para as duas opções de curso.\n\n<strong>§ 6º -</strong> A responsabilidade sobre a legibilidade (resolução) dos arquivos anexados é do candidato, sendo proibida a anexação de documentos após o encerramento das inscrições.\n\n<strong>§ 7º -</strong> É expressamente vedado ao candidato efetivar mais de uma inscrição no Processo Seletivo Olimpíadas Científicas Unesp 2024, sob pena de se anularem todas.\n   Score: 0.6821 (Vet: 0.6821, Graf: 0.0000)\n\n4. [vector] RESOLUÇÃO UNESP Nº 37, DE 23 DE OUTUBRO DE 2025.\n\nEstabelece normas para o Processo Seletivo Olimpíadas Científicas Unesp 2026 para ingresso nos cursos de graduação e dá outras providências.\n\n\nSEÇÃO IV\n\nInscrição\n\n<strong>Artigo 7º -</strong>As inscrições para o Processo Seletivo Olimpíadas Científicas Unesp 2026<strong></strong>serão realizadas exclusivamente pela internet.\n\n<strong>§ 1º -</strong>As inscrições serão feitas por meio do preenchimento de formulário<em>on-line</em>disponível no<em>site</em>da Fundação Vunesp (www.vunesp.com.br).\n\n<strong>§ 2º -</strong>O candidato poderá se inscrever em até 2 (dois) cursos de graduação, declarando a ordem de sua opção (1ª e 2ª opção).\n\n<strong>§ 3º -</strong>O candidato deverá, no ato da inscrição, anexar os documentos comprobatórios de sua premiação em olimpíada(s) ou outra(s) competição(ões) de conhecimento.\n\n<strong>§ 4º -</strong>O candidato poderá anexar, no máximo, 2 (dois) documentos comprobatórios de premiação e/ou participação em olimpíada(s) ou outra(s) competição(ões) de conhecimento.\n\n<strong>§ 5º -</strong>A responsabilidade sobre a legibilidade dos arquivos anexados<strong></strong>é do candidato, sendo proibida a anexação de documentos após o encerramento das inscrições.\n\n<strong>§ 6º -</strong>É expressamente vedado ao candidato efetivar mais de uma inscrição no Processo Seletivo Olimpíadas Científicas Unesp 2026, sob pena de se anularem todas.\n   Score: 0.6706 (Vet: 0.6706, Graf: 0.0000)\n\n5. [vector] RESOLUÇÃO UNESP Nº 65, DE 25 DE SETEMBRO DE 2024.\n\nEstabelece normas para o Processo Seletivo Olimpíadas Científicas Unesp 2025 para ingresso nos cursos de graduação e dá outras providências.\n\n\n<strong>DA INSCRIÇÃO</strong>\n\n<strong>Artigo 7º -</strong> As inscrições para o Processo Seletivo Olimpíadas Científicas Unesp 2025 serão realizadas exclusivamente pela internet, mediante o preenchimento do formulário de inscrição.\n\n<strong>§ 1º -</strong> As inscrições serão feitas por meio do preenchimento de formulário <em>on-line</em> disponível no site da Fundação Vunesp (www.vunesp.com.br).\n\n<strong>§ 2º -</strong> O candidato deverá, no ato da inscrição, anexar os documentos comprobatórios de sua premiação em olimpíada(s) ou outra(s) competição(ões) de conhecimento.\n\n<strong>§ 3º -</strong> O candidato poderá anexar até, no máximo, 2 (dois) documentos comprobatórios de premiação e/ou participação em olimpíada(s) ou outra(s) competição(ões) de conhecimento.\n\n<strong>§ 4º -</strong> O candidato poderá se inscrever em até 2 (dois) cursos de graduação, declarando a ordem de sua opção (1ª e 2ª opção).\n\n<strong>§ 5º -</strong> O candidato poderá utilizar somente a pontuação de uma única olimpíada ou competição de conhecimento para cada opção de curso; ou a pontuação de uma mesma olimpíada ou competição de conhecimento para as duas opções de curso.\n\n<strong>§ 6º -</strong> A responsabilidade sobre a legibilidade (resolução) dos arquivos anexados é do candidato, sendo proibida a anexação de documentos após o encerramento das inscrições.\n\n<strong>§ 7º -</strong> É expressamente vedado ao candidato efetivar mais de uma inscrição no Processo Seletivo Olimpíadas Científicas Unesp 20255, sob pena de se anularem todas as que fizer.\n   Score: 0.6947 (Vet: 0.6947, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['tema:olimpiada', 'tema:cientifica', 'tema:seletivo', 'tema:processo seletivo', 'tema:candidatura']\n   Queries executadas: 1\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [],
+    "ground_truth_citations": [
+      "Resolução 132/2024",
+      "Resolução 72/2022",
+      "Resolução 55/2021",
+      "Resolução 69/2020"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 4,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 4,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 4,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 10.969847500033211,
+    "latency_total_s": 10.970358300022781,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities": [
+        "['tema:olimpiada'",
+        "'tema:cientifica'",
+        "'tema:seletivo'",
+        "'tema:processo seletivo'",
+        "'tema:candidatura']"
+      ],
+      "queries_executed": 1,
+      "keywords": [
+        "processo seletivo",
+        "olimpíadas científicas",
+        "formulário de candidatura",
+        "procedimento de inscrição"
+      ],
+      "concepts": [
+        "seleção",
+        "educação científica"
+      ]
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-06-30T14:29:26Z"
+  }
+}

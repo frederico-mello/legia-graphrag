@@ -1,0 +1,64 @@
+{
+  "cache_key": "3c95ef4847393255d35f9100c89c578744dbacb64b8a08a4c4c9326234a188f6",
+  "config": {
+    "question": "Quais departamentos foram criados no campus itapeva desde 2023?",
+    "alpha": 0.2,
+    "beta": 0.8,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "A base de legislação da UNESP consultada não contém normas específicas sobre departamentos criados no campus de Itapeva desde 2023. \n\nNo entanto, com base nos documentos disponíveis, há registro da criação de **um departamento** no campus de Itapeva em data próxima ao período solicitado:\n\n*   **Departamento de Ciências e Tecnologia** do Instituto de Ciências e Engenharia (ICE), criado por meio de deliberação publicada no DOE nº 44, de 03/03/2023.\n\nNão há informações no contexto sobre a criação de outros departamentos no campus de Itapeva após essa data. Para obter informações atualizadas e confirmar a estrutura departamental vigente, sugiro consultar a página oficial do [Instituto de Ciências e Engenharia de Itapeva](https://www.itapeva.unesp.br/) ou entrar em contato com a secretaria do campus.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: campus itapeva, departamento universitário, estrutura administrativa\n   Conceitos: criação, organização acadêmica\n\n📊 **Contexto do Grafo:**\n1. [graph] Cria o Departamento de Ciências e Tecnologia do Instituto de Ciências e Engenharia do câmpus de Itapeva.\n\n(Proc. 244-2022-ICE)\n\nPub. DOE nº 44, de 03/03/2023, p. 75\n\nFIM DO DOCUMENTO\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n2. [graph] Dispõe sobre a estrutura de apoio a internacionalização da UNESP por meio da criação do Comitê Superior de Relações Internacionais – CSURI e de Comitês Locais de Internacionalização – CLI.\n\n<strong>Artigo 1°</strong> – De forma a melhor ordenar os assuntos relativos a Cooperação Internacional da UNESP, ficam criados o Comitê Superior de Relações Internacionais – <strong>CSURI</strong>, órgão consultivo da Vice-Reitoria e um Comitê Local de Internacionalização – <strong>CLI </strong>em cada uma das Unidades Universitárias e Campus Experimentais, para apoiar localmente o desenvolvimento da política de internacionalização da universidade.\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n3. [graph] Identificação de madeiras - Data: 10/08/2017\n\nSistema NeuroWood contou com pesquisadores da Unesp de Itapeva\n\nDois sistemas de visão artificial, que usam imagens para identificar e classificar madeiras, foram desenvolvidos recentemente em São Paulo. Um deles, chamado NeuroWood, contou com pesquisadores da Universidade Estadual Paulista (Unesp), campus de Itapeva, e do Instituto de Ciências Matemáticas e de Computação (ICMC) da Universidade de São Paulo (USP) em São Carlos. Ele é composto por um conjunto de câmeras (webcams), um computador e um programa que diferencia a madeira em três categorias: A (excelente), B (boa) e C (rejeitada).\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [graph] Chineses visitam Unesp/Itapeva - Data: 18/10/2017\n\nÉ fechado acordo para desenvolver trabalhos com bambu \n\nA Unesp em Itapeva recebeu, na semana passada, representantes da Academia Chinesa de Florestas e do Centro Chinês de Pesquisa em Bambu. A visita integra as atividades do acordo de cooperação entre os dois países. Além de conhecerem o campus, os chineses fecharam um acordo com a unidade, que vai beneficiar tanto os pesquisadores da área quanto os pequenos agricultores da região e do Estado de São Paulo. Veja reportagem na TV Unesp: https://www.youtube.com/watch?v=VC2E-zesdJs\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] Altera a Res. UNESP nº 25/98 que fixou a estrutura Departamental da Faculdade de Engenharia do Campus de Ilha Solteira.\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [],
+    "ground_truth_citations": [
+      "Resolução 28/2023",
+      "Resolução 29/2023"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 2,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 2,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 2,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 6.090774999931455,
+    "latency_total_s": 6.090899900067598,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:34:31Z"
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "cache_key": "1879c7ea57ed00e7f9168b37dd46310ea5d82a222a28cb29a55dd56107bbe505",
+  "config": {
+    "question": "Quais as atribuições da secretaria geral?",
+    "alpha": 0.4,
+    "beta": 0.6,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "A Secretaria Geral da UNESP possui as seguintes atribuições, consolidadas a partir de normativas institucionais:\n\n**Funções Principais (Planejamento e Assessoramento):**\n*   Planejar, orientar, coordenar e controlar as atividades da Universidade.\n*   Prestar assistência e assessoramento técnico aos Órgãos Colegiados Superiores (CO) e ao Reitor, especialmente em assuntos acadêmicos e relativos à legislação de ensino.\n*   Fornecer subsídios à autoridade competente para a correta aplicação dos dispositivos estatutários e regimentais da universidade.\n\n**Funções Acadêmicas e de Registro:**\n*   Supervisionar as atividades de registro acadêmico.\n*   Coordenar os serviços de expedição e registros de diplomas, títulos e certificados.\n*   Coordenar os serviços de programas e currículos, bem como a documentação e divulgação científica.\n\n**Funções Administrativas (Seção de Comunicações Administrativas):**\n*   Receber, registrar, distribuir e expedir processos e documentos em geral.\n*   Exercer o controle sobre os documentos preparados na própria Secretaria Geral.\n*   Manter o arquivo da correspondência recebida e das cópias dos documentos expedidos.\n*   Controlar a tramitação de processos e papéis internos.\n*   Executar serviços de datilografia e outras atividades correlatas.\n\nEssas atribuições foram fixadas e detalhadas principalmente pela Portaria UNESP nº 71/1977, Portaria UNESP nº 81/1980, Portaria UNESP nº 103/1982 e por normativas internas da Secretaria Geral datadas de 2021.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: atribuições secretaria, secretaria geral, atribuições, secretaria, geral\n\n📊 **Contexto do Grafo:**\n1. [both] Secretaria Geral - Data: 05/10/2021\n\n\n\nAs atribuições da Secretaria Geral são as seguintes:\n Planejar, orientar e coordenar as atividades dos Órgãos Colegiados Superiores da universidade; Fornecer subsídios à autoridade competente quando da aplicação dos dispositivos estatutários e regimentais da universidade; Supervisionar as atividades de registro acadêmico.\n   Score: 0.7985 (Vet: 0.6848, Graf: 0.8744)\n\n2. [vector] PORTARIA UNESP Nº 71, DE 15 DE JUNHO DE 1977.\n\nFixa as atribuições das unidades que integram a estrutura administrativa da Reitoria e as respectivas competências de seus dirigentes.\n\n\n<strong>Das atribuições das Unidades</strong>\r\n\n\n<strong>Da Secretaria Geral</strong>\r\n\nArtigo 4º - A Secretaria Geral (SG) tem as seguintes atribuições:\n\nI – assessorar tecnicamente o CO e o Reitor em assuntos acadêmicos e relativos à legislação de ensino.\n\nII – coordenar os serviços de programas, currículos, expedição e registros de diplomas, títulos e certificados, documentação e divulgação científica.\n\nIII – efetuar outras tarefas correlatas.\n   Score: 0.2612 (Vet: 0.6529, Graf: 0.0000)\n\n3. [both] PORTARIA UNESP Nº 81, DE 27 DE JUNHO DE 1980.\n\nFixa as atribuições das Unidades que integram a estrutura administrativa da Reitoria e as respectivas competências de seus dirigentes.\n\n\n<strong>Das atribuições das unidades</strong>\n\n\n<strong>Da Secretaria Geral</strong>\n\nArtigo 5º - A Secretaria Geral tem as seguintes atribuições:\n\nI – prestar assistência técnica aos colegiados superiores da Universidade e ao Reitor;\n\nII – planejar, orientar, coordenar e controlar as atividades da Universidade.\n   Score: 0.7799 (Vet: 0.6436, Graf: 0.8707)\n\n4. [both] PORTARIA UNESP Nº 81, DE 27 DE JUNHO DE 1980.\n\nFixa as atribuições das Unidades que integram a estrutura administrativa da Reitoria e as respectivas competências de seus dirigentes.\n\n\n<strong>Das atribuições das unidades</strong>\n\n\n<strong>Da Secretaria Geral</strong>\n\nArtigo 6º - A Seção de Comunicações Administrativas da Secretaria Geral tem as seguintes atribuições:\n\nI – receber, registrar, distribuir e expedir processos e papéis em geral;\n\nII – exercer o controle sobre os documentos preparados na Secretaria Geral;\n\nIII – executar os serviços de datilografia da Secretaria Geral;\n\nIV – manter arquivo da correspondência recebida e cópias dos documentos expedidos;\n\nV – controlar a tramitação de processos e papéis na Secretaria Geral;\n\nVI – executar outras atividades correlatas.\n   Score: 0.8264 (Vet: 0.6212, Graf: 0.9632)\n\n5. [both] PORTARIA UNESP Nº 103, DE 02 DE JUNHO DE 1982.\n\nFixa as atribuições das Unidades que integram a estrutura administrativa da Reitoria e as respectivas competências de seus dirigentes.\n\n\n<strong>CAPÍTULO I</strong>\n\n<strong>Das atribuições</strong>\n\n\n<strong>SEÇÃO II</strong>\n\n<strong>Da Secretaria Geral</strong>\n\nArtigo 10 - A Seção de Comunicações Administrativas da Secretaria Geral tem as seguintes atribuições:\n\nI – receber, registrar, distribuir e expedir processos e papéis em geral;\n\nII – exercer o controle sobre os documentos preparados na Secretaria Geral;\n\nIII – executar os serviços de datilografia da Secretaria Geral;\n\nIV – manter arquivo da correspondência recebida e cópias dos documentos expedidos;\n\nV – controlar a tramitação de processos e papéis na Secretaria Geral;\n\nVI – executar outras atividades correlatas.\n   Score: 0.8227 (Vet: 0.6280, Graf: 0.9525)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Portaria 71/1977",
+      "Portaria 81/1980",
+      "Portaria 103/1982"
+    ],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 16.087558300001547,
+    "latency_total_s": 16.08785870007705,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:46:12Z"
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "cache_key": "61314f3ac99349d43c3d21f3ca8dc8c4782bbba85d37c0cf39d108f9d50b3d46",
+  "config": {
+    "question": "onde baixo o sistema caged?",
+    "alpha": 0.6,
+    "beta": 0.4,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156447418900
+  },
+  "output": {
+    "answer": "Não encontrei informações confiáveis sobre \"onde baixo o sistema caged?\" na base de legislação da UNESP.\n\nOs resultados encontrados têm baixa relevância para esta consulta. Sugiro reformular a pergunta ou consultar outras fontes, como a legislação estadual (ex: Lei 10.261/1968) ou o setor de RH.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: baixo sistema, sistema caged, baixo, sistema, caged\n\n📊 **Contexto do Grafo:**\n1. [vector] O Sistema Escravagista na Pesquisa e Pós-Graduação Brasileira - Data: 11/09/2015\n\nArtigo é publicado no Estadão Noite\n\n Os coordenadores dos programas de pós-graduação, no seu papel de um escravo colocado no posto de capataz e fiscalizador dos outros escravos, exige a produção de publicações a todo tempo tentando manter os níveis de produção e consequentemente o conceito CAPES altos. A filosofia do \"publicar ou perecer\" engrossa as suas justificativas nesse sistema, agora não sendo somente necessária para se conseguir promoções ou estabilidade na carreira acadêmica mas também passa a ser \"necessária\" para a manutenção dos programas de pós-graduação por meio do aporte de verbas, bolsas de estudo e, mais importante, a escalada das universidades nos rankings internacionais.\n\n   Score: 0.2732 (Vet: 0.4553, Graf: 0.0000)\n\n2. [vector] Griddler: uma estratégia configurável para armazenamento - Data: 11/08/2017\n\nEstudo utiliza objetos peer-to-peer e erasure coding com sistema de cache\n\nPor fim, ao mesmo tempo que são desenvolvidas novas tecnologias de rede e disco, pode-se pensar na utilização de caching para otimizar o acesso ao que está armazenado. Este trabalho explora e analisa os diferentes níveis no desenvolvimento de sistemas de armazenamento distribuído. O objetivo deste trabalho é apresentar uma arquitetura que combina diferentes técnicas de resiliência. A contribuição científica deste trabalho é, além de uma sugestão totalmente descentralizada de alocação dos dados, o uso de uma estrutura de cache de acesso nesse ambiente, com algoritmos adaptáveis.\n\n   Score: 0.2890 (Vet: 0.4816, Graf: 0.0000)\n\n3. [vector] A descoberta de um novo mundo - Data: 20/02/2018\n\nCavando o Cerrado e outros ecossistemas inflamáveis do mundo\n\nO Cerrado é a savana tropical mais rica em espécies do mundo, com uma grande diversidade de fisionomias e lindas paisagens. O que muitos não sabem é que o Cerrado tem uma grande capacidade de armazenamento de carbono, sendo uma importante reserva, principalmente na sua parte subterrânea. Infelizmente, pouca atenção é dada à vegetação campestre e savânica, principalmente quando tratamos de estoques de carbono, sendo apenas as florestas destaque. Mas o que pouco se sabe é que grande do carbono destes ecossistemas está “escondido” e protegido debaixo da terra.\n\n   Score: 0.2774 (Vet: 0.4623, Graf: 0.0000)\n\n4. [vector] Griddler: uma estratégia configurável para armazenamento - Data: 11/08/2017\n\nEstudo utiliza objetos peer-to-peer e erasure coding com sistema de cache\n\nEssas arquiteturas definem padrões para gerenciamento dos dados, mas um sistema de armazenamento deve ter suas especificidades ajustadas em cada nível de implementação. Em termos de escalabilidade, por exemplo, cabe a escolha entre sistemas com algum tipo de centralização ou totalmente descentralizados. \n\n   Score: 0.2738 (Vet: 0.4563, Graf: 0.0000)\n\n5. [graph] Exemplo de sustentabilidade no campo - Data: 16/11/2016\n\nTecnologia utilizada é de baixo custo e já foi patenteada\n\nPesquisadores da Unesp criam sistema de baixo custo para reutilização da água. Um exemplo de sustentabilidade no campo: um sistema desenvolvido por pesquisadores da Unesp em Botucatu trata a água que iria para o ralo e a reutiliza na irrigação. A tecnologia utilizada é de baixo custo e já foi até patenteada.\n   Score: 0.2799 (Vet: 0.0000, Graf: 0.6997)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [
+      "Lei 10.261/1968"
+    ],
+    "cited_norms_context": [],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 2.3841893000062555,
+    "latency_total_s": 2.3843491000588983,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:52:42Z"
+  }
+}

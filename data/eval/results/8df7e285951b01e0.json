@@ -1,0 +1,66 @@
+{
+  "cache_key": "8df7e285951b01e0cb4143411fd6cf9015b19d2b9acc2fc7d1436109048c1896",
+  "config": {
+    "question": "Como são classificados os veículos oficiais da Unesp?",
+    "alpha": 0.8,
+    "beta": 0.2,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "Os veículos oficiais da UNESP são classificados em diferentes grupos, conforme suas características e a natureza do serviço a que se destinam, de acordo com normativas internas (Portarias UNESP nº 21/1977 e nº 241/1983):\n\n**Classificação por Grupos de Serviço (S-1 a S-4):**\n*   **Grupo S-1:** Veículos de prestação de serviços do tipo sedan (duas ou quatro portas), de fabricação nacional obrigatória, com acabamento comum, capacidade para quatro ou mais pessoas e motor com potência de 45 a 69 HP.\n*   **Grupo S-2:** Veículos de fabricação nacional obrigatória, utilizados no transporte misto de passageiros e cargas leves.\n*   **Grupo S-3:** Veículos de fabricação nacional obrigatória, destinados ao transporte de carga média e pesada (acima de 2 toneladas).\n*   **Grupo S-4:** Veículos preferencialmente de fabricação nacional, destinados a serviços específicos. Compreendem jipes, ônibus, micro-ônibus, guinchos, ambulâncias, viaturas de policiamento e veículos com características especiais.\n\n**Classificação por Grupos de Modelo (A e B):**\n*   **Grupo \"A\":** Abrange modelos de sedans de maior porte e luxo da época da normatização, como Chevrolet Diplomata, Chevrolet Comodoro, Ford Del-Rey Ouro e Ford Del-Rey Luxo.\n*   **Grupo \"B\":** Inclui outros modelos de sedans e hatches de menor porte, como Volkswagen Voyage, Volkswagen Passat e Chevrolet Monza.\n\nEm resumo, a classificação define se o veículo serve para transporte de autoridades, passageiros mistos, cargas ou serviços especiais (como ambulâncias e guinchos), estipulando também a preferência ou obrigatoriedade por veículos de fabricação nacional.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: veículo oficial, veículos da Unesp, classificação veicular\n   Conceitos: veículo, classificação\n\n📊 **Contexto do Grafo:**\n1. [vector] PORTARIA UNESP Nº 241, DE 28 DE JULHO DE 1983.\n\nDispõe sobre a classificação dos veículos oficiais da UNESP e dá outras providências.\n\nGrupo “S-4”: Jipe e Jipe, chassi longo, ônibus, micro-ônibus, guinchos, ambulâncias, viaturas de policiamento com identificação externa e veículos com características especiais à prestação de serviços.\n   Score: 0.5670 (Vet: 0.7087, Graf: 0.0000)\n\n2. [vector] PORTARIA UNESP Nº 21, DE 29 DE MARÇO DE 1977.\n\n\n\n\n<strong>Da Classificação</strong>\r\n\nArtigo 3º - Os veículos oficiais de prestação de serviços ficam classificados em quatro grupos: S-1, S-2, S-3 e S-4.\n\n§ 1º - Os veículos de prestação de serviços do grupo S-1, serão obrigatoriamente de fabricação nacional e terão as seguintes características: tipo sedan, duas ou quatro portas, acabamento comum, capacidade para quatro ou mais pessoas, motor com potência de 45 a 69 HP.\n\n§ 2º - Os veículos de prestação de serviços do grupo S-2, serão obrigatoriamente de fabricação nacional e utilizados no transporte misto de passageiros e cargas leves.\n\n§ 3º - Os veículos de prestação de serviços do grupo S-3, serão obrigatoriamente de fabricação nacional e utilizados para o transporte de carga média e pesada, acima de 2 toneladas.\n\n§ 4º - Os veículos de prestação de serviços do grupo S-4, serão preferencialmente, de fabricação nacional e compreendem as ambulâncias, Jeeps de modo geral, ônibus, micro-ônibus, guinchos e os veículos com características especiais à prestação de serviços específicos.\n   Score: 0.5466 (Vet: 0.6832, Graf: 0.0000)\n\n3. [vector] PORTARIA UNESP Nº 241, DE 28 DE JULHO DE 1983.\n\nDispõe sobre a classificação dos veículos oficiais da UNESP e dá outras providências.\n\nGrupo “A”: Chevrolet Diplomata Sedan – 4 C.C. – 4 portas; Chevrolet Comodoro Sedan – 4 C.C. – 4 portas; Ford Del-Rey Ouro; Ford Del-Rey Luxo.\n   Score: 0.5428 (Vet: 0.6785, Graf: 0.0000)\n\n4. [vector] PORTARIA UNESP Nº 241, DE 28 DE JULHO DE 1983.\n\nDispõe sobre a classificação dos veículos oficiais da UNESP e dá outras providências.\n\nGrupo “B”: Voyage “S” – 1.6 – 4 portas; Sedan; Volkswagen Passat L.S. adquiridos na descontinuidade do processo de fabricação do Passat “L” – Sedan – 4 portas; Volkswagen Passat “L” – Sedan – 4 portas; Chevrolet Monza Standart.\n   Score: 0.5478 (Vet: 0.6848, Graf: 0.0000)\n\n5. [vector] PORTARIA UNESP Nº 241, DE 28 DE JULHO DE 1983.\n\nDispõe sobre a classificação dos veículos oficiais da UNESP e dá outras providências.\n\nArtigo 1º - Ficam enquadrados na classificação vigente os seguintes veículos de fabricação nacional, segundo suas características e serviços a que se destinam:\n   Score: 0.5647 (Vet: 0.7059, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Portaria 241/1983",
+      "Portaria 21/1977"
+    ],
+    "ground_truth_citations": [
+      "Portaria 65/2022"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 6.9418054999550804,
+    "latency_total_s": 6.941937900031917,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:34:14Z"
+  }
+}

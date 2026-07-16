@@ -1,0 +1,61 @@
+{
+  "cache_key": "e6fee4826c0706c4e0b70e4a15afd56e3648b93ca23b28483ee97a5ed2d53f31",
+  "config": {
+    "question": "Como funciona a transmissão de cargos no Audesp?",
+    "alpha": 0.2,
+    "beta": 0.8,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156447418900
+  },
+  "output": {
+    "answer": "Erro ao gerar resposta: Error code: 429 - {'error': {'message': 'Esta chave de API atingiu seu limite de gastos de R$ 5.00 (período: mensal). Gasto atual: R$ 5.01.', 'type': 'rate_limit_error', 'param': None, 'code': 'api_key_spending_limit_exceeded'}}",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: transmissão cargos, cargos audesp, transmissão, cargos, audesp\n\n📊 **Contexto do Grafo:**\n1. [graph] Presidente Prudente recebe treinamento para Fase IV do Audesp - Data: 01/07/2015\n\nAtividade foi no Auditório da Unesp\n\nMais de 300 (trezentos) gestores e agentes públicos jurisdicionados do Tribunal de Contas do Estado de São Paulo (TCESP) participaram, na segunda-feira (29/6), das 9h00 às 13h00, no auditório da Universidade Estadual Paulista (Unesp), em Presidente Prudente, do segundo encontro de apresentação da Fase IV da Auditoria Eletrônica (AUDESP) - novo módulo que trata sobre a transmissão eletrônica de dados relativos às licitações e contratos.\n\n   Score: 0.6543 (Vet: 0.0000, Graf: 0.8179)\n\n2. [graph] Curso 'Manejo da Irrigação: Quando, Quanto e Como Irrigar?' - Data: 11/05/2016\n\nTransmissão será por videoconferência e por streaming\n\n TRANSMISSÃO ON LINE\n\n   Score: 0.5062 (Vet: 0.0000, Graf: 0.6328)\n\n3. [graph] Curso 'Manejo da Irrigação: Quando, Quanto e Como Irrigar?' - Data: 11/05/2016\n\nTransmissão será por videoconferência e por streaming\n\n# TRANSMISSÃO ON LINE VIA BROWSER (NAVEGADOR)\n\n   Score: 0.4961 (Vet: 0.0000, Graf: 0.6201)\n\n4. [graph] Lançamento Soro Antiveneno de abelhas - Data: 08/04/2016\n\nEvento teve transmissão ao vivo\n\nO evento teve transmissão ao vivo pelo endereço http://www.transmitirnaweb.com.br/ensaio_clinico\n\n   Score: 0.4961 (Vet: 0.0000, Graf: 0.6201)\n\n5. [graph] Torneio de E-Sports Unespiano (TEU) - Data: 30/06/2023\n\n\n\n Em 2020, foi criada a Twitch da LIGA, pois com a Twitch poderíamos atingir de maneira mais abrangente o público universitário que consome a transmissão de jogos eletrônicos. Também em 2020, profissionalizamos as transmissões dos jogos, trazendo narradores, narradoras e comentaristas para as transmissões. Segue as métricas das transmissões da Twitch do TEU do ano passado\n   Score: 0.5226 (Vet: 0.0000, Graf: 0.6532)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 3.724962699925527,
+    "latency_total_s": 3.7250667000189424,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:53:43Z"
+  }
+}

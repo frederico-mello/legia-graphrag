@@ -1,0 +1,65 @@
+{
+  "cache_key": "05d5f80f413b8c88fa92f3ceca27a76c5ce0c79ad63bf7f6fb075743d6bcd1a2",
+  "config": {
+    "question": "Quais legislações existem sobre averiguação de autodeclarações em processos de vestibular?",
+    "alpha": 0.2,
+    "beta": 0.8,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "A base de legislação da UNESP consultada não contém normas específicas para o Vestibular de 2024. As informações abaixo referem-se a normativas e procedimentos implementados a partir de 2016 e reportagens de 2017 a 2019, que podem ter sofrido alterações desde então.\n\nConforme os documentos institucionais da UNESP, a averiguação das autodeclarações étnico-raciais nos processos seletivos (Vestibular) é regulamentada da seguinte forma:\n\n1. **Comissão de Heteroidentificação:** A UNESP instituiu, a partir de 2016, uma Comissão de Heteroidentificação (também chamada de Comissão de Averiguação) com o objetivo de verificar a fidedignidade das autodeclarações apresentadas por candidatos pretos e pardos para ingresso nos cursos de graduação. \n2. **Critério Fenotípico:** A verificação utiliza exclusivamente o critério fenotípico, que consiste na análise das características físicas visíveis do indivíduo, como a cor da pele, a textura do cabelo e o formato do rosto. \n3. **Procedimento:** A autodeclaração do candidato está sujeita à confirmação por esta banca. Caso a autodeclaração não seja confirmada, o candidato perde o direito às vagas reservadas pelo sistema de ações afirmativas. O edital do vestibular alerta que a universidade pode convocar o candidato aprovado a qualquer tempo para essa verificação.\n4. **Ampla Defesa:** Para garantir o direito à ampla defesa, a UNESP também constituiu uma Comissão Recursal, para a qual o candidato pode recorrer caso sua autodeclaração seja negada pela comissão inicial.\n5. **Apuração de Fraudes:** O Conselho de Ensino, Pesquisa e Extensão (CEPE) da UNESP também criou comissões específicas para apurar possíveis casos de falsidade ideológica, com penalidades previstas para os culpados.\n\n**Fonte para consulta atualizada:**\nPara obter as regras exatas e a norma vigente para o ano que você deseja (ex: Vestibular 2024 ou 2025), recomendo consultar diretamente os editais e manuais do candidato publicados no site oficial da Assessoria de Comércio e Vestibulares da UNESP (ACV/UNESP) ou o site do Vestibular da UNESP.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: autodeclaração racial, processo seletivo, vestibular, comissão de heteroidentificação\n   Conceitos: verificação, cotas raciais\n\n📊 **Contexto do Grafo:**\n1. [graph] Regulamenta e baixa parâmetros para a efetivação da política afirmativa para pessoas pretas, pardas e indígenas, em concursos públicos e processos seletivos de contratação de servidores técnico-administrativos na UNESP.\n\n<strong>Artigo 2º -</strong> Para que faça jus à pontuação diferenciada, a pessoa candidata autodeclarada preta ou parda será submetida a uma banca de heteroidentificação que utilizará, exclusivamente, o critério fenotípico, definido como o conjunto de características visíveis do indivíduo, predominantemente a cor da pele, a textura do cabelo e o formato do rosto, as quais, combinadas ou não, permitam confirmar a veracidade da autodeclaração.\n\n<strong>§ 1º -</strong> A autodeclaração da pessoa preta ou parda candidata do concurso será sujeita a confirmação por meio de banca de heteroidentificação, conforme composição e ritos específicos.\n\n<strong>§ 2º -</strong> Na hipótese da não confirmação da autodeclaração de pertença racial, a pessoa candidata não terá a...\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n2. [graph] Comissão de Averiguação de Autodeclarações de Pretos e Pardos - Data: 21/05/2025\n\n\n\nA Unesp a partir da implementação das políticas de ações afirmativas, na modalidade de sistemas de reserva de vagas, teve que estabelecer, a partir de 2016, algo inédito até então em toda a sua existência que foi criar e conceber a Comissão de heteroidentificação com o intuito de averiguar e/ou de verificar a fidedignidade das autodeclarações étnico-raciais apresentadas por pessoas pretas e pardas, baseadas no critério fenotípico, dado pela referência cor/raça, para ingresso em seus cursos de graduação. Dentro deste processo foi constituída, também, a Comissão Recursal para garantir aos/as estudantes a ampla defesa no referido processo.\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n3. [graph] Veja as regras para a distribuição de vagas do Vestibular 2019 - Data: 24/09/2018\n\nInscrições vão até 8/10; parte das ações afirmativas, autodeclaração pode ser verificada\n\nOs candidatos do Vestibular 2019 da Unesp que se autodeclararem pretos ou pardos estão sendo alertados no formulário de inscrição para o exame a respeito do procedimento de averiguação das autodeclarações em vigor na Universidade, que pode chamar a qualquer tempo o candidato aprovado em um dos cursos de graduação para verificação da autodeclaração.\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [graph] Unesp apura possíveis fraudes na autodeclaração racial - Data: 07/04/2017\n\nVeja reportagem na TV Unesp\n\nO Conselho de Ensino, Pesquisa e Extensão da Unesp criou no início deste ano uma comissão que tem o objetivo de apurar possíveis casos de falsidade ideológica na autodeclaração racial do vestibular da Unesp. A iniciativa acompanha outras denúncias de fraudes em sistemas de cotas raciais que ocorreram em outras universidades do país. O repórter Murilo Barbosa conversou com o professor Juarez Xavier, membro do Núcleo Negro da Unesp de Pesquisa e Extensão, o Nupe. Ele explica como os casos serão investigados e as penalidades previstas aos culpados.\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] Pré-vestibular gratuito na Unesp de Bauru - Data: 13/02/2017\n\nInscrições gratuitas até o dia 18 de fevereiro\n\nCurso pré-vestibular gratuito Primeiro de Maio, da Unesp de Bauru, abre inscrições ao seu processo seletivo. Serão 200 vagas: 100 para o período diurno e 100 para o noturno.\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['tema:vestibular']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 20.811830300022848,
+    "latency_total_s": 20.8121175999986,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "tema:vestibular"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "norms_por_tema_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:32:22Z"
+  }
+}

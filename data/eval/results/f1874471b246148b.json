@@ -1,0 +1,65 @@
+{
+  "cache_key": "f1874471b246148b407afecb34384297cce2a01a2ac3287c9a0c44d26e83d443",
+  "config": {
+    "question": "O QUE É TEA (autismo)?",
+    "alpha": 1.0,
+    "beta": 0.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "O Transtorno do Espectro Autista (TEA), comumente conhecido como autismo, refere-se a uma série de condições caracterizadas por algum grau de comprometimento nas interações sociais e na comunicação. Conforme os documentos da UNESP, as pessoas com TEA apresentam dificuldades nessas áreas, além da presença de comportamentos e interesses restritos, estereotipados e repetitivos. \n\nO TEA engloba diferentes graus de severidade e sintomatologia, variando amplamente de pessoa para pessoa. Não existe cura para o transtorno, e o tratamento adequado costuma ser caro. A prevalência é maior entre os homens, e estima-se que afete cerca de 1 em cada 59 crianças, segundo dados citados pela UNESP. \n\nEssas informações foram extraídas de materiais informativos e guias produzidos pela UNESP para orientar práticas inclusivas no ensino superior e na educação básica.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: transtorno do espectro autista, espectro autista\n   Conceitos: autismo, transtorno do neurodesenvolvimento\n\n📊 **Contexto do Grafo:**\n1. [vector] Dia Mundial da Conscientização do Autismo - Data: 02/04/2015\n\nTexto de Maria Claudia Brito, da Unesp de Marília\n\n As pessoas com TEA apresentam diferentes graus de severidade e sintomatologia, caracterizados por dificuldades nas áreas de comunicação e de interação social e pela presença de comportamentos e interesses restritos, estereotipados e repetitivos (APA, 2013). Estima-se que a incidência seja de uma criança com TEA para cada 88 crianças nascidas (Center of Deseases Control and Prevention - CDC, 2012). Portanto é evidente a necessidade de desenvolvimento e aplicação de recursos humanos e materiais, que possam favorecer assistência a pessoas com TEA e seus familiares. No Brasil, embora a Constituição Federal tenha definido em leis específicas os direitos desta população, na prática, eles não são efetiva e integralmente alcançados.\n\n   Score: 0.6389 (Vet: 0.6389, Graf: 0.0000)\n\n2. [vector] Unesp realiza congresso multidisciplinar sobre autismo - Data: 06/02/2020\n\nA organização é liderada pela Faculdade de Odontologia, câmpus Araçatuba\n\n O Centro de Controle de Doenças dos Estados Unidos estima que existam no mundo 70 milhões de pessoas com TEA. Dois milhões estão no Brasil. Uma a cada 59 crianças apresenta algum Transtorno do Espectro Autista. A incidência é maior entre os homens e não existe cura e o tratamento adequado é caro.\n\n   Score: 0.6050 (Vet: 0.6050, Graf: 0.0000)\n\n3. [vector] Guia da Unesp orientará práticas inclusivas no ensino superior - Data: 09/08/2023\n\nGoverno de SP distribui a 400 instituições material pensado para o acolhimento de autistas\n\n Assim como os demais materiais de formação produzidos pela Unesp, o guia de orientações sobre a TEA objetiva disseminar a construção de práticas inclusivas e anticapacitistas nos ambientes acadêmicos --nesse caso, com o foco específico para pessoas autistas. Este Guia, que também pode ser acessado na plataforma Educa Diversidade da Unesp, conta com mais de 40 capítulos que englobam temas sobre pessoas com TEA: o que é o TEA; dificuldades e preocupações cotidianas no contexto acadêmico; potencialidades dos estudantes; estereótipos e preconceitos; estratégias e orientações aos professores; gestores educacionais; colegas de classe e pessoas do convívio; quem procurar quando precisar de ajuda na universidade, matrícula de estudantes autistas no ensino superior; ingresso no mercado de trabalho; legislação vigente, entre outros. \n\n   Score: 0.5945 (Vet: 0.5945, Graf: 0.0000)\n\n4. [vector] De Setembro a Setembro_: histórias de acolhimento - Data: 29/09/2023\n\nRelatos de casos que mostram por que o cuidado com a saúde mental na Unesp faz a diferença\n\n Uma nova forma de aprender Na adolescência, Katia* foi diagnosticada com depressão após um episódio traumático: um abuso sexual que a vitimou aos 15 anos. A estudante tem Transtorno do Espectro Autista (TEA), diagnóstico que se refere, de forma simplificada, a uma série de condições caracterizadas por algum grau de comprometimento nas interações sociais.\n\n   Score: 0.5974 (Vet: 0.5974, Graf: 0.0000)\n\n5. [vector] Material sobre autismo feito pela Unesp será usado nas escolas - Data: 03/04/2024\n\nDocumento dará base a uma expansão do trabalho sobre TEA nas escolas estaduais paulistas\n\n O documento \"Transtorno do Espectro Autista: orientações para as escolas estaduais de ensino fundamental e médio de São Paulo\" é uma adaptação para a educação básica do \"Guia de Orientações sobre Transtorno do Espectro Autista\", que tem como foco o ensino superior, e é também um desdobramento da parceria firmada pelas três universidades estaduais paulistas com a Secretaria de Estado dos Direitos da Pessoa com Deficiência em abril do ano passado. O material didático recém-lançado sobre TEA dará base a uma expansão do trabalho em torno desta temática nas 91 diretorias regionais de ensino paulistas. \n\n   Score: 0.5933 (Vet: 0.5933, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['orgao:QUE']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 15.943375100032426,
+    "latency_total_s": 15.943551999982446,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "orgao:QUE"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "orgao_by_sigla_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:47:44Z"
+  }
+}

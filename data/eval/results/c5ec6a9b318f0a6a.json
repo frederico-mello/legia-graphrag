@@ -1,0 +1,65 @@
+{
+  "cache_key": "c5ec6a9b318f0a6a68ba9a0b6104fc974234f409617be1364681291d43825a44",
+  "config": {
+    "question": "quando ocorreram as últimas reuniões da CADA?",
+    "alpha": 0.0,
+    "beta": 1.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Não encontrei informações sobre as datas das últimas reuniões da CADA (Comissão de Acompanhamento e Desenvolvimento Acadêmico ou órgão similar) na base de legislação da UNESP. \n\nAs notícias consultadas mencionam reuniões de outros conselhos e comissões (como o Conselho Universitário, CEPE e a comissão de orçamento), mas não fazem referência específica à CADA ou ao seu calendário de reuniões.\n\nPara obter essa informação, sugiro consultar:\n1. O site oficial da Pró-Reitoria de Graduação (PROGRAD) da UNESP;\n2. A secretaria do seu respectivo campus ou instituto;\n3. O portal de resoluções e atas do Conselho Universitário da UNESP.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: ocorreram últimas, últimas reuniões, ocorreram, últimas, reuniões\n\n📊 **Contexto do Grafo:**\n1. [graph] Estratégias para estabilidade financeira da Unesp - Data: 16/04/2018\n\nComissão Conjunta apresenta propostas no CEPE\n\n longo do ano de 2017 e início de 2018. Esse processo levou a outras questões que, por sua vez, demandaram a coleta de mais informações, sendo que sua última reunião se deu no dia 21 de março deste ano.\n\n   Score: 0.8016 (Vet: 0.0000, Graf: 0.8016)\n\n2. [graph] Desafios e ações em busca da sustentabilidade da Unesp - Data: 05/09/2018\n\nExposição inicial foi feita ao Conselho Universitário na reunião do último 30 de agosto\n\nA administração superior da Unesp expôs na última reunião do Conselho Universitário, realizada em 30 de agosto, as linhas gerais das propostas de reforma administrativa e acadêmica, visando a sustentabilidade da Universidade.\n\n   Score: 0.9315 (Vet: 0.0000, Graf: 0.9315)\n\n3. [graph] Em defesa da união da Unesp - Data: 21/02/2019\n\nNota da Reitoria emitida após reunião com entidades sindicais ocorrida nesta quinta (21)\n\nNesta quinta-feira (21/2), conforme fora agendado no último dia 14, data da última reunião do Conselho Universitário, integrantes da administração superior e da comissão de orçamento da Unesp receberam na sede da Reitoria, em São Paulo, membros das entidades sindicais que representam os docentes (Adunesp) e os servidores técnico-administrativos (Sintunesp) da Universidade para diálogo acerca da atual situação financeira da instituição.\n\n   Score: 0.8091 (Vet: 0.0000, Graf: 0.8091)\n\n4. [graph] Em defesa da democracia, das políticas sociais e da universidade - Data: 06/07/2022\n\nLeia teor da moção aprovada na última reunião do Conselho Universitário da Unesp\n\nOs membros do Conselho Universitário da Universidade Estadual Paulista “Júlio de Mesquita Filho”, reunidos no dia 23 de junho de 2022, na Faculdade de Ciências e Tecnologia (FCT/Unesp), em Presidente Prudente-SP, \n\n   Score: 0.7666 (Vet: 0.0000, Graf: 0.7666)\n\n5. [graph] Unesp realiza censo sobre as diversidades na vida universitária - Data: 19/08/2021\n\nInédito, levantamento coordenado por assessoria da vice-reitoria deverá ocorrer anualmente\n\n O censo sobre as diversidades na Unesp, apresentado na última reunião do Cepe, pode ser consultado neste link.\n\n   Score: 0.8166 (Vet: 0.0000, Graf: 0.8166)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['orgao:CADA']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 8.122741399914958,
+    "latency_total_s": 8.122861700016074,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "orgao:CADA"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "expanded_orgao_graph_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:49:15Z"
+  }
+}

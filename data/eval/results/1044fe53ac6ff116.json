@@ -1,0 +1,68 @@
+{
+  "cache_key": "1044fe53ac6ff11632f672cfe1fcec71c4238c7877282958fee4c04bd9f3d7c5",
+  "config": {
+    "question": "Qual tabela define a duração do acesso a serviços de TI por categoria?",
+    "alpha": 0.8,
+    "beta": 0.2,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Não encontrei uma tabela específica que defina a \"duração do acesso\" a serviços de TI por categoria na base de legislação da UNESP consultada. \n\nNo entanto, o documento mais próximo do seu tema é a **Norma Técnica NT-CTINF-02/2020 (Revisão 3.0)**, intitulada \"Disponibilidade de Serviços de TI por Categoria\". Embora o título sugira a existência de uma categorização e regras de disponibilidade, o trecho disponível não apresenta a tabela em si, apenas confirma que a norma está em vigor.\n\nO que foi encontrado sobre o tema:\n*   A **Portaria UNESP Nº 385/2012** estabelece o Regulamento Geral de TIC e determina que o tempo máximo de inatividade injustificada permitida para uma conta de usuário é de **6 meses**, cabendo ao administrador do sistema o bloqueio ou extinção da mesma.\n\nPara obter a tabela exata mencionada na norma técnica, sugiro consultar diretamente o documento completo da NT-CTINF-02/2020 no repositório de normas da UNESP ou entrar em contato com o Departamento de Tecnologia da Informação (DTI) da universidade.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: tabela define, define duração, duração acesso, acesso serviços, serviços categoria\n\n📊 **Contexto do Grafo:**\n1. [vector] NT-CTINF-02/2020 - Revisão 3.0 - DISPONIBILIDADE DE SERVIÇOS DE TI POR CATEGORIA\n\nNORMA TÉCNICA NT-CTINF-02/2020  \nRevisão 3.0\n\nDISPONIBILIDADE DE SERVIÇOS DE TI POR CATEGORIA\n\nStatus: Em vigor\n   Score: 0.4438 (Vet: 0.5548, Graf: 0.0000)\n\n2. [vector] PORTARIA UNESP Nº 385, DE 25 DE JUNHO DE 2012.\n\nBaixa o Regulamento Geral para Uso e Administração de Recursos de Tecnologia da Informação e Comunicação na UNESP.\n\n\nREGULAMENTO GERAL PARA USO E ADMINISTRAÇÃO DE <strong>RECURSOS DE TECNOLOGIA DA INFORMAÇÃO E COMUNICAÇÃO NA UNESP</strong>\n\nO tempo máximo de inatividade injustificada de uma conta é de 6 meses. Cabe ao Administrador do recurso de TIC providenciar mecanismos para controle , extinção ou bloqueio da conta.\n\n4.PRIVILÉGIOS DAS UNIDADES\n\n4.1. Administração do acesso a informações\n   Score: 0.4388 (Vet: 0.5485, Graf: 0.0000)\n\n3. [vector] RESOLUÇÃO UNESP Nº 04, DE 13 DE JANEIRO DE 1995.\n\nEstabelece a estrutura curricular do Curso Superior de Tecnologia em Informática nas Modalidades Gestão Financeira, Gestão da Produção Industrial e Gestão de Sistemas da Faculdade de Tecnologia de Jahu, do Centro Estadual de Educação Tecnológica “Paula Souza”.\n\nArtigo 2º - O número mínimo de horas a ser integralizado no curso em cada modalidade, será de 2808, excluídas as atribuídas à Educação Física.\n   Score: 0.4370 (Vet: 0.5462, Graf: 0.0000)\n\n4. [vector] RESOLUÇÃO UNESP Nº 04, DE 13 DE JANEIRO DE 1995.\n\nEstabelece a estrutura curricular do Curso Superior de Tecnologia em Informática nas Modalidades Gestão Financeira, Gestão da Produção Industrial e Gestão de Sistemas da Faculdade de Tecnologia de Jahu, do Centro Estadual de Educação Tecnológica “Paula Souza”.\n\nArtigo 4º - O aluno deverá cumprir 216 horas em disciplinas optativas.\n   Score: 0.4396 (Vet: 0.5495, Graf: 0.0000)\n\n5. [vector] RESOLUÇÃO UNESP Nº 04, DE 13 DE JANEIRO DE 1995.\n\nEstabelece a estrutura curricular do Curso Superior de Tecnologia em Informática nas Modalidades Gestão Financeira, Gestão da Produção Industrial e Gestão de Sistemas da Faculdade de Tecnologia de Jahu, do Centro Estadual de Educação Tecnológica “Paula Souza”.\n\nArtigo 6º - Ao Trabalho de Graduação, de caráter obrigatório, a ser cumprido na modalidade de opção do aluno, serão atribuídas 72 horas.\n   Score: 0.4379 (Vet: 0.5474, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['tema:acesso']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Resolução 04/1995",
+      "Portaria 385/2012"
+    ],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 8.402738600037992,
+    "latency_total_s": 8.402863700059243,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "tema:acesso"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "norms_por_tema_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:49:09Z"
+  }
+}

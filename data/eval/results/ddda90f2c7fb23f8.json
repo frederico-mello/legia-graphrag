@@ -1,0 +1,67 @@
+{
+  "cache_key": "ddda90f2c7fb23f8292bc64eb30d1b35f99d993a336203c60493ca9246057a56",
+  "config": {
+    "question": "Quais legislações falam sobre previdência de servidores?",
+    "alpha": 0.4,
+    "beta": 0.6,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Erro ao gerar resposta: Error code: 429 - {'error': {'message': 'Esta chave de API atingiu seu limite de gastos de R$ 5.00 (período: mensal). Gasto atual: R$ 5.01.', 'type': 'rate_limit_error', 'param': None, 'code': 'api_key_spending_limit_exceeded'}}",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: legislações falam, falam previdência, previdência servidores, legislações, falam\n\n📊 **Contexto do Grafo:**\n1. [graph] PORTARIA MTP Nº 1.467, DE 02 DE JUNHO DE 2022\n\nDisciplina os parâmetros e as diretrizes gerais para organização e funcionamento dos regimes próprios de previdência social dos servidores públicos da União, dos Estados, do Distrito Federal e dos Municípios, em cumprimento à Lei nº 9.717, de 1998, aos arts. 1º e 2º da Lei nº 10.887, de 2004 e à Emenda Constitucional nº 103, de 2019.\n\nArt. 227. Os acordos internacionais de previdência social em vigor no Brasil serão aplicados para \nfins de elegibilidade ao benefício concedido por totalização de períodos de seguro, cumpridos sob \n \n95 \n \na égide da legislação dos Estados Acordantes, quando o interessado não atenda às exigências para \na concessão do benefício com base unicamente nos períodos cumpridos sob a legislação brasileira. \n§ 1º A totalização não poderá sobrepor um período de seguro a outro coincidente. \n§ 2º A concessão do benefício brasileiro, sem totalização, não obsta a que o interessado pleiteie a \naplicação do acordo internacional de previdência social em face do outro Estado Acordante. \n§ 3º Se houver previsão e nas condições estabelecidas no acordo internacional de previdência \nsocial, o período de seguro cumprido sob a legislação de um terceiro Estado poderá ser computado \nna totalização. \n§ 4º Para fins de totalização será considerado o tempo de contribuição exigido para a concessão \ndo benefício nos termos da legislação brasileira, observado o que dispuser cada acordo \ninternacional de previdência social.\n   Score: 0.3245 (Vet: 0.0000, Graf: 0.5408)\n\n2. [graph] PORTARIA UNESP Nº 165, DE 06 DE AGOSTO DE 1981.\n\nBaixa o Estatuto dos Servidores Técnicos e Administrativos da UNESP.\n\n\nCAPÍTULO I\n\nDo Sistema Previdenciário\n\n\nSUBSEÇÃO X\n\nDa Licença-Prêmio\n\nArtigo 165 – Os servidores da Universidade enquadrados neste Estatuto serão contribuintes obrigatórios do Instituto de Previdência do Estado de São Paulo.\n\nParágrafo único – Os assuntos referentes à contribuições, bem como aos benefícios e beneficiários, reger-se-ão pela legislação própria.\n   Score: 0.3159 (Vet: 0.0000, Graf: 0.5265)\n\n3. [graph] PORTARIA UNESP Nº 66, DE 24 DE AGOSTO DE 1979.\n\nDispõe sobre os exames de saúde dos servidores regidos pela legislação trabalhista.\n\nArtigo 2º - As determinações contidas no artigo 1º se estendem aos demais casos de exames médicos previstos na CLT e legislação complementar, exceto aqueles de que possa resultar pagamento de benefícios de prestação continuada pelo Instituto Nacional de Previdência Social (INPS), casos em que o servidor deverá dirigir-se aos postos credenciados pelo Instituto Nacional de Assistência Médica e Previdência Social (INAMPS).\n   Score: 0.3741 (Vet: 0.0000, Graf: 0.6236)\n\n4. [graph] PORTARIA UNESP Nº 165, DE 6 DE AGOSTO DE 1981\n\nBaixa o Estatuto dos Servidores Técnicos e Administrativos da UNESP\n\nArtigo 150 - É garantido ao servidor o direito à livre associação sindical e de \nse fazer representar por associações para fins beneficentes, recreativos, culturais, \neconômicos, de previdência ou de cooperativismo.  \n 249Artigo 150-A - Ao servidor com filho biológico ou legalmente adotado, \npessoa sob guarda ou tutela, desde que portador de necessidades especiais, que em \nfunção de suas condições necessitar de educação especial ou atendimento adequado em \nseus diferentes aspectos, será concedido Auxílio Educação Especial conforme legislação \nvigente. \n 250Artigo 150-B - Na forma da legislação vigente, a Universidade manterá \ncreche ou fornecerá auxílio correspondente, para o atendimento dos filhos dos \nservidores.\n   Score: 0.3141 (Vet: 0.0000, Graf: 0.5235)\n\n5. [graph] Unesp ganha prêmio nacional por redução do absenteísmo - Data: 08/11/2018\n\nEm 8 anos, Universidade reduz o índice de ausência ao trabalho por motivos médicos em 66%\n\n *** Coordenadoria de Saúde atende o trabalhador autárquico que representa 61% do quadro da Unesp. Os servidores celetistas são regidos pela legislação da Previdência Social e acolhidos pelo INSS.\n\n   Score: 0.3117 (Vet: 0.0000, Graf: 0.5195)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Portaria 165/1981",
+      "Portaria 66/1979",
+      "Lei 9.717/1998",
+      "Lei 10.887/2004",
+      "estatuto */0"
+    ],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 5,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 5,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 4.387759599951096,
+    "latency_total_s": 4.387964399997145,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:52:03Z"
+  }
+}

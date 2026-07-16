@@ -1,0 +1,75 @@
+{
+  "cache_key": "10f3f1db5b1200b4b68ee37196f259593912a6b19568017cac6c65f7cb034229",
+  "config": {
+    "question": "Quais as disciplinas do Curso Engenharia Ambiental em Rio Claro? Avalie anexos de resoluções.",
+    "alpha": 1.0,
+    "beta": 0.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "A base de legislação da UNESP consultada não contém os anexos com a lista específica de disciplinas do Curso de Engenharia Ambiental do Campus de Rio Claro. \n\nNo entanto, com base nas resoluções vigentes, é possível informar a **estrutura curricular** do curso, conforme a Resolução UNESP nº 32, de 07 de março de 2023 (alterada pela Resolução 55/2024):\n\nO currículo pleno é composto pelos seguintes componentes obrigatórios:\n*   **Disciplinas Obrigatórias**\n*   **Disciplinas Optativas**\n*   **Estágio Supervisionado**\n*   **Trabalho de Conclusão de Curso**\n*   **Atividades Complementares**\n*   **Atividades Curriculares de Extensão Universitária**\n\nA matrícula deve ser feita por disciplina ou conjunto de disciplinas, respeitando o sistema de pré-requisitos estabelecido.\n\n**Para obter a lista detalhada das disciplinas (ementas e nomes):**\nSugiro consultar os anexos da [Resolução UNESP nº 32/2023](https://www2.unesp.br/portal#!/prograd/legislacao-prograd/resolucoes/) diretamente no site da Pró-Reitoria de Graduação (PROGRAD) da UNESP ou no site do próprio Instituto de Geociências e Ciências Exatas (IGCE) do câmpus de Rio Claro.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: engenharia ambiental, disciplinas obrigatórias, disciplinas optativas, projeto pedagógico, grade curricular\n   Conceitos: currículo, matriz curricular\n\n📊 **Contexto do Grafo:**\n1. [vector] RESOLUÇÃO UNESP Nº 68, DE 29 DE JUNHO DE 2005.\n\nEstabelece a estrutura curricular do Curso de Engenharia Ambiental junto ao Instituto de Geociências e Ciências Exatas do Campus de Rio Claro\n\nArtigo 1º - O currículo pleno do Curso de Engenharia Ambiental do Instituto de Geociências e Ciências Exatas do Campus de Rio Claro será integrado por Disciplinas Obrigatórias, Disciplinas Optativas, Trabalho de Formatura e Estágio Supervisionado.\n\nParágrafo único - O número de créditos a ser integralizado no curso a que se refere o caput do artigo será de 274 créditos.\n   Score: 0.7362 (Vet: 0.7362, Graf: 0.0000)\n\n2. [vector] RESOLUÇÃO UNESP Nº 32, DE 07 DE MARÇO DE 2023.\n\nEstabelece a estrutura curricular do Curso de Engenharia Ambiental do Instituto de Geociências e Ciências Exatas do Câmpus de Rio Claro.\n\n<strong>Artigo 1º</strong> - O Currículo pleno do Curso de Engenharia Ambiental do Instituto de Geociências e Ciências Exatas do Câmpus de Rio Claro, será integrado por Disciplinas Obrigatórias, Disciplinas Optativas. Estágio Supervisionado, Trabalho de Conclusão de Curso, Atividades Complementares e Atividades Curriculares de Extensão Universitária.\n\n<a href=\"/legislacao-web?docid=55\">(Alterado pela Resolução 55/2024)</a>\n   Score: 0.7542 (Vet: 0.7542, Graf: 0.0000)\n\n3. [vector] RESOLUÇÃO UNESP Nº 32, DE 07 DE MARÇO DE 2023.\n\nEstabelece a estrutura curricular do Curso de Engenharia Ambiental do Instituto de Geociências e Ciências Exatas do Câmpus de Rio Claro.\n\n<strong>Artigo 3º -</strong> A matrícula será feita por disciplinas, ou conjunto de disciplinas do curso, respeitando o sistema de pré-requisitos estabelecido para o curso.\n   Score: 0.7416 (Vet: 0.7416, Graf: 0.0000)\n\n4. [vector] RESOLUÇÃO UNESP Nº 68, DE 29 DE JUNHO DE 2005.\n\nEstabelece a estrutura curricular do Curso de Engenharia Ambiental junto ao Instituto de Geociências e Ciências Exatas do Campus de Rio Claro\n\nArtigo 3º - A matrícula será feita por disciplinas ou conjunto de disciplinas do curso.\n   Score: 0.7223 (Vet: 0.7223, Graf: 0.0000)\n\n5. [vector] RESOLUÇÃO UNESP Nº 15, DE 19 DE JANEIRO DE 2023.\n\nEstabelece a estrutura curricular do Curso de Engenharia Ambiental do Instituto de Ciência e Tecnologia do câmpus de São José dos Campos.\n\n<strong>Artigo 1º -</strong> O currículo pleno do Curso de Engenharia Ambiental do Instituto de Ciência e Tecnologia do câmpus de São José dos Campos é integrado por Disciplinas Obrigatórias do Núcleo Comum, Disciplinas Obrigatórias específicas das ênfases (Saneamento, Gestão ou Geoprocessamento), Disciplinas Optativas, Estágio Curricular, Trabalho de Graduação, Atividades Complementares e Atividades Curriculares de Extensão Universitária.\n   Score: 0.7159 (Vet: 0.7159, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['tema:ambiental']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [
+      "Resolução 55/2024",
+      "Resolução 32/2023"
+    ],
+    "cited_norms_context": [
+      "Resolução 55/2024",
+      "Resolução 68/2005",
+      "Resolução 32/2023",
+      "Resolução 15/2023"
+    ],
+    "ground_truth_citations": [
+      "Resolução 32/2023"
+    ],
+    "metrics_from_answer": {
+      "tp": 1,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666
+    },
+    "metrics_from_context": {
+      "tp": 1,
+      "fp": 3,
+      "fn": 0,
+      "precision": 0.25,
+      "recall": 1.0,
+      "f1": 0.4
+    },
+    "metrics_from_union": {
+      "tp": 1,
+      "fp": 3,
+      "fn": 0,
+      "precision": 0.25,
+      "recall": 1.0,
+      "f1": 0.4
+    },
+    "latency_retrieval_s": 8.723162499954924,
+    "latency_total_s": 8.723315500072204,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "tema:ambiental"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "norms_por_tema_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:38:29Z"
+  }
+}

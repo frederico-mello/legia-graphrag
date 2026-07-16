@@ -1,0 +1,65 @@
+{
+  "cache_key": "edb43ed15f6059b21561c65533b1aa382c8205949635eb07d6a7d1b23e3b0ab3",
+  "config": {
+    "question": "quando ocorreram as últimas reuniões da CADA?",
+    "alpha": 0.2,
+    "beta": 0.8,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Não encontrei informações sobre as últimas reuniões da CADA na base de legislação da UNESP. \n\nSugiro consultar o site oficial da UNESP ou entrar em contato diretamente com a CADA (Comissão de Avaliação de Desempenho e Assiduidade) ou com o setor de Recursos Humanos da universidade para obter as datas atualizadas das reuniões.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: Comissão de Acompanhamento e Desenvolvimento da Avaliação, CADA, reunião da CADA\n   Conceitos: reunião, comissão administrativa\n\n📊 **Contexto do Grafo:**\n1. [graph] III Congresso Red INAV encerrou suas atividades nesta quarta - Data: 31/03/2016\n\nOs últimos eventos falaram sobre o audiovisual de imersão e a narração transmídia \n\nNa última quarta-feira, dia 30, ocorreram os últimos eventos do III Congresso Internacional Red INAV. O encontro, que ocorria desde a segunda-feira, contou com palestras, cursos e conferências, além de apresentação de trabalhos na área da comunicação audiovisual.\n\n   Score: 0.3512 (Vet: 0.0000, Graf: 0.4389)\n\n2. [graph] Segundo dia é marcado por debates no Fórum de Jornalismo - Data: 10/04/2015\n\nContinuam as discussões a respeito das novas diretrizes curriculares \n\nO segundo dia (8/4) do Fórum de Jornalismo na Faculdade de Arquitetura, Artes e Comunicação da Unesp de Bauru seguiu a mesma dinâmica proposta em sua abertura, na última terça-feira (07). As sessões ocorreram no período da tarde e noite, dividido em seis eixos temáticos. Cada grupo de discussão era mediado por dois professores e dois alunos, além de um relator, que deve apresentar o documento ao Fórum nesta quinta-feira (09).\n\n   Score: 0.3412 (Vet: 0.0000, Graf: 0.4265)\n\n3. [graph] Atividades de Recepção no IGCE - Unesp - Rio Claro - Data: 04/05/2017\n\nAções ocorreram no mês de março\n\n - Premiação de alunos destaques na graduação em 2016 por desempenho escolar (melhor calouro e melhor veterano[2] de cada período)\n\n   Score: 0.3297 (Vet: 0.0000, Graf: 0.4121)\n\n4. [graph] Projeto inédito fará raio-X sobre inclusão nas escolas - Data: 29/10/2016\n\nParceria entre MP e Unesp irá diagnosticar a educação especial da rede pública\n\n Segundo Vera Capellini, a oportunidade de aprimoramento voltada à educação especial será dada a todos os professores, mas não é obrigatória. “Participará quem quiser. Foi a forma que encontramos de ir melhorando a prática antes mesmo de iniciarmos a observação in loco. Nosso projeto de pesquisa não tem, de maneira alguma, cunho punitivo”, observa. Em uma última etapa, os resultados finais serão apresentados em reuniões com cada uma das escolas participantes, com o objetivo de apontar quais as iniciativas bem-sucedidas e quais precisam ser aprimoradas.\n\n   Score: 0.3529 (Vet: 0.0000, Graf: 0.4411)\n\n5. [graph] Pesquisadores elaboram novo mapa de ameaça sísmica do Brasil - Data: 21/07/2017\n\nDocentes da Unesp de Rio Claro participam do projeto\n\n Para elaborá-lo, os pesquisadores fizeram inicialmente um levantamento dos tremores que ocorreram no Brasil nas últimas décadas a fim de determinar o nível de atividade sísmica de cada região do país.\n\n   Score: 0.4278 (Vet: 0.0000, Graf: 0.5348)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['orgao:CADA']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 10.932040699990466,
+    "latency_total_s": 10.932171299937181,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "orgao:CADA"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "expanded_orgao_graph_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:49:20Z"
+  }
+}

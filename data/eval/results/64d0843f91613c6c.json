@@ -1,0 +1,70 @@
+{
+  "cache_key": "64d0843f91613c6cb52d3ba514e9dbf1d7d4628380645bf56fc455fb89deb396",
+  "config": {
+    "question": "Quais documentos associados ao lato sensu?",
+    "alpha": 0.6,
+    "beta": 0.4,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Com base no contexto consultado, os principais documentos associados à pós-graduação lato sensu (modalidade especialização) na UNESP são:\n\n1. **Resolução UNESP nº 51, de 07 de agosto de 2024:** Este é o documento normativo interno mais atual e relevante. Ele institui o **Regulamento da Pós-graduação lato sensu, modalidade especialização**, que passa a reger esses cursos na universidade. O regulamento detalha os objetivos da modalidade (preparar profissionais, aprofundar conhecimentos e impactar o meio social) e estabelece as regras de funcionamento, substituindo disposições anteriores.\n\n2. **Decreto nº 9.235, de 15 de dezembro de 2017:** Este é o documento de âmbito federal que estabelece a legislação maior para o tema. Ele dispõe sobre a regulação, supervisão e avaliação das instituições de ensino superior no Brasil. Para a pós-graduação lato sensu, o Decreto determina que:\n   * As Instituições de Ensino Superior (IES) credenciadas podem oferecer esses cursos;\n   * A oferta independe de autorização prévia do Ministério da Educação (MEC), bastando que a instituição informe os cursos criados ao MEC;\n   * É obrigatório que a instituição tenha em funcionamento regular pelo menos um curso de graduação ou de pós-graduação *stricto sensu*.\n\nEm resumo, a UNESP rege seus cursos de especialização por meio de sua própria **Resolução nº 51/2024**, que deve estar em conformidade com as diretrizes gerais estabelecidas pelo **Decreto Federal nº 9.235/2017**.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: pós-graduação lato sensu, diploma de especialização, certificado de conclusão\n   Conceitos: título acadêmico, documentação educacional\n\n📊 **Contexto do Grafo:**\n1. [both] RESOLUÇÃO UNESP Nº 51, DE 07 DE AGOSTO DE 2024.\n\nDispõe sobre o Regulamento da Pós-graduação lato sensu, modalidade especialização, prevista no Regimento Geral da Pós-graduação da Unesp.\n\n(Processo nº 960/1979-Vol.5-RUNESP)\n\n<strong>ANEXO À RESOLUÇÃO UNESP Nº 51/2024</strong>\n\n<strong>Regulamento da Pós-graduação lato sensu, modalidade especialização, prevista no Regimento Geral da Pós-graduação da Unesp.</strong>\n   Score: 0.6968 (Vet: 0.4946, Graf: 1.0000)\n\n2. [both] RESOLUÇÃO UNESP Nº 51, DE 07 DE AGOSTO DE 2024.\n\nDispõe sobre o Regulamento da Pós-graduação lato sensu, modalidade especialização, prevista no Regimento Geral da Pós-graduação da Unesp.\n\n<strong>Artigo 1º -</strong> O Regulamento da Pós-graduação lato sensu, modalidade especialização, prevista no Regimento Geral da Pós-graduação da Unesp passa a vigorar conforme anexo à presente Resolução.\n   Score: 0.6976 (Vet: 0.4960, Graf: 1.0000)\n\n3. [both] RESOLUÇÃO UNESP Nº 51, DE 07 DE AGOSTO DE 2024.\n\nDispõe sobre o Regulamento da Pós-graduação lato sensu, modalidade especialização, prevista no Regimento Geral da Pós-graduação da Unesp.\n\n\n<strong>TÍTULO I</strong>\n\n<strong>Da Pós-graduação Lato Sensu Modalidade Especialização</strong>\n\n<strong>Artigo 1º -</strong> A especialização, Pós-graduação lato sensu, tem como objetivos preparar profissionais graduados em setores determinados das atividades acadêmicas e profissionais, aprofundar seus conhecimentos para atuação no mundo do trabalho e impactar positivamente o meio social, cultural e econômico do país.\n   Score: 0.7180 (Vet: 0.5300, Graf: 1.0000)\n\n4. [graph] DECRETO Nº 9.235, DE 15 DE DEZEMBRO DE 2017\n\nDispõe sobre o exercício das funções de regulação, supervisão e avaliação das instituições de educação superior e dos cursos superiores de graduação e de pós-graduação no sistema federal de ensino.\n\n\nArt. 29. As IES credenciadas para oferta de cursos de graduação podem oferecer cursos de pós-graduação lato sensu na modalidade em que são credenciadas, nos termos da legislação específica.\n\n§ 1º As instituições que ofertam exclusivamente cursos ou programas de pós-graduação stricto sensu reconhecidos pelo Ministério da Educação podem oferecer cursos de pós-graduação lato sensu nas modalidades presencial e a distância, nos termos da legislação específica.\n\n§ 2º A oferta de pós-graduação lato sensu está condicionada ao funcionamento regular de, pelo menos, um curso de graduação ou de pós-graduação stricto sensu , nos termos da Seção XII deste Capítulo.\n\n§ 3º Os cursos de pós-graduação lato sensu , nos termos deste Decreto, independem de autorização do Ministério da Educação para funcionamento e a instituição deverá informar à Secretaria de Regulação e Supervisão da Educação Superior do Ministério da Educação os cursos criados por atos próprios, no prazo de sessenta dias, contado da data do ato de criação do curso.\n\n\n   Score: 0.4000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [both] Pós-Graduação Lato sensu em Ciência e Tecnologias do Ambiente - Data: 25/01/2016\n\nInscrições na Unesp de Registro até 15 de fevereiro\n\nA Unesp de Registro está com inscrição abertas para a 2ª Edição do curso de Pós-Graduação Lato sensu (Especialização), em Ciência e Tecnologias do Ambiente. As inscrições vão até o dia 15/02.\n\n   Score: 0.6973 (Vet: 0.4955, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['tema:documentos']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [
+      "Resolução 51/2024"
+    ],
+    "cited_norms_context": [
+      "Resolução 51/2024",
+      "regimento */0"
+    ],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 20.438012700062245,
+    "latency_total_s": 20.4381837999681,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "tema:documentos"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "norms_por_tema_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:45:56Z"
+  }
+}

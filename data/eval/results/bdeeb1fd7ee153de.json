@@ -1,0 +1,66 @@
+{
+  "cache_key": "bdeeb1fd7ee153de285a918b081fc2b782516d43b19891e7f2b5626646ee54c7",
+  "config": {
+    "question": "Quais departamentos foram criados no campus itapeva desde 2023?",
+    "alpha": 0.4,
+    "beta": 0.6,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "Erro ao gerar resposta: Error code: 429 - {'detail': 'Rate limit exceeded. You requested 1621 input tokens. The current rate limiting for input and output tokens is 128000 input tokens/min and 10000 output tokens/min. Your current usage is 55064 input tokens/min and 10243 output tokens/min. Please try again later. You were not charged for this request.'}",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: campus itapeva, departamentos acadêmicos, criação de departamentos\n   Conceitos: departamento, campus\n\n📊 **Contexto do Grafo:**\n1. [graph] Dispõe sobre a criação de Departamentos de Educação nas Unidades Universitárias.\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n2. [graph] Manual da Graduação - Criação e Alteração de Departamentos - Data: 29/11/2022\n\n\n\nA Prograd não é mais a instância responsável pela tramitação dos processos de criação, exclusão e alteração de departamentos; a análise é feita diretamente pelo CEPE.\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n3. [graph] Cria os Departamentos de \"Educação Física\" e de \"Fisioterapia\" no Instituto de Planejamento e Estudos Ambientais de Presidente Prudente.\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [graph] Regulamenta a criação de Departamentos em função do desmembramento de Departamentos já existentes.\n\nO REITOR DA UNIVERSIDADE ESTADUAL PAULISTA, com fundamento no inciso IX do artigo 24 do Regimento Geral,\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] Cria os Departamentos de Análises Clínicas e de Ciências Biológicas na Faculdade de Ciências Farmacêuticas do Câmpus de Araraquara e altera o Anexo II da Resolução UNESP nº 5/77, que fixa o elenco dos Departamentos da UNESP.\n\n<table>\t<tbody>\t\t<tr>\t\t\t<td>Áreas</td>\t\t\t<td>Disciplinas</td>\t\t</tr>\t\t<tr>\t\t\t<td>Microbiologia e Imunologia</td>\t\t\t<td>Imunologia</td>\t\t</tr>\t\t<tr>\t\t\t<td></td>\t\t\t<td>Microbiologia</td>\t\t</tr>\t\t<tr>\t\t\t<td></td>\t\t\t<td>Microbiologia e Imunologia</td>\t\t</tr>\t\t<tr>\t\t\t<td></td>\t\t\t<td></td>\t\t</tr>\t\t<tr>\t\t\t<td>Parasitologia</td>\t\t\t<td>Parasitologia</td>\t\t</tr>\t\t<tr>\t\t\t<td>Higiene Social</td>\t\t\t<td>Higiene Social</td>\t\t</tr>\t</tbody></table>\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "regimento */0"
+    ],
+    "ground_truth_citations": [
+      "Resolução 28/2023",
+      "Resolução 29/2023"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 2,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 2,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 2,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 3.545788799994625,
+    "latency_total_s": 3.5458877999335527,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:34:33Z"
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "cache_key": "63259ed2c2e263f431505e674a8ba1fb9fb3d47db480818d321704568b41f586",
+  "config": {
+    "question": "Quais departamentos foram criados em itapeva desde 2023?",
+    "alpha": 0.8,
+    "beta": 0.2,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "Não encontrei informações sobre a criação de departamentos no câmpus de Itapeva desde 2023 na base de legislação da UNESP consultada. \n\nOs documentos encontrados referem-se ao histórico de inauguração do câmpus (2003) e a processos de reorganização departamental anteriores (2019), mas não listam novas criações específicas para Itapeva a partir de 2023. \n\nPara obter essa informação atualizada, sugiro consultar diretamente o site institucional do Instituto de Ciências e Engenharia (ICE) da UNESP de Itapeva ou a Secretaria Geral da UNESP.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: departamento municipal, estrutura administrativa, Itapeva\n   Conceitos: criação, administração pública\n\n📊 **Contexto do Grafo:**\n1. [vector] Foco na indústria madeireira orienta formação profissional e pesquisas do ICE - Data: 11/06/2025\n\nInaugurado em agosto de 2003, a criação do câmpus de Itapeva fez parte de uma política de expansão de vagas em cursos de graduação adotada na época pela administração central da Unesp, que também incluiu o estabelecimento de unidades nas cidades de Rosana, Dracena, Tupã, Ourinhos, Sorocaba e Registro. Ao longo de pouco mais de duas décadas, o Instituto de Ciências e Engenharia (ICE) cresceu, ampliou o número de cursos, aprimorou a qualidade do ensino e vem cumprindo com o compromisso de levar desenvolvimento tecnológico para a região sul do estado.\n   Score: 0.3909 (Vet: 0.4886, Graf: 0.0000)\n\n2. [vector] Redepartamentalização de nove unidades é aprovada pelo Cepe - Data: 11/06/2019\n\nPropostas aprovadas foram construídas pelas unidades e norteadas por critérios acadêmicos\n\n Prazo Ao mesmo tempo em que percebe a dificuldade inerente a esse processo, o Cepe deu tempo para o amadurecimento desse debate e reafirmou a necessidade da redepartamentalização. A ideia agora é finalizá-la ainda em 2019, de forma que no próximo ano possa ocorrer a adequada sincronização do mandato dos chefes de departamento a partir do primeiro dia de fevereiro de 2020, e que se possa dar início ao novo ciclo de Planejamento e Avaliação Departamental dentro das novas configurações das unidades.\n\n   Score: 0.3821 (Vet: 0.4776, Graf: 0.0000)\n\n3. [vector] Reestruturação une expertises e reorganiza 92 departamentos - Data: 17/12/2019\n\nFoco da redepartamentalização foi reduzir assimetrias e fragmentações nessas estruturas\n\n Com a criação de sete novos departamentos nos câmpus recentemente consolidados (Dracena, São Vicente, Sorocaba e Tupã), que não tinham organização departamental ainda, o total de departamentos da Unesp foi para 154, com uma média de aproximadamente 21 docentes por departamento, ante média anterior que girava em torno de 14 professores, perfazendo aumento da média em 50%.\n\n   Score: 0.4084 (Vet: 0.5105, Graf: 0.0000)\n\n4. [vector] RESOLUÇÃO UNESP Nº 85, DE 27 DE NOVEMBRO DE 2019.\n\nCria o Departamento de Gestão, Desenvolvimento e Tecnologia junto à Faculdade de Ciências e Engenharia do câmpus de Tupã.\n\n<strong>Artigo 1º </strong>- Fica criado, a partir de 1° de fevereiro de 2020, nos termos do artigo 52 do Estatuto da Unesp, o Departamento de Gestão, Desenvolvimento e Tecnologia junto à Faculdade de Ciências e Engenharia do câmpus de Tupã.\n   Score: 0.3885 (Vet: 0.4856, Graf: 0.0000)\n\n5. [vector] Deputado estadual e prefeito de Itapeva visitam Reitoria - Data: 06/04/2017\n\nUnidade da Unesp na cidade tem dois cursos de graduação\n\n HISTÓRICO O Câmpus Experimental de Itapeva, inicialmente titulado como Unidade Diferenciada de Itapeva, foi inaugurado no dia 18 de agosto de 2003, como parte do plano de expansão de vagas proposta pelo reitor da Unesp na época, Prof. Dr. José Carlos Souza Trindade.\n\n   Score: 0.3928 (Vet: 0.4910, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Resolução 85/2019",
+      "estatuto */0"
+    ],
+    "ground_truth_citations": [
+      "Resolução 28/2023",
+      "Resolução 29/2023"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 2,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 2,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 2,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 5.2115726000629365,
+    "latency_total_s": 5.211736900033429,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:34:43Z"
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "cache_key": "86cad51901ff99f4783865f99b5b4348108f57ba2603a2be66e975454cf1a127",
+  "config": {
+    "question": "Quem é a coordenadora do EGD?",
+    "alpha": 0.0,
+    "beta": 1.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "A base de legislação da UNESP consultada não contém normas específicas para 2026. As informações abaixo referem-se aos anos de 2022 e 2025 e podem ter sofrido alterações.\n\nConforme a Portaria UNESP Nº 110, de 07 de agosto de 2025, o Conselho do Escritório de Gestão de Dados (EGD) é presidido pelo Coordenador do EGD, Prof. Dr. Elmer Mateus Gennaro. \n\nA norma não menciona o nome da pessoa que ocupa o cargo de Vice-coordenador(a), apenas indica que a vice-presidência do Conselho é exercida pelo Vice-coordenador do EGD. \n\nPara confirmar se houve alguma alteração recente na coordenação, recomendo entrar em contato diretamente com o EGD pelo e-mail egd@unesp.br.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: EGD, coordenador EGD\n   Conceitos: coordenação, gestão\n\n📊 **Contexto do Grafo:**\n1. [both] PORTARIA UNESP Nº 110, DE 07 DE AGOSTO DE 2025.\n\nDispõe sobre a composição do Conselho do Escritório de Gestão de Dados da Unesp (EGD).\n\n<strong>Artigo 2º -</strong>O Conselho será presidido pelo Coordenador do EGD, Prof. Dr. Elmer Mateus Gennaro, e a vice-presidência será exercida pelo Vice-coordenador do EGD, Sr. Daniel Wayne Louro.\n   Score: 1.0000 (Vet: 0.5690, Graf: 1.0000)\n\n2. [both] PORTARIA UNESP Nº 63, DE 13 DE JULHO DE 2022.\n\nDispõe sobre a criação do Escritório de Gestão de Dados (EGD).\n\n<strong>Artigo 3º </strong>- O EGD é presidido por um(a) Coordenador(a) e um(a) Vice-coordenador(a), indicados(as) pelo(a) Vice-reitor(a), compondo a Coordenação do EGD.\n\n<strong>Parágrafo único </strong>- A Coordenação será responsável:\n\n<strong>1.</strong> pela administração, gerenciamento e operacionalização do EGD;\n\n<strong>2.</strong> por assessorar a reitoria no atendimento de demandas da Universidade e da sociedade;\n\n<strong>3.</strong> por apresentar, anualmente, um plano de trabalho e relatório ao Conselho do EGD e à Vice-reitoria.\n\n<a href=\"/legislacao-web?docid=68\">(Alterado pela Portaria 68/2024)</a>\n   Score: 1.0000 (Vet: 0.6588, Graf: 1.0000)\n\n3. [graph] Dispõe sobre a alteração da composição do Conselho do Escritório de Gestão de Dados (EGD).\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [graph] Contato - Data: null\n\n\n\nEscritório de Gestão de Dados \nFone: (011) 5627-0456 \ne-mail: egd@unesp.br\n   Score: 0.9936 (Vet: 0.0000, Graf: 0.9936)\n\n5. [graph] EGD           Escritório de Gestão de Dados - Data: 18/01/2025\n\n\n\n \n \n Anuário Estatístico \n \n Unesp nos rankings\n   Score: 0.9985 (Vet: 0.0000, Graf: 0.9985)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['orgao:EGD']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [
+      "Portaria 110/2025"
+    ],
+    "cited_norms_context": [
+      "Portaria 68/2024",
+      "Portaria 110/2025",
+      "Portaria 63/2022"
+    ],
+    "ground_truth_citations": [
+      "Portaria 75/2024"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 9.210333599941805,
+    "latency_total_s": 9.210445399978198,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "orgao:EGD"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "orgao_by_sigla_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:42:20Z"
+  }
+}

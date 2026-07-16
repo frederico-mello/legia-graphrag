@@ -1,0 +1,67 @@
+{
+  "cache_key": "ff1af8882d24ea4dd0cd6bb590b7db3c08048d8be641bbbeedd41253cce195f1",
+  "config": {
+    "question": "Como funciona a averiguação de autodeclarações em processos de vestibular?",
+    "alpha": 0.6,
+    "beta": 0.4,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "A averiguação de autodeclarações de candidatos pretos e pardos nos processos de vestibular da UNESP é regulamentada pela **Resolução UNESP-53, de 03 de julho de 2017**. \n\nDe acordo com as normas vigentes na universidade, o procedimento funciona da seguinte maneira:\n\n**1. Início do Procedimento:**\nA UNESP tem o dever de fiscalizar o sistema de cotas e pode iniciar a aferição da veracidade das autodeclarações a qualquer tempo, seja por **provocação** (denúncia) ou por **iniciativa própria da Administração**. \n*Nota: Segundo comunicados internos de 2018, a averiguação prioriza casos que foram objeto de denúncia formalizada junto à Ouvidoria Geral da Universidade ou às Ouvidorias Locais.*\n\n**2. Fluxo da Denúncia (quando aplicável):**\nQuando há uma denúncia, o processo segue um fluxograma definido:\n1. Recebimento da denúncia pela Ouvidoria;\n2. Encaminhamento à Comissão Local de Averiguação (aprovada pela Congregação da unidade);\n3. Notificação do candidato;\n4. Realização de entrevistas presenciais;\n5. Deliberação e encaminhamento do parecer à Comissão Permanente de Averiguação.\n\n**3. Etapa de Avaliação:**\nA comprovação da veracidade da autodeclaração é feita obrigatoriamente por meio de uma **entrevista presencial**. Nesta etapa, a Comissão de Avaliação verifica os **aspectos fenotípicos** (aparência física) do candidato, além de analisar a autodeclaração firmada no ato da inscrição e demais informações prestadas.\n\n**4. Prazo e Garantias:**\nA comissão responsável tem o prazo de **30 (trinta) dias** para emitir um parecer conclusivo. Durante todo o processo, é assegurado ao candidato o direito ao **contraditório e à ampla defesa**.\n\nCaso queira consultar o texto integral e atualizado da norma, recomenda-se buscar a Resolução UNESP-53/2017 diretamente no site da UNESP ou nos canais oficiais da Assessoria de Concursos e Vestibulares (ACV).",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: autodeclaração racial, processo seletivo vestibular, comissão de heteroidentificação, verificação de autodeclaração\n   Conceitos: cotas raciais, ingresso universitário\n\n📊 **Contexto do Grafo:**\n1. [vector] Aferição da veracidade de autodeclarações - Data: 13/07/2017\n\nUnesp publica Resolução sobre procedimento de averiguação\n\nInstalados os trabalhos, a Comissão de Avaliação encarregada da averiguação, à vista da autodeclaração firmada no ato de inscrição no concurso vestibular pelo candidato quanto à condição de pessoa preta ou parda, bem assim dos aspectos fenotípicos do candidato que devem ser verificados obrigatoriamente com sua presença em entrevista e demais informações prestadas durante o procedimento, deverá, no prazo de 30 (trinta) dias, emitir parecer conclusivo quanto à veracidade da autodeclaração.\n\n   Score: 0.4212 (Vet: 0.7020, Graf: 0.0000)\n\n2. [vector] Aferição da veracidade de autodeclarações - Data: 26/03/2018\n\nReunião com Diretores de Unidades reforça verificação do sistema de reserva de vagas\n\nSalientamos que só serão averiguadas as autodeclarações que foram objeto de denúncia junto a Ouvidoria Geral da Universidade, e não todas e todos estudante, de acordo com o seguinte fluxograma: 1. denúncia para a Ouvidora Local e/ou Geral; 2. encaminhamento à comissão local de averiguação, aprovada pela congregação ou órgão equivalente; 3. notificação da aluna/aluno; 4. entrevistas presenciais, e 5. deliberação e encaminhamento à Comissão Permanente de Averiguação.\n\n   Score: 0.4226 (Vet: 0.7044, Graf: 0.0000)\n\n3. [vector] Aferição da veracidade de autodeclarações - Data: 13/07/2017\n\nUnesp publica Resolução sobre procedimento de averiguação\n\nTendo em vista que a Unesp tem o dever de fiscalizar o sistema de cotas nos seus concursos vestibulares, mediante aferição da legitimidade das autodeclarações prestadas por candidatos pretos e pardos, a Resolução estabelece que, para comprovação da veracidade das autodeclarações dos candidatos como pretos e pardos poderá ser realizado, a qualquer tempo, por provocação ou por iniciativa da própria Administração, procedimento de averiguação em que se assegure ao candidato o contraditório e a ampla defesa.\n\n   Score: 0.4207 (Vet: 0.7012, Graf: 0.0000)\n\n4. [vector] Aferição da veracidade de autodeclarações - Data: 26/03/2018\n\nReunião com Diretores de Unidades reforça verificação do sistema de reserva de vagas\n\n Instalados os trabalhos, a Comissão de Avaliação encarregada da averiguação, à vista da autodeclaração firmada no ato de inscrição no concurso vestibular pelo candidato quanto à condição de pessoa preta ou parda, bem assim dos aspectos fenotípicos do candidato que devem ser verificados obrigatoriamente com sua presença em entrevista e demais informações prestadas durante o procedimento, deverá, no prazo de 30 (trinta) dias, emitir parecer conclusivo quanto à veracidade da autodeclaração.\n\n   Score: 0.4169 (Vet: 0.6949, Graf: 0.0000)\n\n5. [vector] Aferição da veracidade de autodeclarações - Data: 13/07/2017\n\nUnesp publica Resolução sobre procedimento de averiguação\n\nFoi publicada no Diário Oficial do Estado a RESOLUÇÃO UNESP-53, DE 3-7-2017 que dispõe sobre realização de procedimento de averiguação para aferição da veracidade de autodeclarações firmadas por candidatos nos concursos vestibulares por meio do sistema de reserva de vagas a pretos e pardos.\n\n   Score: 0.4178 (Vet: 0.6963, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['tema:vestibular']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [],
+    "ground_truth_citations": [
+      "Resolução 18/2023"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 17.542992399889044,
+    "latency_total_s": 17.543148200027645,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "tema:vestibular"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "norms_por_tema_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:31:55Z"
+  }
+}

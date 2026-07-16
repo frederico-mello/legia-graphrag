@@ -1,0 +1,78 @@
+{
+  "cache_key": "a408a07178bb9331a7e89dc694d129dbbbdf0b38442c8caf12d4668667e827dc",
+  "config": {
+    "question": "qual é o Regimento Geral - Artigo 47, inciso IV",
+    "alpha": 0.4,
+    "beta": 0.6,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Não encontrei informações sobre o texto específico do Artigo 47, inciso IV do Regimento Geral da UNESP na base de legislação consultada. \n\nA base retornou apenas menções genéricas a alterações no Regimento Geral (referentes a resoluções de 2012, 2018 e 2019), mas não o conteúdo integral ou parcial do artigo solicitado.\n\nPara obter o texto atualizado e completo, sugiro consultar diretamente:\n*   O site oficial da UNESP (seção de Legislação ou Documentos Institucionais);\n*   A Pró-Reitoria de Administração (PROAD) ou o Gabinete do Reitor da UNESP, que são os órgãos responsáveis pela publicação e guarda do Regimento Geral.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: Regimento Geral, Artigo 47, inciso IV\n   Conceitos: regulamento, dispositivo legal\n\n📊 **Contexto do Grafo:**\n1. [graph] DESIGNA servidores técnico-administrativos para compor a Equipe de Suporte ao Usuário – ESU do Sistema de Graduação - SISGRAD.\n\n<strong>O REITOR DA UNIVERSIDADE ESTADUAL PAULISTA “JÚLIO DE MESQUITA FILHO”,</strong> no uso das atribuições previstas no inciso XXIII do artigo 34 do Estatuto da Unesp combinado com o inciso III do artigo 24 do Regimento Geral da Unesp e, considerando os termos do Capítulo I, Artigo 3º, Parágrafo 2º, Inciso IV, da Resolução Unesp nº 39, de 11 de outubro de 2011, baixa a seguinte Portaria:\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n2. [graph] Altera a Resolução UNESP Nº 88/02, que dispõe sobre o Regimento Geral de Pós-graduação da UNESP.\n\nO Reitor da Universidade Estadual Paulista “Júlio de Mesquita Filho”, com fundamento no inciso IX do artigo 24 do Regimento Geral da UNESP, tendo em vista o deliberado pelo Conselho de Ensino, Pesquisa e Extensão Universitária, Despacho nº 57/07 - CEPE/SG, em sessão de 13/03/2007, com fundamento no artigo 24, inciso II alínea g, do Estatuto, baixa a seguinte resolução:\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n3. [graph] Altera dispositivo do Regimento Geral da Unesp\n\nO Reitor da Universidade Estadual Paulista “Júlio de Mesquita Filho”, com fundamento no inciso IX do artigo 24 do Regimento Geral da Unesp e tendo em vista a deliberação do Conselho Universitário, em sessão de 27-06-2019 (Despacho 132-2019-CO-SG), baixa a seguinte Resolução:\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [graph] Altera dispositivos do Regimento Geral da Unesp\n\nO Vice-Reitor, no Exercício da Reitoria da Universidade Estadual Paulista “Júlio de Mesquita Filho”, com fundamento no inciso IX do artigo 24 do Regimento Geral da Unesp e tendo em vista a deliberação do Conselho Universitário, em sessão de 21-06-2018 (Despacho 137/2018-CO/SG), baixa a seguinte Resolução:\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] Altera o artigo 28 do Regimento Geral da Unesp.\n\nO Vice-Reitor no exercício da Reitoria da Universidade Estadual Paulista “Júlio de Mesquita Filho”, com fundamento no inciso IX do artigo 24 do Regimento Geral da UNESP e tendo em vista a deliberação do Conselho Universitário em sessão de 25-10-2012 (Despacho 267/2012-CO/SG), baixa a seguinte Resolução:\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['artigo:47', 'artigo:iv', 'tema:regimento', 'orgao:IV']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [
+      "regimento */0"
+    ],
+    "cited_norms_context": [
+      "Resolução 39/2011",
+      "estatuto */0",
+      "regimento */0"
+    ],
+    "ground_truth_citations": [
+      "regimento */0"
+    ],
+    "metrics_from_answer": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "metrics_from_context": {
+      "tp": 1,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5
+    },
+    "metrics_from_union": {
+      "tp": 1,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5
+    },
+    "latency_retrieval_s": 14.192985099973157,
+    "latency_total_s": 14.193106000078842,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "artigo:47",
+        "artigo:iv",
+        "tema:regimento",
+        "orgao:IV"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "artigo_by_numero_tool",
+        "norms_por_tema_tool",
+        "expanded_orgao_graph_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:50:33Z"
+  }
+}

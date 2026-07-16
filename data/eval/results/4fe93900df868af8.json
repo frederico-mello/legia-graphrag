@@ -1,0 +1,67 @@
+{
+  "cache_key": "4fe93900df868af8db46ef9523704559212c1164b207027d3656b5f51bf6524d",
+  "config": {
+    "question": "é preciso registro em órgão para ASSISTENTE TÉCNICO ADMINISTRATIVO I ?",
+    "alpha": 0.4,
+    "beta": 0.6,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156447418900
+  },
+  "output": {
+    "answer": "Erro ao gerar resposta: Error code: 429 - {'error': {'message': 'Esta chave de API atingiu seu limite de gastos de R$ 5.00 (período: mensal). Gasto atual: R$ 5.01.', 'type': 'rate_limit_error', 'param': None, 'code': 'api_key_spending_limit_exceeded'}}",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: preciso registro, registro órgão, órgão assistente, assistente técnico, técnico administrativo\n\n📊 **Contexto do Grafo:**\n1. [graph] Equipe - Data: 19/11/2024\n\n\n\n \n \nCoordenador \nProf. Dr. Mário Sérgio Vasconcelos \nFone: (11) 5627-0269 \ne-mail: mario.sergio@unesp.br \n \nAssessor técnico \nDr. Eduardo Galhardo \nFone: (11) 5627-0693/0626 \ne-mail: eduardo.galhardo@unesp.br \n \nAssessora técnica \nProfa. Dra. Luciana Francisco Fleuri \nFone: (11) 5627-0657 \ne-mail: luciana.fleuri@unesp.br \n \nAssessor Administrativo II \nGustavo Fantin Poli \nFone: (11) 5627-0694 \ne-mail: fantin.poli@unesp.br \n \nAssistente Técnico Administrativo I \n \nMauricio Trivellato Neto \nFone: (11) 5627-0444 \ne-mail: mauricio.trivellato@unesp.br \n \nAssistente Técnico Administrativo I \nMônica Cruz de Aguiar \nFone: (11) 5627-0573 \ne-mail: monica.cruz@unesp.br \n \nAssistente Técnico Administrativo I \nRubens Douglas Roccia \nFone: (11) 5627-0641 \ne-mail: rubens.douglas@unesp.br \n \nAssistente Técnico Administrativo I \nBruna Lívia Barros Guandalim \nFone: (11) 5627-0665 \ne-mail: bruna.guandalim@unesp.br \n \nAssistente Social \n \nTel Ortiz \nFone: (11) 5627-0475 \ne-mail: tel.ortiz@unesp.br \n \nEstagiário - FATEC \nJonathan da Silva Lins \nFone: (11) 5627-0426 \ne-mail: jonathan.lins@unesp.br \n \nEstagiário \nTaisa Mayumi Harada Nagano \nFone: (11) 5627-7111 \ne-mail: taisa.mayumi@unesp.br\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n2. [graph] Equipe - Ouvidoria Geral - Data: 11/02/2025\n\n\n\nThiago Luiz de Sousa \nAssistente Técnico Administrativo I \n(11) 5627-0295 \nouvidoria.reitoria@unesp.br\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n3. [graph] PORTARIA UNESP Nº 191, DE 30 DE JULHO DE 1998.\n\nDispõe sobre a fixação de diárias no âmbito da UNESP e dá outras providências.\nFUNÇÕES\n\nAssistente Técnico Administrativo\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [graph] Equipe - Data: 09/06/2025\n\n\n\nCoordenadoria de Permanência Estudantil\n E-mail: cope.reitoria@unesp.br \nCoordenador \nProf. Dr. Mário Sérgio Vasconcelos \nFone: (11) 5627-0269 \nE-mail: mario.sergio@unesp.br \n \nAssessor técnico \nDr. Eduardo Galhardo \nFone: (11) 5627-0693/0626 \nE-mail: eduardo.galhardo@unesp.br \n \nAssessor técnico \nProf. Dr. Rafael Alves Orsi \nFone: (11) 5627-7111 \nE-mail: rafael.a.orsi@unesp.br \n \nAssessor Administrativo II \nGustavo Fantin Poli \nFone: (11) 5627-0694 \nE-mail: fantin.poli@unesp.br \n \n \nAssistente Técnico Administrativo I \nMauricio Trivellato Neto \nFone: (11) 5627-0444 \nE-mail: mauricio.trivellato@unesp.br \n \n \nAssistente Técnico Administrativo I \nMônica Cruz de Aguiar \nFone: (11) 5627-0573 \nE-mail: monica.cruz@unesp.br \n \nAssistente Técnico Administrativo I \nRubens Douglas Roccia \nFone: (11) 5627-0641 \nE-mail: rubens.douglas@unesp.br \n \nAssistente Técnico Administrativo I \nBruna Lívia Barros Guandalim \nFone: (11) 5627-0665 \nE-mail: bruna.guandalim@unesp.br \n \nAssistente Social \nTel Ortiz \nFone: (11) 5627-0475 \nE-mail: tel.ortiz@unesp.br\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] Equipe - Data: 09/06/2025\n\n\n\nCoordenadoria de Permanência Estudantil\n E-mail: cope.reitoria@unesp.br \nCoordenador \nProf. Dr. Mário Sérgio Vasconcelos \nFone: (11) 5627-0269 \nE-mail: mario.sergio@unesp.br \n \nAssessor técnico \nDr. Eduardo Galhardo \nFone: (11) 5627-0693/0626 \nE-mail: eduardo.galhardo@unesp.br \n \nAssessor técnico \nProf. Dr. Rafael Alves Orsi \nFone: (11) 5627-7111 \nE-mail: rafael.a.orsi@unesp.br \n \nAssessor Administrativo II \nGustavo Fantin Poli \nFone: (11) 5627-0694 \nE-mail: fantin.poli@unesp.br \n \n \nAssistente Técnico Administrativo I \nMauricio Trivellato Neto \nFone: (11) 5627-0444 \nE-mail: mauricio.trivellato@unesp.br \n \n \nAssistente Técnico Administrativo I \nMônica Cruz de Aguiar \nFone: (11) 5627-0573 \nE-mail: monica.cruz@unesp.br \n \nAssistente Técnico Administrativo I \nRubens Douglas Roccia \nFone: (11) 5627-0641 \nE-mail: rubens.douglas@unesp.br \n \nAssistente Técnico Administrativo I \nBruna Lívia Barros Guandalim \nFone: (11) 5627-0665 \nE-mail: bruna.guandalim@unesp.br \n...\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['artigo:a']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Portaria 191/1998"
+    ],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 9.604418899980374,
+    "latency_total_s": 9.604603599989787,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "artigo:a"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "artigo_by_numero_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:54:27Z"
+  }
+}

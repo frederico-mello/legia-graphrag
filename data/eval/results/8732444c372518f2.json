@@ -1,0 +1,77 @@
+{
+  "cache_key": "8732444c372518f2d06118a0abf7e33dfca0d8be2b3f3cf54aeaf68e5c32f6d0",
+  "config": {
+    "question": "Qual o percentual para Pretos, Pardos ou Indígenas no Processo Seletivo Unesp Enem 2023?",
+    "alpha": 0.8,
+    "beta": 0.2,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "A base de legislação da UNESP consultada não contém normas específicas para o Processo Seletivo Unesp-Enem de 2023. As informações abaixo referem-se aos editais dos anos de 2025 e 2026, que podem ter sofrido alterações desde 2023.\n\nNão foi possível identificar, nos documentos retornados, o percentual exato reservado para Pretos, Pardos ou Indígenas (SRVEBP+PPI). As resoluções encontradas detalham apenas os procedimentos de averiguação fenotípica e confirmação da autodeclaração no ato da matrícula, conforme a Resolução Unesp nº 18/2023 e a Resolução Unesp nº 86/2023.\n\n**Para obter o percentual exato referente ao ano de 2023**, recomendo consultar:\n*   O edital original do \"Processo Seletivo Unesp-Enem 2023\" no site da Assessoria de Concursos e Vestibulares da UNESP (www.vunesp.com.br).\n*   A página da Pró-Reitoria de Graduação (PROGRAD) da UNESP, que costuma arquivar os manuais e editais de ingresso.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: percentual pretos, pretos pardos, pardos indígenas, indígenas processo, processo seletivo\n\n📊 **Contexto do Grafo:**\n1. [vector] RESOLUÇÃO UNESP Nº 86, DE 25 DE AGOSTO DE 2023.\n\nRegulamenta e baixa parâmetros para a efetivação da política afirmativa para pessoas pretas, pardas e indígenas, em concursos públicos e processos seletivos de contratação de servidores técnico-administrativos na UNESP.\n\n<strong>Artigo 7º -</strong> À pessoa candidata preta, parda ou indígena, que seja pessoa com deficiência, é assegurado o direito de manifestar interesse em utilizar a pontuação diferenciada, cumulativamente à reserva de vagas prevista em edital para pessoas com deficiência.\n   Score: 0.5008 (Vet: 0.6260, Graf: 0.0000)\n\n2. [vector] RESOLUÇÃO UNESP Nº 10, DE 19 DE MARÇO DE 2025.\n\nEstabelece normas para o Processo Seletivo Unesp-Enem Meio de Ano de 2025 e dá outras providências.\n\n\nChamada e Matrícula\n\n<strong>Artigo 16 -</strong>O candidato inscrito pelo SRVEBP+PPI deverá confirmar a autodeclaração de Preto, Pardo ou Indígena no formulário de matrícula virtual, sob pena de não ter sua matrícula validada.\n\n<strong>§ 1º -</strong>Conforme a Resolução Unesp nº 18, de 26 de janeiro de 2023, em seus artigos 3º a 6º, o candidato autodeclarado preto ou pardo será submetido a procedimento de averiguação de suas características fenotípicas.\n\n<strong>§ 2º -</strong>Por características fenotípicas próprias das pessoas pretas ou pardas entendem-se: a cor da pele negra (parda ou preta), a textura do cabelo crespo ou enrolado, o nariz largo e lábios grossos e amarronzados, conforme decisão do Supremo Tribunal Federal (STF-ADC 41, de 8/6/2017).\n\n<strong>§ 3º -</strong>As etapas do procedimento de averiguação consistem em: triagem dos documentos apresentados no ato da matrícula virtual; análise das características fenotípicas verificadas na foto do candidato; averiguação por videoconferência com a presença do candidato, a ser agendada pela Comissão Central de Averiguação, se necessário; averiguação presencial com a presença do candidato, a ser agendada pela Comissão Central de Averiguação, se necessário.\n\n<strong>§ 4º -</strong>Da decisão da Comissão Central de Averiguação caberá recurso à Comissão de Avaliação Recursal, garantindo a ampla defesa e contraditório.\n\n<strong>§ 5º -</strong>O candidato não enquadrado na condição de pessoa preta ou parda não terá sua matrícula validada ou será desligado, por ato da Reitora.\n   Score: 0.5077 (Vet: 0.6346, Graf: 0.0000)\n\n3. [vector] RESOLUÇÃO UNESP Nº 04, DE 25 DE FEVEREIRO DE 2026.\n\nEstabelece normas para o Processo Seletivo Unesp-Enem Meio de Ano 2026 e dá outras providências.\n\n\nCHAMADA E MATRÍCULA\n\n<strong>Artigo 16 -</strong>O candidato inscrito e convocado pelo SRVEBP+PPI deverá confirmar a autodeclaração de Preto, Pardo ou Indígena no formulário de matrícula virtual, sob pena de não ter sua matrícula validada.\n\n<strong>§ 1º -</strong>Conforme os artigos 3º a 6º da Resolução Unesp nº 18, de 26 de janeiro de 2023, o candidato matriculado na condição de preto ou pardo será submetido a procedimento de averiguação de suas características fenotípicas.\n\n<strong>§ 2º -</strong>Por características fenotípicas próprias das pessoas pretas ou pardas entendem-se: a cor da pele negra (parda ou preta), a textura do cabelo crespo ou enrolado, o nariz largo e lábios grossos e amarronzados, conforme decisão do Supremo Tribunal Federal (STF-ADC 41, de 8/6/2017).\n\n<strong>§ 3º -</strong>As etapas do procedimento de averiguação consistem em:\n\n<strong>1.</strong>triagem dos documentos apresentados no ato da matrícula virtual;\n\n<strong>2.</strong>análise das características fenotípicas verificadas na foto do candidato;\n\n<strong>3.</strong>averiguação por videoconferência com a presença do candidato, a ser agendada pela Comissão Central de Averiguação, se necessário;\n\n<strong>4.</strong>averiguação presencial com a presença do candidato, a ser agendada pela Comissão Central de Averiguação, se necessário.\n\n<strong>§ 4º -</strong>Da decisão da Comissão Central de Averiguação caberá recurso à Comissão de Avaliação Recursal, garantindo a ampla defesa e o contraditório.\n\n<strong>§ 5º -</strong>O candidato que não tiver sua condição de pessoa preta ou parda reconhecida pelo procedimento de averiguação não terá sua matrícula validada ou será desligado, por ato da Reitora.\n   Score: 0.5146 (Vet: 0.6432, Graf: 0.0000)\n\n4. [vector] RESOLUÇÃO UNESP Nº 09, DE 19 DE MARÇO DE 2025.\n\nEstabelece normas para o Concurso Vestibular Unesp Meio de Ano de 2025 e dá outras providências.\n\n\nMatrícula\n\n<strong>Artigo 20 -</strong>O candidato inscrito pelo SRVEBP+PPI deverá confirmar a autodeclaração de Preto, Pardo ou Indígena no formulário de matrícula virtual, sob pena de não ter sua matrícula validada.\n\n<strong>§ 1º</strong>- Conforme a Resolução Unesp nº 18, de 26 de janeiro de 2023, em seus artigos 3º a 6º, o candidato autodeclarado preto ou pardo será submetido a procedimento de averiguação de suas características fenotípicas.\n\n<strong>§ 2º</strong>- Por características fenotípicas próprias das pessoas pretas ou pardas entendem-se: a cor da pele negra (parda ou preta), a textura do cabelo crespo ou enrolado, o nariz largo e lábios grossos e amarronzados, conforme decisão do Supremo Tribunal Federal (STF-ADC 41, de 8/6/2017).\n\n<strong>§ 3º</strong>- As etapas do procedimento de averiguação consistem em: triagem dos documentos apresentados no ato da matrícula virtual; análise das características fenotípicas verificadas na foto do candidato; averiguação por videoconferência com a presença do candidato, a ser agendada pela Comissão Central de Averiguação, se necessário; averiguação presencial com a presença do candidato, a ser agendada pela Comissão Central de Averiguação, se necessário.\n\n<strong>§ 4º -</strong>Da decisão da Comissão Central de Averiguação caberá recurso à Comissão de Avaliação Recursal, garantindo a ampla defesa e contraditório.\n\n<strong>§ 5º -</strong>O candidato não enquadrado na condição de pessoa preta ou parda não terá sua matrícula validada ou será desligado, por ato da Reitora.\n   Score: 0.5021 (Vet: 0.6276, Graf: 0.0000)\n\n5. [vector] RESOLUÇÃO UNESP Nº 03, DE 25 DE FEVEREIRO DE 2026.\n\nEstabelece normas para o Concurso Vestibular Unesp Meio de Ano 2026 e dá outras providências.\n\n\nMATRÍCULA\n\n<strong>Artigo 21 -</strong>O candidato inscrito e convocado pelo SRVEBP+PPI deverá confirmar a autodeclaração de Preto, Pardo ou Indígena no formulário de matrícula virtual, sob pena de não ter sua matrícula validada.\n\n<strong>§ 1º</strong>- Conforme os artigos 3º a 6º da Resolução Unesp nº 18, de 26 de janeiro de 2023, o candidato matriculado na condição de preto ou pardo será submetido a procedimento de averiguação de suas características fenotípicas.\n\n<strong>§ 2º</strong>- Por características fenotípicas próprias das pessoas pretas ou pardas entendem-se: a cor da pele negra (parda ou preta), a textura do cabelo crespo ou enrolado, o nariz largo e lábios grossos e amarronzados, conforme decisão do Supremo Tribunal Federal (STF-ADC 41, de 8-6-2017).\n\n<strong>§ 3º</strong>- As etapas do procedimento de averiguação consistem em:\n\n<strong>1.</strong>triagem dos documentos apresentados no ato da matrícula virtual;\n\n<strong>2.</strong>análise das características fenotípicas verificadas na foto do candidato;\n\n<strong>3.</strong>averiguação por videoconferência com a presença do candidato, a ser agendada pela Comissão Central de Averiguação, se necessário;\n\n<strong>4.</strong>averiguação presencial com a presença do candidato, a ser agendada pela Comissão Central de Averiguação, se necessário.\n\n<strong>§ 4º</strong>- Da decisão da Comissão Central de Averiguação caberá recurso à Comissão de Avaliação Recursal, garantindo-se a ampla defesa e o contraditório.\n\n<strong>§ 5º</strong>- O candidato que não tiver sua condição de pessoa preta ou parda reconhecida pelo procedimento de averiguação não terá sua matrícula validada ou será desligado, por ato da Reitora.\n   Score: 0.5106 (Vet: 0.6382, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['artigo:a', 'tema:seletivo', 'tema:processo seletivo']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Resolução 86/2023",
+      "Resolução 10/2025",
+      "Resolução 18/2023",
+      "Resolução 04/2026",
+      "Resolução 09/2025",
+      "Resolução 03/2026"
+    ],
+    "ground_truth_citations": [
+      "Resolução 21/2023"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 6,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 6,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 14.79047070001252,
+    "latency_total_s": 14.790816899971105,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "artigo:a",
+        "tema:seletivo",
+        "tema:processo seletivo"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "artigo_by_numero_tool",
+        "norms_por_tema_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:30:11Z"
+  }
+}

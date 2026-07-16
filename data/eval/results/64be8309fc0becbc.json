@@ -1,0 +1,71 @@
+{
+  "cache_key": "64be8309fc0becbc97fc2022a6173f896b63842aa9893a8aa766fa507d8de619",
+  "config": {
+    "question": "Para a função de biólogo existe registro em órgão?",
+    "alpha": 0.2,
+    "beta": 0.8,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156447418900
+  },
+  "output": {
+    "answer": "Erro ao gerar resposta: Error code: 429 - {'error': {'message': 'Esta chave de API atingiu seu limite de gastos de R$ 5.00 (período: mensal). Gasto atual: R$ 5.01.', 'type': 'rate_limit_error', 'param': None, 'code': 'api_key_spending_limit_exceeded'}}",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: função biólogo, biólogo existe, existe registro, registro órgão, função\n\n📊 **Contexto do Grafo:**\n1. [graph] PORTARIA UNESP Nº 76, DE 28 DE ABRIL DE 1986.\n\nCriação de funções autárquicas no SQFA-UNESP\n\na) – Biólogo I - 01\n   Score: 0.5115 (Vet: 0.0000, Graf: 0.6393)\n\n2. [graph] PORTARIA UNESP Nº 12, DE 14 DE JANEIRO DE 1993.\n\nExtinção e Criação de funções Autárquicas do SQFA-Unesp.\n\n6 de Biólogo\n   Score: 0.5115 (Vet: 0.0000, Graf: 0.6393)\n\n3. [graph] PORTARIA UNESP Nº 191, DE 30 DE JULHO DE 1998.\n\nDispõe sobre a fixação de diárias no âmbito da UNESP e dá outras providências.\nFUNÇÕES\n\nBiólogo\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [vector] RESOLUÇÃO UNESP Nº 34, DE 09 DE MAIO DE 2006.\n\nAprova o Regulamento do Programa de Pós-graduação em Biologia Animal, Cursos de Mestrado Acadêmico e Doutorado, do Instituto de Biociências, Letras e Ciências Exatas, do campus de São José do Rio Preto.\n\n\nIII - Da Inscrição, Seleção e Matrícula\n\nArtigo 9° - O candidato ao Programa de Pós-graduação, deverá ser diplomado em curso superior de Ciências Biológicas, ou áreas correlatas, e apresentar no ato da inscrição para o processo de seleção:\n\nI - requerimento de inscrição;\n\nII - cópia do diploma ou Certificado de conclusão de graduação e respectivo histórico escolar para o Mestrado e Doutorado e certificado de conclusão do Mestrado e respectivo histórico escolar para o Doutorado;\n\nIII - <em>curriculum vitae</em> Plataforma Lattes, documentado;\n\nIV - cópia da cédula de identidade, CPF e certidão de nascimento ou de casamento;\n\nV - certificado de reservista;\n\nVI - duas fotos três por quatro;\n\nVII - duas cartas de recomendação (com modelo próprio);\n\nVIII - comprovante de trabalho publicado ou submetido em revista indexada na classificação Qualis da Capes, para o Doutorado;\n\nIX - projeto de pesquisa a ser desenvolvido, para o Doutorado.\n\n§ 1° - Será dispensado da apresentação dos documentos solicitados nos itens II e VII, o candidato graduado nesta Unidade Universitária.\n\n§ 2° - O candidato que não possuir diploma ou documento equivalente de conclusão do curso superior, poderá se inscrever condicionalmente, desde que apresente documento da Instituição de Ensino atestando que poderá concluí-lo antes da data fixada para matrícula.\n\n§ 3° - O candidato com reconhecida competência, atestada por documentos e recomendado por docente orientador, mediante aprovação do Conselho de Pós-graduação, poderá se candidatar ao Doutorado direto e nesse caso será dispensado da apresentação do diploma e histórico escolar do Mestrado no ato da inscrição.\n   Score: 0.1128 (Vet: 0.5640, Graf: 0.0000)\n\n5. [vector] RESOLUÇÃO UNESP Nº 27, DE 03 DE MARÇO DE 2005.\n\nAprova o Regulamento do Programa de Pós-graduação em Biologia Animal, Curso de Mestrado, do Instituto de Biociências, Letras e Ciências Exatas, do câmpus de São José do Rio Preto.\n\n\nIII - Da Inscrição, Seleção e Matrícula\n\nArtigo 9º - O candidato ao Programa de Pós-graduação, deverá ser diplomado em curso superior de Ciências Biológicas, ou áreas correlatas, e apresentar no ato da inscrição para o processo de seleção:\n\nI - requerimento de inscrição;\n\nII - cópia do diploma ou Certificado de conclusão de graduação e respectivo histórico escolar;\n\nIII - curriculum vitae Plataforma Lattes, documentado;\n\nIV - cópia da cédula de identidade, CPF e certidão de nascimento ou de casamento;\n\nV - certificado de reservista;\n\nVI - duas fotos três por quatro;\n\nVII - duas cartas de recomendação (com modelo próprio).\n\n§ 1° - Será dispensado da apresentação dos documentos solicitados nos itens II e VII, o candidato graduado nesta Unidade Universitária.\n\n§ 2° - O candidato que não possuir diploma ou documento equivalente de conclusão do curso superior, poderá se inscrever condicionalmente, desde que apresente documento da Instituição de Ensino atestando que poderá concluí-lo antes da data fixada para matrícula.\n   Score: 0.1127 (Vet: 0.5633, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['artigo:a']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Resolução 34/2006",
+      "Resolução 27/2005",
+      "Portaria 76/1986",
+      "Portaria 12/1993",
+      "Portaria 191/1998"
+    ],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 5,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 5,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 10.586605599964969,
+    "latency_total_s": 10.586784000042826,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "artigo:a"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "artigo_by_numero_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:54:06Z"
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "cache_key": "4c6be3d17691d2b33bffbfecb7755f8d6fa02910bc339f15ad654e85b7caf736",
+  "config": {
+    "question": "Como é o processo ou formulário de candidatura no Processo Seletivo Olimpíadas Científicas ?",
+    "alpha": 0.0,
+    "beta": 1.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "graph",
+    "replica": 1,
+    "seed": 1782818766037255101
+  },
+  "output": {
+    "answer": "Não encontrei informações sobre \"Como é o processo ou formulário de candidatura no Processo Seletivo Olimpíadas Científicas ?\" na base de legislação da UNESP.\n\nEste sistema contém normas, resoluções e portarias da UNESP, além de legislação estadual e federal relacionada à universidade. Para questões sobre direitos trabalhistas como licença prêmio, consulte a legislação estadual (ex: Lei 10.261/1968 - Estatuto dos Funcionários Públicos do Estado de SP) ou o departamento de Recursos Humanos da UNESP.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: processo seletivo, olimpíadas científicas, formulário de candidatura\n   Conceitos: seleção, candidatura\n\n",
+    "cited_norms_answer": [
+      "Lei 10.261/1968",
+      "Lei 10.261/2000",
+      "estatuto */0"
+    ],
+    "cited_norms_context": [],
+    "ground_truth_citations": [
+      "Resolução 132/2024",
+      "Resolução 72/2022",
+      "Resolução 55/2021",
+      "Resolução 69/2020"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 4,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 4,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 4,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 3.776919200026896,
+    "latency_total_s": 3.776943900040351,
+    "categoria": "outros",
+    "graph_metadata": {}
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-06-30T14:39:59Z"
+  }
+}

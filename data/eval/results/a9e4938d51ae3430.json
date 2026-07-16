@@ -1,0 +1,76 @@
+{
+  "cache_key": "a9e4938d51ae3430737e61c48e4bbce0b31ae3d04a3b663f95698c15938aa555",
+  "config": {
+    "question": "Como funciona a inscrição para os Centros de Convivência Infantil?",
+    "alpha": 0.2,
+    "beta": 0.8,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "A inscrição para as vagas nos Centros de Convivência Infantil (CCI) da UNESP é regulamentada pela Resolução UNESP nº 52, de 07 de junho de 2023. O procedimento funciona da seguinte forma:\n\n1. **Requisitos Iniciais:** O interessado deve atender aos critérios estabelecidos no Artigo 1º do Regimento dos Centros de Convivência Infantil da Unesp.\n\n2. **Preenchimento de Formulários:** É necessário preencher uma ficha de pré-matrícula e uma ficha sócio-econômica, anexando todos os documentos exigidos para comprovar as informações prestadas.\n\n3. **Afastamento Temporário:** A inscrição pode ser realizada mesmo que o responsável pelo usuário esteja afastado temporariamente de sua atividade laboral, conforme previsto no artigo 49 do Estatuto dos Servidores da UNESP (ESUNESP).\n\nA operacionalização da distribuição dessas vagas segue também as orientações da Instrução CGP/PROPEG nº 03/2023, que complementa a Resolução UNESP nº 52/2023.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: Centro de Convivência Infantil, inscrição escolar, educação infantil\n   Conceitos: matrícula, creche\n\n📊 **Contexto do Grafo:**\n1. [vector] RESOLUÇÃO UNESP Nº 52, DE 07 DE JUNHO DE 2023.\n\nDispõe sobre o Regimento dos Centros de Convivência Infantil da Unesp.\n\n\n<strong>SEÇÃO VIII</strong>\n\n<strong>Da Inscrição e Processo Seletivo</strong>\n\n<strong>Artigo 26 -</strong> Para inscrever-se à vaga o interessado deverá:\n\n<strong>I –</strong> atender ao disposto no inciso I, no artigo 1º deste Regimento;\n\n<strong>II -</strong> preencher uma ficha de pré-matrícula e sócio-econômica, anexando os documentos exigidos para comprovação das informações nela prestadas.\n\n<strong>Parágrafo único -</strong> A inscrição poderá ser realizada mesmo quando o responsável pelo usuário estiver afastado temporariamente de sua atividade, conforme disposto no artigo 49 do ESUNESP.\n   Score: 0.1429 (Vet: 0.7143, Graf: 0.0000)\n\n2. [graph] Política para os Centros de Convivência Infantil da UNESP - Data: 17/07/2023\n\n\n\nFundamentação: \n Política dos Centros de Convivência Infantil da Unesp Resolução UNESP nº 52/2023 - Dispõe sobre o Regimento dos Centros de Convivência Infantil da Unesp Instrução CGP/PROPEG nº 03/2023 - Dispõe sobre as orientações necessárias à operacionalização da distribuição de vagas dos Centros de Convivência Infantil, conforme disposto na Resolução UNESP nº 52/2023 Portaria Unesp nº 539, de 25 de novembro de 2015, que regulamenta o contraturno no âmbito dos CCIs da UNESP Manual de Procedimentos do Sistema de Matrículas - SISCCI\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n3. [graph] RESOLUÇÃO UNESP Nº 52, DE 07 DE JUNHO DE 2023.\n\nDispõe sobre o Regimento dos Centros de Convivência Infantil da Unesp.\n\n<strong>Artigo 1º -</strong> Fica aprovado o Regimento dos Centros de Convivência Infantil da Unesp, na forma do anexo a esta Resolução.\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [graph] CCI - 30 anos de Educação Infantil - Data: 24/05/2017\n\nCentro de Convivência Infantil de Presidente Prudente foi inaugurado em maio de 1987\n\nEm 27 de maio de 1987 foi inaugurado o CCI de Presidente Prudente/SP. Nesses 30 anos o Centro de Convivência Infantil Chalezinho da Alegria educou e cuidou de milhares de crianças filhas da comunidade unespiana e construiu uma significativa trajetória na Educação Infantil dentro da universidade.\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] CCI - 30 anos de Educação Infantil - Data: 24/05/2017\n\nCentro de Convivência Infantil de Presidente Prudente foi inaugurado em maio de 1987\n\n Parabéns ao CCI e a sua trajetória!\n\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['artigo:a', 'tema:centro', 'tema:inscricao']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [
+      "Resolução 52/2023",
+      "estatuto */0"
+    ],
+    "cited_norms_context": [
+      "Resolução 52/2023",
+      "Portaria 539/2015"
+    ],
+    "ground_truth_citations": [
+      "Resolução 52/2023"
+    ],
+    "metrics_from_answer": {
+      "tp": 1,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666
+    },
+    "metrics_from_context": {
+      "tp": 1,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666
+    },
+    "metrics_from_union": {
+      "tp": 1,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5
+    },
+    "latency_retrieval_s": 21.776905299979262,
+    "latency_total_s": 21.77703100000508,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "artigo:a",
+        "tema:centro",
+        "tema:inscricao"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "artigo_by_numero_tool",
+        "norms_por_tema_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:30:35Z"
+  }
+}

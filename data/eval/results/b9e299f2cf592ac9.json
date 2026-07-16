@@ -1,0 +1,69 @@
+{
+  "cache_key": "b9e299f2cf592ac98eed4da252d5f25a30151eb6c43a5d7a8993562c8bf4d94b",
+  "config": {
+    "question": "Como funciona a transmissão de cargos no Audesp?",
+    "alpha": 0.6,
+    "beta": 0.4,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156447418900
+  },
+  "output": {
+    "answer": "Erro ao gerar resposta: Error code: 429 - {'error': {'message': 'Esta chave de API atingiu seu limite de gastos de R$ 5.00 (período: mensal). Gasto atual: R$ 5.01.', 'type': 'rate_limit_error', 'param': None, 'code': 'api_key_spending_limit_exceeded'}}",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: transmissão cargos, cargos audesp, transmissão, cargos, audesp\n\n📊 **Contexto do Grafo:**\n1. [vector] Cerimônia de Posse na Unesp - Câmpus de Registro - Data: 22/03/2017\n\nPatrícia Gleydes Morgante e Luís Carlos F. de Almeida assumem a Coordenadoria Executiva\n\nApós o discurso do Coordenador Executivo cessante, de acordo com o estatuto da Universidade, procederam-se os atos de posse, com a leitura dos Termos de Posse e de Transmissão de funções e a troca das insígnias (capelo doutoral), entre os Vice-Coordenadores Executivos (cessante e empossado) e os Coordenadores Executivos (cessante e empossado), para cumprimento do mandato dos próximos quatro anos. \n\n   Score: 0.3322 (Vet: 0.5536, Graf: 0.0000)\n\n2. [vector] RESOLUÇÃO UNESP Nº 39, DE 16 DE MAIO DE 2002.\n\nDispõe sobre reposição e transferência de funções autárquicas.\n\nArt.3º Ficam transferidas as seguintes funções autárquicas:\n\n1 – Oficial Administrativo, vaga decorrente da aposentadoria de Maria Aparecida Gimenes Catalan, da Seção de Graduação da Faculdade de História, Direito e Serviço Social do Câmpus de Franca para o Departamento de Melhoramento e Nutrição Animal da Faculdade de Medicina Veterinária e Zootecnia do Câmpus de Botucatu;\n\n2 – Tecnólogo, vaga decorrente da dispensa de Marcelo de Souza Cabral, da Reitoria, com prestação de serviços na Assessoria de Planejamento e Orçamento para a Diretoria da Faculdade de Engenharia do Câmpus de Ilha Solteira;\n\n3 – Oficial Administrativo, vaga decorrente da dispensa de Maria de Fátima Freitas Naves, do Departamento de Serviço Social da Faculdade de História, Direito e Serviço Social do Câmpus de Franca para a Reitoria, com prestação de serviços no Grupo de Informações Documentárias da Secretaria Geral.\n   Score: 0.3451 (Vet: 0.5752, Graf: 0.0000)\n\n3. [vector] RESOLUÇÃO UNESP Nº 62, DE 10 DE AGOSTO DE 2000.\n\nDispõe sobre transferência e reposições de funções autárquicas\n\nArt.2º– Ficam autorizadas as seguintes reposições:\n\nI - de 01 (uma) função autárquica, vaga em decorrência do falecimento de Edemundo Alves Marinho, com a denominação de Salva-Vidas, lotada no Departamento de Educação Física – Instituto de Biociências do câmpus de Rio Claro;\n\nII - de 01 (uma) função autárquica, vaga em decorrência da aposentadoria de Ilson Nello Ceccarelli, com a denominação de Contador, lotada na Seção Técnica de Contabilidade – Faculdade de Ciências Agrárias e Veterinárias do câmpus de Jaboticabal; e\n\nIII – de 01 (uma) função autárquica, vaga em decorrência da aposentadoria de Teresa Alves de Sousa, com a denominação de Auxiliar de Serviços Administrativos, lotada na Seção de Atividades Auxiliares e de 01 (uma) função autárquica, vaga em decorrência da aposentadoria de Suely Navarro Pereira Mondini, com a denominação de Analista Técnico, lotada na Seção Técnica de Desenvolvimento e Administração de Recursos Humanos, – Faculdade de Odontologia do câmpus de Araraquara.\n   Score: 0.3337 (Vet: 0.5562, Graf: 0.0000)\n\n4. [vector] PORTARIA UNESP Nº 143, DE 21 DE NOVEMBRO DE 1989.\n\nDispõe sobre delegação de competência para transferência de pessoal técnico e administrativo e relotação de funções autárquicas.\n\nArtigo 1º - Fica delegada competência aos Presidentes dos Grupos Administrativos, em se tratando de Administração Geral do Campus de Bauru e Botucatu, e aos Diretores das Unidades Universitárias dos demais Campus e, na Reitoria, ao Coordenador da Coordenadoria de Recursos Humanos, para proceder à transferência de pessoal técnico e administrativo e à relotação de funções autárquicas no âmbito de suas respectivas Unidades, a que se referem as alíneas “c” e “d” do inciso II do artigo 28 do Estatuto da UNESP.\n   Score: 0.3318 (Vet: 0.5529, Graf: 0.0000)\n\n5. [vector] PORTARIA UNESP Nº 90, DE 06 DE JULHO DE 1989.\n\nTransferência de função autárquica.\n\nArtigo 1º - Ficam transferidos: 1 função autárquica de Auxiliar de Serviços do Setor de Zeladoria - Campus de Presidente Prudente, vaga em virtude da aposentadoria de Elydia Pelloso Rocha para o Setor de Zeladoria - Faculdade de Odontologia - Campus de Araraquara; 1 de Bibliotecário da Seção de Biblioteca e Documentação - Campus de Assis, vaga criada pela Portaria Unesp 80/89 para a Seção de obras Avulsas - Administração Geral - Campus de Botucatu; 1 de Técnico de Laboratório do Departamento de Clínica Infantil - Campus de São José dos Campos, vaga em virtude da dispensa de Denise aparecida Coutinho para o Departamento de Clínica Infantil - Campus de Araçatuba e uma de Contador da Seção de Contabilidade - Campus de Jaboticabal, vaga criada pela Portaria Unesp 122/88 para a Seçaõ de Centralização Contábil - Reitoria.\n   Score: 0.3373 (Vet: 0.5622, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Portaria 80/2089",
+      "Portaria 122/2088",
+      "Resolução 39/2002",
+      "Resolução 62/2000",
+      "Portaria 143/1989",
+      "Portaria 90/1989",
+      "estatuto */0"
+    ],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 7,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 7,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 3.6194756999611855,
+    "latency_total_s": 3.6196810000110418,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:53:46Z"
+  }
+}

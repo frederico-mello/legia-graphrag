@@ -1,0 +1,67 @@
+{
+  "cache_key": "6baf33945b392fa6e6ee0a6a90497fb6e336993dfda108bf99c3a180f8e966a3",
+  "config": {
+    "question": "O QUE É TEA (autismo)?",
+    "alpha": 0.6,
+    "beta": 0.4,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Não encontrei definições técnicas ou normativas sobre o que é o Transtorno do Espectro Autista (TEA) na base de legislação da UNESP. \n\nNo entanto, com base nos documentos institucionais da própria universidade, o TEA é referido como o **Transtorno do Espectro Autista**. Trata-se de um conjunto de condições de neurodesenvolvimento que afetam a comunicação, o comportamento e a interação social. \n\nInformações divulgadas pela UNESP em eventos e workshops indicam que:\n*   A incidência é mais comum em meninos do que em meninas.\n*   Não existe cura, mas o tratamento adequado costuma ser caro.\n*   A conscientização sobre o tema visa promover a inclusão social e educacional das pessoas com TEA, garantindo seus direitos na sociedade.\n\nPara obter uma definição clínica e oficial, sugiro consultar fontes como a Organização Mundial da Saúde (OMS), o Ministério da Saúde ou a Lei nº 12.764/2012 (Lei Berenice Piana), que instituiu a Política Nacional de Proteção dos Direitos da Pessoa com Transtorno do Espectro Autista no Brasil.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: transtorno do espectro autista, TEA, autismo\n   Conceitos: deficiência, transtorno do neurodesenvolvimento\n\n📊 **Contexto do Grafo:**\n1. [graph] Unesp realiza congresso multidisciplinar sobre autismo - Data: 06/02/2020\n\nA organização é liderada pela Faculdade de Odontologia, câmpus Araçatuba\n\n O Centro de Controle de Doenças dos Estados Unidos estima que existam no mundo 70 milhões de pessoas com TEA. Dois milhões estão no Brasil. Uma a cada 59 crianças apresenta algum Transtorno do Espectro Autista. A incidência é maior entre os homens e não existe cura e o tratamento adequado é caro.\n   Score: 0.4000 (Vet: 0.0000, Graf: 1.0000)\n\n2. [graph] Dia Mundial da Conscientização do Autismo - Data: 02/04/2015\n\nTexto de Maria Claudia Brito, da Unesp de Marília\n\nO Dia Mundial da Conscientização do Autismo foi criado pela Organização das Nações Unidas (ONU) em 2007 e ocorre anualmente no dia 2 de abril. Esta data tem entre seus objetivos promover importante mobilização quantos a aspectos educativos e sociais sobre os Transtorno do Espectro do Autismo (TEA), por meio ações que atentem e informem membros das sociedades e governantes acerca dos TEA, suas necessidades, possibilidades e direitos de inclusão na sociedade.\n   Score: 0.4000 (Vet: 0.0000, Graf: 1.0000)\n\n3. [graph] Workshop integrado aborda o ensino estruturado na área do TEA - Data: 17/07/2017\n\nGrupo de Estudos e Pesquisas em Inclusão Social da Unesp oferece curso em agosto\n\nO Grupo de Estudos e Pesquisas em Inclusão Social (GEPIS) da Faculdade de Filosofia e Ciências (FFC) da Unesp, Câmpus de Marília, realizará no dia 19 de agosto, o I Workshop Integrado \"O Ensino Estruturado na Área do Transtorno do Espectro Autista (TEA)\". As inscrições poderão ser feitas a partir do dia 20 de julho.\n   Score: 0.4000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [graph] Guias, Apostilas e Materiais - Data: 12/06/2025\n\n\n\nGuias\n \nGuia de Enfrentamento ao Assédio \nGuia de Reconhecimento sobre Branquitude \nGuia Anticapacitismo \nGuia de Reconhecimento, Orientação e Enfrentamento aos Racismos \nGuia Transtorno do Espectro Autista - TEA\n   Score: 0.4000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] Guias e Apostilas - Data: 03/04/2024\n\n\n\nGuias\n \nGuia de Enfrentamento ao Assédio \nGuia de Reconhecimento sobre Branquitude \nGuia Anticapacitismo \nGuia de Reconhecimento, Orientação e Enfrentamento aos Racismos \nGuia Transtorno do Espectro Autista - TEA\n   Score: 0.4000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['orgao:QUE']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [
+      "Lei 12.764/2012"
+    ],
+    "cited_norms_context": [],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 9.21325439994689,
+    "latency_total_s": 9.21337840007618,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "orgao:QUE"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "expanded_orgao_graph_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:47:33Z"
+  }
+}

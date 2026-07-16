@@ -1,0 +1,66 @@
+{
+  "cache_key": "91ebf5dc1c6e1a358d35b41441b7d52ee6079412fecb969d90736ea2a96adfae",
+  "config": {
+    "question": "Como funciona a escolha de reitor e vice reitor da Unesp?",
+    "alpha": 1.0,
+    "beta": 0.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "A escolha do Reitor e do Vice-Reitor da UNESP segue um processo definido pelo Estatuto da Universidade (Resolução UNESP nº 21/1989), complementado por regulamentações específicas aprovadas pelo Colégio Eleitoral para cada mandato. O procedimento funciona da seguinte forma:\n\n**1. Consulta à Comunidade Universitária:**\nPrimeiramente, realiza-se uma consulta prévia junto à comunidade universitária (docentes, discentes e servidores técnico-administrativos). \n*   **Sistema de Votação:** A votação é uninominal (cada eleitor vota em um único nome).\n*   **Ponderação de Votos:** Há um peso diferenciado na apuração, onde a manifestação dos docentes corresponde a 70% do resultado global, divididos entre as demais categorias.\n\n**2. Formação do Colégio Eleitoral e Listas Tríplices:**\nCom base no resultado da consulta popular, um **Colégio Eleitoral especial** é constituído para formalizar o processo. \n*   **Composição:** Este colégio é formado pelos membros do Conselho Universitário (CONSU), do Conselho de Ensino, Pesquisa e Extensão (CEPE) e do Conselho de Administração e Desenvolvimento (CADE).\n*   **Deliberação:** Cada membro do Colégio Eleitoral tem direito a um único voto. O colégio elabora, então, duas listas tríplices (uma para Reitor e outra para Vice-Reitor).\n\n**3. Nomeação pelo Governador:**\nAs listas tríplices são encaminhadas oficialmente ao **Governador do Estado de São Paulo**, que detém a prerrogativa final de escolher e nomear o Reitor e o Vice-Reitor da UNESP.\n\n**4. Mandato:**\nConforme o Estatuto, o mandato para os cargos de Reitor e Vice-Reitor é de **quatro anos**, sendo vedada a recondução para um segundo mandato consecutivo.\n\n*(Nota: As informações procedimentais detalhadas (como datas e funcionamento de turnos) referem-se ao processo do mandato 2017-2021. Embora a estrutura baseada no Estatuto seja estável, recomenda-se consultar a Assessoria de Comunicação e Imprensa da UNESP ou a Pró-Reitoria de Planejamento (PROPLAN) para verificar as regras específicas do edital mais recente).*",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: escolha reitor, reitor vice, vice reitor, reitor unesp, escolha\n\n📊 **Contexto do Grafo:**\n1. [vector] RESOLUÇÃO UNESP Nº 21, DE 21 DE FEVEREIRO DE 1989\n\nAprova o Estatuto da Universidade Estadual Paulista Julio de Mesquita Filho.\n\nSEÇÃO V \nDo Reitor \n\nArtigo 30 - O Reitor e o Vice-reitor serão nomeados pelo Governador, \ncom base em listas tríplices de Professores Titulares da Unesp, com mandato de quatro anos, \nvedado o exercício de dois mandatos consecutivos. \n153§ 1º - As listas referidas neste artigo serão elaboradas por Colégio \nEleitoral especial, constituído pelo Conselho Universitário, CEPE e CADE, a partir do \nresultado de consulta prévia à comunidade universitária, nos termos estabelecidos pelo \nColégio Eleitoral. \n154§ 2º - Prevalecerão, na consulta de que trata o § 1º, a votação \nuninominal e o peso de setenta por cento para a manifestação dos docentes em relação ao \nconjunto de categorias. \n§ 3º - Cada membro do Colégio Eleitoral terá direito a um único voto.\n   Score: 0.7343 (Vet: 0.7343, Graf: 0.0000)\n\n2. [vector] Unesp define listas tríplices de Reitor e Vice-reitor - Data: 28/11/2016\n\nNomes são encaminhados ao Governador do Estado\n\nO Colégio Eleitoral da Unesp, formado pelo Conselho Universitário, Conselho de Ensino Pesquisa e Extensão Universitária e Conselho de Administração e Desenvolvimento, elaborou, dia 3/11, as listas tríplices de Reitor e Vice-reitor a serem encaminhadas ao Governador do Estado, que nomeia os novos reitor e vice da Unesp.\n\n   Score: 0.7443 (Vet: 0.7443, Graf: 0.0000)\n\n3. [vector] Aprovada regulamentação para escolha de Reitor e Vice - Data: 02/07/2016\n\nPrimeiro turno da votação será de 3 a 6 de outubro\n\nReunido em 29 de junho, na Reitoria, em São Paulo, SP, o Colégio Eleitoral da Unesp, constituído pelo Conselho Universitário, CEPE (Conselho de Ensino, Pesquisa e Extensão) e CADE (Conselho de Administração e Desenvolvimento), aprovou a regulamentação para o processo de consulta à comunidade universitária visando a elaboração de listas tríplices para escolha do Reitor e Vice-reitor para o mandato 2017 - 2021.\n\n   Score: 0.7661 (Vet: 0.7661, Graf: 0.0000)\n\n4. [vector] Aprovada regulamentação para escolha de Reitor e Vice - Data: 02/07/2016\n\nPrimeiro turno da votação será de 3 a 6 de outubro\n\nO Colégio Eleitoral homologa o resultado da consulta e envia uma lista tríplice ao governador do Estado, que nomeia o novo reitor da Unesp. O escolhido será empossado em janeiro de 2017.\n\n   Score: 0.7662 (Vet: 0.7662, Graf: 0.0000)\n\n5. [vector] Unesp define listas tríplices de Reitor e Vice-reitor - Data: 28/11/2016\n\nNomes são encaminhados ao Governador do Estado\n\nSobre o resultado do Segundo Turno da Consulta à Comunidade A chapa 'Unesp inovadora, sustentável e participativa: renovação com planejamento' (Reitor: Sandro Roberto Valentini, da Faculdade de Ciências Farmacêuticas de Araraquara, e Vice-reitor: Sergio Roberto Nobre, do Instituto de Geociências e Ciências Exatas de Rio Claro) recebeu 57,65% dos votos válidos, no Segundo Turno da consulta à comunidade para os cargos de reitor e vice da Unesp. A consulta ocorreu, de 24 a 26 de outubro, por meio eletrônico. A apuração foi realizada dia 27/10, às 14 h, na Reitoria da Unesp, em São Paulo, SP.\n\n   Score: 0.7278 (Vet: 0.7278, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [
+      "estatuto */0"
+    ],
+    "cited_norms_context": [
+      "Resolução 21/1989",
+      "estatuto */0"
+    ],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 17.943422400043346,
+    "latency_total_s": 17.943575900048018,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:33:06Z"
+  }
+}

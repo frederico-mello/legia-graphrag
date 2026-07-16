@@ -1,0 +1,65 @@
+{
+  "cache_key": "0b7ccc614355a70215f51d692458590fab16efdca408a9e7bbe5f53d8c307545",
+  "config": {
+    "question": "Quais legislações existem sobre averiguação de autodeclarações em processos de vestibular?",
+    "alpha": 0.0,
+    "beta": 1.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "A base de legislação da UNESP consultada não contém normas específicas para o Vestibular 2024. As informações abaixo referem-se às diretrizes estabelecidas a partir de 2016 e aos editais de anos anteriores (como o Vestibular 2019), e podem ter sofrido alterações desde então.\n\nA UNESP regulamentou a averiguação das autodeclarações étnico-raciais de candidatos pretos e pardos por meio de um sistema de verificação baseado no critério fenotípico. Os principais pontos são:\n\n1. **Banca de Heteroidentificação:** Para ter direito à pontuação diferenciada ou à vaga reservada, o candidato autodeclarado preto ou pardo é submetido a uma banca de heteroidentificação. Esta banca utiliza **exclusivamente o critério fenotípico** (características visíveis como cor da pele, textura do cabelo e formato do rosto) para confirmar a veracidade da autodeclaração. *(Fonte: Regulamentação de políticas afirmativas da UNESP)*.\n\n2. **Comissão de Averiguação e Comissão Recursal:** A partir de 2016, a UNESP instituiu a Comissão de Heteroidentificação para verificar a fidedignidade das autodeclarações para ingresso nos cursos de graduação. Foi criada também uma **Comissão Recursal** para garantir o direito à ampla defesa aos estudantes que eventualmente tenham sua autodeclaração negada pela primeira comissão. *(Fonte: Histórico de implementação das ações afirmativas na UNESP)*.\n\n3. **Procedimento no Vestibular:** Conforme alertado no edital do Vestibular 2019, a universidade pode convocar a qualquer tempo o candidato aprovado para a verificação presencial de sua autodeclaração. *(Fonte: Edital do Vestibular 2019)*.\n\n4. **Apuração de Fraudes:** O Conselho de Ensino, Pesquisa e Extensão (CEPE) da UNESP autorizou a criação de comissões específicas para apurar possíveis casos de falsidade ideológica, com previsão de penalidades aos culpados. *(Fonte: Comunicado CEPE de 2017)*.\n\nPara obter a versão atualizada e os detalhes exatos do Vestibular do ano corrente, recomendo consultar diretamente o **edital oficial no site da Assessoria de Concursos e Vestibulares da UNESP (VUNESP)** ou o portal da **Pró-Reitoria de Graduação (PROGRAD)**.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: autodeclaração racial, processo seletivo vestibular, comissão de heteroidentificação, cotas raciais, verificação de autodeclaração\n   Conceitos: heteroidentificação, ações afirmativas\n\n📊 **Contexto do Grafo:**\n1. [graph] Regulamenta e baixa parâmetros para a efetivação da política afirmativa para pessoas pretas, pardas e indígenas, em concursos públicos e processos seletivos de contratação de servidores técnico-administrativos na UNESP.\n\n<strong>Artigo 2º -</strong> Para que faça jus à pontuação diferenciada, a pessoa candidata autodeclarada preta ou parda será submetida a uma banca de heteroidentificação que utilizará, exclusivamente, o critério fenotípico, definido como o conjunto de características visíveis do indivíduo, predominantemente a cor da pele, a textura do cabelo e o formato do rosto, as quais, combinadas ou não, permitam confirmar a veracidade da autodeclaração.\n\n<strong>§ 1º -</strong> A autodeclaração da pessoa preta ou parda candidata do concurso será sujeita a confirmação por meio de banca de heteroidentificação, conforme composição e ritos específicos.\n\n<strong>§ 2º -</strong> Na hipótese da não confirmação da autodeclaração de pertença racial, a pessoa candidata não terá a...\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n2. [graph] Comissão de Averiguação de Autodeclarações de Pretos e Pardos - Data: 21/05/2025\n\n\n\nA Unesp a partir da implementação das políticas de ações afirmativas, na modalidade de sistemas de reserva de vagas, teve que estabelecer, a partir de 2016, algo inédito até então em toda a sua existência que foi criar e conceber a Comissão de heteroidentificação com o intuito de averiguar e/ou de verificar a fidedignidade das autodeclarações étnico-raciais apresentadas por pessoas pretas e pardas, baseadas no critério fenotípico, dado pela referência cor/raça, para ingresso em seus cursos de graduação. Dentro deste processo foi constituída, também, a Comissão Recursal para garantir aos/as estudantes a ampla defesa no referido processo.\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n3. [graph] Cotas raciais: sobre existência de comissões de verificação - Data: 02/05/2018\n\nAções da Unesp têm amplo amparo legal\n\nA Procuradoria Federal dos Direitos do Cidadão (PFDC), do Ministério Público Federal, quer saber quais institutos e universidades federais em todo o País adotam comissões de verificação para atestar a veracidade da autodeclaração de pretos e pardos no sistema de acesso via cotas raciais.\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [graph] Veja as regras para a distribuição de vagas do Vestibular 2019 - Data: 24/09/2018\n\nInscrições vão até 8/10; parte das ações afirmativas, autodeclaração pode ser verificada\n\nOs candidatos do Vestibular 2019 da Unesp que se autodeclararem pretos ou pardos estão sendo alertados no formulário de inscrição para o exame a respeito do procedimento de averiguação das autodeclarações em vigor na Universidade, que pode chamar a qualquer tempo o candidato aprovado em um dos cursos de graduação para verificação da autodeclaração.\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] Unesp apura possíveis fraudes na autodeclaração racial - Data: 07/04/2017\n\nVeja reportagem na TV Unesp\n\nO Conselho de Ensino, Pesquisa e Extensão da Unesp criou no início deste ano uma comissão que tem o objetivo de apurar possíveis casos de falsidade ideológica na autodeclaração racial do vestibular da Unesp. A iniciativa acompanha outras denúncias de fraudes em sistemas de cotas raciais que ocorreram em outras universidades do país. O repórter Murilo Barbosa conversou com o professor Juarez Xavier, membro do Núcleo Negro da Unesp de Pesquisa e Extensão, o Nupe. Ele explica como os casos serão investigados e as penalidades previstas aos culpados.\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['tema:vestibular']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 13.476132399984635,
+    "latency_total_s": 13.476307399920188,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "tema:vestibular"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "norms_por_tema_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:32:08Z"
+  }
+}

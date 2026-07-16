@@ -1,0 +1,66 @@
+{
+  "cache_key": "99b00a23476446b7210d103c0c3d448f98628beb5a3632d7a3382772e089e82a",
+  "config": {
+    "question": "Opção para órgão de pessoal no sistema de folha",
+    "alpha": 0.0,
+    "beta": 1.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156447418900
+  },
+  "output": {
+    "answer": "Erro ao gerar resposta: Error code: 429 - {'error': {'message': 'Esta chave de API atingiu seu limite de gastos de R$ 5.00 (período: mensal). Gasto atual: R$ 5.01.', 'type': 'rate_limit_error', 'param': None, 'code': 'api_key_spending_limit_exceeded'}}",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: opção órgão, órgão pessoal, pessoal sistema, sistema folha, opção\n\n📊 **Contexto do Grafo:**\n1. [graph] RESOLUÇÃO UNESP Nº 15, DE 04 DE MARÇO DE 1993.\n\nEstabelece a estrutura curricular do Curso de Administração - Opção Administração Pública da Faculdade de Ciências e Letras do Câmpus de Araraquara.\n\nAdministração de Pessoal\n   Score: 0.6458 (Vet: 0.0000, Graf: 0.6458)\n\n2. [graph] RESOLUÇÃO UNESP Nº 15, DE 04 DE MARÇO DE 1993.\n\nEstabelece a estrutura curricular do Curso de Administração - Opção Administração Pública da Faculdade de Ciências e Letras do Câmpus de Araraquara.\n\nAdministração de Recursos Humanos e Pessoal - 4\n   Score: 0.6263 (Vet: 0.0000, Graf: 0.6263)\n\n3. [graph] RESOLUÇÃO UNESP Nº 26, DE 15 DE MAIO DE 1986.\n\nDispõe sobre a criação de opções em Contrabaixo, Flauta, Oboé, Órgão, Viola e Violoncelo no Curso de Bacharelado em Música - Habilitação em Instrumento do Instituto de Artes do Planalto, do Câmpus de São Paulo de Piratinga.\n\nArtigo 1º - Ficam criadas as opções em Contrabaixo, Flauta, Oboé, Órgão, Viola e Violoncelo no Curso de Bacharelado em Música - Habilitação em Instrumento do Instituto de Artes do Planalto.\n   Score: 0.6848 (Vet: 0.0000, Graf: 0.6848)\n\n4. [graph] Aberta a votação para indicação de próximo(a) reitor(a) da Unesp - Data: 01/10/2024\n\nServidores e estudantes estão aptos a votar pelo sistema e-voto até 23h59 de 3 de outubro\n\n Todo integrante da comunidade apto para votar recebeu uma mensagem com os links para o sistema e-voto. Para acessá-lo, é preciso fazer o login na Central de Acessos. Uma vez no sistema de votação eletrônica, o servidor ou o estudante tem que seguir alguns passos simples para efetivar o voto. Primeiramente, clicar no botão \"votar\" e, em seguida, na opção \"consulta para indicação de reitor(a) e vice-reitor da Unesp\". Na tela com os nomes das três candidaturas, o eleitor faz a opção clicando no quadrado correspondente à sua escolha e, na abertura da janela de confirmação, confere a opção escolhida e clica \"ok\". \n\n   Score: 0.6410 (Vet: 0.0000, Graf: 0.6410)\n\n5. [graph] Perguntas e respostas sobre o Vestibular Unesp 2019 - Data: 14/11/2018\n\nDe horário da prova ao uso de piercing, listamos as principais dúvidas dos candidatos\n\n R: Conforme as folhas 13 e 14 do manual do Candidato, o aluno fará a opção para o curso no ato da inscrição, não sendo possível mudança de opção depois da inscrição.\n\n   Score: 0.7166 (Vet: 0.0000, Graf: 0.7166)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['artigo:a']\n   Queries executadas: 1\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Resolução 15/1993",
+      "Resolução 26/1986"
+    ],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 9.131667000008747,
+    "latency_total_s": 9.131896100006998,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "artigo:a"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:53:28Z"
+  }
+}

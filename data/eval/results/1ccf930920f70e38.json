@@ -1,0 +1,63 @@
+{
+  "cache_key": "1ccf930920f70e3856ee789607302f8f5f27c6651db56ff24d75039346ad45d6",
+  "config": {
+    "question": "Quais as disciplinas do Curso de Medicina de Botucatu?",
+    "alpha": 0.4,
+    "beta": 0.6,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "Não encontrei a lista específica de disciplinas do Curso de Medicina da Faculdade de Medicina do Câmpus de Botucatu na base de legislação consultada. \n\nNo entanto, a norma encontrada (Resolução Unesp 20-2018) estabelece a estrutura geral do currículo, que é integrado por:\n*   Disciplinas Obrigatórias;\n*   Disciplinas Optativas;\n*   Estágio Curricular Obrigatório;\n*   Atividades Complementares.\n\nA carga horária total a ser integralizada para a conclusão do curso é de **9.310 horas**.\n\nPara obter a grade curricular completa e a lista detalhada de todas as disciplinas obrigatórias e optativas, sugiro consultar a grade curricular disponibilizada no site oficial da [Faculdade de Medicina do Câmpus de Botucatu (FMB/UNESP)](https://www.fmb.unesp.br/) ou o Projeto Pedagógico do Curso (PPC) junto à secretaria acadêmica.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: Curso de Medicina, Universidade Estadual Paulista, campus de Botucatu, currículo médico, disciplinas obrigatórias\n   Conceitos: grade curricular, ensino médico\n\n📊 **Contexto do Grafo:**\n1. [graph] Altera a Resolução Unesp 20-2018, que estabelece a estrutura curricular do Curso de Medicina da Faculdade de Medicina do Câmpus de Botucatu.\n\n<strong>Artigo 1º -</strong> O artigo 1º da Resolução Unesp 20-2018 passa a vigorar com seguinte redação:\n\n\"Artigo 1º - O Currículo Pleno do curso Medicina da Faculdade Medicina do Câmpus de Botucatu é integrado por Disciplinas Obrigatórias, Disciplinas Optativas, Estágio Curricular Obrigatório e Atividades Complementares.\n\nParágrafo único - A carga horária a ser integralizada é de 9.310 horas.\"\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n2. [graph] Estabelece a estrutura curricular do curso de graduação em Medicina da Faculdade de Medicina do Campus de Botucatu.\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n3. [graph] Estabelece a estrutura curricular do Curso de Enfermagem da Faculdade de Medicina do Campus de Botucatu.\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [graph] Estabelece a estrutura curricular do Curso de Enfermagem da Faculdade de Medicina do Câmpus de Botucatu.\n\n<strong>Artigo 1º -</strong> O Currículo Pleno do Curso de Enfermagem da Faculdade Medicina do Câmpus de Botucatu é integrado por Disciplinas Obrigatórias, Estágio Curricular Supervisionado, Trabalho de Conclusão de Curso, Atividades Complementares e Atividades Curriculares de Extensão Universitária.\n\n<strong>Parágrafo único -</strong> O total de créditos do curso a ser integralizado é de 310 créditos (4.650 horas).\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] Estabelece a estrutura curricular do Curso de Medicina Veterinária da Faculdade de Medicina Veterinária e Zootecnia do Campus de Botucatu.\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [],
+    "ground_truth_citations": [
+      "Resolução 72/2023"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 11.828218700014986,
+    "latency_total_s": 11.828319399966858,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:39:50Z"
+  }
+}

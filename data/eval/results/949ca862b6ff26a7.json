@@ -1,0 +1,73 @@
+{
+  "cache_key": "949ca862b6ff26a7e1aa37ba64a56b20ad33ea6fd21af446d8c5a9db824c7bcd",
+  "config": {
+    "question": "Qual o percentual de vagas para pretos pardos e indigenas no vestibular unesp 2023?",
+    "alpha": 0.8,
+    "beta": 0.2,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "A base de legislação da UNESP consultada não contém normas específicas para o Vestibular 2023 com o cálculo percentual pronto. As informações abaixo referem-se à Resolução UNESP nº 24/2022, que estabeleceu as regras para o Concurso Vestibular Unesp 2023.\n\nDe acordo com o Artigo 7º da Resolução UNESP nº 24, de 10 de agosto de 2022, o total de vagas oferecidas no Vestibular Unesp 2023 foi de **7.680**. \n\nDessas vagas:\n*   **3.854 vagas** foram destinadas ao Sistema de Reserva de Vagas para Educação Básica Pública (SRVEBP).\n*   Dentro do SRVEBP, **1.358 vagas** foram especificamente reservadas para os candidatos autodeclarados Pretos, Pardos ou Indígenas (SRVEBP+PPI).\n\n**Cálculo do percentual:**\n*   Em relação ao total de vagas do vestibular (7.680), as vagas para PPI representam aproximadamente **17,7%**.\n*   Em relação às vagas do sistema de reserva para escolas públicas (3.854), as vagas para PPI representam aproximadamente **35,2%**.\n\nPara confirmar se esses números e percentuais sofreram alguma alteração para processos seletivos mais recentes, recomendo consultar o site oficial da VUNESP ou os editais atuais da Assessoria de Concursos e Vestibulares da UNESP.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: cotas raciais, vestibular unesp, pessoas pretas, pessoas pardas, povos indígenas\n   Conceitos: reserva de vagas, ação afirmativa\n\n📊 **Contexto do Grafo:**\n1. [vector] RESOLUÇÃO UNESP Nº 24, DE 10 DE AGOSTO DE 2022.\n\nEstabelece normas para o Concurso Vestibular Unesp 2023 e dá outras providências.\n\n\n<strong>VAGAS</strong>\n\n<strong>Artigo 7º -</strong> No Concurso Vestibular Unesp 2023 serão oferecidas 7680 (sete mil, seiscentas e oitenta) vagas, distribuídas conforme Anexo I - Distribuição de Vagas.\n\n<strong>§ 1º -</strong> Para o Sistema Universal (SU) serão oferecidas 3826 (três mil, oitocentas e vinte e seis) vagas.\n\n<strong>§ 2º -</strong> Para o Sistema de Reserva de Vagas para Educação Básica Pública (SRVEBP) serão oferecidas 3854 (três mil, oitocentas e cinquenta e quatro) vagas.\n\n<strong>§ 3º -</strong> Das vagas destinadas ao Sistema de Reserva de Vagas para Educação Básica Pública, 1358 (mil, trezentas e cinquenta e oito) vagas serão destinadas aos candidatos que se autodeclararem Pretos, Pardos ou Indígenas, no denominado Sistema de Reserva de Vagas para Educação Básica Pública mais autodeclarados Pretos, Pardos ou Indígenas (SRVEBP+PPI).\n\n<strong>§ 4º -</strong> Na inexistência de candidatos autodeclarados Pretos, Pardos ou Indígenas classificados, as vagas por eles não ocupadas serão preenchidas, inicialmente, por candidatos que tenham cursado o Ensino Médio integralmente em Escolas Públicas Brasileiras, independentemente da questão de cor ou raça.\n\n<strong>§ 5º</strong> - As vagas não preenchidas pelo Sistema de Reserva de Vagas para Educação Básica Pública no Concurso Vestibular Unesp 2023, por inexistência de classificados, serão destinadas aos demais candidatos, ainda não convocados, do Sistema Universal (SU), obedecendo-se à ordem decrescente da nota final no Concurso Vestibular Unesp 2023.\n   Score: 0.5652 (Vet: 0.7065, Graf: 0.0000)\n\n2. [vector] Quase dobra número de negros matriculados em 10 anos, diz Vunesp - Data: 16/11/2020\n\nVestibular Unesp registra na década alta de 89% no total de matriculados pretos e pardos\n\n Para o Vestibular Unesp 2021, é ofertado um total de 7.630 vagas, das quais 3.829 vagas (50%) destinadas para o Sistema de Reserva de Vagas para Educação Básica Pública (SRVEBP) e, desse conjunto, 1.349 vagas, ou 17,6% do total, estão reservadas a candidatos autodeclarados pretos, pardos e indígenas (SRVEBP+PPI) formados no ensino médio público. As inscrições para o Vestibular Unesp 2021 vão até 27 de novembro, na próxima semana.\n\n   Score: 0.5572 (Vet: 0.6965, Graf: 0.0000)\n\n3. [vector] Vestibular Unesp 2021 divulga resultado final nesta quinta-feira - Data: 26/05/2021\n\nCalendário completo prevê ainda preenchimento de vagas remanescentes pelo Enem 2019 e 2020\n\n A Unesp destina pelo menos 50% das vagas por curso (total de 3.829 vagas entre as 7.630 do vestibular) ao Sistema de Reserva de Vagas para Educação Básica Pública. Destas vagas do sistema, reserva 1.349 (35%) a quem se autodeclara preto, pardo ou indígena.\n\n   Score: 0.5564 (Vet: 0.6955, Graf: 0.0000)\n\n4. [vector] Vestibular 2021 manterá nível de seleção dos anos anteriores - Data: 23/10/2020\n\nFormato do exame mudou em razão da pandemia; inscrições estão abertas até 27 de novembro\n\n No Vestibular Unesp 2021, serão destinadas 3.829 das 7.630 vagas, ou 50,18% do total, para estudantes egressos de escolas públicas. Dessas vagas, 1.349 (ou 35% das vagas reservadas) serão destinadas a candidatos autodeclarados pretos, pardos e indígenas. Pelo Sistema Universal (ampla concorrência), são oferecidas 3.801 vagas no vestibular.\n\n   Score: 0.5547 (Vet: 0.6934, Graf: 0.0000)\n\n5. [vector] Vestibular 2020 oferece 3878 vagas para alunos de escola pública - Data: 31/07/2019\n\nEste montante inclui ainda 1365 vagas reservadas a pretos, pardos ou indígenas\n\n No ano de 2019, 54,6% dos alunos ingressantes na Unesp eram oriundos de escola pública, e 24,4% dos foram candidatos que se declararam pretos, pardos ou indígenas.\n\n   Score: 0.5677 (Vet: 0.7096, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['artigo:a', 'tema:vestibular']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [
+      "Resolução 24/2022"
+    ],
+    "cited_norms_context": [
+      "Resolução 24/2022"
+    ],
+    "ground_truth_citations": [
+      "Resolução 24/2022"
+    ],
+    "metrics_from_answer": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "metrics_from_context": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "metrics_from_union": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "latency_retrieval_s": 22.18159019993618,
+    "latency_total_s": 22.1817674000049,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "artigo:a",
+        "tema:vestibular"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "artigo_by_numero_tool",
+        "norms_por_tema_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:40:57Z"
+  }
+}

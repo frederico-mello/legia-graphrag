@@ -1,0 +1,4 @@
+Total normas: 26485
+Com citation: 8703
+Cobertura: 32.86%
+Tempo: 7.64s

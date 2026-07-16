@@ -1,0 +1,61 @@
+{
+  "cache_key": "b4b52f3953d91e5b29840235421cb9d9d69e04badd9a2f3492df6747084c9335",
+  "config": {
+    "question": "existe campus da unesp em araras?",
+    "alpha": 0.8,
+    "beta": 0.2,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Não encontrei informações sobre a existência de um campus da UNESP na cidade de Araras na base de legislação consultada. \n\nNo entanto, o contexto menciona o campus da UNESP em **Araraquara** (cidade distinta de Araras), indicando que essa unidade possui quatro faculdades/unidades universitárias e cursos de engenharia.\n\nPara confirmar a lista oficial e atualizada de cidades com campus da UNESP, sugiro consultar diretamente o site institucional da universidade (www.unesp.br) ou a página de apresentação dos câmpus.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: campus Araras, UNESP Araras, unidade universitária\n   Conceitos: campus universitário\n\n📊 **Contexto do Grafo:**\n1. [vector] Doação de terreno da Lupo para a Unesp - Data: 24/12/2016\n\nSolenidade ocorreu em Araraquara, SP\n\nDe acordo com o Prof. Dr. Arnaldo Cortina, presidente do Conselho Diretor do campus da Unesp de Araraquara, com essa doação será possível planejar para o futuro a centralização das quatro unidades universitárias na área mesma área. Além disso, possibilitará a ampliação do espaço dos cursos de engenharia que estão instalados em área insuficiente. Atualmente, as faculdades da Unesp, em Araraquara, possuem 6,5 mil alunos.\n\n   Score: 0.4916 (Vet: 0.6145, Graf: 0.0000)\n\n2. [vector] Perfil  - Data: 30/08/2023\n\n\n\n\n \nA Unesp (Universidade Estadual Paulista) é uma das maiores e mais importantes universidades brasileiras, com destacada atuação no ensino, na pesquisa e na extensão de serviços à comunidade. \nMantida pelo governo do estado de São Paulo, é uma das três universidades públicas de ensino gratuito, ao lado da USP (Universidade de São Paulo) e da Unicamp (Universidade Estadual de Campinas). \nCriada em 1976, a partir da reunião de institutos isolados de ensino superior que existiam em várias regiões do estado de São Paulo, a Unesp tem 34 unidades em 24 cidades, sendo 22 no interior; uma na capital; e uma no litoral paulista, mais especificamente na cidade de São Vicente. \nMissão \nExercer sua função social por meio do ensino, da pesquisa e da extensão universitária, com espírito crítico e livre, orientados por princípios éticos e humanísticos. Promover a formação profissional compromissada com a qualidade de vida, a inovação tecnológica, a sociedade sustentável, a equidade social, os direitos humanos e a participação democrática. Gerar, difundir e fomentar o conhecimento, contribuindo para a superação de desigualdades e para o exercício pleno da cidadania. \nVisão de futuro \nSer referência nacional e internacional de universidade pública multicâmpus, de excelência no ensino, na pesquisa e na extensão universitária, que forme profissionais e pesquisadores capazes de promover a democracia, a cidadania, os direitos humanos, a justiça social e a ética ambiental e que contribua para o letramento científico da sociedade e para a utilização pública da ciência.\n   Score: 0.4798 (Vet: 0.5998, Graf: 0.0000)\n\n3. [vector] Unesp realiza exposição na Assembleia Legislativa de São Paulo - Data: 12/08/2019\n\nDe 12/8 a 23/8, mostra apresentará informações sobre Universidade e detalhes dos 24 câmpus\n\n A Unesp possui câmpus localizados a menos de 100 quilômetros de distância dos limites de São Paulo com todos os Estados vizinhos (Rio de Janeiro, Minas Gerais, Mato Grosso do Sul e Paraná) e as distâncias entre algumas unidades podem chegar a centenas de quilômetros, como os cerca de 900 quilômetros que separam Rosana, no Pontal do Paranapanema, e Guaratinguetá, no Vale do Paraíba.\n\n   Score: 0.4847 (Vet: 0.6058, Graf: 0.0000)\n\n4. [vector] Conheça a história do Câmpus da Unesp em Bauru - Data: 10/02/2016\n\nVeja reportagem da TV Unesp\n\nA Unesp comemora em 2016 40 anos de história. A universidade surgiu da incorporação de várias instituições paulistas de ensino, com o objetivo de oferecer cursos gratuitos. Parte dessa história está em Bauru, que hoje é sede da maior das 34 unidades da Unesp no Estado. O Unesp Notícias conversou com pessoas que participaram da criação do câmpus e resgatou imagens que marcaram o início da universidade na cidade.\n\n   Score: 0.4770 (Vet: 0.5963, Graf: 0.0000)\n\n5. [vector] Unesp participa de assinatura de documento entre SP e PR - Data: 08/02/2017\n\nProjeto Angra Doce envolve 15 municípios dos dois Estados\n\nPor conta disso, no decorrer do ano de 2016, a UNESP, particularmente o campus de Ourinhos, por estar sediada dentro de um dos municípios que fazem parte do recorte espacial do projeto, foi convidada a participar dele como a instituição de pesquisa articuladora dentro do Estado de São Paulo e a UENP (Universidade Estadual do Norte do Paraná) como a universidade responsável pelo Estado do Paraná.\n\n   Score: 0.4915 (Vet: 0.6143, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 4.254352699965239,
+    "latency_total_s": 4.254674399970099,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:43:52Z"
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "cache_key": "a282b0d4cbcf16e6df808ebb8f31e2f3ae1f86792609ef555a4a183ae6b0d42a",
+  "config": {
+    "question": "A minha esposa estava grávida, mas ela faleceu no parto. Como servidor (docente ou técnico-administrativo) da Unesp, eu possuo direito à licença gestante, neste caso?",
+    "alpha": 0.0,
+    "beta": 1.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Não encontrei informações específicas na base de legislação da UNESP sobre a concessão de licença-maternidade/paternidade ao cônjuge sobrevivente (pai) em caso de falecimento da servidora gestante durante o parto.\n\nO contexto disponível menciona normas sobre a prorrogação da licença-gestante para servidoras estatutárias e cita o julgamento 1072 do STF, que garante o direito à licença-maternidade para a mãe não gestante em união homoafetiva. No entanto, **não há menção sobre a transferência desse direito ao pai em decorrência do falecimento da mãe**.\n\nPara obter uma resposta definitiva e atualizada sobre seu direito, recomendo que você consulte diretamente:\n\n1. **A Assessoria de Recursos Humanos (RH) da UNESP** ou o setor de pessoal do seu campus.\n2. **A Pró-Reitoria de Gestão e Governança (PROGEO/DPGP)** da UNESP.\n3. **A legislação estadual aplicável aos servidores públicos de São Paulo**, especificamente a Lei Estadual nº 10.261/1968 (Estatuto dos Funcionários Públicos Civis do Estado), que rege os servidores estatutários, bem como a CLT, caso seu regime seja celetista. \n\nEsses casos específicos geralmente dependem de interpretação legal e podem ser tratados de forma administrativa excepcional pela universidade.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: licença gestante, licença maternidade, falecimento materno, servidor público, Unesp\n   Conceitos: licença, morte no parto\n\n📊 **Contexto do Grafo:**\n1. [graph] Dispõe sobre a prorrogação da licença-gestante das servidoras estatutárias contribuintes do Regime Próprio de Previdência Social em decorrência de internação hospitalar da servidora e/ou do recém-nascido por complicações médicas relacionadas ao parto no âmbito da Universidade Estadual Paulista \"Júlio de Mesquita Filho\" e dá outras providências.\n\nO <strong>REITOR DA UNIVERSIDADE ESTADUAL PAULISTA \"JÚLIO DE MESQUITA FILHO\"</strong>, no uso de suas atribuições, em especial, a prevista no inciso III do artigo 24 do Regimento Geral da Unesp, considerando\n\n- o disposto na SUBSEÇÃO IV - Da Licença à Servidora Gestante do Estatuto dos servidores técnicos e administrativos da Universidade Estadual Paulista \"Júlio de Mesquita Filho\" - UNESP,\n\n- o julgamento 1072 do STF, que firmou a tese de que a \"mãe servidora ou trabalhadora não gestante em união homoafetiva tem direito ao gozo de licença-maternidade\", e\n\n- a Portaria Conjunta do Diretor de Benefícios, do Diretor de Atendimento e do...\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n2. [graph] Unesp de Marília seleciona docente e técnico-administrativo - Data: 14/05/2015\n\nInformações pelo telefone (14) 3402-1322\n\nunesp de marília seleciona servidor docente e técnico-administrativo. Informações:\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n3. [graph] Concursos para Servidor Técnico-Administrativo - Data: 09/12/2015\n\nVagas no interior do Estado de São Paulo\n\nA Unesp abre concursos públicos para vagas de servidor técnico-administrativo. Dados:\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [graph] Concurso para Servidor Técnico-Administrativo - Data: 16/02/2016\n\nOportunidade é no Câmpus da da Unesp em São João da Boa Vista\n\nA Unesp divulga CONCURSO PARA SERVIDOR TÉCNICO-ADMINISTRATIVO na Unidade de São João da Boa Vista. Informações:\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] Dispõe sobre regulamentação do Programa de União de Cônjuges na Unesp.\n\n“Ao servidor é assegurado o direito de remoção ou transferência para igual função no local de residência do cônjuge, se este também for servidor da Universidade e desde que haja vaga”, expede a presente Portaria:\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [
+      "estatuto */0"
+    ],
+    "cited_norms_context": [
+      "estatuto */0",
+      "regimento */0"
+    ],
+    "ground_truth_citations": [
+      "Portaria 71/2024"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 8.624506999971345,
+    "latency_total_s": 8.624620500020683,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:42:44Z"
+  }
+}

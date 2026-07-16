@@ -1,0 +1,67 @@
+{
+  "cache_key": "82bb9aeae433ea6dba53318ea70cd305eab4debd15602da91f83244227d0d285",
+  "config": {
+    "question": "Quem é o coordenador do CTINF?",
+    "alpha": 0.4,
+    "beta": 0.6,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "O coordenador do CTInf (Coordenadoria de Tecnologia da Informação) é o Prof. Dr. Ney Lemke, vinculado ao Instituto de Biociências de Botucatu (IB/Botucatu). \n\nVocê pode contatá-lo pelo e-mail coordenador.ctinf@unesp.br ou pelo telefone (11) 5627-0413.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: coordenador CTINF, Comitê de Tecnologia da Informação\n   Conceitos: coordenação, governança de TI\n\n📊 **Contexto do Grafo:**\n1. [graph] Equipe - CTINF - Data: 17/03/2025\n\n\n\nCoordenador\n \n \nProf. Dr. Ney Lemke \nNey Lemke fez Graduação, Mestrado e Doutorado em Física no Instituto de Física da UFRGS. Atua como professor adjunto no Departamento de Biofísica e Farmacologia do Instituto de Biociências de Botucatu. É presidente do Comitê Gestor da Rednesp. É coordenador da CTInf. Orienta junto ao programa de Pós-Graduação em Genética. Atua nas áreas de Bioinformática, Computação de Alto Desempenho, Inteligência Artificial e Sistemas Complexos. \n \n \nCurrículo Lattes \nhttp://lattes.cnpq.br/7977035910952141 \n(11) 5627-0413 \ncoordenador.ctinf@unesp.br\n   Score: 0.4310 (Vet: 0.0000, Graf: 0.7183)\n\n2. [both] Composição - Data: 31/08/2022\n\n\n\nCoordenador do CTInf - Coordenadoria de Tecnologia da Informação \nNey Lemke - IB/Botucatu\n   Score: 0.5286 (Vet: 0.5227, Graf: 0.5326)\n\n3. [both] Equipe - CTINF - Data: 17/03/2025\n\n\n\nLaboratório do Futuro\n \nCoordenador \n \nProf. Dr. Denis Henrique Pinheiro Salvadeo \n(11) 5627-0584 \ndenis.salvadeo@unesp.br\n   Score: 0.5009 (Vet: 0.5043, Graf: 0.4987)\n\n4. [graph] CTInf - Data: 21/07/2021\n\n\n\nCoordenadoria de Tecnologia da Informação Código Processo \n Modelagem Formulário CTInf 2 Projeto FAPESP CTInf 3 SisMA CTInf 5 Solicitação de Sistemas CTInf 7 Solicitação de Correções e Manutenções de Sistemas CTInf 8 Solicitação de Serviços (Redes)\n   Score: 0.3579 (Vet: 0.0000, Graf: 0.5965)\n\n5. [graph] CTInf Informa - Data: 25/08/2023\n\n\n\n23/08/2023 \nSISPROEC: um ano de desafios e superações na gestão da extensão\n   Score: 0.2969 (Vet: 0.0000, Graf: 0.4949)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['orgao:CTINF']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [],
+    "ground_truth_citations": [
+      "Portaria 24/2023"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 6.627988099935465,
+    "latency_total_s": 6.628091800026596,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "orgao:CTINF"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "orgao_by_sigla_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:43:04Z"
+  }
+}

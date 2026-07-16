@@ -1,0 +1,69 @@
+{
+  "cache_key": "afbf2b83059fe83755e58d11563f5fbb4d61c6970e1a0efb7a024d42bbda91a6",
+  "config": {
+    "question": "O que diz o artigo 10 do estatuto do servidor?",
+    "alpha": 0.8,
+    "beta": 0.2,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Erro ao gerar resposta: Error code: 429 - {'error': {'message': 'Esta chave de API atingiu seu limite de gastos de R$ 5.00 (período: mensal). Gasto atual: R$ 5.01.', 'type': 'rate_limit_error', 'param': None, 'code': 'api_key_spending_limit_exceeded'}}",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: artigo 10, estatuto do servidor, servidor público\n   Conceitos: direitos, deveres\n\n📊 **Contexto do Grafo:**\n1. [vector] LEI N° 10.261, DE 28 DE OUTUBRO DE 1968\n\nDispõe sobre o Estatuto dos Funcionários Públicos Civis do Estado\n\nTÍTULO I\n\nDisposições Preliminares\n\nArtigo 1° -\n\nEsta lei institui o regime jurídico dos funcionários públicos civis do Estado.\n\nParágrafo único -\n\nAs suas disposições, exceto no que colidirem com a legislação especial, aplicam-se aos funcionários dos 3 Poderes do Estado e aos do Tribunal de Contas do Estado.\n\nArtigo 2° -\n\nAs disposições desta lei não se aplicam aos empregados das autarquias, entidades paraestatais e serviços públicos de natureza industrial, ressalvada a situação daqueles que, por lei anterior, já tenham a qualidade de funcionário público.\n\nParágrafo único -\n\nOs direitos, vantagens e regalias dos funcionários públicos só poderão ser estendidos aos empregados das entidades a que se refere este artigo na forma e condições que a lei estabelecer.\n\nArtigo 3° -\n\nFuncionário público, para os fins deste Estatuto, é a pessoa legalmente investida em cargo público.\n\nArtigo 4° -\n\nCargo público é o conjunto de atribuições e responsabilidades cometidas a um funcionário.\n\nArtigo 5° -\n\nOs cargos públicos são isolados ou de carreira.\n\nArtigo 6° -\n\nAos cargos públicos serão atribuídos valores determinados por referências numéricas, seguidas de letras em ordem alfabética, indicadoras de graus.\n\nParágrafo único -\n\nO conjunto de referência e grau constitui o padrão do cargo.\n\nArtigo 7° -\n\nClasse é o conjunto de cargos da mesma denominação.\n\nArtigo 8° -\n\nCarreira é o conjunto de classes da mesma natureza de trabalho, escalonadas segundo o nível de complexidade e o grau de responsabilidade.\n\nArtigo 9° -\n\nQuadro é o conjunto de carreiras e de cargos isolados.\n\n\nArtigo 10 -\n\nÉ vedado atribuir ao funcionário serviços diversos dos inerentes ao seu cargo, exceto as funções de chefia e direção e as comissões legais.\n   Score: 0.4622 (Vet: 0.5777, Graf: 0.0000)\n\n2. [vector] LEI N° 10.261, DE 28 DE OUTUBRO DE 1968\n\nDispõe sobre o Estatuto dos Funcionários Públicos Civis do Estado\n\nArtigo 70 - O servidor preso em flagrante, preventiva ou temporariamente ou pronunciado será considerado afastado do exercício do cargo, com prejuízo da remuneração, até a condenação ou absolvição transitada em julgado. (NR)\n\n- \"Caput\" com redação dada pela Lei Complementar n° 1.012, de 05/04/2007.\n\n§ 1° — Durante o afastamento, o funcionário perceberá apenas 2/3 (dois terços) do vencimento ou remuneração, tendo direito à diferença, se fôr, a final, absolvido.\n\n§ 1° - Estando o servidor licenciado, sem prejuízo de sua remuneração, será considerada cessada a licença na data em que o servidor for recolhido à prisão. (NR)\n\n- § 1° com redação dada pela Lei Complementar n° 1.012, de 05/04/2007.\n\n§ 2° - No caso de condenação, se esta não fôr de natureza que detemine a demissão do funcionário, continuará ele afastado até o cumprimento total da pena, com direito a 2/3 (dois terços) do vencimento ou remuneração.\n\n§ 2° - Se o servidor for, ao final do processo judicial, condenado, o afastamento sem remuneração perdurará até o cumprimento total da pena, em regime fechado ou semi-aberto, salvo na hipótese em que a decisão condenatória determinar a perda do cargo público. (NR) - § 2° com redação dada pela Lei Complementar n° 1.012, de 05/04/2007.\n   Score: 0.4539 (Vet: 0.5674, Graf: 0.0000)\n\n3. [vector] LEI N° 10.261, DE 28 DE OUTUBRO DE 1968\n\nDispõe sobre o Estatuto dos Funcionários Públicos Civis do Estado\n\nArtigo 240 - Ao servidor é assegurado o direito de requerer ou representar, bem como, nos termos desta lei complementar, pedir reconsideração e recorrer de decisões, no prazo de 30 (trinta) dias, salvo previsão legal específica. (NR) - \"Caput\" com redação dada pela Lei Complementar n° 942, de 06/06/2003.\n\nI — em 5 (cinco) anos, quanto aos atos de que decorreram a demissão, aposentadoria ou disponibilidade do funcionário; e I - Revogado.\n\n- Inciso I revogado pela Lei Complementar n° 942, de 06/06/2003.\n\nII — em 120 (cento e vinte) dias, nos demiais casos.\n\nII - Revogado.\n\n- Inciso II revogado pela Lei Complementar n° 942, de 06/06/2003.\n\nParágrafo único — Os recursos ou pedidos de reconsideração, quando cabíveis, e apresentados dentro dos prazos de que trata este artigo, interrompem a prescrição, até 2 (duas) vezes no máximo, determinando a contagem de novos prazos, a partir da data da publicação oficial do despacho denegatório ou restritivo do pedido.\n\nParágrafo único - Revogado.\n\n- Parágrafo único revogado pela Lei Complementar n° 942, de 06/06/2003.\n   Score: 0.4512 (Vet: 0.5639, Graf: 0.0000)\n\n4. [vector] PORTARIA UNESP Nº 165, DE 06 DE AGOSTO DE 1981.\n\nBaixa o Estatuto dos Servidores Técnicos e Administrativos da UNESP.\n\n\nCAPÍTULO I\n\nDos Deveres e das Proibições\n\n\nSEÇÃO I\n\nDos Deveres\n\nArtigo 167 – São deveres do servidor:\n\nI – ser assíduo e pontual;\n\nII – cumprir as ordens superiores, representando quando forem manifestamente ilegais;\n\nIII – desempenhar com zelo e presteza os trabalhos de que for incumbido, assim como cooperar com os colegas;\n\nIV – guardar sigilo sobre assuntos da Universidade, que assim o requeiram;\n\nV – representar ao seu chefe imediato sobre qualquer irregularidade de que tiver conhecimento e que ocorra na repartição em que servir, ou às autoridades superiores, quando o chefe imediato não levar em consideração sua representação;\n\nVI – tratar com urbanidade seus colegas de trabalho e o público em geral;\n\nVII – residir no município onde exerce a função ou, mediante autorização, em localidade próxima;\n\nVIII – zelar pelo material que for confiado;\n\nIX – apresentar-se no serviço trajado convenientemente ou com o uniforme determinado, quando for o caso;\n\nX – estar em dia com as leis, regulamentos, regimentos, instruções e ordens de serviço que digam respeito às suas funções;\n\nXI – proceder sempre de forma que dignifique a função pública.\n   Score: 0.4576 (Vet: 0.5720, Graf: 0.0000)\n\n5. [vector] RESOLUÇÃO UNESP Nº 73, DE 27 DE NOVEMBRO DE 1985.\n\nDispõe sobre o Estatuto dos Servidores Técnicos e Administrativos do Centro Estadual de Educação Tecnológica \"Paula Souza\".\n\n\nSEÇÃO I\n\nDos Deveres\n\nArtigo 167- São deveres do servidor:\n\nI – ser assíduo e pontual;\n\nII – cumprir as ordens superiores, representando quando forem manifestamente ilegais;\n\nIII – desempenhar com zelo e presteza os trabalhos de que for incumbido, assim como cooperar com os colegas;\n\nIV – guardar sigilo sobre assuntos do CEETPS, que assim o requeiram;\n\nV – representar ao seu chefe imediato sobre qualquer irregularidade de que tiver conhecimento e que ocorra na repartição em que servir, ou às autoridades superiores quando o chefe imediato não levar em consideração sua representação;\n\nVI – tratar com urbanidade seus colegas de trabalho e o público em geral;\n\nVII – residir no município onde exerce a função ou, mediante autorização, em localidade próxima;\n\nVIII – zelar pelo material que for confiado;\n\nIX – apresentar-se no serviço trajado convenientemente ou com o uniforme determinado, quando for o caso;\n\nX – estar em dia com as leis, regulamentos, regimentos, instruções e ordens de serviço que digam respeito às suas funções;\n\nXI – proceder sempre de forma que dignifique a função pública.\n   Score: 0.4545 (Vet: 0.5681, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['artigo:10']\n   Queries executadas: 1\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Resolução 73/1985",
+      "Portaria 165/1981",
+      "estatuto */0"
+    ],
+    "ground_truth_citations": [
+      "estatuto */0"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 1,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5
+    },
+    "metrics_from_union": {
+      "tp": 1,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5
+    },
+    "latency_retrieval_s": 12.321928499964997,
+    "latency_total_s": 12.322390399989672,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "artigo:10"
+      ],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 2172,
+      "norms_returned": 1086,
+      "subgraph_density": 0.0018433179723502304,
+      "fallback_used": null
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:51:13Z"
+  }
+}

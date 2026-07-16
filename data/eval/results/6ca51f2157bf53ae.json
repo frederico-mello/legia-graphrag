@@ -1,0 +1,74 @@
+{
+  "cache_key": "6ca51f2157bf53ae24c423ead6343e4dc5f1917c1c60b1fc64e3e281a16a09e9",
+  "config": {
+    "question": "Como funciona a inscrição para os Centros de Convivência Infantil?",
+    "alpha": 0.0,
+    "beta": 1.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "A base de legislação da UNESP consultada não contém o passo a passo detalhado e atualizado do processo de inscrição para os Centros de Convivência Infantil (CCI) para o ano corrente. \n\nNo entanto, com base nas normas mais recentes sobre o tema, o procedimento é regido principalmente pela **Resolução UNESP nº 52/2023**, que aprovou o Regimento dos Centros de Convivência Infantil, e pela **Instrução CGP/PROPEG nº 03/2023**, que dispõe especificamente sobre as orientações para a operacionalização da distribuição de vagas.\n\nPara obter as regras exatas de inscrição, prazos, critérios de classificação e documentação exigida, recomenda-se consultar diretamente:\n1. O edital de distribuição de vagas publicado anualmente pela universidade.\n2. O **Manual de Procedimentos do Sistema de Matrículas (SISCCI)**.\n3. A Pró-Reitoria de Extensão Universitária e Cultura (PROEX) ou a secretaria do CCI do campus de interesse (como os campi de Franca e Araraquara, que constam no contexto).",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: Centro de Convivência Infantil, inscrição escolar, matrícula infantil\n   Conceitos: educação infantil, processo seletivo\n\n📊 **Contexto do Grafo:**\n1. [graph] Política para os Centros de Convivência Infantil da UNESP - Data: 17/07/2023\n\n\n\nFundamentação: \n Política dos Centros de Convivência Infantil da Unesp Resolução UNESP nº 52/2023 - Dispõe sobre o Regimento dos Centros de Convivência Infantil da Unesp Instrução CGP/PROPEG nº 03/2023 - Dispõe sobre as orientações necessárias à operacionalização da distribuição de vagas dos Centros de Convivência Infantil, conforme disposto na Resolução UNESP nº 52/2023 Portaria Unesp nº 539, de 25 de novembro de 2015, que regulamenta o contraturno no âmbito dos CCIs da UNESP Manual de Procedimentos do Sistema de Matrículas - SISCCI\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n2. [graph] RESOLUÇÃO UNESP Nº 52, DE 07 DE JUNHO DE 2023.\n\nDispõe sobre o Regimento dos Centros de Convivência Infantil da Unesp.\n\n<strong>Artigo 1º -</strong> Fica aprovado o Regimento dos Centros de Convivência Infantil da Unesp, na forma do anexo a esta Resolução.\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n3. [graph] PORTARIA UNESP Nº 125, DE 19 DE NOVEMBRO DE 2021.\n\nAltera a Portaria Unesp 202, de 30-9-2020, que dispõe sobre as competências para o exercício da Supervisão Delegada na Unesp, junto aos Colégios Técnicos.\n\n\n“SEÇÃO IV\n\nDa Supervisão de Ensino dos Centros de Convivência Infantil\n\nArtigo 7º A - A Supervisão de Ensino dos Centros de Convivência Infantil será efetuada pela Coordenação Geral em conjunto com a Comissão Técnica, ambas previstas na Resolução Unesp 7-2013, alterada pela Resolução Unesp 75-2015, que trata do Regimento dos Centros de Convivência Infantil, artigos 8º a 18.\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [graph] CCIs - Centros de Convivência Infantil da Unesp - Data: 13/09/2022\n\n\n\n \nCÂMPUS DE FRANCA\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] CCIs - Centros de Convivência Infantil da Unesp - Data: 13/09/2022\n\n\n\nCÂMPUS DE ARARAQUARA\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['artigo:a', 'tema:centro', 'tema:inscricao']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Resolução 52/2023",
+      "Portaria 539/2015",
+      "Portaria 125/2021"
+    ],
+    "ground_truth_citations": [
+      "Resolução 52/2023"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 1,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5
+    },
+    "metrics_from_union": {
+      "tp": 1,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5
+    },
+    "latency_retrieval_s": 14.15365880005993,
+    "latency_total_s": 14.153772699995898,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "artigo:a",
+        "tema:centro",
+        "tema:inscricao"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "artigo_by_numero_tool",
+        "norms_por_tema_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:30:25Z"
+  }
+}

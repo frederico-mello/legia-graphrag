@@ -42,7 +42,8 @@ def execute_cypher_queries(driver, entities: List[str]) -> Dict[str, Any]:
         if entity_type == "Artigo":
             results["article_connections"] = execute_cypher(
                 driver,
-                "MATCH (a:Artigo {numero: $artigo})-[:HAS_ARTIGO]-(n:Norma) RETURN n, a",
+                "MATCH (a:Artigo {numero: $artigo})-[:HAS_ARTIGO]-(c:Chunk)-[:BELONGS_TO]->(n:Norma) "
+                "RETURN n, a, count(DISTINCT c) AS chunk_count",
                 {"artigo": value},
             )
             results["entity_scores"][entity] = {
@@ -53,7 +54,10 @@ def execute_cypher_queries(driver, entities: List[str]) -> Dict[str, Any]:
         elif entity_type == "Norma":
             results["related_norms"] = execute_cypher(
                 driver,
-                "MATCH (n:Norma {id_norma: $norma_id}) OPTIONAL MATCH (n)-[:ALTERA|REVOGA]-(other:Norma) RETURN n, other, count(other) as related_count",
+                "MATCH (n:Norma {id_norma: $norma_id}) "
+                "OPTIONAL MATCH (n)-[:ALTERA|REVOGA]-(other:Norma) "
+                "WHERE other.tipo IS NOT NULL "
+                "RETURN n, other, count(other) as related_count",
                 {"norma_id": value},
             )
             results["applying_organs"] = execute_cypher(

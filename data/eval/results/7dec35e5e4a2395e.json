@@ -1,0 +1,69 @@
+{
+  "cache_key": "7dec35e5e4a2395e1f4734574a769650df99cb22d9612b74d589693187c5373a",
+  "config": {
+    "question": "Quais as disciplinas do Curso de Medicina de Botucatu?",
+    "alpha": 0.6,
+    "beta": 0.4,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "A base de legislação da UNESP consultada não contém a lista completa e atualizada de todas as disciplinas do Curso de Medicina da Faculdade de Medicina do Câmpus de Botucatu. \n\nNo entanto, com base nas resoluções encontradas, é possível apresentar a estrutura geral do curso e alguns exemplos de disciplinas:\n\n**Estrutura Curricular (Resolução UNESP nº 20/2018, alterada pela Resolução nº 72/2023):**\nO currículo pleno do curso é composto por:\n*   Disciplinas Obrigatórias\n*   Disciplinas Optativas\n*   Estágio Curricular Obrigatório (realizado em regime de Internato)\n*   Atividades Complementares\n\nA carga horária total a ser integralizada é de **9.310 horas**.\n\n**Exemplos de Disciplinas (citadas na Resolução UNESP nº 15/2004):**\nHistoricamente, o Ciclo Profissionalizante inclui disciplinas como:\n*   Clínica Médica Geral e Emergência Clínica\n*   Moléstias Infecciosas e Parasitárias\n*   Radiodiagnóstico\n*   Terapia Intensiva Pediátrica\n\nPara obter a grade curricular completa e atualizada, com a lista exata de todas as disciplinas obrigatórias e optativas, recomendo consultar o site oficial da [Faculdade de Medicina da UNESP de Botucatu](https://www.fmb.unesp.br/) ou o [selo de graduação da UNESP](https://www.unesp.br/graduacao).",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: curso de medicina, disciplinas obrigatórias, currículo médico, faculdade de medicina\n   Conceitos: matriz curricular, grade curricular\n\n📊 **Contexto do Grafo:**\n1. [vector] RESOLUÇÃO UNESP Nº 15, DE 10 DE MARÇO DE 2004.\n\nAltera a Res. UNESP 61, de 29/11/96, modificada pelas 60/98, 20/99 e 15 e 90/02 e 04/03, que estabelece a estrutura curricular do Curso de Medicina da Faculdade de Medicina do Câmpus de Botucatu\n\nArt. 1º - No anexo à Resolução UNESP 61/96, modificada pelas 60/98, 20/99, 15 e 90/02 e 04/03, as disciplinas \"Clínica Médica Geral - 160\", \"Moléstias Infecciosas e Parasitárias - 320\", \"Radiodiagnóstico - 56\" e \"Terapia Intensiva Pediátrica - 30\", constantes no elenco de Matérias e Disciplinas do Ciclo Profissionalizante - item II - Patologia, Clínica dos Órgãos e Sistemas e Bases da Técnica Cirúrgica e da Anestesia - subitens: 2. Clínica Médica, 5. Doenças Tropicais e 6. Diagnóstico por Imagem e no item IV - Pediatria, passam a vigorar, respectivamente, com a seguinte denominação:\n\nMATÉRIAS E DISCIPLINAS DO CICLO PROFISSIONALIZANTE/CARGA HORÁRIA\n\nII - Patologia, Clínica dos Órgãos e Sistemas e Bases da Técnica Cirúrgica e da Anestesia\n\n2. Clínica Médica\n\n* \"Clínica Médica Geral e Emergência Clínica – 160\n\n\".......\n\n5. Doenças Tropicais\n\n*\"Moléstias Infecciosas e Parasitárias I - Relações entre Hospedeiro, Parasita e Meio Ambiente – 20\n\nMoléstias Infecciosas e Parasitárias II - História Natural das Doenças – 60\n\nMoléstias Infecciosas e Parasitárias III - Internato - 240 “\n\n6. Diagnóstico por Imagem\n\n*\"Radiodiagnóstico I - Anatomia pelos Métodos de Diagnóstico por Imagem – 36\n\nRadiodiagnóstico II -Radiodiagnóstico e Diagnóstico porImagem – 20\"\n\n“.......\n\nIV – Pediatria\n\n“ .......\n\n*Medicina Intensiva Pediátrica – 30\n\n......\"\n   Score: 0.4031 (Vet: 0.6719, Graf: 0.0000)\n\n2. [vector] RESOLUÇÃO UNESP Nº 75, DE 16 DE DEZEMBRO DE 2004.\n\nEstabelece a estrutura curricular do curso de graduação em Medicina da Faculdade de Medicina do Campus de Botucatu.\n\nArt. 1º<strong> </strong>- O currículo pleno do curso de graduação em Medicina da Faculdade de Medicina do Campus de Botucatu é integrado por matérias e disciplinas obrigatórias dos Ciclos Básico e Profissionalizante e por estágios curriculares obrigatórios, disciplinares e multidisciplinares, realizados em regime de Internato nas diversas unidades do Hospital das Clínicas, Centro de Saúde Escola, Hospital Regional Sorocabana (ABHS), Rede Básica de Saúde, Hospital Estadual Bauru e outras instituições conveniadas.\n   Score: 0.4127 (Vet: 0.6878, Graf: 0.0000)\n\n3. [vector] RESOLUÇÃO UNESP Nº 61, DE 29 DE NOVEMBRO DE 1996.\n\nEstabelece a estrutura curricular do Curso de Medicina da Faculdade de Medicina do Câmpus de Botucatu.\n\nArtigo 1º - O currículo pleno do Curso de Medicina da Faculdade de Medicina do Campus de Botucatu é integrado por matérias e disciplinas obrigatórias dos ciclos básico e profissionalizante e por estágios multidisciplinares obrigatórios em regime de internato e Enfermarias, Ambulatórios e Centros de Saúde.\n   Score: 0.4102 (Vet: 0.6837, Graf: 0.0000)\n\n4. [vector] RESOLUÇÃO UNESP Nº 20, DE 10 DE ABRIL DE 2018.\n\nEstabelece a estrutura curricular do Curso de Medicina da Faculdade de Medicina do câmpus de Botucatu.<ul></ul>\n\nArtigo 1º - O Currículo Pleno do curso Medicina da Faculdade Medicina do Câmpus de Botucatu é integrado por Disciplinas Obrigatórias, Disciplinas Optativas, Estágio Curricular Obrigatório e Atividades Complementares.\n\n<ul>\r\n</ul>\n\n<a href=\"/legislacao-web?docid=72\">(Alterado pela Resolução 72/2023)</a>\n\nParágrafo único - A carga horária a ser integralizada é de 9.310 horas.\n\n<ul>\r\n</ul>\n\n<a href=\"/legislacao-web?docid=72\">(Alterado pela Resolução 72/2023)</a>\n   Score: 0.4101 (Vet: 0.6836, Graf: 0.0000)\n\n5. [graph] Altera a Resolução Unesp 20-2018, que estabelece a estrutura curricular do Curso de Medicina da Faculdade de Medicina do Câmpus de Botucatu.\n\n<strong>Artigo 1º -</strong> O artigo 1º da Resolução Unesp 20-2018 passa a vigorar com seguinte redação:\n\n\"Artigo 1º - O Currículo Pleno do curso Medicina da Faculdade Medicina do Câmpus de Botucatu é integrado por Disciplinas Obrigatórias, Disciplinas Optativas, Estágio Curricular Obrigatório e Atividades Complementares.\n\nParágrafo único - A carga horária a ser integralizada é de 9.310 horas.\"\n   Score: 0.4000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Resolução 61/1996",
+      "Resolução 72/2023",
+      "Resolução 15/2004",
+      "Resolução 75/2004",
+      "Resolução 20/2018"
+    ],
+    "ground_truth_citations": [
+      "Resolução 72/2023"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 1,
+      "fp": 4,
+      "fn": 0,
+      "precision": 0.2,
+      "recall": 1.0,
+      "f1": 0.33333333333333337
+    },
+    "metrics_from_union": {
+      "tp": 1,
+      "fp": 4,
+      "fn": 0,
+      "precision": 0.2,
+      "recall": 1.0,
+      "f1": 0.33333333333333337
+    },
+    "latency_retrieval_s": 6.281900099944323,
+    "latency_total_s": 6.282098000054248,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:39:45Z"
+  }
+}

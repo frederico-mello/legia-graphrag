@@ -1,0 +1,65 @@
+{
+  "cache_key": "ae5dec381c85ce87c14755eff7e495b99b3c6da27112727b8ae2c7eaba698c37",
+  "config": {
+    "question": "qual o prazo para declaração de bens?",
+    "alpha": 0.4,
+    "beta": 0.6,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156447418900
+  },
+  "output": {
+    "answer": "Erro ao gerar resposta: Error code: 429 - {'error': {'message': 'Esta chave de API atingiu seu limite de gastos de R$ 5.00 (período: mensal). Gasto atual: R$ 5.01.', 'type': 'rate_limit_error', 'param': None, 'code': 'api_key_spending_limit_exceeded'}}",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: prazo declaração, declaração bens, prazo, declaração, bens\n\n📊 **Contexto do Grafo:**\n1. [graph] Decretos - Data: 19/01/2024\n\n\n\nDispõe sobre a entrega das declarações de bens e valores.\n   Score: 0.4606 (Vet: 0.0000, Graf: 0.7676)\n\n2. [graph] Decretos - Data: 19/01/2024\n\n\n\nDispõe sobre a declaração de bens dos agentes públicos estaduais e estabelece normas relativas à declaração pública de bens das autoridades e dirigentes que especifica.\n   Score: 0.5154 (Vet: 0.0000, Graf: 0.8590)\n\n3. [graph] Documentos para Processo Seletivo da Graduação - Data: 11/02/2025\n\n\n\n \n Clique aqui \n Clique aqui \n Anexos - Modelos de declarações: \n \n ANEXO I - Declaração de Desemprego \n ANEXO II - Declaração de Imóvel Cedido \n ANEXO III - Trabalhador Rural \n ANEXO IV - Declaração de Autônomo \n ANEXO V - Declaração de Trabalho Informal ou Bico \n ANEXO VI - Declaração de Outras Fontes de Renda\n   Score: 0.4466 (Vet: 0.0000, Graf: 0.7443)\n\n4. [graph] Manual da Graduação - Dilação de Prazo para Integralização Curricular - Data: 13/05/2024\n\n\n\nDe acordo com a Resolução nº 24/2024, artigo 7º, o aluno terá sua matrícula assegurada, em caráter condicional, enquanto tramitar seu pedido de dilação de prazo. O aluno deverá assinar a declaração de matrícula condicional, contendo a informação de que, caso sua solicitação seja negada nos órgãos colegiados competentes, suas atividades não serão validadas. \nA matrícula do aluno somente poderá ser cancelada após o final do trâmite do processo de dilação ou por declaração expressa do aluno.\n   Score: 0.4167 (Vet: 0.0000, Graf: 0.6946)\n\n5. [graph] Declaração de interesse em reopção - Data: 05/03/2015\n\nVeja lista de cursos com eventuais vagas remanescentes\n\n 3.1. No ato da declaração o candidato deverá selecionar um dos cursos disponíveis.\n\n   Score: 0.3946 (Vet: 0.0000, Graf: 0.6576)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['artigo:a']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 13.51385190000292,
+    "latency_total_s": 13.513969199964777,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "artigo:a"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "artigo_by_numero_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:53:08Z"
+  }
+}

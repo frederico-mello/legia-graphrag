@@ -1,0 +1,80 @@
+{
+  "cache_key": "761cb75a53bfa14cca90e3baeab525a58a01b99a8e23f8f882b739acde6932f5",
+  "config": {
+    "question": "Houve alteração nos artigos da portaria capes 90 de 2025?",
+    "alpha": 1.0,
+    "beta": 0.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "A base de legislação da UNESP consultada não contém normas específicas para a Portaria CAPES nº 90 referentes ao ano de 2025. \n\nNo entanto, encontrei registros de alterações recentes feitas à **Portaria CAPES nº 90, de 25 de março de 2024** (que dispõe sobre o regulamento do Programa Institucional de Bolsa de Iniciação à Docência - PIBID). Essas alterações ocorreram nos anos anteriores a 2025, especificamente por meio de:\n\n1. **Portaria CAPES nº 221, de 15 de julho de 2024**, que alterou o inciso VIII do Art. 44 da referida portaria.\n2. **Portaria CAPES nº 312, de 27 de setembro de 2024**, que alterou o Art. 45 da mesma norma.\n\nComo não há menção a portarias de 2025, sugiro consultar o Diário Oficial da União (DOU) ou o site oficial da CAPES para verificar se houve novas publicações ou alterações no decorrer do ano de 2025.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: portaria capes 90/2025, alteração normativa, regulamentação bolsas\n   Conceitos: portaria, alteração legislativa\n\n📊 **Contexto do Grafo:**\n1. [vector] PORTARIA CAPES Nº 221, DE 15 DE JULHO DE 2024\n\nAltera a Portaria nº 90, de 25 de março de 2024, que dispõe sobre o regulamento do Programa Institucional de Bolsa de Iniciação à Docência - PIBID.\n\n\nArt. 1º Alterar o inciso VIII do Art. 44 da Portaria nº 90, de 25 de março de 2024, \npublicada no DOU de 26/04/2024, seção 1, páginas 33 a 36, que passa a vigorar com a seguinte \nredação: \n\n   Score: 0.6406 (Vet: 0.6406, Graf: 0.0000)\n\n2. [vector] PORTARIA CAPES Nº 312, DE 27 DE SETEMBRO DE 2024\n\nAltera a Portaria nº 90, de 25 de março de 2024, que dispõe sobre o regulamento do Programa Institucional de Bolsa de Iniciação à Docência - PIBID.\n\n\nArt. 1º Alterar o Art. 45 da Portaria nº 90, de 25 de março de 2024, publicada no DOU \nde 26/04/2024, Seção 1, páginas 33 a 36, que passa a vigorar com a seguinte redação: \n\n   Score: 0.6530 (Vet: 0.6530, Graf: 0.0000)\n\n3. [vector] PORTARIA CAPES Nº 2, DE 4 DE JANEIRO DE 2021\n\nRegulamenta o art. 8º da Portaria CAPES nº 90, de 24 de abril de 2019, estabelecendo as diretrizes para autorização de funcionamento e para a Avaliação de permanência de Polos de Educação a Distância (polo EaD) para oferta de cursos de pós-graduação stricto sensu.\n\n\nArt. 17. Fica revogada a Portaria CAPES nº 70, de 5 de junho de 2020. \n\n   Score: 0.6154 (Vet: 0.6154, Graf: 0.0000)\n\n4. [vector] PORTARIA CAPES Nº 90, DE 24 DE ABRIL DE 2019\n\nDispõe sobre os programas de pós-graduação stricto sensu na modalidade de educação a distância.\n\n\nArt. 25. Fica revogada a Portaria nº 275, de 18 de dezembro de 2018. \n\n   Score: 0.6205 (Vet: 0.6205, Graf: 0.0000)\n\n5. [vector] PORTARIA CAPES Nº 95, DE 14 DE JUNHO DE 2021\n\nAltera o artigo 11 da Portaria Capes nº 182, de 14 de agosto de 2018.\n\n\nArt. 1º A Portaria Capes nº 182, de 14 de agosto de 2018 passa a vigorar com a \nseguinte redação: \n\"Art. 11. Após a avaliação periódica, cada programa em funcionamento receberá \napenas uma nota, na escala de 1 (um) a 7 (sete), que definirá sua manutenção no Sistema \nNacional de Pós-Graduação (regularidade) ou adoção das medidas administrativas \nrelacionadas ao processo de desativação: \nI - Serão regulares os programas que, contendo apenas curso de mestrado, \nreceberem nota 3 (três) ou superior; \nII - Serão regulares os programas que, contendo curso de doutorado, receberem \nnota 4 (quatro) ou superior; \nParágrafo único. No caso de programas compostos por mestrado e doutorado \nque receberem nota 3 (três), apenas o curso de doutorado entrará em processo de \ndesativação.\" (NR) \nArt 2º Esta Portaria entrará em vigor no dia 1º de agosto de 2021. \n \n \nCLAUDIA MANSANI QUEDA DE TOLEDO \n \n\n\n   Score: 0.6142 (Vet: 0.6142, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['artigo:s']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [
+      "Portaria 90/2025",
+      "Portaria 90/2024",
+      "Portaria 221/2024",
+      "Portaria 312/2024"
+    ],
+    "cited_norms_context": [
+      "Portaria 221/2024",
+      "Portaria 90/2024",
+      "Portaria 312/2024",
+      "Portaria 2/2021",
+      "Portaria 90/2019",
+      "Portaria 70/2020",
+      "Portaria 275/2018",
+      "Portaria 95/2021",
+      "Portaria 182/2018"
+    ],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 4,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 9,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 10,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 11.394320599967614,
+    "latency_total_s": 11.394480400020257,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "artigo:s"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "artigo_by_numero_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:45:09Z"
+  }
+}

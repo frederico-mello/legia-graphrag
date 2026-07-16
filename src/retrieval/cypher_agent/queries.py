@@ -31,15 +31,15 @@ class CypherQuery:
 ARTIGO_BY_NUMERO = CypherQuery(
     name="artigo_by_numero",
     query="""
-MATCH (a:Artigo {numero: $artigo})-[:HAS_ARTIGO]-(n:Norma)
+MATCH (a:Artigo {numero: $artigo})-[:HAS_ARTIGO]-(c:Chunk)-[:BELONGS_TO]->(n:Norma)
 RETURN n.id_norma AS norma_id,
        n.tipo AS norma_tipo,
        n.ementa AS ementa,
        a.numero AS artigo_numero,
-       a.texto AS artigo_texto,
-       a.titulo AS artigo_titulo
+       a.id_norma AS artigo_norma_id,
+       count(DISTINCT c) AS chunk_count
 """,
-    description="Busca uma norma relacionada a um artigo específico pelo número do artigo (ex: 'Art. 12' → '12')",
+    description="Busca normas que contêm um artigo específico pelo número. Como Artigo agora tem identidade composta (id_norma, numero), retorna todas as normas que mencionam esse número de artigo (com contagem de chunks por norma).",
     entity_type="Artigo",
     params_schema={
         "artigo": {
@@ -54,11 +54,11 @@ RETURN n.id_norma AS norma_id,
 ARTIGO_IN_NORMA = CypherQuery(
     name="artigo_in_norma",
     query="""
-MATCH (a:Artigo {numero: $artigo, norma_id: $norma_id})-[:HAS_ARTIGO]-(n:Norma)
+MATCH (a:Artigo {id_norma: $norma_id, numero: $artigo})-[:HAS_ARTIGO]-(c:Chunk)-[:BELONGS_TO]->(n:Norma)
 RETURN n.id_norma AS norma_id,
        n.tipo AS norma_tipo,
        a.numero AS artigo_numero,
-       a.texto AS artigo_texto
+       a.id_norma AS artigo_norma_id
 """,
     description="Busca artigo específico dentro de uma norma específica",
     entity_type="Artigo",
@@ -82,6 +82,7 @@ NORMAS_RELACIONADAS = CypherQuery(
     query="""
 MATCH (n:Norma {id_norma: $norma_id})
 OPTIONAL MATCH (n)-[:ALTERA|REVOGA|SUPERSEEDS|RELATED_TO]-(other:Norma)
+WHERE other.tipo IS NOT NULL
 RETURN n.id_norma AS norma_id,
        n.tipo AS tipo,
        n.ementa AS ementa,
@@ -89,7 +90,7 @@ RETURN n.id_norma AS norma_id,
        collect(DISTINCT other.id_norma) AS related_ids,
        count(DISTINCT other) AS related_count
 """,
-    description="Busca normas relacionadas (que alteram, revogam ou são relacionadas) a uma norma específica",
+    description="Busca normas relacionadas (que alteram, revogam ou são relacionadas) a uma norma específica. Filtra nós Norma sem tipo (phantoms) para evitar ruído.",
     entity_type="Norma",
     params_schema={
         "norma_id": {

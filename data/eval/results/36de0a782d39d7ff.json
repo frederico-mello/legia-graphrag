@@ -1,0 +1,67 @@
+{
+  "cache_key": "36de0a782d39d7ff51d2ff4ff61626ea39263284638025113b13cc44f103d4ed",
+  "config": {
+    "question": "Quais as disciplinas do Curso Engenharia Ambiental em Rio Claro? Avalie anexos de resoluções.",
+    "alpha": 0.4,
+    "beta": 0.6,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "A base de legislação da UNESP consultada não contém o anexo com a lista específica de disciplinas do Curso de Engenharia Ambiental do Instituto de Geociências e Ciências Exatas do Câmpus de Rio Claro. \n\nNo entanto, com base na **Resolução Unesp nº 32/2023** (e sua alteração), posso informar a **estrutura curricular e a distribuição de créditos** do curso, que totaliza **282 créditos (4.230 horas)** obrigatórios, divididos da seguinte forma:\n\n*   **224 créditos (3.360 horas)** em disciplinas obrigatórias;\n*   **4 créditos (60 horas)** em disciplinas optativas;\n*   **12 créditos (180 horas)** em Estágio Supervisionado;\n*   **12 créditos (180 horas)** em Trabalho de Conclusão de Curso;\n*   **1 crédito (15 horas)** em Atividades Complementares;\n*   **29 créditos (435 horas)** em Atividades Curriculares de Extensão Universitária.\n\n**Observação:** O documento normativo define a estrutura e a carga horária exigida, mas a lista detalhada com os nomes de cada disciplina obrigatória e optativa geralmente consta em um anexo à resolução, o qual não foi retornado na busca.\n\nPara obter a grade curricular completa com a lista de disciplinas, sugiro consultar diretamente o site do [Instituto de Geociências e Ciências Exatas da UNESP - Câmpus de Rio Claro](https://www.rc.unesp.br/) ou o portal da [Pró-Reitoria de Graduação (PROGRAD) da UNESP](https://www.unesp.br/prograd).",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: Engenharia Ambiental, projeto pedagógico, grade curricular, disciplinas obrigatórias, disciplinas optativas\n   Conceitos: currículo, matriz curricular\n\n📊 **Contexto do Grafo:**\n1. [graph] Altera a Resolução Unesp nº 32/2023, que estabelece a estrutura curricular do Curso de Engenharia Ambiental do Instituto de Geociências e Ciências Exatas do Câmpus de Rio Claro.\n\n<strong>Artigo 2º -</strong> O Artigo 2º da Resolução Unesp nº 32/2023 passa a vigorar com a seguinte redação:\n\n\"Artigo 2º - O número mínimo de créditos a ser integralizado será de 282 créditos (4.230 horas), a serem cumpridos da seguinte forma:\n\nI - 224 créditos (3.360 horas) em disciplinas obrigatórias;\n\nII - 4 créditos (60 horas) em disciplinas optativas;\n\nIII - 12 créditos (180 horas) em Estágio Supervisionado;\n\nIV - 12 créditos (180 horas) em Trabalho de Conclusão de Curso;\n\nV - 1 crédito (15 horas) em Atividades Complementares;\n\nVI - 29 créditos (435 horas) em Atividades Curriculares de Extensão Universitária.\"\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n2. [graph] Estabelece a estrutura curricular do Curso de Engenharia Ambiental junto ao Instituto de Geociências e Ciências Exatas do Campus de Rio Claro\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n3. [graph] Formandos do curso de Engenharia Ambiental visitam Fazenda - Data: 31/05/2016\n\nAtividade ocorreu na disciplina 'Planejamento e Gestão Ambiental' da Unesp de Rio Claro\n\nEm 24/05/2016 tivemos o prazer de receber aqui na Fazenda Retiro Santo Antônio, os formandos do curso de Engenharia Ambiental da UNESP, Câmpus de Rio Claro, da disciplina “Planejamento e Gestão Ambiental”, conduzidos pela professora doutora Clauciana Schmidt.\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [graph] Projeto prático da Unesp promove gestão ambiental em Ipeúna - Data: 10/07/2019\n\nAs ações integram disciplina do curso de Engenharia Ambiental da Unesp de Rio Claro \n\nA Prefeitura de Ipeúna, em parceria com os alunos do 5º ano do curso de Engenharia Ambiental da Unesp de Rio Claro, realizou no último dia 27, no Centro Comunitário \"Armando Zamboni\", o 1º GAC (Gestão Ambiental na Cidade). A iniciativa tem por objetivo melhorar a gestão dos recursos naturais e a coleta de lixo, além de aumentar a qualidade de vida da população.\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] Estabelece a estrutura curricular do Curso de Química, modalidades Licenciatura em Química e Bacharelado em Química Ambiental, do Instituto de Biociências, Letras e Ciências Exatas do Câmpus de São José do Rio Preto.\n\n<strong>Artigo 2º</strong> – O Currículo Pleno do Curso de Química, modalidade Bacharelado em Química Ambiental, do Instituto de Biociências, Letras e Ciências Exatas do Câmpus de São José do Rio Preto, é integrado por disciplinas obrigatórias do núcleo comum, disciplinas obrigatórias específicas, disciplinas optativas, atividades acadêmico-científico-culturais e trabalho de conclusão de curso.\n\n<strong>Parágrafo único</strong> – O número mínimo de créditos a ser integralizado no curso a que se refere o “caput” deste artigo é de 228 (3420 horas), assim distribuídos:\n\nI – 2970 horas de disciplinas obrigatórias;\n\nII – 120 horas de disciplinas optativas;\n\nIII – 210 horas de atividades acadêmico-científico-culturais;\n\nIV – 120 horas de trabalho de conclusão de curso.\n   Score: 0.6000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['tema:ambiental']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [],
+    "ground_truth_citations": [
+      "Resolução 32/2023"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 10.854776300024241,
+    "latency_total_s": 10.854947800049558,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "tema:ambiental"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "norms_por_tema_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:38:20Z"
+  }
+}

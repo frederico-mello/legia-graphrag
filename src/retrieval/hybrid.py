@@ -153,7 +153,7 @@ def graph_retrieve(
     top_k: int = DEFAULT_TOP_K,
     search_source: Any = None,
     keywords: List[str] | None = None,
-) -> Tuple[List[Dict], Dict]:
+) -> Tuple[List[Dict], Dict, Dict]:
     """
     Realiza recuperacao puramente por grafo (sem busca vetorial).
 
@@ -170,7 +170,7 @@ def graph_retrieve(
         search_source: SearchSource para determinar estrategia de busca
 
     Returns:
-        Tuple de (chunks_rerankados, graph_results)
+        Tuple de (chunks_rerankados, graph_results, graph_metadata)
     """
     use_graph = _resolve_use_graph(search_source)
 
@@ -181,27 +181,45 @@ def graph_retrieve(
         use_graph,
     )
 
+    graph_metadata: Dict = {
+        "entities_detected": [],
+        "use_agent_path": False,
+        "tools_executed": [],
+        "chunks_returned": 0,
+        "norms_returned": 0,
+        "subgraph_density": 0.0,
+        "fallback_used": None,
+        "vector_results": 0,
+    }
+
     if not use_graph:
         logger.info("Busca por grafo desabilitada para esta fonte")
-        return [], {}
+        return [], {}, graph_metadata
 
     entities = extract_entities(query_text)
     logger.info("Entidades extraidas: %s", entities)
+    graph_metadata["entities_detected"] = entities or []
 
-    graph_chunks, graph_results = _do_graph_search_for_hybrid(
+    graph_chunks, graph_results, graph_metadata = _do_graph_search_for_hybrid(
         driver, query_text, entities, top_k, keywords
     )
+    graph_metadata["vector_results"] = 0
 
     logger.info("Chunks do grafo: %d", len(graph_chunks))
 
     if not graph_chunks:
         logger.warning("Nenhum resultado do grafo encontrado")
-        return [], {}
+        return [], {}, graph_metadata
 
     reranked = _rank_graph_only(graph_chunks, top_k)
     reranked = _apply_graph_reranker(reranked, query_text, top_k)
 
-    return reranked, graph_results
+    graph_metadata["chunks_returned"] = len(reranked)
+    graph_metadata["norms_returned"] = len(
+        set(c.get("id", c.get("norma_id", "")) for c in reranked)
+    )
+
+    return reranked, graph_results, graph_metadata
 
 
 def _rank_graph_only(graph_chunks: List[Dict], top_k: int) -> List[Dict]:
@@ -292,10 +310,24 @@ def _do_graph_search_for_hybrid(
     entities: list,
     top_k: int,
     keywords: List[str] | None = None,
-) -> Tuple[List[Dict], Dict]:
-    """Executa busca no grafo com entidades extraidas."""
+) -> Tuple[List[Dict], Dict, Dict]:
+    """Executa busca no grafo com entidades extraidas.
+
+    Returns:
+        Tuple de (chunks, graph_results, graph_metadata)
+        graph_metadata inclui contagens, tools usadas, entidades detectadas.
+    """
     graph_chunks: List[Dict] = []
     graph_results: Dict = {}
+    graph_metadata: Dict = {
+        "entities_detected": entities or [],
+        "use_agent_path": False,
+        "tools_executed": [],
+        "chunks_returned": 0,
+        "norms_returned": 0,
+        "subgraph_density": 0.0,
+        "fallback_used": None,
+    }
 
     if entities:
         use_agent = _should_use_agent(entities)
@@ -307,6 +339,7 @@ def _do_graph_search_for_hybrid(
             )
             graph_results = execute_cypher_queries_direct(driver, entities)
             graph_chunks = extract_chunks_from_graph(graph_results)
+            graph_metadata["use_agent_path"] = False
 
             if not graph_chunks:
                 logger.info(
@@ -314,10 +347,18 @@ def _do_graph_search_for_hybrid(
                 )
                 graph_results = execute_cypher_queries_agent(driver, entities)
                 graph_chunks = extract_chunks_from_graph(graph_results)
+                graph_metadata["use_agent_path"] = True
+                graph_metadata["tools_executed"] = list(
+                    graph_results.get("_tools_executed", [])
+                )
         else:
             logger.info("Usando agente Cypher (LLM) para %d entidades", len(entities))
             graph_results = execute_cypher_queries_agent(driver, entities)
             graph_chunks = extract_chunks_from_graph(graph_results)
+            graph_metadata["use_agent_path"] = True
+            graph_metadata["tools_executed"] = list(
+                graph_results.get("_tools_executed", [])
+            )
 
     # Fallback semantico quando Cypher nao retorna resultados
     if not graph_chunks:
@@ -334,8 +375,14 @@ def _do_graph_search_for_hybrid(
                 top_k=top_k,
                 keywords=keywords,
             )
+            graph_metadata["fallback_used"] = "semantic"
 
-    return graph_chunks, graph_results
+    graph_metadata["chunks_returned"] = len(graph_chunks)
+    graph_metadata["norms_returned"] = len(
+        set(c.get("id", c.get("norma_id", "")) for c in graph_chunks)
+    )
+
+    return graph_chunks, graph_results, graph_metadata
 
 
 def _apply_hybrid_reranking(
@@ -375,7 +422,7 @@ def hybrid_retrieve(
     beta: float = DEFAULT_BETA,
     search_source: Any = None,
     keywords: List[str] | None = None,
-) -> Tuple[List[Dict], Dict]:
+) -> Tuple[List[Dict], Dict, Dict]:
     """
     Realiza recuperacao hibrida (vector + graph) para uma consulta.
 
@@ -398,7 +445,9 @@ def hybrid_retrieve(
         search_source: SearchSource para determinar estrategia de busca
 
     Returns:
-        Tuple de (chunks_rerankados, graph_results)
+        Tuple de (chunks_rerankados, graph_results, graph_metadata)
+        graph_metadata inclui contagens, tools usadas, entidades detectadas,
+        densidade do subgrafo tocado.
     """
     effective_index, use_graph = _resolve_search_config(
         search_source, vector_index_name
@@ -423,21 +472,32 @@ def hybrid_retrieve(
 
     graph_chunks: List[Dict] = []
     graph_results: Dict = {}
+    graph_metadata: Dict = {
+        "entities_detected": entities or [],
+        "use_agent_path": False,
+        "tools_executed": [],
+        "chunks_returned": 0,
+        "norms_returned": 0,
+        "subgraph_density": 0.0,
+        "fallback_used": None,
+        "vector_results": len(vector_chunks),
+    }
     if use_graph:
-        graph_chunks, graph_results = _do_graph_search_for_hybrid(
+        graph_chunks, graph_results, graph_metadata = _do_graph_search_for_hybrid(
             driver, query_text, entities, top_k, keywords
         )
     else:
         logger.info("Busca por grafo desabilitada para esta fonte")
+    graph_metadata["vector_results"] = len(vector_chunks)
 
     logger.info("Chunks do grafo: %d", len(graph_chunks))
 
     if not vector_chunks and not graph_chunks:
         logger.warning("Nenhum resultado (vetorial ou grafo) encontrado")
-        return [], {}
+        return [], {}, graph_metadata
 
     reranked = _apply_hybrid_reranking(
         query_text, vector_chunks, graph_chunks, alpha, beta, top_k
     )
 
-    return reranked, graph_results
+    return reranked, graph_results, graph_metadata

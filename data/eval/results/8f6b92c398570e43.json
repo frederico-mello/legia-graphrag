@@ -1,0 +1,65 @@
+{
+  "cache_key": "8f6b92c398570e43c2dad4ec3ee7720e63b4eb152f9b186790042262e2c4e991",
+  "config": {
+    "question": "Quais legislações existem sobre averiguação de autodeclarações em processos de vestibular?",
+    "alpha": 0.6,
+    "beta": 0.4,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "Existem as seguintes normas da UNESP sobre a averiguação de autodeclarações em processos seletivos (vestibulares e concursos):\n\n1. **Resolução UNESP-53, de 3 de julho de 2017**: Esta resolução dispõe sobre a realização de procedimentos de averiguação para aferição da veracidade das autodeclarações firmadas por candidatos nos concursos vestibulares que utilizam o sistema de reserva de vagas para pessoas pretas e pardas. A norma estabelece que a comprovação pode ser realizada a qualquer tempo, seja por provocação ou por iniciativa da própria Administração, assegurando ao candidato o direito ao contraditório e à ampla defesa. Suas disposições aplicam-se inclusive a denúncias de irregularidades em vestibulares já realizados.\n\n2. **Regulamentação sobre Bancas de Heteroidentificação**: Existe também uma norma (não datada no contexto) que regulamenta a política afirmativa para pessoas pretas, pardas e indígenas em concursos públicos e processos seletivos da UNESP. Para candidatos autodeclarados pretos ou pardos, ela determina a submissão a uma **banca de heteroidentificação**, que utiliza exclusivamente o critério fenotípico (características visíveis como cor da pele, textura do cabelo e formato do rosto) para confirmar a veracidade da autodeclaração. Caso a autodeclaração não seja confirmada pela banca, o candidato perde o direito à pontuação ou vaga reservada.\n\nEm resumo, a UNESP utiliza tanto procedimentos administrativos de averiguação a qualquer tempo (Resolução UNESP-53/2017) quanto bancas de heteroidentificação fenotípica para garantir a legitimidade das autodeclarações raciais em seus processos seletivos.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: autodeclaração racial, comissão de heteroidentificação, processo seletivo universitário, cotas raciais\n   Conceitos: verificação, validação\n\n📊 **Contexto do Grafo:**\n1. [vector] Aferição da veracidade de autodeclarações - Data: 13/07/2017\n\nUnesp publica Resolução sobre procedimento de averiguação\n\nTendo em vista que a Unesp tem o dever de fiscalizar o sistema de cotas nos seus concursos vestibulares, mediante aferição da legitimidade das autodeclarações prestadas por candidatos pretos e pardos, a Resolução estabelece que, para comprovação da veracidade das autodeclarações dos candidatos como pretos e pardos poderá ser realizado, a qualquer tempo, por provocação ou por iniciativa da própria Administração, procedimento de averiguação em que se assegure ao candidato o contraditório e a ampla defesa.\n\n   Score: 0.4079 (Vet: 0.6798, Graf: 0.0000)\n\n2. [vector] Aferição da veracidade de autodeclarações - Data: 13/07/2017\n\nUnesp publica Resolução sobre procedimento de averiguação\n\nA Reolução entra em vigor na data de sua publicação (4/7), aplicando-se suas disposições às denúncias de irregularidades nas autodeclarações apresentadas em concursos vestibulares já realizados e que aguardam apuração. O próximo passo será a publicação de uma Instrução Normativa legislando sobre o tema.\n\n   Score: 0.4003 (Vet: 0.6672, Graf: 0.0000)\n\n3. [vector] Aferição da veracidade de autodeclarações - Data: 13/07/2017\n\nUnesp publica Resolução sobre procedimento de averiguação\n\nFoi publicada no Diário Oficial do Estado a RESOLUÇÃO UNESP-53, DE 3-7-2017 que dispõe sobre realização de procedimento de averiguação para aferição da veracidade de autodeclarações firmadas por candidatos nos concursos vestibulares por meio do sistema de reserva de vagas a pretos e pardos.\n\n   Score: 0.4004 (Vet: 0.6673, Graf: 0.0000)\n\n4. [graph] Regulamenta e baixa parâmetros para a efetivação da política afirmativa para pessoas pretas, pardas e indígenas, em concursos públicos e processos seletivos de contratação de servidores técnico-administrativos na UNESP.\n\n<strong>Artigo 2º -</strong> Para que faça jus à pontuação diferenciada, a pessoa candidata autodeclarada preta ou parda será submetida a uma banca de heteroidentificação que utilizará, exclusivamente, o critério fenotípico, definido como o conjunto de características visíveis do indivíduo, predominantemente a cor da pele, a textura do cabelo e o formato do rosto, as quais, combinadas ou não, permitam confirmar a veracidade da autodeclaração.\n\n<strong>§ 1º -</strong> A autodeclaração da pessoa preta ou parda candidata do concurso será sujeita a confirmação por meio de banca de heteroidentificação, conforme composição e ritos específicos.\n\n<strong>§ 2º -</strong> Na hipótese da não confirmação da autodeclaração de pertença racial, a pessoa candidata não terá a...\n   Score: 0.4000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] Unesp apura possíveis fraudes na autodeclaração racial - Data: 07/04/2017\n\nVeja reportagem na TV Unesp\n\nO Conselho de Ensino, Pesquisa e Extensão da Unesp criou no início deste ano uma comissão que tem o objetivo de apurar possíveis casos de falsidade ideológica na autodeclaração racial do vestibular da Unesp. A iniciativa acompanha outras denúncias de fraudes em sistemas de cotas raciais que ocorreram em outras universidades do país. O repórter Murilo Barbosa conversou com o professor Juarez Xavier, membro do Núcleo Negro da Unesp de Pesquisa e Extensão, o Nupe. Ele explica como os casos serão investigados e as penalidades previstas aos culpados.\n   Score: 0.4000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['tema:vestibular']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 12.233028199989349,
+    "latency_total_s": 12.233212299994193,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "tema:vestibular"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "norms_por_tema_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:32:21Z"
+  }
+}

@@ -43,14 +43,16 @@ def _load_discute_metadata(driver):
         if not temas:
             return [], []
 
-        result = session.run("MATCH (a:Artigo) RETURN a.numero AS artigo_numero")
-        artigos = [r["artigo_numero"] for r in result]
+        result = session.run(
+            "MATCH (a:Artigo) RETURN a.numero AS artigo_numero, a.id_norma AS id_norma"
+        )
+        artigos = [(r["artigo_numero"], r["id_norma"]) for r in result]
         print(f"  🔍 Processando {len(artigos)} artigos...")
 
     return temas, artigos
 
 
-def _detect_and_insert_temas_for_artigo(session, artigo_numero, temas):
+def _detect_and_insert_temas_for_artigo(session, artigo_numero, id_norma, temas):
     """Varre chunks de um artigo e insere relacionamentos DISCUTE_SOBRE.
 
     Para no primeiro match de cada tema (evita duplicatas).
@@ -59,6 +61,7 @@ def _detect_and_insert_temas_for_artigo(session, artigo_numero, temas):
     Args:
         session: Sessao Neo4j.
         artigo_numero: Numero do artigo.
+        id_norma: id_norma do Artigo (identidade composta).
         temas: Lista de nomes de temas a buscar.
 
     Returns:
@@ -69,11 +72,12 @@ def _detect_and_insert_temas_for_artigo(session, artigo_numero, temas):
         chunks_result = session.run(
             """
             MATCH (c:Chunk)-[:HAS_ARTIGO]->(a:Artigo)
-            WHERE a.numero = $artigo_numero
+            WHERE a.numero = $artigo_numero AND a.id_norma = $id_norma
             RETURN c.content AS content
             LIMIT 500
             """,
             artigo_numero=artigo_numero,
+            id_norma=id_norma,
         )
 
         temas_pendentes = set(temas)
@@ -88,11 +92,12 @@ def _detect_and_insert_temas_for_artigo(session, artigo_numero, temas):
                 try:
                     session.run(
                         """
-                        MATCH (a:Artigo {numero: $artigo})
+                        MATCH (a:Artigo {id_norma: $id_norma, numero: $artigo})
                         MATCH (t:Tema {nome: $tema})
                         MERGE (a)-[r:DISCUTE_SOBRE]->(t)
                         SET r.weight = $weight
                         """,
+                        id_norma=id_norma,
                         artigo=artigo_numero,
                         tema=tema,
                         weight=WEIGHT_DISCUTE_SOBRE,
@@ -102,7 +107,6 @@ def _detect_and_insert_temas_for_artigo(session, artigo_numero, temas):
                     logger.debug(
                         "Erro ao inserir DISCUTE_SOBRE artigo %s, tema %s: %s",
                         artigo_numero,
-                        tema,
                         e2,
                     )
     except Exception as e:
@@ -141,9 +145,9 @@ def create_discute_sobre_relationships(driver) -> int:
         batch_artigos = artigos[batch_start : batch_start + BATCH_SIZE]
 
         with driver.session() as session:
-            for artigo_numero in batch_artigos:
+            for artigo_numero, id_norma in batch_artigos:
                 total_created += _detect_and_insert_temas_for_artigo(
-                    session, artigo_numero, temas
+                    session, artigo_numero, id_norma, temas
                 )
 
         print(

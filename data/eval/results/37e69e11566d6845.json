@@ -1,0 +1,72 @@
+{
+  "cache_key": "37e69e11566d6845b0c855007717a49f4809676612a9c42b5c3b8de94e02746a",
+  "config": {
+    "question": "O que é NDSI?",
+    "alpha": 0.8,
+    "beta": 0.2,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "O NDSI é o **Núcleo de Desenvolvimento de Sistemas Institucionais** da UNESP.\n\nFoi criado pela **Resolução UNESP nº 07, de 1º de fevereiro de 2021**, e está vinculado à Coordenadoria de Tecnologia da Informação (CTInf) da Reitoria. \n\nSeus principais objetivos e responsabilidades são:\n*   Estabelecer as condições necessárias para o desenvolvimento e manutenção dos Sistemas Institucionais (SI) da universidade.\n*   Prover os sistemas de informação necessários para o desenvolvimento institucional e a gestão integrada da UNESP.\n*   Coordenar todo o processo de desenvolvimento e manutenção dos Sistemas Institucionais, seguindo o \"Modelo Unesp\".\n*   Zelar pelo nível tecnológico, qualidade e segurança dos sistemas desenvolvidos.\n\nA estrutura do NDSI é composta por um responsável e seu substituto, equipes de Desenvolvimento e Manutenção, e responsáveis pelo Gerenciamento de Projeto. Os servidores lotados no núcleo podem atuar de forma presencial ou remota.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: NDSI, índice de seca normalizado\n   Conceitos: índice, sensoriamento remoto\n\n📊 **Contexto do Grafo:**\n1. [vector] RESOLUÇÃO UNESP Nº 07, DE 01 DE FEVEREIRO DE 2021.\n\nDispõe sobre a criação e organização do Núcleo de Desenvolvimento de Sistemas Institucionais - NDSI, em função da transformação da Assessoria de Informática (AI) em Coordenadoria de Tecnologia de Informação da Reitoria da Unesp conforme Resolução Unesp 47, de 25-6-2019 e atribuições regulamentadas pela Portaria Unesp 217, de 25-6-2019.\n\nArtigo 3º - O NDSI tem como objetivos específicos:\n\nI - prover sistemas de informação necessários para o desenvolvimento institucional da Unesp;\n\nII - desenvolver sistemas institucionais necessários para atender à gestão da Universidade de forma integrada;\n\nIII - zelar pelo nível tecnológico, qualidade e segurança dos sistemas institucionais desenvolvidos.\n   Score: 0.4498 (Vet: 0.5623, Graf: 0.0000)\n\n2. [vector] RESOLUÇÃO UNESP Nº 07, DE 01 DE FEVEREIRO DE 2021.\n\nDispõe sobre a criação e organização do Núcleo de Desenvolvimento de Sistemas Institucionais - NDSI, em função da transformação da Assessoria de Informática (AI) em Coordenadoria de Tecnologia de Informação da Reitoria da Unesp conforme Resolução Unesp 47, de 25-6-2019 e atribuições regulamentadas pela Portaria Unesp 217, de 25-6-2019.\n\nArtigo 1º - Fica criado o Núcleo de Desenvolvimento de Sistemas Institucionais (NDSI), junto à Coordenadoria de Tecnologia da Informação (CTInf) da Reitoria da Unesp, com a finalidade de estabelecer as condições necessárias para o desenvolvimento e manutenção de sistemas institucionais da Unesp.\n   Score: 0.4341 (Vet: 0.5427, Graf: 0.0000)\n\n3. [vector] RESOLUÇÃO UNESP Nº 07, DE 01 DE FEVEREIRO DE 2021.\n\nDispõe sobre a criação e organização do Núcleo de Desenvolvimento de Sistemas Institucionais - NDSI, em função da transformação da Assessoria de Informática (AI) em Coordenadoria de Tecnologia de Informação da Reitoria da Unesp conforme Resolução Unesp 47, de 25-6-2019 e atribuições regulamentadas pela Portaria Unesp 217, de 25-6-2019.\n\nArtigo 2º - O NDSI é composto por:\n\nI - 1 responsável e seu substituto;\n\nII - equipes de Desenvolvimento e Manutenção;\n\nIII - responsáveis pelo Gerenciamento de Projeto.\n   Score: 0.4460 (Vet: 0.5575, Graf: 0.0000)\n\n4. [vector] RESOLUÇÃO UNESP Nº 07, DE 01 DE FEVEREIRO DE 2021.\n\nDispõe sobre a criação e organização do Núcleo de Desenvolvimento de Sistemas Institucionais - NDSI, em função da transformação da Assessoria de Informática (AI) em Coordenadoria de Tecnologia de Informação da Reitoria da Unesp conforme Resolução Unesp 47, de 25-6-2019 e atribuições regulamentadas pela Portaria Unesp 217, de 25-6-2019.\n\nArtigo 6º - Os integrantes do NDSI, pertencentes às equipes de desenvolvimento, estarão lotados no GTDSI, ou prestarão serviços com autorização prévia das unidades de lotação durante todo o período em que estiverem atuando no Núcleo.\n\n§ 1º - A prestação de serviços ao NDSI ou transferência de lotação do servidor não implica em mudança de “local” de trabalho.\n\n§ 2º - Integrantes do NDSI poderão desenvolver suas atividades de forma remota.\n\n§ 3º - Os recursos para o desenvolvimento dos sistemas deverão ser providos pela CTInf de acordo com as normas para desenvolvimento dos sistemas institucionais.\n   Score: 0.4440 (Vet: 0.5550, Graf: 0.0000)\n\n5. [vector] RESOLUÇÃO UNESP Nº 06, DE 01 DE FEVEREIRO DE 2021.\n\nDispõe sobre a organização operacional, atribuições e competências para a criação, desenvolvimento, implantação e manutenção de Sistemas Institucionais da Unesp.\n\n\nCAPÍTULO II\n\nDa Organização Operacional\n\nArtigo 18 - O NDSI é responsável pela coordenação e gestão de todo o processo de desenvolvimento e manutenção dos SIs, conforme definido no Modelo Unesp.\n\nParágrafo único - O Modelo Unesp de desenvolvimento de SI compreende todas as etapas de desenvolvimento do sistema e é composto por:\n\nI - ambiente integrado de dados e sistemas;\n\nII - EDM composta por servidores da Universidade;\n\nIII - CGS, que é o gestor do SI;\n\nIV - conjunto de Normas Técnicas baseadas em padrões e aprovadas pelo CSTI.\n   Score: 0.4365 (Vet: 0.5456, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['orgao:NDSI']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [
+      "Resolução 07/2021"
+    ],
+    "cited_norms_context": [
+      "Resolução 07/2021",
+      "Resolução 06/2021"
+    ],
+    "ground_truth_citations": [
+      "Resolução 7/2021"
+    ],
+    "metrics_from_answer": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "metrics_from_context": {
+      "tp": 1,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666
+    },
+    "metrics_from_union": {
+      "tp": 1,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666
+    },
+    "latency_retrieval_s": 10.902336700004525,
+    "latency_total_s": 10.902585000032559,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "orgao:NDSI"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "orgao_by_sigla_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:36:18Z"
+  }
+}

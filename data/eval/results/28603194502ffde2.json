@@ -1,0 +1,73 @@
+{
+  "cache_key": "28603194502ffde218acb6bd7b691a7f279b612abbc677dc34a5f27307ba4787",
+  "config": {
+    "question": "O que diz o artigo 17 do estatuto da unesp?",
+    "alpha": 0.8,
+    "beta": 0.2,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Não encontrei informações sobre o conteúdo do artigo 17 do Estatuto da UNESP na base de legislação consultada. \n\nAs normas retornadas tratam de alterações em outros artigos do Estatuto (como os artigos 18, 21 e 24) e de resoluções sobre concursos públicos, mas não apresentam o texto do artigo 17.\n\nPara obter o texto completo e atualizado, sugiro consultar diretamente:\n- O Estatuto da UNESP aprovado pela Resolução UNESP nº 21/1989 e pelo Decreto nº 29.720/1989 no site oficial da universidade;\n- A Pró-Reitoria de Administração (PROAD) ou a Assessoria Jurídica da UNESP.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: artigo 17, estatuto UNESP, regime jurídico\n   Conceitos: estatuto, norma institucional\n\n📊 **Contexto do Grafo:**\n1. [vector] RESOLUÇÃO UNESP Nº 49, DE 27 DE OUTUBRO DE 2022.\n\nAltera dispositivos do Estatuto da Unesp, aprovado pela Resolução Unesp 21-1989 e pelo Decreto 29.720-1989.\n\nArtigo 1º- O inciso XVII, do artigo 18, do Estatuto da Universidade Estadual Paulista “Júlio de Mesquita Filho” – Unesp, passa a vigorar com a seguinte redação:\n   Score: 0.4882 (Vet: 0.6102, Graf: 0.0000)\n\n2. [vector] RESOLUÇÃO UNESP Nº 21, DE 21 DE FEVEREIRO DE 1989\n\nAprova o Estatuto da Universidade Estadual Paulista Julio de Mesquita Filho.\n\nTÍTULO II \nDo Patrimônio e dos Recursos \n\nArtigo 14 - Constituem patrimônio da Unesp:  \nI - os bens, direitos e outros valores pertencentes à Unesp, bem como os \nque lhe forem destinados, doados ou que venham a ser adquiridos; \nII - os bens oriundos de herança vacante; \nIII - fundos especiais; \nIV - saldos dos exercícios financeiros transferidos para conta patrimonial. \n§ 1º - Cabe à Unesp administrar seu patrimônio e dele dispor. \n§ 2º - A aquisição de bens pela Unesp é isenta de tributos estaduais. \n§ 3º - Os atos de aquisição de bens imóveis pela Unesp, inclusive sua \ntranscrição nos registros de imóveis, são isentos de custas e emolumentos. \n§ 4º - A Unesp poderá promover investimentos tendentes à valorização \npatrimonial e à obtenção de rendas aplicáveis na realização de seus objetivos.\n   Score: 0.4845 (Vet: 0.6057, Graf: 0.0000)\n\n3. [vector] RESOLUÇÃO UNESP Nº 16, DE 14 DE MAIO DE 2025.\n\nAltera dispositivos do Estatuto da Universidade Estadual Paulista \"Júlio de Mesquita Filho\" - Unesp, aprovado pela Resolução Unesp nº 21, de 21 de fevereiro de 1989, e pelo Decreto nº 29.720, de 3 de março de 1989.\n\n<strong>Artigo 1º</strong>- Os incisos II e III do artigo 21 do Estatuto da Unesp passam a vigorar com a seguinte redação:\n\n“II - os Pró-reitores de Graduação, de Pós-graduação, de Pesquisa, de Extensão Universitária e Cultura e de Ações Afirmativas, Diversidade e Equidade;\n\nIII - cinco representantes docentes, com titulação mínima de doutor, indicados pelas Câmaras, em comum acordo, garantida a representação das grandes áreas do conhecimento;”\n   Score: 0.4897 (Vet: 0.6121, Graf: 0.0000)\n\n4. [vector] RESOLUÇÃO UNESP Nº 17, DE 19 DE JANEIRO DE 2023.\n\nEstabelece normas para a realização de concurso público, em regime especial de trabalho, para provimento de cargo de Professor Assistente e preenchimento de emprego público de Professor Assistente Doutor.\n\n\n<strong><strong>CAPÍTULO VIII</strong></strong>\n\n<strong><strong>Das Disposições Gerais</strong></strong>\n\n\n<strong><strong>SUBSEÇÃO VI</strong></strong>\n\n<strong><strong>Dos Procedimentos e Resultados</strong></strong>\n\n<strong>Artigo 51</strong> - Esta Resolução entra em vigor na data de sua publicação, ficando revogada a Resolução Unesp 11-2019 e todas as disposições em contrário.\n   Score: 0.4809 (Vet: 0.6011, Graf: 0.0000)\n\n5. [vector] RESOLUÇÃO UNESP Nº 16, DE 14 DE MAIO DE 2025.\n\nAltera dispositivos do Estatuto da Universidade Estadual Paulista \"Júlio de Mesquita Filho\" - Unesp, aprovado pela Resolução Unesp nº 21, de 21 de fevereiro de 1989, e pelo Decreto nº 29.720, de 3 de março de 1989.\n\n<strong>Artigo 3º -</strong>O inciso II do artigo 24 do Estatuto da Unesp passa vigorar acrescido das alíneas “l” e “m”, com a seguinte redação:\n\n“l) diretrizes e normativas voltadas a ações afirmativas, diversidade e equidade;\n\nm) proposição e gestão de políticas de ações afirmativas, de diversidade, de equidade, de inclusão e de promoção do bem-estar na Unesp.”\n   Score: 0.4863 (Vet: 0.6079, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['artigo:17']\n   Queries executadas: 1\n",
+    "cited_norms_answer": [
+      "estatuto */0"
+    ],
+    "cited_norms_context": [
+      "Resolução 49/2022",
+      "Resolução 21/1989",
+      "Resolução 16/2025",
+      "Resolução 17/2023",
+      "estatuto */0"
+    ],
+    "ground_truth_citations": [
+      "estatuto */0"
+    ],
+    "metrics_from_answer": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "metrics_from_context": {
+      "tp": 1,
+      "fp": 4,
+      "fn": 0,
+      "precision": 0.2,
+      "recall": 1.0,
+      "f1": 0.33333333333333337
+    },
+    "metrics_from_union": {
+      "tp": 1,
+      "fp": 4,
+      "fn": 0,
+      "precision": 0.2,
+      "recall": 1.0,
+      "f1": 0.33333333333333337
+    },
+    "latency_retrieval_s": 7.372217600001022,
+    "latency_total_s": 7.37242199992761,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "artigo:17"
+      ],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 1710,
+      "norms_returned": 855,
+      "subgraph_density": 0.00234192037470726,
+      "fallback_used": null
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:50:09Z"
+  }
+}

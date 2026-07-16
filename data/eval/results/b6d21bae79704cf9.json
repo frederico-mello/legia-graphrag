@@ -1,0 +1,75 @@
+{
+  "cache_key": "b6d21bae79704cf908d85a65d51a277d7fc71d630a6dedef126d92092737ba76",
+  "config": {
+    "question": "O que diz a legislação sobre coletar dados na portaria 63 de 2022?",
+    "alpha": 0.8,
+    "beta": 0.2,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "A Portaria UNESP nº 63, de 13 de julho de 2022, que dispõe sobre a criação do Escritório de Gestão de Dados (EGD), **não traz disposições específicas sobre a coleta de dados pessoais**. O foco desta norma é estrutural, limitando-se a instituir o referido escritório e determinar, em seu Artigo 6º, que a portaria entra em vigor na data de sua publicação.\n\nPara questões relacionadas à coleta, tratamento e proteção de dados pessoais na UNESP, as normas aplicáveis são:\n* **Portaria UNESP nº 76/2021** (e sua alteração pela Portaria nº 57/2022): Estabelece a aplicação da LGPD (Lei 13.709/2018) na universidade e exige que a Política de Proteção de Dados contenha informações claras sobre as situações, a previsão legal e a finalidade do tratamento de dados.\n* **Portaria UNESP nº 87/2022**: Institui formalmente a Política de Privacidade e Tratamento de Dados Pessoais da UNESP, que detalha as práticas de coleta e tratamento.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: portaria 63, proteção de dados, coleta de dados, tratamento de dados\n   Conceitos: privacidade, segurança da informação\n\n📊 **Contexto do Grafo:**\n1. [vector] PORTARIA UNESP Nº 63, DE 13 DE JULHO DE 2022.\n\nDispõe sobre a criação do Escritório de Gestão de Dados (EGD).\n\n<strong>Artigo 6º</strong> - Esta Portaria entra em vigor na data de sua publicação, ficando revogadas as disposições em contrário.\n\n<a href=\"/legislacao-web?docid=68\">(Alterado pela Portaria 68/2024)</a>\n   Score: 0.4603 (Vet: 0.5754, Graf: 0.0000)\n\n2. [vector] PORTARIA UNESP Nº 76, DE 28 DE MAIO DE 2021.\n\nDispõe sobre a aplicação, no âmbito da Unesp, da Lei Geral de Proteção de Dados Pessoais – LGPD (Lei federal 13.709-2018).\n\nArtigo 4º - A Política de Proteção de Dados Pessoais a que alude o inciso III do art. 1° desta portaria corresponde à compilação de boas práticas e da governança para tratamento de dados pessoais, devendo conter, no mínimo:\n\nI – informações das situações em que, no exercício de suas competências, a Unesp realiza o tratamento de dados pessoais, devendo ser fornecidas informações claras e atualizadas sobre a previsão legal, a finalidade, os procedimentos e as práticas utilizadas para a execução dessas atividades;\n\nII – descrição das condições de organização, de funcionamento e dos procedimentos de tratamento, abrangendo normas de segurança, padrões técnicos, mecanismos internos de supervisão e de mitigação de riscos, plano de resposta a incidentes de segurança, bem como obrigações específicas para os agentes envolvidos no tratamento e ações educativas aplicáveis;\n\nIII – indicação da forma de publicidade das operações de tratamento, preferencialmente em espaço específico no sítio eletrônico da Unesp, respeitadas as recomendações da autoridade nacional;\n\nIV – enumeração dos meios de manutenção de dados em formato interoperável e estruturado para seu uso compartilhado e acesso das informações pelo público em geral, nos termos das Leis federais 12.527, de 18-11-2011, e 13.709, de 14-8-2018.\n\nParágrafo único – A Proposta de Política de Proteção de Dados Pessoais deverá ser elaborada pelo Comitê de Governança e Proteção de Dados Pessoais, no prazo de 120 dias.\n   Score: 0.4716 (Vet: 0.5895, Graf: 0.0000)\n\n3. [vector] Legislação - Data: 16/01/2025\n\n\n\nSobre a Lei Geral de Proteção de Dados Pessoais (LGPD)\n Lei 13.709, de 14 de agosto de 2018 \nDispõe sobre o tratamento de dados pessoais com o objetivo de proteger os direitos fundamentais de liberdade e de privacidade. Portaria Unesp nº 94, de 13 de julho de 2021 \nDispõe sobre a composição do Comitê de Governança e Proteção de Dados Pessoais. Portaria do Reitor, de 13 de julho de 2021 \nDesigna a encarregada pelo tratamento de dados pessoais da UNESP. \n Portaria do Reitor nº 87, de 22 de setembro de 2022 \nInstitui a Política de Privacidade e Tratamento de Dados Pessoais da Unesp como parte do processo de adequação da instituição à Lei Geral de Proteção de Dados Pessoais, Lei 13.709-2018, (LGPD). \nResolução CD/ANPD nº 15, de 24 de abril de 2024 \nAprova o Regulamento de Comunicação de Incidente de Segurança.\n   Score: 0.4626 (Vet: 0.5782, Graf: 0.0000)\n\n4. [vector] PORTARIA UNESP Nº 87, DE 22 DE SETEMBRO DE 2022.\n\nInstitui a Política de Privacidade e Tratamento de Dados Pessoais da Unesp como parte do processo de adequação da instituição à Lei Geral de Proteção de Dados Pessoais, Lei 13.709-2018, (LGPD).\n\nArtigo 3º – Esta portaria entra em vigor na data de sua publicação.\n   Score: 0.4622 (Vet: 0.5777, Graf: 0.0000)\n\n5. [vector] PORTARIA UNESP Nº 57, DE 31 DE MAIO DE 2022.\n\nAltera a Portaria que dispõe sobre a aplicação, no âmbito da Unesp, da Lei Geral de Proteção de Dados Pessoais - LGPD.\n\nArtigo 2º - Esta Portaria entrará em vigor na data de sua publicação.\n   Score: 0.4578 (Vet: 0.5722, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [
+      "Lei 13.709/2018",
+      "Portaria 63/2022"
+    ],
+    "cited_norms_context": [
+      "Portaria 68/2024",
+      "Portaria 63/2022",
+      "Portaria 76/2021",
+      "Portaria 94/2021",
+      "Portaria 87/2022",
+      "Portaria 57/2022",
+      "Lei 13.709/2018"
+    ],
+    "ground_truth_citations": [
+      "Portaria 63/2022",
+      "Portaria 68/2024"
+    ],
+    "metrics_from_answer": {
+      "tp": 1,
+      "fp": 1,
+      "fn": 1,
+      "precision": 0.5,
+      "recall": 0.5,
+      "f1": 0.5
+    },
+    "metrics_from_context": {
+      "tp": 2,
+      "fp": 5,
+      "fn": 0,
+      "precision": 0.2857142857142857,
+      "recall": 1.0,
+      "f1": 0.4444444444444445
+    },
+    "metrics_from_union": {
+      "tp": 2,
+      "fp": 5,
+      "fn": 0,
+      "precision": 0.2857142857142857,
+      "recall": 1.0,
+      "f1": 0.4444444444444445
+    },
+    "latency_retrieval_s": 5.127602400025353,
+    "latency_total_s": 5.127773600048386,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:34:25Z"
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "cache_key": "aea155ef5129ef82a463933e2ad8353fd898d7cd9cea0048767208697501a5cd",
+  "config": {
+    "question": "O que devo fazer se me considero vítima de TROTE VIOLENTO ou se assisto a uma cena que desejo denunciar?",
+    "alpha": 0.2,
+    "beta": 0.8,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "A UNESP trata o trote como expressamente proibido, e a prática de trote violento é passível de punição que varia conforme a gravidade do caso, podendo chegar à expulsão do aluno, conforme regulamentado pela Resolução UNESP nº 86, de 4 de novembro de 1999.\n\nSe você for vítima ou testemunha de trote violento, deve realizar a denúncia por um dos seguintes canais oficiais:\n\n1. **Vice-direção da Unidade** (Faculdade/Instituto onde o fato ocorreu).\n2. **Ouvidoria Local** da unidade.\n3. **Ouvidoria Central da UNESP**, pelo e-mail: ouvidoria@reitoria.unesp.br.\n4. **Página oficial \"Desconstruindo o Trote\"**, que centraliza informações e contatos para denúncias: [http://unesp.br/disquetrote](http://unesp.br/disquetrote).\n\nA UNESP incentiva que todas as denúncias sejam formalizadas para que as providências cabíveis sejam tomadas.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: trote violento, assédio moral, denúncia formal, violência institucional\n   Conceitos: denúncia, proteção à vítima\n\n📊 **Contexto do Grafo:**\n1. [both] Desconstruindo o Trote - Data: 08/02/2017\n\nUnesp participa da iniciativa\n\n Os contatos gerais para realizar denúncias contra trote violento estão em: http://unesp.br/disquetrote.\n\n   Score: 0.9185 (Vet: 0.5924, Graf: 1.0000)\n\n2. [both] Sobre falecimento de aluno da Unesp - Data: 28/02/2015\n\nNota oficial da Universidade\n\n Especificamente no que diz respeito a festas envolvendo trote; na Unesp, o trote é expressamente proibido. A punição para os infratores, regulamentada pela Resolução Unesp nº 86, de 4 de novembro de 1999 (http://www.unesp.br/portal#!/ouvidoria_ses/legislacao4157/), varia conforme a gravidade do caso, podendo chegar à expulsão. Em outubro de 2014, na Faculdade de Medicina da Unesp – Câmpus de Botucatu, um aluno foi expulso do curso de Medicina por ter praticado trote violento. Denúncias contra trote violento ou contra qualquer outra espécie de violência podem ser realizadas junto à vice-direção da Unidade, à Ouvidoria Local ou à Ouvidoria Central (ouvidoria@reitoria.unesp.br).\n\n   Score: 0.9120 (Vet: 0.5602, Graf: 1.0000)\n\n3. [graph] Sobre falecimento de aluno da Unesp - Data: 28/02/2015\n\nNota oficial da Universidade\n\n Em outubro deste ano, na Faculdade de Medicina da Unesp – Câmpus de Botucatu - um aluno foi expulso do curso de Medicina por ter praticado trote violento. Os contatos gerais para realizar denúncias contra trote violento estão em: http://unesp.br/disquetrote/\n\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [graph] Sobre falecimento de aluno da Unesp - Data: 28/02/2015\n\nNota oficial da Universidade\n\n Assista ainda fala do reitor Julio Cezar Durigan sobre o trote violento em vídeo que é passado aos alunos ingressantes : https://www.youtube.com/watch?v=jcRbnEWekbw\n\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] Perguntas Frequentes - Data: 11/05/2020\n\n\n\nNão tenho conta de acesso, o que devo fazer?\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['orgao:TROTE']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [
+      "Resolução 86/1999"
+    ],
+    "cited_norms_context": [
+      "Resolução 86/1999"
+    ],
+    "ground_truth_citations": [
+      "Resolução 86/1999",
+      "Portaria 68/2022"
+    ],
+    "metrics_from_answer": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 1,
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1": 0.6666666666666666
+    },
+    "metrics_from_context": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 1,
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1": 0.6666666666666666
+    },
+    "metrics_from_union": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 1,
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1": 0.6666666666666666
+    },
+    "latency_retrieval_s": 8.6292315000901,
+    "latency_total_s": 8.629343200009316,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "orgao:TROTE"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "expanded_orgao_graph_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:43:22Z"
+  }
+}

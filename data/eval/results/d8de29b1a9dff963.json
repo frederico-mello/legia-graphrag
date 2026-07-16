@@ -1,0 +1,67 @@
+{
+  "cache_key": "d8de29b1a9dff96363fe7e9840ddefec294df9b467d2eeb89fb33e0414f09856",
+  "config": {
+    "question": "Quem é o coordenador do CTINF?",
+    "alpha": 0.8,
+    "beta": 0.2,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "O coordenador do CTINF (Coordenadoria de Tecnologia da Informação) é o **Prof. Dr. Ney Lemke**, vinculado ao Instituto de Biociências de Botucatu (IB/Botucatu). \n\nEle atua como professor adjunto no Departamento de Biofísica e Farmacologia e possui experiência nas áreas de Bioinformática, Computação de Alto Desempenho, Inteligência Artificial e Sistemas Complexos.\n\n**Contato:**\n*   Telefone: (11) 5627-0413\n*   E-mail: coordenador.ctinf@unesp.br",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: coordenador ctinf, coordenador, ctinf\n\n📊 **Contexto do Grafo:**\n1. [vector] Equipe - CTINF - Data: 17/03/2025\n\n\n\nCoordenador\n \n \nProf. Dr. Ney Lemke \nNey Lemke fez Graduação, Mestrado e Doutorado em Física no Instituto de Física da UFRGS. Atua como professor adjunto no Departamento de Biofísica e Farmacologia do Instituto de Biociências de Botucatu. É presidente do Comitê Gestor da Rednesp. É coordenador da CTInf. Orienta junto ao programa de Pós-Graduação em Genética. Atua nas áreas de Bioinformática, Computação de Alto Desempenho, Inteligência Artificial e Sistemas Complexos. \n \n \nCurrículo Lattes \nhttp://lattes.cnpq.br/7977035910952141 \n(11) 5627-0413 \ncoordenador.ctinf@unesp.br\n   Score: 0.5004 (Vet: 0.6255, Graf: 0.0000)\n\n2. [both] Composição - Data: 31/08/2022\n\n\n\nCoordenador do CTInf - Coordenadoria de Tecnologia da Informação \nNey Lemke - IB/Botucatu\n   Score: 0.5247 (Vet: 0.5227, Graf: 0.5326)\n\n3. [both] Equipe - CTINF - Data: 17/03/2025\n\n\n\nLaboratório do Futuro\n \nCoordenador \n \nProf. Dr. Denis Henrique Pinheiro Salvadeo \n(11) 5627-0584 \ndenis.salvadeo@unesp.br\n   Score: 0.5032 (Vet: 0.5043, Graf: 0.4987)\n\n4. [vector] Equipe - Data: 09/12/2020\n\n\n\nGrupo Occam Coordenadoria de Tecnologia de Informação (CTInf): Ney Lemke (Presidente) Comissão de Superior de Tecnologia de Informação (CSTI): José Eduardo C. Castanho (Vice-Presidente) Comissão de Avaliação de Documentos e Acesso (CADA): Maria Blassioli Moraes Controle Interno: Regiane Marcondes Carregari Secretaria Geral: Vitor da Silva Palacios Comissão Permanente de Preservação Digital: José Carlos A. Gracio Assessoria Jurídica: Melyssa Claudia de Falchi Tomasini Coordenadoria de Gestão de Pessoas: Caroline Martins Varge Pró-Reitoria de Planejamento Estratégico e Gestão (Propeg): Maurizio Babini\n   Score: 0.4112 (Vet: 0.5140, Graf: 0.0000)\n\n5. [vector] CTINF  Coordenadoria de Tecnologia da Informação - Data: 13/03/2025\n\n\n\nVídeos \n INFO 17 UNESP | Tecnologia da Informação e Gestão de Pessoas em Encontro conjunto \n \n Endoculturação 2023 \n \n 1º CTInf Day | Projetos em andamento na área de TI \n \n Transformação digital da Unesp é acompanhada de inovações e parcerias com o mercado de TI \n \n UNESP | As fronteiras da Inteligência Artificial na Educação Superior \n \n NDSI | Padronização de Fluxo de Desenvolvimento no GIT \n \n INFO 16 UNESP | Encontro de Servidores de TI da Universidade \n \n Lançamento | Parceria Microsoft 365 na UNESP \n \n Ofício Digital - Treinamento | Playlist - 4 vídeos \n \n Google Workspace for Education | Integração e Colaboração no Ambiente Educacional da UNESP \n \n iNOVAGrad | Roteiros \n \n iNOVAGrad | Técnicas de Gravação \n \n iNOVAGrad | G Suite for Education \n \n Reunião com os DTIs | 09/02/21 \n \n CTINF apoia o domínio tecnológico necessário à comunidade \n \n Gestão Unesp | Ações da CTInf e CSTI na pandemia \n \n Gestão Unesp | Ações da CTInf na pandemia\n   Score: 0.4286 (Vet: 0.5358, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['orgao:CTINF']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [],
+    "ground_truth_citations": [
+      "Portaria 24/2023"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 19.585544100031257,
+    "latency_total_s": 19.585705299978144,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "orgao:CTINF"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "orgao_by_sigla_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:43:23Z"
+  }
+}

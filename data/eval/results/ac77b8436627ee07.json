@@ -1,0 +1,67 @@
+{
+  "cache_key": "ac77b8436627ee073c44a22bba15d1e4fa0e79163419ee5c35f6ab0369cec425",
+  "config": {
+    "question": "Qual é a legislação que define o plano de carreira dos servidores técnico-administrativos ?",
+    "alpha": 0.8,
+    "beta": 0.2,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "A legislação que define o plano de carreira dos servidores técnico-administrativos da UNESP é a **Resolução UNESP nº 32, de 28 de julho de 2011**.\n\nEsta norma dispõe sobre o Plano de Carreira e Sistema Retribuitório para os servidores técnicos e administrativos da Universidade Estadual Paulista \"Júlio de Mesquita Filho\" (UNESP), abrangendo tanto os servidores regidos pelo regime jurídico autárquico quanto os regidos pela CLT. \n\nÉ importante notar que, conforme notícias institucionais de 2021, uma nova proposta de plano de carreira estava em elaboração desde 2018 por uma comissão designada pelo Conselho de Administração e Desenvolvimento (CADE), com o objetivo de aprimorar a avaliação baseada em competências profissionais. No entanto, a norma vigente que formaliza o plano é a Resolução nº 32/2011. \n\nPara verificar se houve atualizações ou aprovação do novo plano desde então, recomenda-se consultar o site oficial da UNESP ou a Pró-Reitoria de Gestão de Pessoas.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: plano de carreira, servidores técnico-administrativos, legislação funcional\n   Conceitos: carreira, servidor público\n\n📊 **Contexto do Grafo:**\n1. [vector] RESOLUÇÃO UNESP Nº 32, DE 28 DE JULHO DE 2011.\n\nDispõe sobre o Plano de Carreira e Sistema Retribuitório para os servidores técnicos e administrativos regidos pelos regimes jurídico autárquico e CLT, das classes que especifica, da Universidade Estadual Paulista \"Júlio de Mesquita Filho\" – UNESP, revoga disposições em contrário e dá providências correlatas.\n\n\n<strong>DISPOSIÇÕES TRANSITÓRIAS</strong>\n\n<strong>Artigo 48</strong> - Ao servidor, cujo salário base, apurado nos termos do artigo 42 destas Disposições Transitórias, estiver acima do valor associado para o grupo de funções, será realizado enquadramento conforme as situações descritas nos parágrafos a seguir:\n\n<strong>§ 1º</strong> - Para o servidor cujo nível seja o do padrão inicial da função na data imediatamente anterior à vigência desta Resolução, o enquadramento será realizado a partir deste nível até o grau correspondente ao valor do salário base apurado.\n\n<strong>§ 2º</strong> - Para o servidor cujo nível seja superior ao do padrão inicial da função na data imediatamente anterior à vigência desta Resolução, o enquadramento será realizado a partir deste nível do servidor até o grau correspondente ao valor do salário base apurado.\n\n<strong>§ 3º </strong>- Nos enquadramentos dos parágrafos 1° e 2° deste artigo, caso não haja valor idêntico, deverá ser localizado aquele imediatamente superior.\n\n<strong>§ 4º</strong> - Se este valor idêntico ou imediatamente superior não for localizado até o grau L do nível do servidor, buscar-se-á o valor no grau L dos níveis subsequentes, até o último nível previsto para a função nos termos do Anexo XIII - Anexo de Enquadramento das Classes - Funções Autárquicas de Provimento Efetivo e Empregos Públicos Permanentes ou nos termos do Anexo XIV - Anexo de Enquadramento das Classes - Funções em Confiança.\n   Score: 0.4983 (Vet: 0.6229, Graf: 0.0000)\n\n2. [vector] RESOLUÇÃO UNESP Nº 32, DE 28 DE JULHO DE 2011.\n\nDispõe sobre o Plano de Carreira e Sistema Retribuitório para os servidores técnicos e administrativos regidos pelos regimes jurídico autárquico e CLT, das classes que especifica, da Universidade Estadual Paulista \"Júlio de Mesquita Filho\" – UNESP, revoga disposições em contrário e dá providências correlatas.\n\n\n<strong>DOCUMENTO DISPONÍVEL APENAS NA VERSÃO COMPILADA</strong>\n\n<strong>DOCUMENTO COMPILADO EM 12 DE SETEMBRO</strong><strong>DE 2025</strong>\n\n<strong>Artigo 11B</strong> – O incentivo à qualificação profissional dos servidores técnico-administrativos aplica-se, preferencialmente, aos programas de formação nos cursos regulares da própria Unesp, ou aos cursos de nível médio e nível superior, incluindo a pós-graduação, que obtenham reconhecimento do Ministério da Educação - MEC.\n\n<strong>Parágrafo único</strong> - Para a aplicação do <em>caput</em> deste artigo, é prevista a possibilidade de afastamento parcial conforme disposto na Resolução Unesp n° 37/2006.\n   Score: 0.5065 (Vet: 0.6331, Graf: 0.0000)\n\n3. [both] Live esclarece dúvidas sobre proposta de novo plano de carreira - Data: 10/08/2021\n\nEvento voltado aos servidores técnico-administrativos acontece na segunda-feira, 16/08\n\n A nova proposta de carreira para os servidores técnico-administrativos vem sendo elaborada desde 2018 por uma comissão cujos membros foram indicados pelos conselheiros do CADE (Conselho de Administração e Desenvolvimento). A Comissão de Estudo do Plano de Carreira dos Servidores Técnico Administrativos. Ao longo desse período foram realizados diversos encontros e oficinas sobre gestão de competências que envolveram mais de 130 servidores, em sua maioria da área de recursos humanos. \n\n   Score: 0.7417 (Vet: 0.6772, Graf: 1.0000)\n\n4. [vector] Live esclarece dúvidas sobre proposta de novo plano de carreira - Data: 10/08/2021\n\nEvento voltado aos servidores técnico-administrativos acontece na segunda-feira, 16/08\n\n De forma geral, o novo texto pretende aprimorar o acompanhamento e a avaliação do servidor, dando maior importância às competências necessárias para o profissional no desempenho da sua função. Para isso, a ideia é criar um novo instrumento, a Gestão de Desenvolvimento Profissional por Competências (GDPC). \n\n   Score: 0.5044 (Vet: 0.6305, Graf: 0.0000)\n\n5. [vector] Uma nova carreira para o servidor técnico-administrativo - Data: 06/05/2021\n\nProposta pretende dar ênfase às competências profissionais na avaliação da atividade\n\nA Unesp enviará ao Conselho de Administração e Desenvolvimento (CADE) uma nova proposta de plano de carreira de servidores técnico-administrativos para ser debatido pelo colegiado. De forma geral, o texto propõe uma forma de avaliação para a promoção na carreira que valoriza as competências profissionais.\n\n   Score: 0.5135 (Vet: 0.6419, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [
+      "Resolução 32/2011"
+    ],
+    "cited_norms_context": [
+      "Resolução 32/2011"
+    ],
+    "ground_truth_citations": [
+      "Resolução 32/2011"
+    ],
+    "metrics_from_answer": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "metrics_from_context": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "metrics_from_union": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "latency_retrieval_s": 4.977705100085586,
+    "latency_total_s": 4.978162299958058,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:34:02Z"
+  }
+}

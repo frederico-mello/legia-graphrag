@@ -1,0 +1,68 @@
+{
+  "cache_key": "2ebeb42dffca170b9545cb9eca2f5b45a113e54a9518686ff81acda2b4b9ee92",
+  "config": {
+    "question": "Quais departamentos foram criados no campus itapeva desde 2023?",
+    "alpha": 0.8,
+    "beta": 0.2,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "Erro ao gerar resposta: Error code: 429 - {'detail': 'Rate limit exceeded. You requested 1758 input tokens. The current rate limiting for input and output tokens is 128000 input tokens/min and 10000 output tokens/min. Your current usage is 55064 input tokens/min and 10243 output tokens/min. Please try again later. You were not charged for this request.'}",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: campus itapeva, departamentos universitários, estrutura acadêmica\n   Conceitos: criação, organização administrativa\n\n📊 **Contexto do Grafo:**\n1. [vector] RESOLUÇÃO UNESP Nº 28, DE 01 DE MARÇO DE 2023.\n\nCria o Departamento de Ciências e Tecnologia do Instituto de Ciências e Engenharia do câmpus de Itapeva.\n\n<strong>Artigo 1º -</strong> Fica criado, a partir de 1-4-2023, nos termos do artigo 52 do Estatuto da Unesp, o Departamento de Ciências e Tecnologia do Instituto de Ciências e Engenharia do câmpus de Itapeva.\n   Score: 0.5021 (Vet: 0.6276, Graf: 0.0000)\n\n2. [vector] RESOLUÇÃO UNESP Nº 29, DE 01 DE MARÇO DE 2023.\n\nCria o Departamento de Engenharia do Instituto de Ciências e Engenharia do câmpus de Itapeva.\n\n<strong>Artigo 1º -</strong> Fica criado, a partir de 1-4-2023, nos termos do artigo 52 do Estatuto da Unesp, o Departamento de Engenharia do Instituto de Ciências e Engenharia do câmpus de Itapeva.\n   Score: 0.5118 (Vet: 0.6397, Graf: 0.0000)\n\n3. [vector] RESOLUÇÃO UNESP Nº 28, DE 01 DE MARÇO DE 2023.\n\nCria o Departamento de Ciências e Tecnologia do Instituto de Ciências e Engenharia do câmpus de Itapeva.\n\n(Proc. 244-2022-ICE)\n\nPub. DOE nº 44, de 03/03/2023, p. 75\n\nFIM DO DOCUMENTO\n   Score: 0.5140 (Vet: 0.6426, Graf: 0.0000)\n\n4. [vector] RESOLUÇÃO UNESP Nº 28, DE 01 DE MARÇO DE 2023.\n\nCria o Departamento de Ciências e Tecnologia do Instituto de Ciências e Engenharia do câmpus de Itapeva.\n\n<strong>Artigo 2º -</strong> Fica autorizada, a partir da publicação desta resolução, a realização de eleições para composição do Conselho do Departamento e para chefe e vice-chefe do Departamento.\n   Score: 0.5002 (Vet: 0.6253, Graf: 0.0000)\n\n5. [vector] RESOLUÇÃO UNESP Nº 29, DE 01 DE MARÇO DE 2023.\n\nCria o Departamento de Engenharia do Instituto de Ciências e Engenharia do câmpus de Itapeva.\n\n(Proc. 243-2022-ICE)\n\nPub. DOE nº 44, de 03/03/2023, p. 75\n\nFIM DO DOCUMENTO\n   Score: 0.5171 (Vet: 0.6464, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Queries executadas: 0\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Resolução 28/2023",
+      "Resolução 29/2023",
+      "estatuto */0"
+    ],
+    "ground_truth_citations": [
+      "Resolução 28/2023",
+      "Resolução 29/2023"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 2,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 2,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.6666666666666666,
+      "recall": 1.0,
+      "f1": 0.8
+    },
+    "metrics_from_union": {
+      "tp": 2,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.6666666666666666,
+      "recall": 1.0,
+      "f1": 0.8
+    },
+    "latency_retrieval_s": 3.362202199990861,
+    "latency_total_s": 3.3623030999442562,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [],
+      "use_agent_path": false,
+      "tools_executed": [],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:34:34Z"
+  }
+}

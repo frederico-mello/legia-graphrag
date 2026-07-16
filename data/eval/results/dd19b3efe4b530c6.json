@@ -1,0 +1,75 @@
+{
+  "cache_key": "dd19b3efe4b530c66e972412b5c59fafe66e2bdba30dd014d3df5e52d994c4ee",
+  "config": {
+    "question": "Quem é presidente do EGD?",
+    "alpha": 0.8,
+    "beta": 0.2,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "A presidência do Escritório de Gestão de Dados (EGD) da UNESP mudou recentemente. \n\nConforme a **Portaria UNESP nº 110, de 07 de agosto de 2025**, o atual presidente (Coordenador) do EGD é o Prof. Dr. **Elmer Mateus Gennaro**.\n\nVale notar que uma portaria anterior (Portaria nº 75/2024) indicava a Profa. Dra. Hilda Carvalho de Oliveira como presidente, mas a norma de 2025 designa o Prof. Elmer Mateus Gennaro para o cargo, indicando a atualização na gestão.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: EGD, presidente do EGD\n   Conceitos: governança, estrutura administrativa\n\n📊 **Contexto do Grafo:**\n1. [vector] PORTARIA UNESP Nº 75, DE 18 DE JULHO DE 2024.\n\nDispõe sobre a alteração da composição do Conselho do Escritório de Gestão de Dados (EGD).\n\nPresidente: Hilda Carvalho de Oliveira (Coordenadora do EGD, a partir de 22/09/2022)\n\nVice-presidente: Elmer Mateus Gennaro (Vice-coordenador do EGD, a partir de 22/09/2022)\n\nTitular: Giulia Magnotti Komatz (PROGRAD, a partir de 19/02/2024)\n\nSuplente: Leonardo Peliteiro (PROGRAD, a partir de 19/02/2024)\n\nTitular: Célia Regina Nogueira (PROPG, a partir de 22/09/2022)\n\nSuplente: Dulce Helena Siqueira Silva (PROPG, a partir de 22/09/2022)\n\nTitular: Celso Luis Marino (PROPE, a partir de 22/09/2022)\n\nSuplente: Sergio Luis Felisbino (PROPE, a partir de 22/09/2022)\n\nTitular: Antonio Cezar Leal (PROEC, a partir de 22/09/2022)\n\nSuplente: Maira Mayumi Kamikabeya (PROEC, a partir de 22/09/2022)\n\nTitular: Renata Frajácomo (PROPEG, a partir de 22/09/2022)\n\nSuplente: Tiago Henrique Darroz (PROPEG, a partir de 22/09/2022)\n\nTitular: Flavia Maria Bastos (CGB, a partir de 22/09/2022)\n\nSuplente: Silvana Aparecida Fagundes (CGB, a partir de 22/09/2022)\n\nTitular: Ney Lemke (CTInf, a partir de 22/09/2022)\n\nSuplente: José Eduardo Cogo Castanho (CTInf, a partir de 22/09/2022)\n\nTitular: José Alfredo Covolan Ulson (Representante dos Diretores, a partir de 20/12/2023)\n\nSuplente: José Remo Ferreira Brega (Representante dos Vice-diretores, a partir de 20/12/2023)\n   Score: 0.4640 (Vet: 0.5800, Graf: 0.0000)\n\n2. [vector] PORTARIA UNESP Nº 137, DE 20 DE DEZEMBRO DE 2023.\n\nDispõe sobre a alteração da composição do Conselho do Escritório de Gestão de Dados (EGD).\n\nPresidente: Hilda Carvalho de Oliveira (Coordenadora do EGD, a partir de 22/09/2022)\n\nVice-presidente: Elmer Mateus Gennaro (Vice-coordenador do EGD, a partir de 22/09/2022)\n\nTitular: Giulia Magnotti Komatz (PROGRAD, a partir de 19/02/2024)\n\nSuplente: Leonardo Peliteiro (PROGRAD, a partir de 19/02/2024)\n\nTitular: Célia Regina Nogueira (PROPG, a partir de 22/09/2022)\n\nSuplente: Dulce Helena Siqueira Silva (PROPG, a partir de 22/09/2022)\n\nTitular: Celso Luis Marino (PROPE, a partir de 22/09/2022)\n\nSuplente: Sergio Luis Felisbino (PROPE, a partir de 22/09/2022)\n\nTitular: Antonio Cezar Leal (PROEC, a partir de 22/09/2022)\n\nSuplente: Maira Mayumi Kamikabeya (PROEC, a partir de 22/09/2022)\n\nTitular: Renata Frajácomo (PROPEG, a partir de 22/09/2022)\n\nSuplente: Tiago Henrique Darroz (PROPEG, a partir de 22/09/2022)\n\nTitular: Flavia Maria Bastos (CGB, a partir de 22/09/2022)\n\nSuplente: Silvana Aparecida Fagundes (CGB, a partir de 22/09/2022)\n\nTitular: Ney Lemke (CTInf, a partir de 22/09/2022)\n\nSuplente: José Eduardo Cogo Castanho (CTInf, a partir de 22/09/2022)\n\nTitular: José Alfredo Covolan Ulson (Representante dos Diretores, a partir de 20/12/2023)\n\nSuplente: José Remo Ferreira Brega (Representante dos Vice-diretores, a partir de 20/12/2023)\n\n<a href=\"/legislacao-web?docid=75\">(Alterada pela Portaria 75/2024)</a>\n   Score: 0.4754 (Vet: 0.5942, Graf: 0.0000)\n\n3. [vector] PORTARIA UNESP Nº 110, DE 07 DE AGOSTO DE 2025.\n\nDispõe sobre a composição do Conselho do Escritório de Gestão de Dados da Unesp (EGD).\n\n<strong>Artigo 2º -</strong>O Conselho será presidido pelo Coordenador do EGD, Prof. Dr. Elmer Mateus Gennaro, e a vice-presidência será exercida pelo Vice-coordenador do EGD, Sr. Daniel Wayne Louro.\n   Score: 0.4613 (Vet: 0.5767, Graf: 0.0000)\n\n4. [vector] PORTARIA UNESP Nº 63, DE 13 DE JULHO DE 2022.\n\nDispõe sobre a criação do Escritório de Gestão de Dados (EGD).\n\n<strong>Artigo 3º </strong>- O EGD é presidido por um(a) Coordenador(a) e um(a) Vice-coordenador(a), indicados(as) pelo(a) Vice-reitor(a), compondo a Coordenação do EGD.\n\n<strong>Parágrafo único </strong>- A Coordenação será responsável:\n\n<strong>1.</strong> pela administração, gerenciamento e operacionalização do EGD;\n\n<strong>2.</strong> por assessorar a reitoria no atendimento de demandas da Universidade e da sociedade;\n\n<strong>3.</strong> por apresentar, anualmente, um plano de trabalho e relatório ao Conselho do EGD e à Vice-reitoria.\n\n<a href=\"/legislacao-web?docid=68\">(Alterado pela Portaria 68/2024)</a>\n   Score: 0.5043 (Vet: 0.6304, Graf: 0.0000)\n\n5. [vector] PORTARIA UNESP Nº 110, DE 07 DE AGOSTO DE 2025.\n\nDispõe sobre a composição do Conselho do Escritório de Gestão de Dados da Unesp (EGD).\n\n<strong>Artigo 1º -</strong>Ficam designados os seguintes membros para compor o Conselho do Escritório de Gestão de Dados (EGD):\n\n- Prof. Dr. Elmer Mateus Gennaro - Coordenador do EGD;\n\n- Sr. Daniel Wayne Louro - Vice-coordenador do EGD;\n\n- Prof. Dr. Mário Hissamitsu Tarumoto - Pró-reitoria de Graduação;\n\n- Prof. Dr. José Alcides Gobbo Junior - Pró-reitoria de Pós-graduação;\n\n- Prof. Dr. Reginaldo Barboza da Silva - Pró-reitoria de Pesquisa;\n\n- Sra. Maira Mayumi Kamikabeya - Pró-reitoria de Extensão Universitária e Cultura;\n\n- Sr. Salomão Freire Rodrigues e Silva - Pró-reitoria de Planejamento Estratégico e Gestão;\n\n- Profa. Dra. Maria Cristina Pereira Lima - Pró-reitoria de Ações Afirmativas, Diversidade e Equidade;\n\n- Sra. Flavia Maria Bastos - Coordenadoria Geral de Bibliotecas;\n\n- Prof. Dr. Ney Lemke - Coordenadoria de Tecnologia da Informação;\n\n- Profa. Dra. Márcia A. S. Graminha - Faculdade de Ciências Farmacêuticas do câmpus de Araraquara.\n   Score: 0.4586 (Vet: 0.5732, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['orgao:EGD']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [
+      "Portaria 110/2025"
+    ],
+    "cited_norms_context": [
+      "Portaria 75/2024",
+      "Portaria 68/2024",
+      "Portaria 137/2023",
+      "Portaria 110/2025",
+      "Portaria 63/2022"
+    ],
+    "ground_truth_citations": [
+      "Portaria 75/2024"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 1,
+      "fp": 4,
+      "fn": 0,
+      "precision": 0.2,
+      "recall": 1.0,
+      "f1": 0.33333333333333337
+    },
+    "metrics_from_union": {
+      "tp": 1,
+      "fp": 4,
+      "fn": 0,
+      "precision": 0.2,
+      "recall": 1.0,
+      "f1": 0.33333333333333337
+    },
+    "latency_retrieval_s": 7.856996500049718,
+    "latency_total_s": 7.857361100031994,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "orgao:EGD"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "orgao_by_sigla_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:39:37Z"
+  }
+}

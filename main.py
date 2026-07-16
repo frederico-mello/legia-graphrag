@@ -615,7 +615,7 @@ def cmd_query(args):
         print(f'\n🕸️ Consulta por GRAFO: "{question}"')
         from src.legia_graphrag import query_graph_graphrag
 
-        resposta, _ = query_graph_graphrag(
+        resposta, _, _ = query_graph_graphrag(
             pergunta=question,
             top_k=args.top_k,
         )
@@ -623,7 +623,7 @@ def cmd_query(args):
         print(f'\n🔍 Consulta HÍBRIDA: "{question}"')
         from src.legia_graphrag import query_hybrid_graphrag
 
-        resposta, _ = query_hybrid_graphrag(
+        resposta, _, _ = query_hybrid_graphrag(
             pergunta=question,
             top_k=args.top_k,
             alpha=args.alpha,

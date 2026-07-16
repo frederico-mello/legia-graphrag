@@ -1,0 +1,75 @@
+{
+  "cache_key": "24250c2424a18442b60e7a0078ec1e97936525ab27ee114628bad788fd540807",
+  "config": {
+    "question": "Como funciona o processo seletivo para os Centros de Convivência Infantil?",
+    "alpha": 1.0,
+    "beta": 0.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "O processo seletivo para as vagas nos Centros de Convivência Infantil (CCI) da UNESP é regido pela **Resolução UNESP nº 52, de 07 de junho de 2023**. O funcionamento ocorre da seguinte forma:\n\n**1. Inscrição:**\n*   A inscrição para obtenção de vagas pode ocorrer em qualquer época do ano, a menos que o CCI comunique o contrário (Art. 25).\n*   Para se inscrever, o interessado deve preencher uma ficha de pré-matrícula e socioeconômica, anexando os documentos exigidos para comprovação (Art. 26).\n*   A inscrição é permitida mesmo que o responsável esteja afastado temporariamente de sua atividade, conforme previsto no Estatuto dos Servidores da UNESP (ESUNESP).\n\n**2. Período do Processo Seletivo:**\n*   O processo seletivo para ocupação das vagas ocorre anualmente no mês de setembro, ou a qualquer momento quando houver vacância (saída de um aluno) ou vagas remanescentes (Art. 27).\n\n**3. Critérios de Seleção:**\n*   A seleção é realizada pelo Supervisor e pelo Assistente Social da unidade e baseia-se na somatória de quatro critérios (Art. 28):\n    *   I: Se a criança está em período de aleitamento materno exclusivo;\n    *   II: A situação socioeconômica da família;\n    *   III: A jornada de trabalho dos responsáveis;\n    *   IV: A utilização do CCI em período integral.\n*   Em caso de empate na pontuação, a ordem cronológica de inscrição é utilizada como critério de desempate.\n\n**4. Etapas do Processo Seletivo:**\n*   O processo seletivo consta de duas etapas principais (Art. 29):\n    *   I: Avaliação da ficha socioeconômica preenchida;\n    *   II: Entrevista com os familiares, com o objetivo de aprofundar as expectativas e os comprometimentos tanto do CCI quanto da família.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: processo seletivo, seletivo centros, centros convivência, convivência infantil, processo\n\n📊 **Contexto do Grafo:**\n1. [vector] RESOLUÇÃO UNESP Nº 52, DE 07 DE JUNHO DE 2023.\n\nDispõe sobre o Regimento dos Centros de Convivência Infantil da Unesp.\n\n\n<strong>SEÇÃO VIII</strong>\n\n<strong>Da Inscrição e Processo Seletivo</strong>\n\n<strong>Artigo 29 -</strong> O processo seletivo constará das seguintes etapas:\n\n<strong>I -</strong> avaliação da ficha socioeconômica;\n\n<strong>II -</strong> entrevista com familiares, buscando aprofundar expectativas e comprometimentos das partes envolvidas, CCI e família.\n   Score: 0.7240 (Vet: 0.7240, Graf: 0.0000)\n\n2. [vector] RESOLUÇÃO UNESP Nº 52, DE 07 DE JUNHO DE 2023.\n\nDispõe sobre o Regimento dos Centros de Convivência Infantil da Unesp.\n\n\n<strong>SEÇÃO VIII</strong>\n\n<strong>Da Inscrição e Processo Seletivo</strong>\n\n<strong>Artigo 28 -</strong> O procedimento a que se refere o artigo 27, deverá ser realizado pelo Supervisor e pelo Assistente Social da Unidade e obedecerá à somatória dos seguintes critérios:\n\n<strong>I -</strong> a criança em período de aleitamento materno exclusivo;\n\n<strong>II -</strong> a situação socioeconômica da família;\n\n<strong>III -</strong> jornada de trabalho;\n\n<strong>IV -</strong> utilização do CCI em período integral.\n\n<strong>Parágrafo único -</strong> A ordem cronológica de inscrição será o critério para desempate.\n   Score: 0.7045 (Vet: 0.7045, Graf: 0.0000)\n\n3. [vector] RESOLUÇÃO UNESP Nº 52, DE 07 DE JUNHO DE 2023.\n\nDispõe sobre o Regimento dos Centros de Convivência Infantil da Unesp.\n\n\n<strong>SEÇÃO VIII</strong>\n\n<strong>Da Inscrição e Processo Seletivo</strong>\n\n<strong>Artigo 26 -</strong> Para inscrever-se à vaga o interessado deverá:\n\n<strong>I –</strong> atender ao disposto no inciso I, no artigo 1º deste Regimento;\n\n<strong>II -</strong> preencher uma ficha de pré-matrícula e sócio-econômica, anexando os documentos exigidos para comprovação das informações nela prestadas.\n\n<strong>Parágrafo único -</strong> A inscrição poderá ser realizada mesmo quando o responsável pelo usuário estiver afastado temporariamente de sua atividade, conforme disposto no artigo 49 do ESUNESP.\n   Score: 0.6628 (Vet: 0.6628, Graf: 0.0000)\n\n4. [both] RESOLUÇÃO UNESP Nº 52, DE 07 DE JUNHO DE 2023.\n\nDispõe sobre o Regimento dos Centros de Convivência Infantil da Unesp.\n\n\n<strong>SEÇÃO VIII</strong>\n\n<strong>Da Inscrição e Processo Seletivo</strong>\n\n<strong>Artigo 27 -</strong> O processo seletivo para a ocupação das vagas ocorrerá, anualmente, no mês de setembro ou quando houver vacância ou vaga remanescente, obedecendo-se o disposto no artigo 5º.\n   Score: 0.6998 (Vet: 0.6998, Graf: 1.0000)\n\n5. [both] RESOLUÇÃO UNESP Nº 52, DE 07 DE JUNHO DE 2023.\n\nDispõe sobre o Regimento dos Centros de Convivência Infantil da Unesp.\n\n\n<strong>SEÇÃO VIII</strong>\n\n<strong>Da Inscrição e Processo Seletivo</strong>\n\n<strong>Artigo 25 -</strong> A inscrição para obtenção de vagas ocorrerá em qualquer época do ano, desde que não haja comunicação contrária do CCI.\n   Score: 0.6669 (Vet: 0.6669, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['artigo:a', 'tema:centro', 'tema:seletivo', 'tema:processo seletivo']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [
+      "Resolução 52/2023",
+      "estatuto */0"
+    ],
+    "cited_norms_context": [
+      "Resolução 52/2023"
+    ],
+    "ground_truth_citations": [
+      "Resolução 52/2023"
+    ],
+    "metrics_from_answer": {
+      "tp": 1,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666
+    },
+    "metrics_from_context": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "metrics_from_union": {
+      "tp": 1,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666
+    },
+    "latency_retrieval_s": 18.005067600053735,
+    "latency_total_s": 18.005216699908487,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "artigo:a",
+        "tema:centro",
+        "tema:seletivo",
+        "tema:processo seletivo"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "norms_por_tema_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:31:37Z"
+  }
+}

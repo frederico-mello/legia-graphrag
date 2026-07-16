@@ -1,0 +1,67 @@
+{
+  "cache_key": "38bea02833f7bb2537b4871bcd08171bdd4943df1d1eec6f1c3e8c9843f2b8f3",
+  "config": {
+    "question": "Como funciona a averiguação de autodeclarações em processos de vestibular?",
+    "alpha": 0.0,
+    "beta": 1.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "A base de legislação da UNESP consultada não contém normas específicas sobre a averiguação de autodeclarações aplicadas diretamente ao **Vestibular** (ingresso de estudantes). As informações abaixo referem-se aos procedimentos adotados em **concursos públicos e processos seletivos para servidores técnico-administrativos**, que podem servir de referência para o funcionamento geral do sistema na universidade.\n\nPara concursos de servidores, a UNESP regulamenta a política afirmativa para pessoas pretas, pardas e indígenas da seguinte forma:\n\n1. **Banca de Heteroidentificação:** A pessoa candidata que se autodeclara preta ou parda é submetida a uma banca de heteroidentificação. Esta banca utiliza **exclusivamente o critério fenotípico**, ou seja, analisa as características visíveis do indivíduo — predominantemente a cor da pele, a textura do cabelo e o formato do rosto — para confirmar a veracidade da autodeclaração. (Artigo 2º da norma de regência).\n\n2. **Confirmação Obrigatória:** A simples autodeclaração não é suficiente. Ela está sujeita à confirmação pela banca, que segue uma composição e ritos específicos definidos pela universidade.\n\n3. **Consequências da Não Confirmação:** Caso a banca não confirme a autodeclaração de pertença racial, a candidata ou candidato perde o benefício da pontuação diferenciada ou reserva de vaga associada à política afirmativa.\n\nAlém disso, historicamente, o Conselho de Ensino, Pesquisa e Extensão (CEPE) da UNESP já criou **comissões específicas para apurar possíveis casos de falsidade ideológica na autodeclaração racial do Vestibular**, visando coibir fraudes no sistema de cotas, com previsão de aplicação de penalidades aos culpados.\n\n**Para obter a regra exata e atualizada referente ao Vestibular** (como composição da banca, recursos e prazos específicos para calouros), recomendo consultar diretamente o **Manual do Candidato** ou o **Edital do Vestibular** do ano desejado, disponíveis no site da VUNESP ou no portal da Pró-Reitoria de Graduação (PROGRAD) da UNESP.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: autodeclaração racial, comissão de heteroidentificação, processo seletivo, vestibular\n   Conceitos: verificação, cotas raciais\n\n📊 **Contexto do Grafo:**\n1. [graph] Regulamenta e baixa parâmetros para a efetivação da política afirmativa para pessoas pretas, pardas e indígenas, em concursos públicos e processos seletivos de contratação de servidores técnico-administrativos na UNESP.\n\n<strong>Artigo 2º -</strong> Para que faça jus à pontuação diferenciada, a pessoa candidata autodeclarada preta ou parda será submetida a uma banca de heteroidentificação que utilizará, exclusivamente, o critério fenotípico, definido como o conjunto de características visíveis do indivíduo, predominantemente a cor da pele, a textura do cabelo e o formato do rosto, as quais, combinadas ou não, permitam confirmar a veracidade da autodeclaração.\n\n<strong>§ 1º -</strong> A autodeclaração da pessoa preta ou parda candidata do concurso será sujeita a confirmação por meio de banca de heteroidentificação, conforme composição e ritos específicos.\n\n<strong>§ 2º -</strong> Na hipótese da não confirmação da autodeclaração de pertença racial, a pessoa candidata não terá a...\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n2. [graph] Unesp apura possíveis fraudes na autodeclaração racial - Data: 07/04/2017\n\nVeja reportagem na TV Unesp\n\nO Conselho de Ensino, Pesquisa e Extensão da Unesp criou no início deste ano uma comissão que tem o objetivo de apurar possíveis casos de falsidade ideológica na autodeclaração racial do vestibular da Unesp. A iniciativa acompanha outras denúncias de fraudes em sistemas de cotas raciais que ocorreram em outras universidades do país. O repórter Murilo Barbosa conversou com o professor Juarez Xavier, membro do Núcleo Negro da Unesp de Pesquisa e Extensão, o Nupe. Ele explica como os casos serão investigados e as penalidades previstas aos culpados.\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n3. [graph] Vestibular 2019 da Unesp: 536 candidatos aprovados em 5ª chamada - Data: 20/02/2019\n\nA matrícula para esses calouros ocorre nesta quarta-feira e também nesta quinta-feira (21)\n\n Dúvidas sobre o Vestibular Unesp 2019 podem ser tiradas no Disque Vunesp, pelo telefone (11) 3874-6300, que funciona de segunda-feira a sábado, das 8h às 18h.\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [graph] Vestibular 2019 da Unesp: 242 candidatos aprovados em 7ª chamada - Data: 26/02/2019\n\nA matrícula para esses calouros ocorre nesta terça-feira (26) e também nesta quarta-feira\n\n Dúvidas sobre o Vestibular Unesp 2019 podem ser tiradas no Disque Vunesp, pelo telefone (11) 3874-6300, que funciona de segunda-feira a sábado, das 8h às 18h.\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] Laboratório de Processos de Criação Atorais abre inscrições - Data: 11/04/2016\n\nMãos-cabeça: o processo de criação nas artes cênicas segundo atores e atrizes\n\nO LAPCA – Laboratório de Processos de Criação Atorais é um projeto de extensão da Unesp que funciona no Instituto de Artes, em São Paulo, SP, desde 2013. Desenvolve atividades sobre o fazer práxico dos atores e atrizes nas artes cênicas, com a coordenação da atriz, pesquisadora e professora da Unesp Lucia Romano.\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['tema:vestibular']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [],
+    "ground_truth_citations": [
+      "Resolução 18/2023"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 10.991999099962413,
+    "latency_total_s": 10.992262599989772,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "tema:vestibular"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "norms_por_tema_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:31:37Z"
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "cache_key": "5928e73267cf5cc9dd418149b1451a3197f289ba1c572ac74453e0d06ee48cc0",
+  "config": {
+    "question": "Qual o percentual de vagas para pretos pardos e indigenas no vestibular unesp 2023?",
+    "alpha": 0.0,
+    "beta": 1.0,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156445882600
+  },
+  "output": {
+    "answer": "A base de legislação da UNESP consultada não contém normas específicas para o Vestibular 2023. As informações abaixo referem-se ao Concurso Vestibular Unesp 2024 e podem ter sofrido alterações desde então.\n\nNo Concurso Vestibular Unesp 2024, conforme o Artigo 8º do edital, das 2.848 vagas destinadas ao Sistema de Reserva de Vagas para Educação Básica Pública (SRVEBP), **998 vagas** são reservadas aos candidatos autodeclarados Pretos, Pardos ou Indígenas (PPI). \n\nPara calcular o percentual em relação ao total de vagas do vestibular (6.596):\n*   **998 ÷ 6.596 = 15,13%** do total geral de vagas é destinado a candidatos PPI.\n*   Em relação apenas às vagas do sistema de cotas (SRVEBP), corresponde a **35%** das 2.848 vagas.\n\nPara obter o número exato e a porcentagem referentes especificamente ao ano de 2023, recomenda-se consultar o edital original do Vestibular Unesp 2023 no site da Assessoria de Comunicação e Imprensa (ACI) ou da Fundação Vunesp.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: cotas raciais, vestibular unesp, pessoas pretas, pessoas pardas, pessoas indígenas\n   Conceitos: reserva de vagas, ação afirmativa\n\n📊 **Contexto do Grafo:**\n1. [graph] Veja os cursos mais disputados do Vestibular Unesp 2023 - Data: 20/10/2022\n\nMedicina, Psicologia e Ciência da Computação têm a maior concorrência neste ano\n\n O Sistema de Reserva de Vagas para Educação Básica Pública (SRVEBP) destina 50% das vagas de cada curso de graduação da Unesp para alunos que tenham cursado integralmente o ensino médio em escola pública, sendo que 35% das vagas desse sistema são destinadas aos candidatos que se autodeclararem pretos, pardos ou indígenas.\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n2. [graph] Estabelece normas para o Concurso Vestibular Unesp 2024 e dá outras providências.\n<p style=\"margin-left:0px; margin-right:0px\">VAGAS\n\n<p style=\"margin-left:0px; margin-right:0px\"><strong>Artigo 8º </strong>- No Concurso Vestibular Unesp 2024, de que trata o presente edital, serão oferecidas 6.596 vagas, distribuídas conforme Anexo I - Distribuição de Vagas.\n\n<p style=\"margin-left:0px; margin-right:0px\"><strong>§ 1º </strong>- Para o Sistema Universal (SU) serão oferecidas 3.748 vagas.<p style=\"margin-left:0px; margin-right:0px\"><strong>§ 2º </strong>- Para o Sistema de Reserva de Vagas para Educação Básica Pública (SRVEBP) serão oferecidas 2.848 vagas.<p style=\"margin-left:0px; margin-right:0px\"><strong>§ 3º </strong>- Das vagas destinadas ao Sistema de Reserva de Vagas para Educação Básica Pública, 998 vagas serão destinadas aos candidatos que se autodeclararem Pretos, Pardos ou Indígenas, no denominado Sistema de Reserva de Vagas para Educação Básica Pública mais autodeclarados...\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n3. [graph] Vestibular 2020 oferece 3878 vagas para alunos de escola pública - Data: 31/07/2019\n\nEste montante inclui ainda 1365 vagas reservadas a pretos, pardos ou indígenas\n\nO Vestibular Unesp 2020 irá reservar 3878 vagas dentro do Sistema de Reserva de Vagas para Educação Básica Pública (SRVEBP). A iniciativa faz parte da política de inclusão da universidade e reserva, anualmente, 50% das vagas para estudantes que tenham concluído integralmente o ensino médio em escolas públicas.\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [graph] Comissão de Averiguação de Autodeclarações de Pretos e Pardos - Data: 21/05/2025\n\n\n\nA Unesp a partir da implementação das políticas de ações afirmativas, na modalidade de sistemas de reserva de vagas, teve que estabelecer, a partir de 2016, algo inédito até então em toda a sua existência que foi criar e conceber a Comissão de heteroidentificação com o intuito de averiguar e/ou de verificar a fidedignidade das autodeclarações étnico-raciais apresentadas por pessoas pretas e pardas, baseadas no critério fenotípico, dado pela referência cor/raça, para ingresso em seus cursos de graduação. Dentro deste processo foi constituída, também, a Comissão Recursal para garantir aos/as estudantes a ampla defesa no referido processo.\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] Quase dobra número de negros matriculados em 10 anos, diz Vunesp - Data: 16/11/2020\n\nVestibular Unesp registra na década alta de 89% no total de matriculados pretos e pardos\n\nO Vestibular da Universidade Estadual Paulista (Unesp) apresentou nos últimos dez anos um crescimento de 89% no total de ingressantes pretos e pardos, de acordo com os dados do Relatório do Vestibular Unesp produzido pela Fundação Vunesp, responsável pelo exame.\n   Score: 1.0000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['artigo:a', 'tema:vestibular']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [],
+    "ground_truth_citations": [
+      "Resolução 24/2022"
+    ],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 25.75965260004159,
+    "latency_total_s": 25.759843000094406,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "artigo:a",
+        "tema:vestibular"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "norms_por_tema_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:40:35Z"
+  }
+}

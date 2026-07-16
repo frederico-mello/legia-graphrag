@@ -1,0 +1,65 @@
+{
+  "cache_key": "c0be3cd49066ab895d118d5eb9079325746bb26eb927523fddfec914ab5d8c75",
+  "config": {
+    "question": "O QUE É TEA (autismo)?",
+    "alpha": 0.2,
+    "beta": 0.8,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156446911000
+  },
+  "output": {
+    "answer": "Não encontrei informações sobre a definição técnica de TEA (Transtorno do Espectro Autista) na base de legislação da UNESP. \n\nCom base nos documentos institucionais consultados, o TEA é referido como o **Transtorno do Espectro Autista**, uma condição de desenvolvimento neurológico que afeta milhões de pessoas no mundo e no Brasil. Os materiais da UNESP indicam que:\n- A incidência é maior entre os homens.\n- Não existe cura.\n- O tratamento adequado costuma ser caro.\n- A UNESP possui um **Guia sobre Transtorno do Espectro Autista (TEA)** em seus materiais de apoio institucional.\n\nPara obter uma definição técnica e detalhada, recomendo consultar fontes especializadas como o **Ministério da Saúde**, manuais de diagnóstico médico (como o CID-11 ou DSM-5), ou o próprio **Guia TEA da UNESP**, disponível nos canais oficiais da universidade.",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: transtorno do espectro autista, espectro autista\n   Conceitos: autismo, transtorno do neurodesenvolvimento\n\n📊 **Contexto do Grafo:**\n1. [graph] Unesp realiza congresso multidisciplinar sobre autismo - Data: 06/02/2020\n\nA organização é liderada pela Faculdade de Odontologia, câmpus Araçatuba\n\n O Centro de Controle de Doenças dos Estados Unidos estima que existam no mundo 70 milhões de pessoas com TEA. Dois milhões estão no Brasil. Uma a cada 59 crianças apresenta algum Transtorno do Espectro Autista. A incidência é maior entre os homens e não existe cura e o tratamento adequado é caro.\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n2. [graph] Workshop integrado aborda o ensino estruturado na área do TEA - Data: 17/07/2017\n\nGrupo de Estudos e Pesquisas em Inclusão Social da Unesp oferece curso em agosto\n\nO Grupo de Estudos e Pesquisas em Inclusão Social (GEPIS) da Faculdade de Filosofia e Ciências (FFC) da Unesp, Câmpus de Marília, realizará no dia 19 de agosto, o I Workshop Integrado \"O Ensino Estruturado na Área do Transtorno do Espectro Autista (TEA)\". As inscrições poderão ser feitas a partir do dia 20 de julho.\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n3. [graph] Guias, Apostilas e Materiais - Data: 12/06/2025\n\n\n\nGuias\n \nGuia de Enfrentamento ao Assédio \nGuia de Reconhecimento sobre Branquitude \nGuia Anticapacitismo \nGuia de Reconhecimento, Orientação e Enfrentamento aos Racismos \nGuia Transtorno do Espectro Autista - TEA\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n4. [graph] 6º Simpósio de Terapia Ocupacional da Unesp de Marília - Data: 24/08/2016\n\nEvento discute atenção à saúde de crianças com transtorno do espectro autista\n\nO 6º Simpósio de Terapia Ocupacional, evento realizado pela Faculdade de Filosofia e Ciências (FFC) da Unesp, Câmpus de Marília, pretende divulgar e discutir o panorama das práticas e desafios do terapeuta ocupacional na atenção à saúde de crianças com deficiência e com transtorno do espectro autista.\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n5. [graph] Checklist como Instrumento para Jogos Digitais - Data: 31/01/2018\n\nFoco são estudantes com Transtorno do Espectro Autista\n\nGisele Silva Araújo, sob orientação do Prof. Dr. Manoel Osmar Seabra Júnior, aoresenta a dissertação de mestrado 'Checklist como Instrumento para Criação/Adaptação de Jogos Digitais a Estudantes com Transtorno do Espectro Autista'. Membros da banca: Prof. Dr. Eduardo José Manzini (Unesp, campus de Marília) e Profa. Dra. Claudia Maria de Lima (Unesp, câmpus de Presidente Prudente). A pesquisa foi desenvolvida no Programa de Educação da FCT/Unesp dia 6/02/2018; às 9h, no Anfiteatro II, FCT-Unesp\n   Score: 0.8000 (Vet: 0.0000, Graf: 1.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['orgao:QUE']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 9.237603300018236,
+    "latency_total_s": 9.237734699971043,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "orgao:QUE"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "expanded_orgao_graph_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:47:25Z"
+  }
+}

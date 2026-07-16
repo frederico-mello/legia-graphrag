@@ -1,0 +1,69 @@
+{
+  "cache_key": "f68e8b5466bb52d57d63ac048d3cf06e59a89edd345d6c2d8ea7ccb83be304f4",
+  "config": {
+    "question": "Opção para órgão de pessoal no sistema de folha",
+    "alpha": 0.6,
+    "beta": 0.4,
+    "top_k": 5,
+    "llm_model": "inception/mercury-2:nitro",
+    "prompt_version": "v1",
+    "mode": "ablation",
+    "replica": 0,
+    "seed": 1782923156447418900
+  },
+  "output": {
+    "answer": "Erro ao gerar resposta: Error code: 429 - {'error': {'message': 'Esta chave de API atingiu seu limite de gastos de R$ 5.00 (período: mensal). Gasto atual: R$ 5.01.', 'type': 'rate_limit_error', 'param': None, 'code': 'api_key_spending_limit_exceeded'}}",
+    "context_raw": "🔑 **Palavras-chave utilizadas:**\n   Keywords: opção órgão, órgão pessoal, pessoal sistema, sistema folha, opção\n\n📊 **Contexto do Grafo:**\n1. [vector] Unesp inicia implementação do novo sistema da folha de pagamento - Data: 20/08/2021\n\nMudança modernizará tecnologia usada na área de RH; sistema antigo era o mesmo desde 1989\n\n “Devido ao fato de os sistemas não serem integrados, os profissionais de RH de cada unidade da Unesp tinham que informar as alterações todos os meses em uma planilha para a folha de pagamento conseguir calcular a remuneração daquele período. Agora, a equipe de RH somente precisará informar as alterações no SisRH e o novo sistema fará o cálculo do pagamento automaticamente”. explica Lívia Karina de Almeida, responsável pelo Grupo Técnico de Planejamento e Desenvolvimento de Pessoas (GTPDP) da Coordenadoria de Gestão de Pessoas (CGP) da Pró-Reitoria de Planejamento Estratégico e Gestão (Propeg).\n\n   Score: 0.3164 (Vet: 0.5274, Graf: 0.0000)\n\n2. [vector] Unesp inicia implementação do novo sistema da folha de pagamento - Data: 20/08/2021\n\nMudança modernizará tecnologia usada na área de RH; sistema antigo era o mesmo desde 1989\n\n “A escala de trabalho poderá ser alterada e deixar para gerar a folha em um momento posterior. Se antes ela precisava ser gerada com vários dias de antecedência, agora, pelo novo sistema, pode ser feita no mesmo dia. Isso traz uma série de vantagens. Caso algum imprevisto ocorra próximo à data final, as alterações podem ser feitas e processadas rapidamente, evitando problemas para a equipe de RH”, detalha Ney Lemke.\n\n   Score: 0.3248 (Vet: 0.5413, Graf: 0.0000)\n\n3. [vector] PORTARIA UNESP Nº 120, DE 31 DE MAIO DE 1995.\n\nRegulamenta a Resolução Unesp 30/95, que dispõe sobre a opção pelo regime jurídico autárquico instituído pelo ESUNESP, para os servidores técnicos e administrativos - Área de Informática contratados pelo regime da CLT.\n\nTermo de Opção\n   Score: 0.3161 (Vet: 0.5268, Graf: 0.0000)\n\n4. [vector] PORTARIA UNESP Nº 44, DE 31 DE JANEIRO DE 2013.\n\nFixa calendário para a realização de eleição de Representante e respectivo Suplente junto a Órgão Colegiado Central.\n\nRepresentante de Diretor ou Coordenador Executivo de Unidade Complementar: 01 (uma) vaga para Diretor ou Coordenador Executivo de Unidade Complementar e respectivo suplente, eleito por seus pares.\n   Score: 0.3242 (Vet: 0.5404, Graf: 0.0000)\n\n5. [vector] PORTARIA UNESP Nº 44, DE 31 DE JANEIRO DE 2013.\n\nFixa calendário para a realização de eleição de Representante e respectivo Suplente junto a Órgão Colegiado Central.\n\nArtigo 3º - A eleição de Representante para o Órgão Colegiado Central será de acordo com a seguinte vaga para inscrições de candidatos:\n\nI - Câmara Central de Extensão Universitária (CCEU)\n   Score: 0.3196 (Vet: 0.5327, Graf: 0.0000)\n\n🔍 **Metadados do Grafo:**\n   Entidades detectadas: ['artigo:a']\n   Queries executadas: 2\n",
+    "cited_norms_answer": [],
+    "cited_norms_context": [
+      "Resolução 30/1995",
+      "Portaria 120/1995",
+      "Portaria 44/2013"
+    ],
+    "ground_truth_citations": [],
+    "metrics_from_answer": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_context": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "metrics_from_union": {
+      "tp": 0,
+      "fp": 3,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "latency_retrieval_s": 10.289186400012113,
+    "latency_total_s": 10.289318099967204,
+    "categoria": "outros",
+    "graph_metadata": {
+      "entities_detected": [
+        "artigo:a"
+      ],
+      "use_agent_path": true,
+      "tools_executed": [
+        "artigo_by_numero_tool"
+      ],
+      "chunks_returned": 5,
+      "norms_returned": 5,
+      "subgraph_density": 0.25,
+      "fallback_used": "semantic"
+    }
+  },
+  "meta": {
+    "git_commit": "df87889",
+    "timestamp": "2026-07-01T16:53:38Z"
+  }
+}
