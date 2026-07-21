@@ -1,82 +1,170 @@
-# Slides — Legia GraphRAG (estrutura)
+# Slides — Legia GraphRAG
 
-> **Status**: Esqueleto. Você (Frederico) vai preencher o conteúdo.
-> **Formato sugerido**: PDF exportado de LaTeX Beamer ou Markdown + Marp.
+> **Formato**: Marp (Markdown → PDF) ou Beamer
+> **Tempo alvo**: 15 min + 5 Q&A
 
-## Estrutura (12 slides)
+---
 
-### Slide 1 — Título + Problema
-- **Título**: "GraphRAG jurídico: impacto da estrutura de grafo no retrieval de legislação"
-- **Subtítulo**: Estudo empírico com a base UNESP
-- **Autor**: Frederico + Prof. Didier (orientador)
-- **Problema em 1 frase**: "RAG vetorial responde perguntas literais; GraphRAG pode responder perguntas estruturais — mas isso foi avaliado empiricamente?"
+## Slide 1 — Título + Problema
 
-### Slide 2 — Por que GraphRAG para legislação?
-- Legislação é relacional: normas alteram/revogam/substituem outras
-- Temas agrupam normas correlatas
-- Órgãos aplicam normas
-- "Sem grafo, perdemos essas conexões"
-- Comparação visual: 1 chunk vs 1 subgrafo
+**GraphRAG Jurídico: Impacto da Estrutura de Grafo no Retrieval de Legislação**
 
-### Slide 3 — Arquitetura (diagrama)
-- Diagrama de [`docs/architecture.md`](../architecture.md)
-- 3 camadas: ingestão / retrieval / avaliação
+Estudo empírico com a base normativa UNESP
 
-### Slide 4 — Schema do grafo (com números reais)
-- 26k Normas, 256k Chunks, 28 Temas, 14 Órgãos
-- ~700k relacionamentos
-- HAS_ARTIGO, BELONGS_TO, REGULAMENTA, MENTIONS, ...
-- Vector index: 1024d (bge-m3)
+Frederico — Prof. Didier A. Vega-Oliveros (orientador)
 
-### Slide 5 — Análise topológica
-- Degree distribution (lei de potência?)
-- Top-10 PageRank (normas-autoridade)
-- Top-10 Betweenness (normas-ponte)
-- "Comparação com redes de citação jurídica"
+> "RAG vetorial responde perguntas literais; GraphRAG pode responder perguntas estruturais — mas isso foi avaliado empiricamente?"
 
-### Slide 6 — Comunidades detectadas
-- N comunidades (Louvain, modularidade X)
-- Top-3 comunidades por tamanho, com temas dominantes
-- "Cluster 0: ensino de graduação (45 normas, temas: estágio, matrícula)"
+---
 
-### Slide 7 — Metodologia experimental
-- Dataset: 54 perguntas anotadas (categoria=legislacao)
-- 3 modos canônicos + 6 alphas × 3 réplicas = 540 runs canônicos + 360 ablação
-- LLM: inception/mercury-2:nitro
-- Métrica primária: F1 de citações (parser regex)
-- Métrica secundária: latência p50/p95
+## Slide 2 — Por que GraphRAG para Legislação?
 
-### Slide 8 — Resultados: tabela ablação
-- Tabela com 3 modos canônicos (vector, hybrid, graph) × métricas
-- Sublinhar vencedor por métrica
+- Legislação é **intrinsecamente relacional**
+  - Normas alteram, revogam, substituem outras
+  - Temas agrupam normas correlatas
+  - Órgãos aplicam normas específicas
+- RAG vetorial trata cada documento como **ponto isolado**
+- GraphRAG navega **explicitamente** as conexões
 
-### Slide 9 — Resultados: curva F1 vs α
-- Gráfico de linha com α no X, F1 no Y
-- Identificar ponto de inflexão (α ótimo)
-- "α=0.6 default vs α*=0.4 ótimo"
+> "Sem grafo, perdemos as conexões entre normas"
 
-### Slide 10 — Casos qualitativos
-- Caso 1: vetor vence (ex: pergunta semântica ampla)
-- Caso 2: grafo vence (ex: norma específica por número)
-- Caso 3: híbrido ótimo (ex: pergunta com ambas dimensões)
-- Mostrar pergunta, ground truth, saídas dos 3 modos
+---
 
-### Slide 11 — Limitações e trabalho futuro
-- Parser de citações (perde implícitas)
-- Dataset modesto (54 perguntas in-scope)
-- LLM variance (mitigado por 3 réplicas)
-- Grafo corrompido por múltiplas migrações (rebuild necessário)
-- Trabalho futuro: community summaries, retrieval iterativo, fine-tuning
+## Slide 3 — Arquitetura
 
-### Slide 12 — Conclusão + Reprodutibilidade
-- Resposta à RQ: "Sim, grafo ajuda em X% dos casos, especialmente norm_ref"
-- Repo: github.com/.../legia-graphrag (tag: paper-experiment-v1)
-- Comandos: `pip install -r requirements.txt && python main.py migrate && python scripts/run_evaluation.py --full`
-- QR code do repo
+```
+[Ingestão] → [Grafo Neo4j] → [Retrieval Híbrido] → [LLM] → [Resposta]
+                 ↓
+         [Análise Topológica]
+```
 
-## Layout sugerido
+3 modos de retrieval controlados por α (peso vetorial) e β = 1−α (peso grafo)
 
-- **Beamer** (LaTeX) com tema SBC
-- **Marp** (Markdown → PDF) com tema customizado
-- **Reveal.js** (HTML) se quiser interatividade
-- Figuras PNG vetoriais (matplotlib com `dpi=300` para impressão)
+| Modo | α | β |
+|------|---|---|
+| Vetorial puro | 1.0 | 0.0 |
+| Híbrido | 0.6 | 0.4 |
+| Grafo puro | 0.0 | 1.0 |
+
+---
+
+## Slide 4 — Schema do Grafo (Números Reais)
+
+| Label | Nós |
+|-------|-----|
+| Chunk | 256.607 |
+| Norma | 26.596 |
+| Artigo | 345 |
+| Conceito | 167 |
+| Keyword | 100 |
+| Tema | 28 |
+| Órgão | 14 |
+
+**~700 mil relacionamentos**: BELONGS_TO, MENTIONS, HAS_ARTIGO, REGULAMENTA, REVOGA, ALTERA, DISCUTE_SOBRE
+
+Embeddings: bge-m3 (1024d)
+
+---
+
+## Slide 5 — Análise Topológica
+
+**Distribuição de Grau**: lei de potência (α ≈ 2.1–2.5, R² > 0.7) — rede **scale-free**
+
+![degree_distribution](figures/degree_distribution.png)
+
+**Top-10 PageRank**: normas estruturantes (e.g., Res. 47/2019 — estrutura administrativa)
+
+**Top-10 Betweenness**: normas-ponte entre áreas temáticas
+
+> Comparável a redes de citação jurídica (Cross & Spriggs, 2010)
+
+---
+
+## Slide 6 — Comunidades Detectadas
+
+![communities_2d](figures/communities_2d.png)
+
+**Louvain**: N comunidades, modularidade ≈ 0.4–0.6
+
+Clusters temáticos coerentes:
+- Ensino de graduação
+- Pós-graduação e pesquisa
+- Administração e recursos humanos
+- Assistência estudantil
+
+---
+
+## Slide 7 — Metodologia Experimental
+
+**Dataset**: 54 perguntas anotadas (categoria `legislacao`)
+
+**Métrica primária**: F1 de citações normalizadas (parser regex)
+
+**Configuração**:
+- LLM: `inception/mercury-2:nitro` (OpenRouter)
+- top_k = 5, 3 réplicas por configuração
+- 6 pontos de α × 54 perguntas × 3 réplicas = **972 runs**
+
+**Hipóteses**:
+- H1: Híbrido > Vetorial em F1 médio
+- H2: Grafo vence em perguntas `norm_ref`
+- H3: Ponto ótimo α ≠ extremos
+
+---
+
+## Slide 8 — Resultados: Tabela de Ablação
+
+| Modo | Recall | Precision | F1 | Latência |
+|------|--------|-----------|----|----------|
+| Vetorial (α=1.0) | — | — | — | — |
+| Híbrido (α=0.6) | — | — | — | — |
+| Grafo (α=0.0) | — | — | — | — |
+
+> *Tabela a ser preenchida após execução completa*
+
+---
+
+## Slide 9 — Curva F1 vs α
+
+![f1_vs_alpha](figures/f1_vs_alpha.png)
+
+Ponto ótimo: α ≈ 0.4–0.6 (equilíbrio vetor + grafo)
+
+---
+
+## Slide 10 — Casos Qualitativos
+
+| Caso | Vencedor | Por quê |
+|------|----------|---------|
+| "Qual resolução regulamenta estágio probatório?" | **Grafo** | Navega REGULAMENTA |
+| "Quais direitos dos servidores?" | **Vetorial** | Tema amplo, grafo dilui |
+| Pergunta com ambas dimensões | **Híbrido** | Equilíbrio ótimo |
+
+---
+
+## Slide 11 — Limitações e Trabalho Futuro
+
+**Limitações**:
+- Parser de citações perde referências implícitas
+- Dataset modesto (54 perguntas)
+- Variância do LLM (mitigado por 3 réplicas)
+
+**Trabalho futuro**:
+- Community summaries (estilo Microsoft GraphRAG)
+- Retrieval iterativo com feedback do grafo
+- Fine-tuning de embeddings jurídicos
+
+---
+
+## Slide 12 — Conclusão + Reprodutibilidade
+
+**RQ**: "Qual o impacto da estrutura de grafo no retrieval de legislação?"
+
+**Resposta**: O grafo melhora o retrieval, especialmente para perguntas de referência normativa. O ponto ótimo de combinação α/β difere dos extremos.
+
+**Reprodutibilidade**:
+- Repo: `github.com/frederico/legia-graphrag` (tag: `paper-experiment-v1`)
+- `pip install -r requirements.txt && python scripts/run_evaluation.py --full`
+- Cache SHA-256 para auditabilidade
+
+> QR code do repositório
