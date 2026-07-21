@@ -83,11 +83,36 @@ def cmd_communities(args) -> int:
     return 0
 
 
+def cmd_figures(args) -> int:
+    from src.graph_analysis.visualize import (
+        plot_bridge_norms,
+        plot_communities_2d,
+        plot_degree_distribution,
+    )
+    from src.graph_analysis.communities import detect_communities_norma_subgraph
+    from src.graph_analysis.topology import degree_distribution_norma_subgraph
+
+    print("🔧 Gerando visualizações topológicas...")
+    degree_data = degree_distribution_norma_subgraph()
+    p1 = plot_degree_distribution(degree_data, output_dir=args.figures_dir)
+    print(f"  ✅ {p1}")
+
+    comm = detect_communities_norma_subgraph()
+    p2 = plot_communities_2d(comm["assignments"], output_dir=args.figures_dir)
+    print(f"  ✅ {p2}")
+
+    p3 = plot_bridge_norms(comm["assignments"], output_dir=args.figures_dir)
+    print(f"  ✅ {p3}")
+    return 0
+
+
 def cmd_full(args) -> int:
     rc = 0
     rc |= cmd_topology(args)
     rc |= cmd_centrality(args)
     rc |= cmd_communities(args)
+    if args.figures:
+        rc |= cmd_figures(args)
     return rc
 
 
@@ -98,10 +123,13 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument("--output", default="data/eval/graph_stats.json")
     p.add_argument("--top-n", type=int, default=20)
+    p.add_argument("--figures", action="store_true", help="Gerar figuras (degree_distribution, communities_2d, bridge_norms)")
+    p.add_argument("--figures-dir", default="data/eval/figures")
     sub = p.add_subparsers(dest="command")
     sub.add_parser("topology").set_defaults(func=cmd_topology)
     sub.add_parser("centrality").set_defaults(func=cmd_centrality)
     sub.add_parser("communities").set_defaults(func=cmd_communities)
+    sub.add_parser("figures").set_defaults(func=cmd_figures)
     sub.add_parser("full").set_defaults(func=cmd_full)
     p.set_defaults(func=cmd_full)
     return p

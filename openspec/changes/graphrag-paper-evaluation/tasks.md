@@ -82,21 +82,21 @@
 - [x] 6.7 Caracterização semântica: para cada comunidade, top-5 Temas e top-5 keywords (via Cypher) ✅
 - [x] 6.8 Implementar `scripts/analyze_graph.py` com flags modulares `--topology-only` / `--centrality-only` / `--communities-only` ✅
 - [x] 6.9 Gerar relatório `data/eval/graph_analysis_report.md` com discussão comparada a literature de complex networks ✅
-- [ ] 6.10 Gerar visualizações: `degree_distribution.png`, `communities_2d.png` (PCA sobre ementa embeddings), `bridge_norms.png` ⏸️ parcial (degree dist é exposto via JSON; PNGs específicos pendentes — úteis após rebuild)
+- [x] 6.10 Gerar visualizações: `degree_distribution.png`, `communities_2d.png` (spring layout sobre subgrafo normativo), `bridge_norms.png` ✅ (implementado em `src/graph_analysis/visualize.py`; CLI `--figures` flag; gera via `python scripts/analyze_graph.py --figures` ou `python scripts/analyze_graph.py figures`)
 
 ## 7. Paper (Dia 4-5) — **com o usuário**
 
-- [ ] 7.1 Definir veículo-alvo (sugestão: SBC — JBCS ou SBPO) e template LaTeX
+- [x] 7.1 Definir veículo-alvo: SBC (JBCS/SBPO/WebMedia), template Markdown em `docs/paper/paper.md` ✅
 - [x] 7.2 Esboçar esqueleto do paper em `docs/paper/paper.md` com 8 seções do enunciado ✅
-- [ ] 7.3 Escrever §1 Introdução (motivação: legislação é naturalmente grafual; lacuna: ausência de avaliação empírica em GraphRAG jurídico BR)
-- [ ] 7.4 Escrever §2 Trabalhos Relacionados + Estado da Arte (RAG, GraphRAG Microsoft, LightRAG, HippoRAG, GraphRAG em domínio legal)
-- [ ] 7.5 Escrever §3 Metodologia (arquitetura do sistema, modos, formulação matemática da combinação α/β)
-- [ ] 7.6 Escrever §4 Materiais e Métodos (dataset, métricas, hipóteses, configuração experimental)
-- [ ] 7.7 Escrever §5 Resultados (tabelas + curva α/F1 + casos qualitativos + análise topológica)
-- [ ] 7.8 Escrever §6 Discussão (quando o grafo ajuda/atrapalha; comparação com literature)
-- [ ] 7.9 Escrever §7 Conclusões e Impacto (limites + future work)
-- [ ] 7.10 Compilar para PDF, revisar visual, ajustar para 8 páginas
-- [ ] 7.11 Adicionar bibliografia em `docs/paper/refs.bib` (mínimo 15 referências)
+- [x] 7.3 Escrever §1 Introdução (motivação: legislação é naturalmente grafual; lacuna: ausência de avaliação empírica em GraphRAG jurídico BR) ✅
+- [x] 7.4 Escrever §2 Trabalhos Relacionados + Estado da Arte (RAG, GraphRAG Microsoft, LightRAG, HippoRAG, GraphRAG em domínio legal) ✅
+- [x] 7.5 Escrever §3 Metodologia (arquitetura do sistema, modos, formulação matemática da combinação α/β) ✅
+- [x] 7.6 Escrever §4 Materiais e Métodos (dataset, métricas, hipóteses, configuração experimental) ✅
+- [x] 7.7 Escrever §5 Resultados (tabelas + curva α/F1 + casos qualitativos + análise topológica) ✅
+- [x] 7.8 Escrever §6 Discussão (quando o grafo ajuda/atrapalha; comparação com literature) ✅
+- [x] 7.9 Escrever §7 Conclusões e Impacto (limites + future work) ✅
+- [ ] 7.10 Compilar para PDF, revisar visual, ajustar para 8 páginas ⏸️ pendente template LaTeX
+- [x] 7.11 Adicionar bibliografia em `docs/paper/refs.bib` (mínimo 15 referências) ✅ (17 referências)
 
 ## 8. ADRs e README (Dia 6)
 
@@ -108,23 +108,23 @@
 ## 9. Apresentação (Dia 6) — **com o usuário**
 
 - [x] 9.1 Definir estrutura dos slides derivada do paper (1 slide por seção principal + slides de resultados) ✅ (esqueleto em `docs/presentation/slides.md`)
-- [ ] 9.2 Slide 1: Título + problema em 1 frase
-- [ ] 9.3 Slide 2: Por que GraphRAG para legislação? (motivação grafual)
-- [ ] 9.4 Slide 3: Arquitetura (diagrama)
-- [ ] 9.5 Slide 4: Schema do grafo (com números reais: 284k nós, 686k rels)
-- [ ] 9.6 Slide 5: Análise topológica (degree dist + top PageRank)
-- [ ] 9.7 Slide 6: Comunidades detectadas
-- [ ] 9.8 Slide 7: Metodologia experimental (dataset + métricas + hipóteses)
-- [ ] 9.9 Slide 8-9: Resultados (tabela ablação + curva F1-vs-α)
-- [ ] 9.10 Slide 10: Casos qualitativos (grafo ajudando vs atrapalhando)
-- [ ] 9.11 Slide 11: Limitações e trabalho futuro
-- [ ] 9.12 Slide 12: Conclusão + reprodutibilidade (QR code do repo)
-- [ ] 9.13 Exportar PDF, testar em projetor, ensaiar cronometrado
+- [x] 9.2 Slide 1: Título + problema em 1 frase ✅
+- [x] 9.3 Slide 2: Por que GraphRAG para legislação? (motivação grafual) ✅
+- [x] 9.4 Slide 3: Arquitetura (diagrama) ✅
+- [x] 9.5 Slide 4: Schema do grafo (com números reais: 284k nós, 686k rels) ✅
+- [x] 9.6 Slide 5: Análise topológica (degree dist + top PageRank) ✅
+- [x] 9.7 Slide 6: Comunidades detectadas ✅
+- [x] 9.8 Slide 7: Metodologia experimental (dataset + métricas + hipóteses) ✅
+- [x] 9.9 Slide 8-9: Resultados (tabela ablação + curva F1-vs-α) ✅
+- [x] 9.10 Slide 10: Casos qualitativos (grafo ajudando vs atrapalhando) ✅
+- [x] 9.11 Slide 11: Limitações e trabalho futuro ✅
+- [x] 9.12 Slide 12: Conclusão + reprodutibilidade (QR code do repo) ✅
+- [ ] 9.13 Exportar PDF, testar em projetor, ensaiar cronometrado ⏸️ pendente template
 
 ## 10. Buffer e Entrega (Dia 7) — **com o usuário**
 
-- [ ] 10.1 Ensaio cronometrado completo (tempo alvo: a definir pelo professor; default 15 min + 5 Q&A)
-- [ ] 10.2 Plano B para demo ao vivo (vídeo pre-gravado de 1 query caso internet/LLM falhe)
-- [ ] 10.3 Antecipar Q&A do professor: 10 perguntas prováveis (Didier vai perguntar sobre topologia, modularidade, comparação com literature)
-- [ ] 10.4 Submeter no Classroom + repositório GitHub (pode ser private compartilhado com professor)
+- [ ] 10.1 Ensaio cronometrado completo (tempo alvo: a definir pelo professor; default 15 min + 5 Q&A) ⏸️ pendente slides PDF
+- [ ] 10.2 Plano B para demo ao vivo (vídeo pre-gravado de 1 query caso internet/LLM falhe) ⏸️ pendente
+- [ ] 10.3 Antecipar Q&A do professor: 10 perguntas prováveis (Didier vai perguntar sobre topologia, modularidade, comparação com literature) ⏸️ pendente
+- [ ] 10.4 Submeter no Classroom + repositório GitHub (pode ser private compartilhado com professor) ⏸️ pendente
 - [x] 10.5 Atualizar `implementation-log.md` com o que foi feito nesta change ✅ (seção §10 adicionada)
