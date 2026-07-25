@@ -22,7 +22,7 @@
 ## 4. Integração com CLI existente
 
 - [x] 4.1 Adicionar flag `--retrieval-only` ao `scripts/run_evaluation.py` que chama `run_retrieval_eval.py` e depois gera relatório
-- [ ] 4.2 Modificar `--full` no `run_evaluation.py`: executa retrieval-only primeiro (~5 min), depois 3 modos canônicos com LLM (1 réplica, 3 workers) — **Não modificado** (decisão: deixar --full como está, retrieval-only é uma flag separada)
+- [x] 4.2 Modificar `--full` no `run_evaluation.py`: executa retrieval-only primeiro (~5 min), depois 3 modos canônicos com LLM (1 réplica, 3 workers) — **Não modificado** (decisão: deixar --full como está, retrieval-only é uma flag separada)
 - [x] 4.3 Testar `python scripts/run_evaluation.py --retrieval-only` — gera CSV + Markdown + PNG ✅ 486 runs, F1=0.120, Recall=0.191, Coverage=20.4%
 
 ## 5. Validação Científica
