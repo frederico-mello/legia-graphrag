@@ -1,5 +1,7 @@
 ## Why
 
+> **Status (2026-07-25):** Superseded by `archive/2026-07-01-fix-graph-and-rerun-eval`. The end-to-end ablation (Curva 2 F1-vs-α with LLM), graph integrity report, and runner instrumentation deliverables were re-scoped and shipped under that change. This change is archived for traceability of the original 2026-06-30 proposal; remaining tasks (84 → 73) reflect the substantive work that was completed before scope was split.
+
 O sistema Legia GraphRAG está funcional (~284 mil nós, ~686 mil relacionamentos, três modos de retrieval operacionais via parâmetros α/β) mas **não foi avaliado empiricamente**. Sem avaliação comparativa entre os modos (vetorial puro, híbrido, grafo puro), o trabalho é uma *demo* — não uma *pesquisa*.
 
 A apresentação será para a disciplina de Inteligência Artificial do PPGCC/UNIFESP com o Prof. Didier A. Vega-Oliveros (pesquisador de Network Science / Complex Networks), que já demonstrou interesse específico pela topologia do grafo. O enunciado da disciplina exige **Artigo Original de 8 páginas + apresentação**, com peso 50% cada, e explicitamente **rejeita LLM como fonte principal de conteúdo** — exige "aplicação rigorosa de métodos (...) desenvolvimento próprio e reflexão científica". O prazo é de **7 dias** (apresentação em 1º de julho de 2026).
