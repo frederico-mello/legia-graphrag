@@ -1,3 +1,17 @@
+---
+type: Reference
+title: "Legia GraphRAG — Quickstart"
+description: "Entry point for the UNESP legislation GraphRAG wiki: overview, task routing, setup, directory map, and links to architecture, retrieval, evaluation, operations, and testing."
+tags: [quickstart, graphrag, navigation]
+openwiki:
+  roles: [repository, architecture]
+  change_kinds: [public-api, lifecycle]
+  source_paths: [main.py, src/legia_graphrag.py, src/retrieval/pipeline.py, src/evaluation/harness.py]
+  symbols: [query_hybrid_graphrag, query_graph_graphrag, query_with_agent, build_parser]
+  invariants: ["NEO4J_PASSWORD always required; OPENROUTER_API_KEY required for query/ui; OLLAMA_BASE_URL required for embeddings.", "Build lifecycle ordering: migrate -> repopulate -> embeddings -> enrich -> semantic."]
+  validation_commands: ["python main.py status", "python -m pytest tests/ -q"]
+---
+
 # Legia GraphRAG — Quickstart
 
 **GraphRAG Q&A system for São Paulo State University (UNESP) legislation.**
@@ -104,13 +118,33 @@ docs/                          # Architecture, graph schema, 7 ADRs, paper draft
 | [Retrieval](retrieval.md) | Pipeline stages, entity extraction, hybrid retrieval, Cypher agent, ranking, LangGraph agent |
 | [Evaluation](evaluation.md) | Harness, citation F1 metrics, cache, reporting, graph analysis, dataset |
 | [Operations](operations.md) | Setup, CLI reference, env vars, enrichment/semantic pipelines, scripts, troubleshooting |
+| [Testing](testing.md) | Test layout, focused suites, behavioral coverage, validation commands |
+
+## Task Routing
+
+Where to start for a given change or intent:
+
+| Change area / intent | Wiki page | Source entry points | Important symbols / types | Focused tests | Validation |
+|----------------------|-----------|----------------------|---------------------------|--------------|------------|
+| Add/modify a query mode or pipeline step | [Retrieval](retrieval.md) | `src/retrieval/pipeline.py`, `src/legia_graphrag.py` | `query_hybrid_graphrag`, `create_hybrid_pipeline`, `hybrid_retrieve` | `tests/test_hybrid_retriever.py` | `python -m pytest tests/test_hybrid_retriever.py -q` |
+| Add an entity extraction pattern | [Retrieval](retrieval.md) | `src/retrieval/entities.py` | `extract_entities`, `_extract_norm_entities` | `TestExtractEntities` | `python -m pytest tests/test_hybrid_retriever.py::TestExtractEntities -q` |
+| Change hybrid scoring / authority boost | [Retrieval](retrieval.md) | `src/retrieval/ranking.py` | `rerank_hybrid`, `NORMA_TIPO_BOOST`, `normalize_min_max` | `TestRerankHybrid`, `TestApplyHybridScores` | `python -m pytest tests/test_hybrid_retriever.py::TestRerankHybrid -q` |
+| Add a Cypher query / extend Cypher agent | [Retrieval](retrieval.md) | `src/retrieval/cypher_agent/queries.py`, `tools.py`, `agent.py` | `CypherQuery`, `execute_cypher_queries_agent` | `tests/test_hybrid_retriever.py` | `python -m pytest tests/test_hybrid_retriever.py -q` |
+| Modify the LangGraph agent graph | [Retrieval](retrieval.md) | `src/retrieval/agent.py` | `create_retrieval_agent`, `run_retrieval_agent`, `RetrievalState` | `tests/test_agent.py` | `python -m pytest tests/test_agent.py -q` |
+| Run / re-run a graph build phase | [Operations](operations.md) | `main.py`, `src/enrich/cli.py`, `src/semantic/cli.py` | `cmd_migrate`, `cmd_enrich`, `cmd_semantic`, `CheckpointManager` | — | `python main.py status` |
+| Add a CLI subcommand or flag | [Operations](operations.md) | `main.py` | `build_parser`, `cmd_*` | — | `python main.py --help` |
+| Change required env vars / LLM provider | [Operations](operations.md) | `src/config.py`, `src/llm_factory.py`, `src/constants.py` | `get_llm`, `LLMFactory`, `require_env` | `tests/test_llm_factory.py` | `python -m pytest tests/test_llm_factory.py -q` |
+| Run evaluation / add a metric | [Evaluation](evaluation.md) | `src/evaluation/harness.py`, `metrics.py`, `cache.py`, `report.py` | `EvaluationHarness`, `compute_metrics`, `RunConfig`, `config_hash` | `tests/test_evaluation_metrics.py` | `python -m pytest tests/test_evaluation_metrics.py -q` |
+| Run retrieval-only ablation | [Evaluation](evaluation.md) | `scripts/run_retrieval_eval.py` | — | — | `python scripts/run_retrieval_eval.py --smoke` |
+| Add/modify graph analysis | [Evaluation](evaluation.md) | `src/graph_analysis/`, `scripts/analyze_graph.py` | `collect_basic_stats`, `choose_backend` | — | `python scripts/analyze_graph.py topology` |
+| Add a unit test | [Testing](testing.md) | `tests/` | — | — | `python -m pytest tests/ -q` |
 
 ## Key Stats
 
 | Metric | Value |
 |--------|-------|
 | Graph nodes | ~283,821 (256K Chunks, 26.5K Normas, 345 Artigos, 134 Conceitos, 28 Temas, 14 Orgaos) |
-| Relationships | ~686,008 across 10 types |
+| Relationships | ~686,008 across 12 types |
 | Embedding dimensions | 1024 (bge-m3) |
 | Vector search latency | ~0.37s |
 | Graph traversal latency | 0.03–0.08s |
@@ -122,12 +156,8 @@ docs/                          # Architecture, graph schema, 7 ADRs, paper draft
 | Area | Source Anchor | Why Deferred |
 |------|--------------|--------------|
 | File-level source map | `src/` tree | Inline source refs per page suffice; detailed map adds maintenance cost |
-| Architecture deep-dive | `docs/architecture.md`, `docs/graph-schema.md` | Source docs now exist; wiki page not yet written |
-| Retrieval internals | `src/retrieval/*.py` | Complex pipeline; deferred until domain page created |
-| Operations / runbook | `main.py`, `scripts/`, `.env.example` | High-level coverage in quickstart; dedicated page deferred |
-| Testing guidance | `tests/`, `scripts/run_evaluation.py` | Unit + eval tests exist; no dedicated test wiki page yet |
 | UI walkthrough | `src/ui.py` | Gradio UI is straightforward; low documentation ROI |
-| Migration guide (OpenSearch → Neo4j) | `src/migrate_opensearch/` | Historical one-time operation; implementation-log.md covers it |
+| Migration guide (OpenSearch → Neo4j) | `src/migrate_opensearch/` | Historical one-time operation; `docs/implementation-log.md` covers it |
 | Paper/presentation docs | `docs/paper/`, `docs/presentation/` | Academic output separate from engineering wiki |
 | Conception/Keyword enrichment detail | `src/enrich/keywords.py` | Minor subsystem; enrich cycle described at operations level |
 | Rate limiter internals | `src/rate_limiter.py` | Simple env-driven throttle; not architecturally significant |

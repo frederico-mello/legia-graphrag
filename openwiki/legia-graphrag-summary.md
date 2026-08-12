@@ -1,3 +1,10 @@
+---
+type: Reference
+title: "Legia GraphRAG — Comprehensive Documentation Summary"
+description: "Condensed reference of ADR decisions, graph schema, evaluation results, environment configuration, and key insights for the UNESP legislation GraphRAG system."
+tags: [reference, adrs, graph-schema, evaluation-results, configuration]
+---
+
 # Legia GraphRAG — Comprehensive Documentation Summary
 
 ## 1. ADR Decisions Summary
