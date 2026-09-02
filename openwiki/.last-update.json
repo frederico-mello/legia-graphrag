@@ -1,6 +1,8 @@
 {
-  "updatedAt": "2026-07-15T11:50:33.175Z",
+  "updatedAt": "2026-08-12T09:05:37.836Z",
   "command": "update",
-  "gitHead": "df8788951123c1037cff4b47cf7710cb07fa195e",
-  "model": "moonshotai/kimi-k2.6"
+  "gitHead": "24de6b4b6fbd7fd44250f3b443053365394c71ca",
+  "model": "z-ai/glm-5.2",
+  "status": "complete",
+  "language": "en"
 }

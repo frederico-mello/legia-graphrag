@@ -1,3 +1,17 @@
+---
+type: Reference
+title: "Evaluation and Graph Analysis"
+description: "Empirical evaluation harness for citation F1 across retrieval modes, graph analysis toolkit, CLI entry points, and the annotated dataset."
+tags: [evaluation, metrics, graph-analysis, ablation]
+openwiki:
+  roles: [testing, domain, operations]
+  change_kinds: [public-api]
+  source_paths: [src/evaluation/harness.py, src/evaluation/cache.py, src/evaluation/metrics.py, src/evaluation/runner.py, src/evaluation/report.py, src/graph_analysis/]
+  symbols: [EvaluationHarness, RunConfig, config_hash, compute_metrics, CacheStore, collect_basic_stats]
+  invariants: ["Cache key is SHA-256 of (normalized question, alpha, beta, top_k, llm_model, prompt_version, mode, replica); seed excluded.", "Retrieval-only eval maps chunks to norms via data/eval/norma_lookup.json and requires build_norma_lookup.py first.", "Graph analysis falls back from Neo4j GDS to networkx on Community Edition."]
+  validation_commands: ["python -m pytest tests/test_evaluation_metrics.py -q", "python scripts/run_evaluation.py --smoke", "python scripts/run_retrieval_eval.py --smoke"]
+---
+
 # Evaluation and Graph Analysis
 
 The repository contains an empirical evaluation harness for measuring citation-level precision / recall / F1 across retrieval modes, plus a graph-analysis toolkit for topology, centrality, and community detection.
@@ -47,12 +61,14 @@ Each citation is normalized to a canonical tuple `(tipo, número, ano)`. Year am
 
 ### Dataset
 
-`data/raw/testes-rag-annotated.csv` (54 in-scope questions from 127 total):
+`data/raw/testes-rag.csv` (127 questions; `data/raw/testes-rag-annotated.csv` adds `categoria`, `tipo`, `in_scope` columns). The harness default dataset path is `data/raw/testes-rag.csv`; 54 questions are in-scope (categoria=legislacao):
 - `Pergunta` — Portuguese question
 - `Resposta Certa` — Expected answer summary
 - `Embasamento` — Comma-separated canonical citations (ground truth)
 - `categoria` — Domain tag (e.g. "ensino", "pesquisa")
 - `in_scope` — Computed by harness; excludes Wikipedia / portal questions and rows with missing embasamento
+
+See [Testing](testing.md) for the unit tests that validate citation parsing and metrics.
 
 ## Graph Analysis Toolkit
 
