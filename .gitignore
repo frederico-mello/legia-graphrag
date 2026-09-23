@@ -46,10 +46,17 @@ run_*.cmd
 # Graphify cache
 graphify-out/
 
+# Agent local config dirs
+.hermes/
+.kilo/
+.kilocode/
+.omp/
+
 # Data (evaluation results, generated files)
 data/eval/*.log
 data/eval/norma_lookup.json
 data/eval/results/retrieval_*.json
+data/eval/results/*.json
 
 
 #Ignore vscode AI rules
