@@ -302,8 +302,9 @@ def cmd_report(args) -> int:
 
 def load_runs(results_dir: str) -> list[dict]:
     """Lê todos os JSONs de um diretório de resultados."""
+    runs_dir = _safe_repo_path(results_dir)
     runs: list[dict] = []
-    for path in Path(results_dir).glob("retrieval_*.json"):
+    for path in runs_dir.glob("retrieval_*.json"):
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
             cfg = data.get("config", {})
