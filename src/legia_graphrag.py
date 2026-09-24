@@ -272,6 +272,8 @@ def setup_vector_index(
         if abort_on_mismatch:
             raise RuntimeError(msg)
         result.update(status="mismatch")
+        print(msg)
+        return result
     print(
         f"✅ Índice vetorial '{VECTOR_INDEX_NAME}' verificado: "
         f"{server_dim} dimensões, {server_sim} (state={row.get('state')})"
