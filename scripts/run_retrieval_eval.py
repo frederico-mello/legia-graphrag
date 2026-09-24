@@ -179,6 +179,9 @@ def save_run(
             "beta": 1.0 - alpha,
             "top_k": top_k,
             "mode": "retrieval_only",
+            # Spec retrieval-evaluation (cmp backend): registra o backend
+            # de candidatos usado (custom|graphrag) em cada execução.
+            "backend": os.getenv("HYBRID_RETRIEVER_BACKEND", "custom"),
         },
         "output": {
             "answer": "",
@@ -251,6 +254,7 @@ def cmd_report(args) -> int:
                 "alpha": cfg.get("alpha"),
                 "beta": cfg.get("beta"),
                 "top_k": cfg.get("top_k"),
+                "backend": cfg.get("backend", "custom"),
                 "llm_model": "none",
                 "replica": 0,
                 "categoria": "legislacao",
@@ -282,6 +286,122 @@ def cmd_report(args) -> int:
     return 0
 
 
+def load_runs(results_dir: str) -> list[dict]:
+    """Lê todos os JSONs de um diretório de resultados."""
+    runs: list[dict] = []
+    for path in Path(results_dir).glob("retrieval_*.json"):
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            cfg = data.get("config", {})
+            out = data.get("output", {})
+            m = out.get("metrics_from_union", {})
+            runs.append({
+                "cache_key": data.get("cache_key") or path.stem,
+                "question": cfg.get("question", ""),
+                "alpha": cfg.get("alpha"),
+                "top_k": cfg.get("top_k"),
+                "backend": cfg.get("backend", "custom"),
+                "f1": m.get("f1"),
+                "recall": m.get("recall"),
+                "precision": m.get("precision"),
+                "latency_s": out.get("latency_retrieval_s", 0.0),
+            })
+        except Exception as e:
+            logger.warning("Erro lendo %s: %s", path, e)
+    return runs
+
+
+def cmd_compare(args) -> int:
+    """Compara dois backends de candidatos e aplica os gates D5.
+
+    Gates (spec retrieval-evaluation): aprova o backend 'graphrag' como
+    default somente se F1 não regredir >1pp e latência p50 não subir >10%
+    em relação ao 'custom', sobre o conjunto comum de (pergunta, alpha).
+    """
+    dirs = [d.strip() for d in args.results_dirs.split(",") if d.strip()]
+    if len(dirs) != 2:
+        logger.error("--results-dirs exige exatamente 2 diretórios (custom,graphrag)")
+        return 2
+    runs_a = {r["cache_key"]: r for r in load_runs(dirs[0]) if r["f1"] is not None}
+    runs_b = {r["cache_key"]: r for r in load_runs(dirs[1]) if r["f1"] is not None}
+    common = sorted(set(runs_a) & set(runs_b))
+    if not common:
+        logger.error("Nenhum run comum entre %s e %s", dirs[0], dirs[1])
+        return 1
+
+    f1_a = [runs_a[k]["f1"] for k in common]
+    f1_b = [runs_b[k]["f1"] for k in common]
+    lat_a = [runs_a[k]["latency_s"] for k in common]
+    lat_b = [runs_b[k]["latency_s"] for k in common]
+
+    import statistics
+
+    f1_avg = {dirs[0]: sum(f1_a) / len(f1_a), dirs[1]: sum(f1_b) / len(f1_b)}
+    p50 = {
+        dirs[0]: sorted(lat_a)[len(lat_a) // 2],
+        dirs[1]: sorted(lat_b)[len(lat_b) // 2],
+    }
+    p95 = {
+        dirs[0]: sorted(lat_a)[int(len(lat_a) * 0.95) - 1],
+        dirs[1]: sorted(lat_b)[int(len(lat_b) * 0.95) - 1],
+    }
+
+    # Gates do design D5
+    f1_drop_pp = (f1_avg[dirs[0]] - f1_avg[dirs[1]]) * 100.0
+    p50_ratio = p50[dirs[1]] / max(p50[dirs[0]], 1e-9)
+    gate_f1 = f1_drop_pp <= 1.0
+    gate_lat = p50_ratio <= 1.10
+    approved = gate_f1 and gate_lat
+
+    lines = [
+        f"# Comparação de backends de candidatos (design D5)",
+        f"",
+        f"- Runs comuns comparados: **{len(common)}**",
+        f"- Backend A (baseline custom): `{dirs[0]}`",
+        f"- Backend B (HybridCypherRetriever): `{dirs[1]}`",
+        f"",
+        f"| Métrica | custom | graphrag (pkg) | Δ |",
+        f"|---|---|---|---|",
+        f"| F1 médio | {f1_avg[dirs[0]]:.4f} | {f1_avg[dirs[1]]:.4f} | {f1_drop_pp:+.2f} pp |",
+        f"| Recall médio | {sum(runs_a[k]['recall'] or 0 for k in common)/len(common):.4f} | {sum(runs_b[k]['recall'] or 0 for k in common)/len(common):.4f} |",
+        f"| Precision média | {sum(runs_a[k]['precision'] or 0 for k in common)/len(common):.4f} | {sum(runs_b[k]['precision'] or 0 for k in common)/len(common):.4f} |",
+        f"| Latência p50 (s) | {p50[dirs[0]]:.4f} | {p50[dirs[1]]:.4f} | {p50_ratio:.2f}x |",
+        f"| Latência p95 (s) | {p95[dirs[0]]:.4f} | {p95[dirs[1]]:.4f} |",
+        f"",
+        f"## Gates D5",
+        f"- Gate F1 (não cair >1pp): {'PASSA' if gate_f1 else 'REPROVA'} (Δ={f1_drop_pp:+.2f} pp)",
+        f"- Gate latência p50 (não subir >10%): {'PASSA' if gate_lat else 'REPROVA'} (ratio={p50_ratio:.2f}x)",
+        f"",
+        f"## Verdict: {'APROVADO — cutover para HYBRID_RETRIEVER_BACKEND=graphrag' if approved else 'REPROVADO — manter HYBRID_RETRIEVER_BACKEND=custom'}",
+    ]
+    report = "\n".join(lines)
+    outdir = args.out_dir or Path(args.results_dirs.split(",")[0]).parent
+    out_path = Path(outdir) / "comparison_custom_vs_graphrag.md"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(report + "\n", encoding="utf-8")
+
+    verdict = {
+        "n_common_runs": len(common),
+        "f1_custom": f1_avg[dirs[0]],
+        "f1_graphrag": f1_avg[dirs[1]],
+        "f1_drop_pp": round(f1_drop_pp, 4),
+        "p50_custom_s": p50[dirs[0]],
+        "p50_graphrag_s": p50[dirs[1]],
+        "p50_ratio": round(p50_ratio, 4),
+        "gate_f1": gate_f1,
+        "gate_latency": gate_lat,
+        "approved": approved,
+        "recommended_backend": "graphrag" if approved else "custom",
+    }
+    verdict_path = Path(outdir) / "cutover_verdict.json"
+    verdict_path.write_text(
+        json.dumps(verdict, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    print(report)
+    logger.info("Relatório: %s | Verdict: %s", out_path, verdict_path)
+    return 0 if approved else 0  # verdict registrado; exit 0 mesmo se reprovado
+
+
 def main() -> int:
     p = argparse.ArgumentParser()
     p.add_argument("--dataset", default=DEFAULT_DATASET)
@@ -293,7 +413,12 @@ def main() -> int:
     p.add_argument("--smoke", action="store_true")
     p.add_argument("--force", action="store_true")
     p.add_argument("--report", action="store_true")
+    p.add_argument("--compare", action="store_true")
+    p.add_argument("--results-dirs", type=str, default="")
+    p.add_argument("--out-dir", type=str, default="")
     args = p.parse_args()
+    if args.compare:
+        return cmd_compare(args)
     if args.report:
         return cmd_report(args)
     return cmd_run(args)

@@ -4,7 +4,9 @@ Coordena extracoes, queries Cypher e reranking.
 """
 
 import logging
-from typing import Any, Dict, List, Tuple
+import os
+import threading
+from typing import Any, Dict, List, Tuple, TYPE_CHECKING
 
 from .chunks import extract_chunks_from_graph
 from .constants import DEFAULT_ALPHA, DEFAULT_BETA, DEFAULT_TOP_K, MIN_VECTOR_SIMILARITY
@@ -14,7 +16,29 @@ from .entities import extract_entities, extract_semantic_terms, semantic_fallbac
 from .ranking import NORMA_TIPO_BOOST, deduplicate_by_content, rerank_hybrid
 from .reranker import get_reranker
 
+if TYPE_CHECKING:
+    from neo4j_graphrag.retrievers import (  # noqa: F401
+        HybridCypherRetriever,
+        VectorCypherRetriever,
+    )
+
 logger = logging.getLogger(__name__)
+
+# =============================================================================
+# Backend de candidatos da perna vetorial (design D1 / spec hybrid-retrieval)
+# -----------------------------------------------------------------------------
+# HYBRID_RETRIEVER_BACKEND=custom|graphrag (default 'custom' durante o trabalho;
+# o cutover para 'graphrag' só ocorre se os gates D5 passarem). 'custom' é o
+# caminho ad-hoc atual (Cypher db.index.vector.queryNodes); 'graphrag' usa o
+# HybridCypherRetriever do pacote neo4j-graphrag 1.19.x (vetor + full-text +
+# retrieval_query de metadata), com fusão α/β sempre via rerank_hybrid.
+# =============================================================================
+HYBRID_RETRIEVER_BACKEND = os.getenv("HYBRID_RETRIEVER_BACKEND", "custom").strip().lower()
+# Índice full-text de chunks no server real (scripts/create_fulltext_indexes.py)
+FULLTEXT_INDEX_NAME = os.getenv("FULLTEXT_INDEX_NAME", "chunk_content_fulltext")
+
+_retriever_registry: Dict[Tuple[int, str], Any] = {}
+_retriever_lock = threading.Lock()
 
 
 def _entities_are_structured(entities: List[str]) -> bool:
@@ -288,10 +312,187 @@ def _resolve_search_config(
     return effective_index, use_graph
 
 
+def _fulltext_index_exists(driver, index_name: str) -> bool:
+    """True se o índice full-text existe no server (FULLTEXT)."""
+    try:
+        with driver.session() as session:
+            row = session.run(
+                "SHOW INDEXES YIELD name, type WHERE name = $name RETURN type",
+                name=index_name,
+            ).single()
+        return bool(row and row.get("type") == "FULLTEXT")
+    except Exception:
+        logger.exception("Falha ao verificar índice full-text '%s'", index_name)
+        return False
+
+
+_CHUNK_RETRIEVAL_QUERY = (
+    "OPTIONAL MATCH (node)-[:BELONGS_TO]->(n:Norma) "
+    "RETURN node.id AS chunk_id, node.content AS texto, score, "
+    "n.id_norma AS norma_id, n.tipo AS norma_tipo"
+)
+
+
+def _graphrag_result_formatter(record):
+    """Converte um neo4j.Record do retriever em RetrieverResultItem.
+
+    Mantém o formato `(content/texto, metadata)` consumido pelo pipeline;
+    usado pelo método `.search()` do pacote (o wrapper usa get_search_results).
+    """
+    from neo4j_graphrag.types import RetrieverResultItem
+
+    return RetrieverResultItem(
+        content=record.get("texto") or "",
+        metadata={
+            "id": str(record.get("chunk_id") or ""),
+            "score": record.get("score") or 0.0,
+            "norma_id": str(record.get("norma_id") or ""),
+            "norma_tipo": record.get("norma_tipo") or "",
+        },
+    )
+
+
+def _get_graphrag_retriever(driver, vector_index_name: str):
+    """Retorna (lazy, singleton) o retriever do pacote oficial para o backend graphrag.
+
+    - HybridCypherRetriever (vetor + full-text) se o índice full-text existir;
+    - VectorCypherRetriever (vetor puro) com warning se o full-text faltar
+      (espec hybrid-retrieval: degrada, não interrompe a consulta).
+
+    O embedder é envolvido pelo adapter PackageEmbedderAdapter (interface do
+    pacote; vetores idênticos ao caminho atual — spec/task 3.1).
+    """
+    key = (id(driver), vector_index_name)
+    with _retriever_lock:
+        if key in _retriever_registry:
+            return _retriever_registry[key]
+
+        from src.embedder import PackageEmbedderAdapter, get_embedder
+
+        from neo4j_graphrag.retrievers import (
+            HybridCypherRetriever,
+            VectorCypherRetriever,
+        )
+
+        embedder_adapter = PackageEmbedderAdapter(get_embedder())
+        fulltext_ok = _fulltext_index_exists(driver, FULLTEXT_INDEX_NAME)
+
+        if fulltext_ok:
+            retriever = HybridCypherRetriever(
+                driver=driver,
+                vector_index_name=vector_index_name,
+                fulltext_index_name=FULLTEXT_INDEX_NAME,
+                retrieval_query=_CHUNK_RETRIEVAL_QUERY,
+                embedder=embedder_adapter,
+                result_formatter=_graphrag_result_formatter,
+            )
+            logger.info(
+                "[graphrag] HybridCypherRetriever criado (index='%s', fulltext='%s')",
+                vector_index_name,
+                FULLTEXT_INDEX_NAME,
+            )
+        else:
+            logger.warning(
+                "[graphrag] Índice full-text '%s' ausente; "
+                "degradando para busca vetorial pura (VectorCypherRetriever)",
+                FULLTEXT_INDEX_NAME,
+            )
+            retriever = VectorCypherRetriever(
+                driver=driver,
+                index_name=vector_index_name,
+                retrieval_query=_CHUNK_RETRIEVAL_QUERY,
+                embedder=embedder_adapter,
+                result_formatter=_graphrag_result_formatter,
+            )
+
+        _retriever_registry[key] = retriever
+        return retriever
+
+
+def _graphrag_vector_candidates(
+    driver,
+    embedder,
+    query_text: str,
+    effective_index: str,
+    top_k: int,
+) -> List[Dict]:
+    """Candidatos da perna vetorial via pacote oficial (HybridCypherRetriever).
+
+    Retorna List[Dict] no mesmo contrato do caminho custom (_vector_search):
+    chaves `id`, `texto`, `score`, `source`, `norma_tipo`, `norma_id` —
+    consumidas por rerank_hybrid sem alterar a fusão α/β (design D1).
+
+    Score: no server >= 2026.01 o pacote usa cláusula SEARCH com scores
+    normalizados pelo máximo do batch; o limiar MIN_VECTOR_SIMILARITY é
+    aplicado nessa escala (registrado em design.md para os gates D5).
+    """
+    try:
+        query_embedding = embedder.embed_query(query_text)
+        if not query_embedding:
+            logger.warning("Embedding da query vazio, pulando backend graphrag")
+            return []
+
+        retriever = _get_graphrag_retriever(driver, effective_index)
+        raw = retriever.get_search_results(
+            query_text=query_text,
+            query_vector=query_embedding,
+            top_k=top_k * 2,
+            effective_search_ratio=2,
+            ranker="naive",
+        )
+        chunks: List[Dict] = []
+        for r in (raw.records or []):
+            score = r.get("score") or 0.0
+            try:
+                score = float(score)
+            except (TypeError, ValueError):
+                score = 0.0
+            if score < MIN_VECTOR_SIMILARITY:
+                continue
+            chunks.append(
+                {
+                    "id": str(r.get("chunk_id") or ""),
+                    "texto": r.get("texto") or "",
+                    "score": round(score, 6),
+                    "source": "vector",
+                    "norma_tipo": r.get("norma_tipo") or "",
+                    "norma_id": str(r.get("norma_id") or ""),
+                }
+            )
+        logger.info(
+            "[graphrag] Candidatos do pacote: %d (top_k=%d, limiar>=%.2f)",
+            len(chunks),
+            top_k,
+            MIN_VECTOR_SIMILARITY,
+        )
+        return chunks
+    except Exception:
+        logger.exception(
+            "[graphrag] Falha no backend de candidatos do pacote — retornando vazio"
+        )
+        return []
+
+
 def _do_vector_search_for_hybrid(
     driver, embedder, query_text: str, effective_index: str, top_k: int
 ) -> List[Dict]:
-    """Gera embedding e executa busca vetorial."""
+    """Gera embedding e executa busca vetorial (switch de backend).
+
+    HYBRID_RETRIEVER_BACKEND=custom (default durante o work): caminho ad-hoc
+    atual (_vector_search). HYBRID_RETRIEVER_BACKEND=graphrag: pacote oficial
+    (_graphrag_vector_candidates). Rollback instantâneo via env var, sem
+    rebuild de índice (design D1 / spec hybrid-retrieval).
+    """
+    backend = HYBRID_RETRIEVER_BACKEND
+    if backend == "graphrag":
+        return _graphrag_vector_candidates(
+            driver, embedder, query_text, effective_index, top_k
+        )
+    if backend != "custom":
+        logger.warning(
+            "HYBRID_RETRIEVER_BACKEND='%s' desconhecido; usando backend custom",
+            backend,
+        )
     try:
         query_embedding = embedder.embed_query(query_text)
         if query_embedding:
@@ -481,6 +682,7 @@ def hybrid_retrieve(
         "subgraph_density": 0.0,
         "fallback_used": None,
         "vector_results": len(vector_chunks),
+        "retriever_backend": HYBRID_RETRIEVER_BACKEND,
     }
     if use_graph:
         graph_chunks, graph_results, graph_metadata = _do_graph_search_for_hybrid(
@@ -489,6 +691,7 @@ def hybrid_retrieve(
     else:
         logger.info("Busca por grafo desabilitada para esta fonte")
     graph_metadata["vector_results"] = len(vector_chunks)
+    graph_metadata["retriever_backend"] = HYBRID_RETRIEVER_BACKEND
 
     logger.info("Chunks do grafo: %d", len(graph_chunks))
 

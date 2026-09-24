@@ -52,7 +52,11 @@ NEO4J_URI = os.getenv("NEO4J_URI", "bolt://127.0.0.1:7687")
 NEO4J_USER = os.getenv("NEO4J_USER", "neo4j")
 NEO4J_PASSWORD = require_env("NEO4J_PASSWORD")
 OPENROUTER_API_KEY = require_env("OPENROUTER_API_KEY")
-VECTOR_INDEX_NAME = os.getenv("VECTOR_INDEX_NAME", "chunk_embedding_index")
+# Índices vetoriais
+# Default alinhado ao server real do projeto (índice 'legia', 1024d cosine,
+# criado por scripts/force_create_legia_index.py). "chunk_embedding_index"
+# foi o nome histórico e NÃO existe no server atual (veja design D3).
+VECTOR_INDEX_NAME = os.getenv("VECTOR_INDEX_NAME", "legia")
 
 # Modelo de embeddings (usado tanto na ingestão quanto nas consultas)
 # Padrão: "BAAI/bge-m3" (1024 dimensões, suporta dense retrieval multi-lingual)
@@ -189,58 +193,90 @@ def setup_openrouter_env():
         )
 
 
-def setup_vector_index(driver, dimensions: int | None = None):
-    """Cria ou verifica índice vetorial no Neo4J.
+def setup_vector_index(
+    driver,
+    dimensions: int = EMBEDDING_DIMENSIONS,
+    similarity_function: str = "cosine",
+    abort_on_mismatch: bool = True,
+) -> dict:
+    """Cria ou verifica o índice vetorial com parâmetros explícitos.
+
+    Especifica `dimensions=1024` (bge-m3) e `similarity_function='cosine'` —
+    sem fallback que adivinha dimensões (bug latente: default 1536 de outro
+    modelo). Se o índice já existe, confirma os parâmetros server-side via
+    `SHOW INDEXES YIELD name, options`; se divergirem, aborta com mensagem
+    clara indicando recriação manual — NUNCA recria automaticamente (design D3).
 
     Args:
-        driver: Driver do Neo4J
-        dimensions: Dimensões do índice. Se None,
-            usa EMBEDDING_DIMENSIONS (1536) por padrão.
+        driver: Driver do Neo4J.
+        dimensions: Dimensões do índice (obrigatório, default 1024 bge-m3).
+        similarity_function: Função de similaridade (default 'cosine').
+        abort_on_mismatch: Se True, levanta RuntimeError quando o índice
+            existente diverge do declarado.
+
+    Returns:
+        Dict com o resultado da verificação (status, dimensions, similarity).
     """
     from neo4j_graphrag.indexes import create_vector_index
 
-    if dimensions is None:
-        dimensions = EMBEDDING_DIMENSIONS
-        try:
-            with driver.session() as session:
-                result = session.run(
-                    "SHOW INDEXES YIELD name, properties WHERE name = $index_name",
-                    index_name=VECTOR_INDEX_NAME,
-                )
-                index_info = result.single()
-                if index_info:
-                    print(
-                        f"[INFO] Índice '{VECTOR_INDEX_NAME}' "
-                        "já existe - verificando dimensões..."
-                    )
-        except Exception:
-            pass  # Usa dimensions padrao
+    result = {
+        "status": "exists",
+        "dimensions": dimensions,
+        "similarity_function": similarity_function,
+        "action": "verified",
+    }
 
     try:
         with driver.session() as session:
-            result = session.run(
-                "SHOW INDEXES YIELD name WHERE name = $index_name",
+            row = session.run(
+                "SHOW INDEXES YIELD name, type, options, state "
+                "WHERE name = $index_name AND type = 'VECTOR' "
+                "RETURN name, options, state",
                 index_name=VECTOR_INDEX_NAME,
-            )
-            existing = result.single()
+            ).single()
+    except Exception as exc:
+        raise RuntimeError(f"Falha ao consultar índices do Neo4J: {exc}") from exc
 
-        if existing:
-            print(f"[INFO] Índice '{VECTOR_INDEX_NAME}' já existe - pulando criação")
-        else:
-            create_vector_index(
-                driver,
-                VECTOR_INDEX_NAME,
-                label="Chunk",
-                embedding_property="embedding",
-                dimensions=dimensions,
-                similarity_fn="cosine",
-            )
-        print(
-            f"✅ Índice vetorial '{VECTOR_INDEX_NAME}' criado ({dimensions} dimensões)"
+    if row is None:
+        # Índice não existe: cria com parâmetros explícitos (1024d cosine).
+        create_vector_index(
+            driver,
+            VECTOR_INDEX_NAME,
+            label="Chunk",
+            embedding_property="embedding",
+            dimensions=dimensions,
+            similarity_fn=similarity_function,
         )
+        result.update(status="created", action="created")
+        print(
+            f"✅ Índice vetorial '{VECTOR_INDEX_NAME}' criado "
+            f"({dimensions} dimensões, {similarity_function})"
+        )
+        return result
 
-    except Exception as e:
-        print(f"[INFO] Índice '{VECTOR_INDEX_NAME}' pode já existir: {e}")
+    options = row.get("options") or {}
+    index_config = options.get("indexConfig") or {}
+    server_dim = index_config.get("vector.dimensions")
+    server_sim = (index_config.get("vector.similarity_function") or "").lower()
+
+    result["server_dimensions"] = server_dim
+    result["server_similarity"] = server_sim
+
+    if server_dim != dimensions or server_sim != similarity_function:
+        msg = (
+            f"❌ Índice vetorial '{VECTOR_INDEX_NAME}' diverge do declarado: "
+            f"server={server_dim}d/{server_sim}, esperado={dimensions}d/"
+            f"{similarity_function}. Recriação manual necessária "
+            f"(scripts/force_create_legia_index.py); NÃO recriando automaticamente."
+        )
+        if abort_on_mismatch:
+            raise RuntimeError(msg)
+        result.update(status="mismatch")
+    print(
+        f"✅ Índice vetorial '{VECTOR_INDEX_NAME}' verificado: "
+        f"{server_dim} dimensões, {server_sim} (state={row.get('state')})"
+    )
+    return result
 
 
 async def ingest_legislacao(

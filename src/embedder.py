@@ -698,6 +698,65 @@ class OllamaEmbedder(_EmbedderBase):  # type: ignore[misc]
 
 
 # =============================================================================
+# Adapter para a interface Embedder do pacote neo4j-graphrag 1.19.x
+# =============================================================================
+
+
+class PackageEmbedderAdapter:
+    """Adapter fino que expoe um embedder do projeto para o pacote oficial.
+
+    O `HybridCypherRetriever` do neo4j-graphrag 1.19.x espera um embedder com
+    `embed_query(text) -> list[float]` (e opcionalmente `embed(texts)`). Este
+    adapter delega ao embedder de baixo (OllamaEmbedder via `get_embedder`) e
+    garante o contrato do pacote sem fallback silencioso: qualquer falha do
+    provider propaga erro explícito (spec hybrid-retrieval), preservando 1024d
+    (bge-m3) e vetores numericamente identicos ao caminho atual.
+
+    Referencia: https://neo4j.com/docs/neo4j-graphrag-python/current/embeddings/
+    """
+
+    def __init__(self, embedder):
+        self._embedder = embedder
+
+    @property
+    def embedder(self):
+        """Embedder de baixo (caminho atual do projeto)."""
+        return self._embedder
+
+    def embed_query(self, text: str) -> List[float]:
+        """Gera embedding de uma query, delegando ao embedder de baixo.
+
+        Raises:
+            RuntimeError: Se o provider falhar ou retornar vetor vazio
+                (sem fallback silencioso para outro modelo).
+        """
+        try:
+            vector = self._embedder.embed_query(text)
+        except Exception as exc:
+            raise RuntimeError(
+                f"PackageEmbedderAdapter falhou ao embedar query: {_format_error(exc)}"
+            ) from exc
+        if not vector:
+            raise RuntimeError(
+                "PackageEmbedderAdapter: embed_query retornou vetor vazio; "
+                "sem fallback silencioso para outro modelo."
+            )
+        return vector
+
+    def embed(self, texts: List[str]) -> List[List[float]]:
+        """Gera embeddings de uma lista de textos (interface do pacote)."""
+        try:
+            return self._embedder.embed(texts)
+        except Exception as exc:
+            raise RuntimeError(
+                f"PackageEmbedderAdapter falhou ao embedar textos: {_format_error(exc)}"
+            ) from exc
+
+    def __repr__(self) -> str:
+        return f"PackageEmbedderAdapter({type(self._embedder).__name__})"
+
+
+# =============================================================================
 # Função auxiliar
 # =============================================================================
 
