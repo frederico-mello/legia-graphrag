@@ -32,6 +32,20 @@ cp .env.example .env       # preencher NEO4J_PASSWORD, OPENROUTER_API_KEY, OLLAM
 pip install -r requirements.txt
 ```
 
+### 1.1 Backend de candidatos do hybrid (opcional)
+
+A busca híbrida aceita dois backends de candidatos vetoriais, selecionados pela env
+var `HYBRID_RETRIEVER_BACKEND`:
+
+- `custom` (default) — busca vetorial ad-hoc (`_vector_search` em
+  `src/retrieval/hybrid.py`), mais rápida (p50 ~0,11 s no harness de 81 perguntas).
+- `graphrag` — `HybridCypherRetriever` do pacote oficial `neo4j-graphrag==1.19.*`
+  (vetor + full-text + `retrieval_query` Cypher com fusion), maior F1 (+1,9 pp) e
+  maior latência (p50 ~1,7 s). Rollback: basta voltar a env var para `custom`.
+
+A comparação quantitativa que fixou o default está em
+`data/eval/compare_d5/cutover_verdict.json` (gates do design D5).
+
 ### 2. Subir o grafo (Neo4j + migração)
 
 ```bash
