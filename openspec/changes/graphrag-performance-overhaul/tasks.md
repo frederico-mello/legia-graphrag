@@ -22,3 +22,10 @@
 
 - [x] 5.1 Escrever `specs/hybrid-retrieval/spec.md` (novo capability: requisitos do backend de candidatos via pacote oficial + switch de rollback) e delta em `specs/retrieval-evaluation/spec.md` (cenário de comparação custom vs graphrag).
 - [x] 5.2 Atualizar `requirements.txt`/README (venv do worktree, pin 1.19.*, env var de backend) e validar o change com `openspec validate graphrag-performance-overhaul`.
+
+## Notas de verificação (APPLY/REVIEW)
+
+- Suíte: 96+62 passed; 3 failures são PRÉ-EXISTENTES do main (test_embedder_config 1 + test_llm_factory 2 — reproduzidas idênticas no main).
+- `tests/test_vector_retriever.py`/`test_hybrid_retriever.py` são smoke scripts de import-time; em lote, `test_ui.py` sobrescreve `NEO4J_PASSWORD` no env e quebra a conexão do outro (conflito preexistente).
+- Gate D5 (243 runs comuns): F1 0.1379→0.1570 (+1.91pp, PASSA); p50 0.114s→1.680s (14.76x, REPROVA) → default permanece `custom`. Verdict: `data/eval/compare_d5/cutover_verdict.json`.
+- REVIEW (coordenador, 2026-09-24): spec corrigida (`chunkText` → `chunk_content_fulltext`); finding restante MÉDIO fora do escopo: `src/semantic/similarity.py:266` ainda usa default `chunk_embedding_index` (não existe no server — rota manual `main.py semantic`).

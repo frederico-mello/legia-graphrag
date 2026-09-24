@@ -9,7 +9,7 @@ O sistema SHALL obter candidatos vetoriais (e, quando disponível, full-text) at
 
 #### Scenario: Consulta híbrida com backend graphrag
 - **WHEN** a variável `HYBRID_RETRIEVER_BACKEND` vale `graphrag` e uma consulta é submetida
-- **THEN** a perna vetorial retorna candidatos via `HybridCypherRetriever` (vetor + full-text do índice `chunkText`, `retrieval_query` de metadata)
+- **THEN** a perna vetorial retorna candidatos via `HybridCypherRetriever` (vetor + full-text do índice `chunk_content_fulltext` (configurável via `FULLTEXT_INDEX_NAME`), `retrieval_query` de metadata)
 - **AND** cada candidato contém `texto`, `id`, `score` e metadata no formato que `rerank_hybrid` consome, sem alteração da fusão α/β
 
 #### Scenario: Índice full-text ausente
