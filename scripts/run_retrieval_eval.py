@@ -49,8 +49,22 @@ DEFAULT_ALPHAS = "0.0,0.2,0.4,0.6,0.8,1.0"
 DEFAULT_TOP_K = 5
 
 
-def load_lookup(path: str = DEFAULT_LOOKUP) -> dict[str, list[dict]]:
+def _safe_repo_path(path: str) -> Path:
+    """Resolve `path` e garante que fica dentro da raiz do repositório (S8707).
+
+    O harness é CLI local, mas os caminhos vêm de argv; fixa a raiz e
+    rejeita traversal (`..`) para fora do repo.
+    """
+    repo_root = Path(__file__).resolve().parents[1]
     p = Path(path)
+    resolved = p.resolve() if p.is_absolute() else (repo_root / p).resolve()
+    if repo_root != resolved and repo_root not in resolved.parents:
+        raise ValueError(f"Caminho fora do repositório: {path}")
+    return resolved
+
+
+def load_lookup(path: str = DEFAULT_LOOKUP) -> dict[str, list[dict]]:
+    p = _safe_repo_path(path)
     if not p.exists():
         raise FileNotFoundError(f"Lookup nao encontrado: {path}. Rode build_norma_lookup.py primeiro.")
     data = json.loads(p.read_text(encoding="utf-8"))
@@ -59,7 +73,7 @@ def load_lookup(path: str = DEFAULT_LOOKUP) -> dict[str, list[dict]]:
 
 
 def load_dataset(path: str = DEFAULT_DATASET) -> list[dict[str, str]]:
-    rows = []
+    path = str(_safe_repo_path(path))
     with open(path, "r", encoding="utf-8") as f:
         reader = csv.DictReader(f)
         for r in reader:
@@ -169,7 +183,7 @@ def save_run(
     results_dir: str,
 ) -> Path:
     h = hash_key(question, alpha, top_k)
-    out = Path(results_dir) / f"retrieval_{h}.json"
+    out = _safe_repo_path(results_dir) / f"retrieval_{h}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     payload = {
         "cache_key": h,
@@ -215,7 +229,7 @@ def cmd_run(args) -> int:
     logger.info("Lookup: %d normas", len(lookup))
 
     driver = get_neo4j_driver()
-    results_dir = args.results_dir
+    results_dir = str(_safe_repo_path(args.results_dir))
 
     new_runs = 0
     t_start = time.perf_counter()
@@ -242,7 +256,7 @@ def cmd_report(args) -> int:
         plot_heatmap_f1,
     )
     runs: list[dict] = []
-    for path in Path(args.results_dir).glob("retrieval_*.json"):
+    for path in _safe_repo_path(args.results_dir).glob("retrieval_*.json"):
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
             cfg = data.get("config", {})
@@ -278,10 +292,10 @@ def cmd_report(args) -> int:
     if not runs:
         logger.warning("Nenhum run encontrado em %s", args.results_dir)
         return 1
-    write_results_csv(runs, str(Path(args.results_dir) / "results_retrieval.csv"))
-    render_primary_table(runs, str(Path(args.results_dir) / "results_retrieval.md"))
-    plot_f1_vs_alpha(runs, str(Path(args.figures_dir) / "f1_vs_alpha_retrieval.png"))
-    plot_heatmap_f1(runs, str(Path(args.figures_dir) / "heatmap_f1_retrieval.png"))
+    write_results_csv(runs, str(_safe_repo_path(args.results_dir) / "results_retrieval.csv"))
+    render_primary_table(runs, str(_safe_repo_path(args.results_dir) / "results_retrieval.md"))
+    plot_f1_vs_alpha(runs, str(_safe_repo_path(args.figures_dir) / "f1_vs_alpha_retrieval.png"))
+    plot_heatmap_f1(runs, str(_safe_repo_path(args.figures_dir) / "heatmap_f1_retrieval.png"))
     logger.info("Relatorios em %s e figuras em %s", args.results_dir, args.figures_dir)
     return 0
 
@@ -375,8 +389,8 @@ def cmd_compare(args) -> int:
         f"## Verdict: {'APROVADO — cutover para HYBRID_RETRIEVER_BACKEND=graphrag' if approved else 'REPROVADO — manter HYBRID_RETRIEVER_BACKEND=custom'}",
     ]
     report = "\n".join(lines)
-    outdir = args.out_dir or Path(args.results_dirs.split(",")[0]).parent
-    out_path = Path(outdir) / "comparison_custom_vs_graphrag.md"
+    outdir = _safe_repo_path(args.out_dir or Path(args.results_dirs.split(",")[0]).parent)
+    out_path = outdir / "comparison_custom_vs_graphrag.md"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(report + "\n", encoding="utf-8")
 
