@@ -95,7 +95,7 @@ def run_retrieval_one(
 
     t0 = time.perf_counter()
     # Busca hibrida (alpha=1.0 = puro vetorial, alpha=0.0 = puro grafo)
-    results, metadata, _graph_metadata = hybrid_retrieve(
+    results, _metadata, _graph_metadata = hybrid_retrieve(
         driver=driver,
         vector_index_name="legia",
         embedder=embedder,
@@ -119,7 +119,7 @@ def run_retrieval_one(
 
 
 def evaluate_retrieval(
-    question: str,
+    _question: str,
     ground_truth: str,
     chunks: list[dict],
     lookup: dict[str, list[dict]],
@@ -354,24 +354,24 @@ def cmd_compare(args) -> int:
     approved = gate_f1 and gate_lat
 
     lines = [
-        f"# Comparação de backends de candidatos (design D5)",
-        f"",
+        "# Comparação de backends de candidatos (design D5)",
+        "",
         f"- Runs comuns comparados: **{len(common)}**",
         f"- Backend A (baseline custom): `{dirs[0]}`",
         f"- Backend B (HybridCypherRetriever): `{dirs[1]}`",
-        f"",
-        f"| Métrica | custom | graphrag (pkg) | Δ |",
-        f"|---|---|---|---|",
+        "",
+        "| Métrica | custom | graphrag (pkg) | Δ |",
+        "|---|---|---|---|",
         f"| F1 médio | {f1_avg[dirs[0]]:.4f} | {f1_avg[dirs[1]]:.4f} | {f1_drop_pp:+.2f} pp |",
         f"| Recall médio | {sum(runs_a[k]['recall'] or 0 for k in common)/len(common):.4f} | {sum(runs_b[k]['recall'] or 0 for k in common)/len(common):.4f} |",
         f"| Precision média | {sum(runs_a[k]['precision'] or 0 for k in common)/len(common):.4f} | {sum(runs_b[k]['precision'] or 0 for k in common)/len(common):.4f} |",
         f"| Latência p50 (s) | {p50[dirs[0]]:.4f} | {p50[dirs[1]]:.4f} | {p50_ratio:.2f}x |",
         f"| Latência p95 (s) | {p95[dirs[0]]:.4f} | {p95[dirs[1]]:.4f} |",
-        f"",
-        f"## Gates D5",
+        "",
+        "## Gates D5",
         f"- Gate F1 (não cair >1pp): {'PASSA' if gate_f1 else 'REPROVA'} (Δ={f1_drop_pp:+.2f} pp)",
         f"- Gate latência p50 (não subir >10%): {'PASSA' if gate_lat else 'REPROVA'} (ratio={p50_ratio:.2f}x)",
-        f"",
+        "",
         f"## Verdict: {'APROVADO — cutover para HYBRID_RETRIEVER_BACKEND=graphrag' if approved else 'REPROVADO — manter HYBRID_RETRIEVER_BACKEND=custom'}",
     ]
     report = "\n".join(lines)
@@ -399,7 +399,7 @@ def cmd_compare(args) -> int:
     )
     print(report)
     logger.info("Relatório: %s | Verdict: %s", out_path, verdict_path)
-    return 0 if approved else 0  # verdict registrado; exit 0 mesmo se reprovado
+    return 0  # verdict registrado; exit 0 mesmo se reprovado (S3923)
 
 
 def main() -> int:
