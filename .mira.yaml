@@ -11,6 +11,9 @@ filter:
   max_comments: 5
 
 review:
-  walkthrough: true
+  # walkthrough false: minimax-m3 degrada tool-call→prose quando o prompt exige
+  # muito output (walkthrough extenso + diff grande) e o parser conta como
+  # partial — ver skill mira-code-review (diagnóstico 24/set/2026).
+  walkthrough: false
   include_summary: true
   context_lines: 5
