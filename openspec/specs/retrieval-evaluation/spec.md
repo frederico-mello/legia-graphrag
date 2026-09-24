@@ -3,7 +3,9 @@
 ## Purpose
 
 Harness experimental para avaliar a qualidade (recall/precision/F1 de citações) e eficiência (latência) dos modos de retrieval do GraphRAG, com suporte a ablação de parâmetros α/β sobre um dataset anotado. Cache determinístico SHA-256 para reprodutibilidade sem custo de re-execução do LLM.
+
 ## Requirements
+
 ### Requirement: Avaliação de modos de retrieval sobre dataset anotado
 O sistema SHALL executar os três modos canônicos de retrieval (vetorial puro, híbrido, grafo puro) sobre um dataset de perguntas com ground truth, produzindo resultados comparáveis e auditáveis.
 
@@ -145,3 +147,16 @@ The system SHALL support running the full query pipeline (retrieval + LLM answer
 - **THEN** the α=1.0, β=0.0 run is equivalent to the `vector` mode, α=0.6, β=0.4 is equivalent to `hybrid`, and α=0.0, β=1.0 is equivalent to `graph`
 - **AND** results from all 6 alphas are stored with the same JSON schema as existing evaluation runs for unified reporting
 
+### Requirement: Comparação lado-a-lado entre backends de candidatos
+O harness de avaliação SHALL ser capaz de executar o modo híbrido com cada backend de candidatos (`HYBRID_RETRIEVER_BACKEND=custom` e `graphrag`) sobre o mesmo dataset anotado, produzindo métricas F1/latência diretamente comparáveis entre os dois backends.
+
+#### Scenario: Execução comparativa custom vs graphrag
+- **GIVEN** o dataset de 54 perguntas anotadas com o cache determinístico SHA-256 existente
+- **WHEN** a avaliação híbrida é executada nos dois backends
+- **THEN** cada execução registra o backend usado em seu JSON de saída
+- **AND** o relatório consolidado apresenta F1, recall e latência p50/p95 por backend para o mesmo conjunto de perguntas
+
+#### Scenario: Gate de cutover do backend
+- **WHEN** os resultados dos dois backends são comparados
+- **THEN** o relatório sinaliza aprovação do backend `graphrag` como default somente se F1 não regredir mais de 1 ponto percentual e latência p50 não subir mais de 10% em relação ao backend `custom`
+- **AND** a recomendação fica registrada nos resultados mesmo quando o gate reprova o cutover
