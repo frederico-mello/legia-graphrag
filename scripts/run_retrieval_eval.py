@@ -355,9 +355,14 @@ def cmd_compare(args) -> int:
         dirs[0]: sorted(lat_a)[len(lat_a) // 2],
         dirs[1]: sorted(lat_b)[len(lat_b) // 2],
     }
+    def _p95(values: list[float]) -> float:
+        s = sorted(values)
+        idx = max(0, min(len(s) - 1, int(len(s) * 0.95) - 1))
+        return s[idx]
+
     p95 = {
-        dirs[0]: sorted(lat_a)[int(len(lat_a) * 0.95) - 1],
-        dirs[1]: sorted(lat_b)[int(len(lat_b) * 0.95) - 1],
+        dirs[0]: _p95(lat_a),
+        dirs[1]: _p95(lat_b),
     }
 
     # Gates do design D5
