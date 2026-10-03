@@ -32,6 +32,6 @@ concurrency:
 
 jobs:
   push-review:
-    uses: frederico-mello/repository-hygiene/.github/workflows/mira-push-review-reusable.yml@a5144731d02e8c6b7107015556daad05d29e7395
+    uses: frederico-mello/repository-hygiene/.github/workflows/mira-push-review-reusable.yml@381f0fe4378fe80e8dccb0b78b39c57d2b53c226
     secrets:
       OPENCODE_GO_API_KEY: ${{ secrets.OPENCODE_GO_API_KEY }}
