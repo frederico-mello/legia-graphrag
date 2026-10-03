@@ -3,7 +3,9 @@
 ## Purpose
 
 Análise topológica do grafo Neo4j como rede complexa: estatísticas estruturais (distribuição de grau, densidade, WCC), centralidade (PageRank, Betweenness), detecção de comunidades (Louvain) e relatório consolidado em formato paper-ready, com fallback automático GDS → networkx.
+
 ## Requirements
+
 ### Requirement: Estatísticas topológicas básicas do grafo
 O sistema SHALL computar e reportar estatísticas estruturais do grafo Neo4j para análise como rede complexa.
 
@@ -54,7 +56,9 @@ O sistema SHALL identificar clusters de normas estruturalmente relacionadas e ma
 #### Scenario: Caracterização semântica das comunidades
 - **GIVEN** as comunidades estruturais encontradas
 - **WHEN** o sistema caracteriza cada uma
-- **THEN** para cada comunidade reporta: top-5 Temas conectados (via relacionamentos REGULAMENTA e DISCUTE_SOBRE), top-5 keywords associadas (via BELONGS_TO→Chunk→keywords ou TF-IDF de ementas), nome sugerido baseado nos temas dominantes
+- **THEN** antes de reportar top-5 Temas, verifica as contagens de relacionamentos `REGULAMENTA` e `DISCUTE_SOBRE`
+- **AND** se ambas as contagens forem zero, reporta `DADO AUSENTE` com o comando de restauração `python main.py semantic`, em vez de apresentar uma lista vazia silenciosamente
+- **AND** caso contrário, para cada comunidade reporta: top-5 Temas conectados (via relacionamentos REGULAMENTA e DISCUTE_SOBRE), top-5 keywords associadas (via BELONGS_TO→Chunk→keywords ou TF-IDF de ementas), nome sugerido baseado nos temas dominantes
 - **AND** salva tabela `data/eval/communities.csv`
 
 #### Scenario: Visualização de comunidades
@@ -123,4 +127,3 @@ The system SHALL detect and quantify structural integrity issues in the Neo4j gr
 - **WHEN** the integrity analysis completes
 - **THEN** the system saves a Markdown report at `data/eval/graph_integrity.md` containing all findings
 - **AND** the report includes: summary statistics table, sample phantom nodes with their source edges, root cause analysis (which enrichment script created the corruption), and impact assessment (how many retrieval queries are affected)
-
