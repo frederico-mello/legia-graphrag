@@ -5,7 +5,7 @@
 # issue. Nao bloqueia o push — ele ja aconteceu.
 #
 # Logica compartilhada em:
-#   frederico-mello/repository-hygiene/.github/workflows/mira-push-review-reusable.yml@c9f84088fcbeb7120a5e970e3f2cffeff081dd44
+#   frederico-mello/repository-hygiene/.github/workflows/mira-push-review-reusable.yml@a5144731d02e8c6b7107015556daad05d29e7395
 #
 # Requer o secret OPENCODE_GO_API_KEY e permissao issues: write.
 
@@ -32,6 +32,6 @@ concurrency:
 
 jobs:
   push-review:
-    uses: frederico-mello/repository-hygiene/.github/workflows/mira-push-review-reusable.yml@c9f84088fcbeb7120a5e970e3f2cffeff081dd44
+    uses: frederico-mello/repository-hygiene/.github/workflows/mira-push-review-reusable.yml@a5144731d02e8c6b7107015556daad05d29e7395
     secrets:
       OPENCODE_GO_API_KEY: ${{ secrets.OPENCODE_GO_API_KEY }}
