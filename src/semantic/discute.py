@@ -17,14 +17,16 @@ COUNT_QUERY = "MATCH ()-[r:DISCUTE_SOBRE]->() RETURN count(r) AS count"
 
 
 def count_discute_sobre(driver) -> int:
-    """Contagem atual de DISCUTE_SOBRE no banco."""
+    """Contagem atual de DISCUTE_SOBRE no banco.
+
+    Erros de acesso ao Neo4j sao propagados: uma falha de contagem nao pode
+    virar contagem zero, senao o delta antes/depois de
+    create_discute_sobre_relationships e distorcido. Zero aqui significa
+    contagem real de um banco acessivel.
+    """
     with driver.session() as session:
-        try:
-            record = session.run(COUNT_QUERY).single()
-            return int(record["count"]) if record else 0
-        except Exception as e:
-            logger.debug("Falha ao contar DISCUTE_SOBRE: %s", e)
-            return 0
+        record = session.run(COUNT_QUERY).single()
+        return int(record["count"]) if record else 0
 
 
 def _load_discute_metadata(driver):

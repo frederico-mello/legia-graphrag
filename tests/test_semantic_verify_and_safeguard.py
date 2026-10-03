@@ -21,6 +21,8 @@ sys.path.insert(0, _PROJECT_ROOT)
 os.environ.setdefault("NEO4J_PASSWORD", "test")
 os.environ.setdefault("OPENROUTER_API_KEY", "test")
 
+from neo4j.exceptions import ServiceUnavailable  # noqa: E402
+
 from src.graph_ops_safety import (  # noqa: E402
     RelationshipLossError,
     count_relationships_by_type,
@@ -440,6 +442,48 @@ class DiscuteRealCreationTest(unittest.TestCase):
 
         self.assertEqual(created, 5)
         self.assertIn("5 relacionamentos DISCUTE_SOBRE criados", buffer.getvalue())
+
+
+class _FailingCountSession:
+    """Sessão fake: a consulta de contagem sempre falha."""
+
+    def __init__(self, error):
+        self._error = error
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def run(self, query, **params):
+        raise self._error
+
+
+class _FailingCountDriver:
+    """Driver fake: contagem indisponível (ex.: queda transitória)."""
+
+    def __init__(self, error):
+        self._error = error
+
+    def session(self):
+        return _FailingCountSession(self._error)
+
+
+class DiscuteCountErrorPropagationTest(unittest.TestCase):
+    """Mira PR 440 — falha de contagem não vira contagem zero silenciosa."""
+
+    def test_count_propaga_erro_de_neo4j_em_vez_de_retornar_zero(self):
+        driver = _FailingCountDriver(ServiceUnavailable("conexao caiu"))
+        with self.assertRaises(ServiceUnavailable):
+            discute.count_discute_sobre(driver)
+
+    def test_falha_na_contagem_inicial_nao_infla_delta(self):
+        driver = _FailingCountDriver(ServiceUnavailable("conexao caiu"))
+        buffer = io.StringIO()
+        with redirect_stdout(buffer):
+            with self.assertRaises(ServiceUnavailable):
+                discute.create_discute_sobre_relationships(driver)
 
 
 if __name__ == "__main__":

@@ -109,13 +109,19 @@ def main():
     driver = None
     success = False
     try:
-        driver = GraphDatabase.driver(
-            NEO4J_URI,
-            auth=(NEO4J_USER, NEO4J_PASSWORD)
-        )
+        # Setup de conexão isolado: só falhas aqui são "erro de conexão".
+        try:
+            driver = GraphDatabase.driver(
+                NEO4J_URI,
+                auth=(NEO4J_USER, NEO4J_PASSWORD)
+            )
 
-        # Testar conexão
-        driver.verify_connectivity()
+            # Testar conexão
+            driver.verify_connectivity()
+        except Exception as e:
+            print(f"\n❌ Erro ao conectar ao Neo4j: {type(e).__name__}: {e}")
+            sys.exit(1)
+
         print("Conexão estabelecida com sucesso!")
 
         # Limpar banco
@@ -127,7 +133,9 @@ def main():
         print(f"\n❌ FALHA: {e}")
         sys.exit(1)
     except Exception as e:
-        print(f"\n❌ Erro ao conectar ao Neo4j: {e}")
+        # Falha durante a limpeza (guard, contagens ou DELETEs): reporta com a
+        # mensagem correta em vez de atribuir tudo à conexão.
+        print(f"\n❌ Erro durante a limpeza do banco: {type(e).__name__}: {e}")
         sys.exit(1)
     finally:
         if driver is not None:
