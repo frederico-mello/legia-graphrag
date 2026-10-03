@@ -72,21 +72,34 @@ def execute_cypher_queries(driver, entities: List[str]) -> Dict[str, Any]:
             }
 
         elif entity_type == "Tema":
-            # Busca normas via dois caminhos:
-            # 1. REGULAMENTA: Tema <-[:REGULAMENTA]-> Norma (direto)
-            # 2. DISCUTE_SOBRE: Tema <-[:DISCUTE_SOBRE]-> Chunk -[:BELONGS_TO]-> Norma (indireto)
+            # Busca normas pelos dois caminhos do schema documentado:
+            # 1. REGULAMENTA: Norma -> Tema (direto)
+            # 2. DISCUTE_SOBRE: Artigo -> Tema, com a Norma dona do Artigo
+            #    (Norma -[:HAS_ARTIGO]-> Artigo ou Chunk -[:HAS_ARTIGO]-> Artigo
+            #     + Chunk -[:BELONGS_TO]-> Norma).
+            # As comprehensiones de padrao mantem cada caminho em lista propria:
+            # nao ha explosao de linhas carregando a lista do outro caminho
+            # (evita produto cartesiano e estouro de memoria da transacao).
             results["theme_norms"] = execute_cypher(
                 driver,
                 """
                 MATCH (t:Tema)
                 WHERE toLower(t.nome) =~ $tema_pattern
-                OPTIONAL MATCH (t)-[:REGULAMENTA]-(n1:Norma)
-                OPTIONAL MATCH (t)-[:DISCUTE_SOBRE]-(c:Chunk)-[:BELONGS_TO]-(n2:Norma)
-                WITH t, collect(DISTINCT n1) + collect(DISTINCT n2) AS normas
+                WITH t,
+                     [(t)-[:REGULAMENTA]-(n1:Norma) | n1] AS normas_reg,
+                     [(t)<-[:DISCUTE_SOBRE]-(a:Artigo) | a] AS artigos
+                WITH t, normas_reg,
+                     [a IN artigos |
+                        [(a)<-[:HAS_ARTIGO]-(n2:Norma) | n2] +
+                        [(a)<-[:HAS_ARTIGO]-(:Chunk)-[:BELONGS_TO]-(n3:Norma) | n3]
+                     ] AS listas
+                WITH t, normas_reg,
+                     reduce(acc = [], l IN listas | acc + l) AS normas_discute
+                WITH t, normas_reg + normas_discute AS normas
                 UNWIND normas AS n
                 WITH t, n
                 WHERE n IS NOT NULL
-                RETURN n, t
+                RETURN DISTINCT n, t
                 LIMIT 50
                 """,
                 {"tema_pattern": f".*{value}.*"},

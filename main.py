@@ -128,6 +128,7 @@ logger = logging.getLogger("legia.main")
 logging.getLogger("neo4j").setLevel(logging.ERROR)
 
 from src.constants import CHECKPOINT_STATUS_HELP_TEXT, FORCAR_REEXECUCAO_HELP_TEXT
+from src.graph_ops_safety import RelationshipLossError, destructive_guard
 
 
 # =============================================================================
@@ -443,12 +444,12 @@ def cmd_semantic(args):
     """
     Cria relacionamentos semânticos avançados no grafo.
 
-    Cria: DISCUTE_SOBRE (Artigo→Tema), MENTIONS (Norma→Conceito),
-    SIMILAR_TO (Chunk→Chunk) via índice vetorial.
+    Cria: DISCUTE_SOBRE (Artigo→Tema), REGULAMENTA (Norma→Tema),
+    MENTIONS (Norma→Conceito), SIMILAR_TO (Chunk→Chunk) via índice vetorial.
     Equivalente a: python -m semantic.cli
     """
     print("\n" + "=" * 60)
-    print("🔗 RELACIONAMENTOS SEMÂNTICOS: DISCUTE_SOBRE, MENTIONS, SIMILAR_TO")
+    print("🔗 RELACIONAMENTOS SEMÂNTICOS: DISCUTE_SOBRE, REGULAMENTA, MENTIONS, SIMILAR_TO")
     print("=" * 60)
 
     from src.semantic.cli import main as semantic_main
@@ -795,15 +796,23 @@ def cmd_clear(args):
     print("\n🧹 LIMPANDO BANCO NEO4J...")
     driver = _create_neo4j_driver()
     try:
-        with driver.session() as session:
-            from neo4j import Query
+        with destructive_guard(driver, "Limpeza total (main.py clear)"):
+            with driver.session() as session:
+                from neo4j import Query
 
-            # Remove todos os relacionamentos primeiro, depois nós
-            session.run(Query("MATCH ()-[r]->() DELETE r"))
-            session.run(Query("MATCH (n) DELETE n"))
-            print("✅ Banco Neo4j limpo com sucesso.")
+                # Remove todos os relacionamentos primeiro, depois nós
+                session.run(Query("MATCH ()-[r]->() DELETE r"))
+                session.run(Query("MATCH (n) DELETE n"))
+    except RelationshipLossError as e:
+        # O guard já listou cada tipo destruído e a fase que o recria;
+        # apagar fios não pode terminar como sucesso silencioso.
+        print(f"\n❌ FALHA: {e}")
+        print("➡️  Para reconstruir: python main.py migrate --force")
+        sys.exit(1)
     finally:
         driver.close()
+
+    print("✅ Banco Neo4j limpo com sucesso.")
 
 
 # =============================================================================
@@ -989,7 +998,7 @@ Exemplos:
     # ---- semantic ----
     semantic_parser = subparsers.add_parser(
         "semantic",
-        help="Criar relacionamentos semânticos (DISCUTE_SOBRE, MENTIONS, SIMILAR_TO)",
+        help="Criar relacionamentos semânticos (DISCUTE_SOBRE, REGULAMENTA, MENTIONS, SIMILAR_TO)",
         description=(
             "Cria relacionamentos semânticos avançados entre entidades do grafo"
         ),
@@ -1004,6 +1013,11 @@ Exemplos:
         "--skip-discute-sobre",
         action="store_true",
         help="Pular criação de DISCUTE_SOBRE",
+    )
+    semantic_parser.add_argument(
+        "--skip-regulamenta",
+        action="store_true",
+        help="Pular criação de REGULAMENTA",
     )
     semantic_parser.add_argument(
         "--skip-mentions",
