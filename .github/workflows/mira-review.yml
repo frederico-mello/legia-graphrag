@@ -48,6 +48,6 @@ jobs:
        contains(github.event.comment.body, '@mira-review'))
     with:
       block-on-blocker: true
-    uses: frederico-mello/repository-hygiene/.github/workflows/mira-review-reusable.yml@077291a895bf7235bd1e06e2c7457402cf34ef88
+    uses: frederico-mello/repository-hygiene/.github/workflows/mira-review-reusable.yml@381f0fe4378fe80e8dccb0b78b39c57d2b53c226
     secrets:
       OPENCODE_GO_API_KEY: ${{ secrets.OPENCODE_GO_API_KEY }}
