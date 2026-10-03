@@ -1,0 +1,5 @@
+schema: spec-driven
+created: 2026-10-02
+goal: Corrigir a contradição DISCUTE_SOBRE Chunk/Artigo nas consultas de
+  retrieval, restaurar DISCUTE_SOBRE e REGULAMENTA no banco vivo, e adicionar
+  salvaguarda de verificacao pos-operacao destrutiva

@@ -1072,8 +1072,9 @@ def search_norms_via_themes(
                 WHERE t.nome =~ $pattern OR t.descricao =~ $pattern
                 WITH t
 
-                // Encontra todos os chunks relacionados a este tema via DISCUTE_SOBRE
-                MATCH (t)-[:DISCUTE_SOBRE]-(c:Chunk)
+                // Artigo -> Tema (lado real do fio) e dono do conteudo:
+                // Chunk -[:HAS_ARTIGO]-> Artigo
+                MATCH (t)<-[:DISCUTE_SOBRE]-(a:Artigo)<-[:HAS_ARTIGO]-(c:Chunk)
                 WITH t, c
 
                 // Agrupa por norma para evitar duplicatas

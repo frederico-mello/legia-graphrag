@@ -9,6 +9,29 @@ from src.graph_analysis import choose_backend
 
 logger = logging.getLogger(__name__)
 
+DADO_AUSENTE = "DADO AUSENTE"
+RESTORE_COMMAND = "python main.py semantic"
+
+SEMANTIC_COUNT_QUERIES = {
+    "REGULAMENTA": "MATCH ()-[r:REGULAMENTA]->() RETURN count(r) AS count",
+    "DISCUTE_SOBRE": "MATCH ()-[r:DISCUTE_SOBRE]->() RETURN count(r) AS count",
+}
+
+TOP_TEMAS_QUERY = """
+MATCH (n:Norma)
+WHERE n.id_norma IN $normas
+OPTIONAL MATCH (n)-[:REGULAMENTA]->(t1:Tema)
+WITH n, collect(DISTINCT t1) AS temas_reg
+OPTIONAL MATCH (n)<-[:BELONGS_TO]-(c:Chunk)-[:HAS_ARTIGO]->(:Artigo)
+              -[:DISCUTE_SOBRE]->(t2:Tema)
+WITH n, temas_reg, collect(DISTINCT t2) AS temas_disc
+UNWIND temas_reg + temas_disc AS t
+WITH t.nome AS tema, count(*) AS freq
+RETURN tema, freq
+ORDER BY freq DESC
+LIMIT $top_n
+"""
+
 
 def detect_communities_norma_subgraph(
     backend: str | None = None,
@@ -118,12 +141,32 @@ def _louvain_networkx() -> dict[str, Any]:
     }
 
 
+def count_semantic_relationships(driver) -> dict[str, int]:
+    """Contagem de REGULAMENTA e DISCUTE_SOBRE no banco."""
+    counts: dict[str, int] = {}
+    with driver.session() as session:
+        for label, query in SEMANTIC_COUNT_QUERIES.items():
+            try:
+                record = session.run(query).single()
+                counts[label] = int(record["count"]) if record else 0
+            except Exception as e:
+                logger.warning("Falha ao contar %s: %s", label, e)
+                counts[label] = 0
+    return counts
+
+
 def characterize_communities_semantically(
     assignments: dict[str, int],
     top_temas: int = 5,
     top_keywords: int = 5,
 ) -> dict[int, dict[str, Any]]:
-    """Para cada comunidade, retorna top-N Temas conectados + top-N keywords."""
+    """Para cada comunidade, retorna top-N Temas conectados + top-N keywords.
+
+    Pré-condição (spec graph-analysis): antes de reportar top-5 Temas, conta
+    REGULAMENTA e DISCUTE_SOBRE. Com ambos zerados a caracterização é
+    marcada como ``DADO AUSENTE`` com o comando de restauração, em vez de
+    devolver lista vazia como se fosse resposta válida.
+    """
     if not assignments:
         return {}
     from src.graph_analysis import _get_driver
@@ -134,18 +177,36 @@ def characterize_communities_semantically(
         by_community.setdefault(cid, []).append(nid)
 
     driver = _get_driver()
+    semantic_counts = count_semantic_relationships(driver)
+
+    if (
+        semantic_counts.get("REGULAMENTA", 0) == 0
+        and semantic_counts.get("DISCUTE_SOBRE", 0) == 0
+    ):
+        message = (
+            f"{DADO_AUSENTE}: REGULAMENTA=0 e DISCUTE_SOBRE=0 — "
+            f"caracterização semântica indisponível. "
+            f"Restaure com `{RESTORE_COMMAND}`."
+        )
+        logger.warning(message)
+        print(f"\n⚠️  {message}")
+        return {
+            cid: {
+                "size": len(normas),
+                "top_temas": [],
+                "top_keywords": [],
+                "sugested_label": f"comunidade-{cid}",
+                "dado_ausente": message,
+            }
+            for cid, normas in by_community.items()
+        }
+
     characterized: dict[int, dict[str, Any]] = {}
     with driver.session() as session:
         for cid, normas in by_community.items():
-            # Top Temas (via REGULAMENTA)
+            # Top Temas (via REGULAMENTA e DISCUTE_SOBRE)
             tema_rows = session.run(
-                """
-                MATCH (n:Norma)-[:REGULAMENTA]->(t:Tema)
-                WHERE n.id_norma IN $normas
-                RETURN t.nome AS tema, count(*) AS freq
-                ORDER BY freq DESC
-                LIMIT $top_n
-                """,
+                TOP_TEMAS_QUERY,
                 normas=normas,
                 top_n=top_temas,
             )
@@ -170,11 +231,15 @@ def characterize_communities_semantically(
                 "top_temas": temas,
                 "top_keywords": keywords,
                 "sugested_label": temas[0]["tema"] if temas else f"comunidade-{cid}",
+                "semantic_counts": dict(semantic_counts),
             }
     return characterized
 
 
 __all__ = [
+    "DADO_AUSENTE",
+    "RESTORE_COMMAND",
     "characterize_communities_semantically",
+    "count_semantic_relationships",
     "detect_communities_norma_subgraph",
 ]

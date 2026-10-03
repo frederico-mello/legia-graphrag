@@ -8,6 +8,11 @@ Faz:
     3. Dropa todos os índices e constraints
     4. Imprime contagens finais (devem ser 0/0/0)
 
+Execução protegida (spec graph-ops-safety): os passos 1 e 2 rodam dentro de
+`src.graph_ops_safety.destructive_guard`, que registra contagens por tipo de
+relacionamento antes e depois e FALHA listando todo tipo reduzido com a
+fase/comando de restauração.
+
 NÃO toca no OpenSearch. Após rodar, execute:
     python main.py migrate --force     # SEM re-executar depois!
     python main.py status              # verificar contagens
@@ -21,9 +26,16 @@ from __future__ import annotations
 
 import os
 import sys
+from pathlib import Path
 
 from dotenv import load_dotenv
 from neo4j import GraphDatabase
+
+_PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
+if str(_PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(_PROJECT_ROOT))
+
+from src.graph_ops_safety import RelationshipLossError, destructive_guard
 
 load_dotenv()
 
@@ -72,88 +84,103 @@ def main() -> None:
 
     driver = GraphDatabase.driver(NEO4J_URI, auth=(NEO4J_USER, NEO4J_PASSWORD))
     try:
-        with driver.session() as session:
-            print("\n📊 Estado antes do wipe:")
-            n_nodes = step(session, "cnt", "MATCH (n) RETURN count(n) AS cnt")
-            n_rels = step(session, "cnt", "MATCH ()-[r]->() RETURN count(r) AS cnt")
-            print(f"  Nós: {n_nodes:,}")
-            print(f"  Relacionamentos: {n_rels:,}")
-
-            print("\n🗑️  Limpando relacionamentos...")
-            if n_rels > 0:
-                wipe_in_batches(
-                    session,
-                    n_rels,
-                    "rels",
-                    "MATCH ()-[r]->() WITH r LIMIT $batch DELETE r "
-                    "WITH count(*) AS deleted RETURN deleted AS cnt",
-                    batch=BATCH,
+        with destructive_guard(
+            driver, "Wipe completo (scripts/utils/wipe_neo4j.py)"
+        ):
+            with driver.session() as session:
+                print("\n📊 Estado antes do wipe:")
+                n_nodes = step(session, "cnt", "MATCH (n) RETURN count(n) AS cnt")
+                n_rels = step(
+                    session, "cnt", "MATCH ()-[r]->() RETURN count(r) AS cnt"
                 )
+                print(f"  Nós: {n_nodes:,}")
+                print(f"  Relacionamentos: {n_rels:,}")
 
-            print("\n🗑️  Limpando nós...")
-            if n_nodes > 0:
-                wipe_in_batches(
-                    session,
-                    n_nodes,
-                    "nodes",
-                    "MATCH (n) WITH n LIMIT $batch DELETE n "
-                    "WITH count(*) AS deleted RETURN deleted AS cnt",
-                    batch=BATCH,
-                )
-
-            print("\n🗑️  Dropando índices e constraints...")
-            try:
-                indexes = list(
-                    run(
+                print("\n🗑️  Limpando relacionamentos...")
+                if n_rels > 0:
+                    wipe_in_batches(
                         session,
-                        "SHOW INDEXES YIELD name RETURN collect(name) AS names",
-                    ).single()["names"]
-                )
-                for name in indexes:
-                    try:
-                        run(session, f"DROP INDEX {name} IF EXISTS")
-                    except Exception as e:
-                        print(f"  ⚠️  index {name}: {str(e)[:80]}")
-                print(f"  {len(indexes)} índices processados")
-            except Exception as e:
-                print(f"  ⚠️  mostrando/dropando índices: {str(e)[:120]}")
+                        n_rels,
+                        "rels",
+                        "MATCH ()-[r]->() WITH r LIMIT $batch DELETE r "
+                        "WITH count(*) AS deleted RETURN deleted AS cnt",
+                        batch=BATCH,
+                    )
 
-            try:
-                constraints = list(
-                    run(
+                print("\n🗑️  Limpando nós...")
+                if n_nodes > 0:
+                    wipe_in_batches(
                         session,
-                        "SHOW CONSTRAINTS YIELD name RETURN collect(name) AS names",
-                    ).single()["names"]
+                        n_nodes,
+                        "nodes",
+                        "MATCH (n) WITH n LIMIT $batch DELETE n "
+                        "WITH count(*) AS deleted RETURN deleted AS cnt",
+                        batch=BATCH,
+                    )
+
+                print("\n🗑️  Dropando índices e constraints...")
+                try:
+                    indexes = list(
+                        run(
+                            session,
+                            "SHOW INDEXES YIELD name RETURN collect(name) AS names",
+                        ).single()["names"]
+                    )
+                    for name in indexes:
+                        try:
+                            run(session, f"DROP INDEX {name} IF EXISTS")
+                        except Exception as e:
+                            print(f"  ⚠️  index {name}: {str(e)[:80]}")
+                    print(f"  {len(indexes)} índices processados")
+                except Exception as e:
+                    print(f"  ⚠️  mostrando/dropando índices: {str(e)[:120]}")
+
+                try:
+                    constraints = list(
+                        run(
+                            session,
+                            "SHOW CONSTRAINTS YIELD name RETURN collect(name) AS names",
+                        ).single()["names"]
+                    )
+                    for name in constraints:
+                        try:
+                            run(session, f"DROP CONSTRAINT {name} IF EXISTS")
+                        except Exception as e:
+                            print(f"  ⚠️  constraint {name}: {str(e)[:80]}")
+                    print(f"  {len(constraints)} constraints processadas")
+                except Exception as e:
+                    print(f"  ⚠️  mostrando/dropando constraints: {str(e)[:120]}")
+
+                print("\n✅ Estado após wipe:")
+                n_nodes = step(session, "cnt", "MATCH (n) RETURN count(n) AS cnt")
+                n_rels = step(
+                    session, "cnt", "MATCH ()-[r]->() RETURN count(r) AS cnt"
                 )
-                for name in constraints:
-                    try:
-                        run(session, f"DROP CONSTRAINT {name} IF EXISTS")
-                    except Exception as e:
-                        print(f"  ⚠️  constraint {name}: {str(e)[:80]}")
-                print(f"  {len(constraints)} constraints processadas")
-            except Exception as e:
-                print(f"  ⚠️  mostrando/dropando constraints: {str(e)[:120]}")
+                try:
+                    n_idx = step(
+                        session, "cnt", "SHOW INDEXES YIELD name RETURN count(*) AS cnt"
+                    )
+                except Exception:
+                    n_idx = "?"
+                print(f"  Nós: {n_nodes}")
+                print(f"  Relacionamentos: {n_rels}")
+                print(f"  Índices: {n_idx}")
 
-            print("\n✅ Estado após wipe:")
-            n_nodes = step(session, "cnt", "MATCH (n) RETURN count(n) AS cnt")
-            n_rels = step(session, "cnt", "MATCH ()-[r]->() RETURN count(r) AS cnt")
-            try:
-                n_idx = step(session, "cnt", "SHOW INDEXES YIELD name RETURN count(*) AS cnt")
-            except Exception:
-                n_idx = "?"
-            print(f"  Nós: {n_nodes}")
-            print(f"  Relacionamentos: {n_rels}")
-            print(f"  Índices: {n_idx}")
-
-            if n_nodes == 0 and n_rels == 0:
-                print("\n✅ Wipe completo. Próximo passo:")
-                print("   python main.py migrate --force")
-                print("   python main.py status")
-            else:
-                print("\n⚠️  Ainda há resíduos. Rode novamente.")
-                sys.exit(1)
+                if n_nodes != 0 or n_rels != 0:
+                    print("\n⚠️  Ainda há resíduos. Rode novamente.")
+                    sys.exit(1)
+    except RelationshipLossError as e:
+        # O guard já listou cada tipo reduzido e a fase que o recria; a
+        # perda não pode terminar como "wipe limpo".
+        print("\n➡️  Para reconstruir: python main.py migrate --force")
+        print(f"❌ FALHA: {e}")
+        sys.exit(1)
     finally:
         driver.close()
+
+    print("\n✅ Wipe completo. Próximo passo:")
+    print("   python main.py migrate --force")
+    print("   python main.py status")
 
 
 if __name__ == "__main__":

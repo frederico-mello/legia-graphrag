@@ -20,6 +20,7 @@ from src.constants import CHECKPOINT_STATUS_HELP_TEXT, require_env
 
 from .discute import create_discute_sobre_relationships
 from .mentions import create_mentions_relationships
+from .regulamenta import create_regulamenta_relationships
 from .similarity import (
     DEFAULT_EMBEDDING_BATCH_SIZE,
     DEFAULT_MAX_SIMILAR_PAIRS,
@@ -57,6 +58,7 @@ EMBEDDING_BATCH_SIZE = int(
 
 SEMANTIC_STEPS = [
     "discute_sobre_created",
+    "regulamenta_created",
     "mentions_created",
     "similar_to_created",
 ]
@@ -67,6 +69,7 @@ class SemanticRelationshipsStats:
     """Estatisticas da criacao de relacionamentos semanticos."""
 
     discute_sobre_created: int = 0
+    regulamenta_created: int = 0
     mentions_created: int = 0
     similar_to_created: int = 0
     errors: int = 0
@@ -106,6 +109,11 @@ def _parse_args() -> argparse.Namespace:
         "--skip-discute-sobre",
         action="store_true",
         help="Pular criacao de DISCUTE_SOBRE",
+    )
+    parser.add_argument(
+        "--skip-regulamenta",
+        action="store_true",
+        help="Pular criacao de REGULAMENTA",
     )
     parser.add_argument(
         "--skip-mentions",
@@ -177,9 +185,14 @@ def _run_step(
     skip_flag: bool,
     checkpoint: CheckpointManager,
     step_func,
+    force: bool = False,
     **kwargs,
 ) -> int:
     """Executa um passo do pipeline se nao estiver pulado ou ja concluido.
+
+    ``force=True`` reexecuta a etapa mesmo com o checkpoint marcada como
+    feita: e o caso de etapa obsoleta (marcada no checkpoint, mas sem fios
+    no banco), cuja deteccao vem de ``_find_stale_steps``.
 
     Returns:
         Numero de relacionamentos criados.
@@ -187,13 +200,73 @@ def _run_step(
     if skip_flag:
         print(f"\n  ⏭️  {step_name} - pulado via flag...")
         return 0
-    if checkpoint.is_step_done(step_name):
+    if not force and checkpoint.is_step_done(step_name):
         print(f"\n  ⏭️  {step_name} ja criado - pulando...")
         return 0
+
+    if force:
+        print(f"\n  🔁  {step_name} sem fios no banco - reexecutando...")
 
     count = step_func(driver, **kwargs)
     checkpoint.mark_step_done(step_name)
     return count
+
+
+RESTORABLE_STEPS = {
+    "discute_sobre_created": ("DISCUTE_SOBRE", create_discute_sobre_relationships),
+    "regulamenta_created": ("REGULAMENTA", create_regulamenta_relationships),
+}
+
+
+def _find_stale_steps(counts, skip_flags) -> list:
+    """Etapas da fase semantic cujos fios zeraram no banco.
+
+    Uma operacao destrutiva (ex.: DETACH DELETE em nos dependentes) apaga os
+    fios sem limpar o checkpoint; sem esta checagem a fase reportaria
+    "concluido" sobre um banco vazio. O estado do checkpoint e ignorado aqui
+    de proposito: contagem zero significa que a etapa tem que rodar, e o MERGE
+    por identidade torna a re-execucao idempotente.
+    """
+    stale = []
+    for step_name, (rel_type, step_func) in RESTORABLE_STEPS.items():
+        if counts.get(rel_type, 0) > 0:
+            continue
+        if skip_flags.get(step_name, False):
+            continue
+        stale.append((step_name, step_func))
+    return stale
+
+
+def _plan_steps(completed: bool, counts: dict, skip_flags: dict) -> tuple:
+    """O que a fase semantic deve fazer, dado o checkpoint e o banco.
+
+    - ``done``: pipeline concluído e nenhum fio zerado → nada a executar;
+    - ``restore``: pipeline concluído mas com fios zerados → só as etapas
+      obsoletas, sem mexer nas demais;
+    - ``run``: pipeline incompleto → etapas pendentes **e**, junto com elas,
+      as etapas obsoletas.
+
+    A detecção de contagem zerada vale nos dois fluxos: um checkpoint
+    incompleto com ``discute_sobre_created=true`` e ``DISCUTE_SOBRE=0`` não
+    pode deixar o criador parado no checkpoint (seria reportado "feito" sobre
+    um banco sem fios). Etapas com ``--skip-*`` continuam protegidas.
+    """
+    stale = _find_stale_steps(counts, skip_flags)
+    if completed:
+        return ("done" if not stale else "restore"), stale
+    return "run", stale
+
+
+def _real_created(counts_before: dict, counts_after: dict, rel_type: str) -> int:
+    """Criacoes reais de um tipo nesta execucao (delta antes/depois).
+
+    A contagem vem do banco, nao da contagem de MERGE executados: um MERGE
+    que apenas casou um fio ja existente nao e criacao, entao a re-execucao
+    idempotente reporta 0 em vez de repetir o total processado.
+    """
+    before = int(counts_before.get(rel_type, 0))
+    after = int(counts_after.get(rel_type, 0))
+    return max(after - before, 0)
 
 
 def main(_args: argparse.Namespace | None = None):
@@ -205,9 +278,15 @@ def main(_args: argparse.Namespace | None = None):
     """
     args = _args if _args is not None else _parse_args()
 
+    threshold = (
+        args.similarity_threshold
+        if args.similarity_threshold is not None
+        else DEFAULT_SIMILARITY_THRESHOLD
+    )
+
     print("\n🚀 Iniciando criacao de relacionamentos semanticos avancados...")
     print(f"   URI: {NEO4J_URI}")
-    print(f"   Threshold SIMILAR_TO: {args.similarity_threshold}")
+    print(f"   Threshold SIMILAR_TO: {threshold}")
 
     embedder = _import_embedder()
 
@@ -217,13 +296,24 @@ def main(_args: argparse.Namespace | None = None):
         driver = GraphDatabase.driver(NEO4J_URI, auth=(NEO4J_USER, NEO4J_PASSWORD))
         print("  ✅ Conectado ao Neo4J")
 
+        print("\n⏱️  Contagens antes da execução:")
+        counts_before = verify_relationships(driver)
+
         checkpoint = _init_checkpoint(driver, args)
 
         if args.status:
             checkpoint.print_status("Semantic")
             return
 
-        if checkpoint.is_pipeline_completed() and not args.force:
+        completed = checkpoint.is_pipeline_completed() and not args.force
+        skip_flags = {
+            "discute_sobre_created": args.skip_discute_sobre,
+            "regulamenta_created": getattr(args, "skip_regulamenta", False),
+        }
+        plan, stale = _plan_steps(completed, counts_before, skip_flags)
+        stale_names = {step_name for step_name, _ in stale}
+
+        if plan == "done":
             print(
                 "\n📦 Relacionamentos semânticos já concluídos! "
                 "Use --force para reexecutar ou --reset para começar do zero."
@@ -231,17 +321,65 @@ def main(_args: argparse.Namespace | None = None):
             checkpoint.print_status("Semantic")
             return
 
-        stats = SemanticRelationshipsStats()
+        if plan == "restore":
+            print("\n⚠️  CHECKPOINT CONCLUÍDO, MAS CONTAGENS ZERADAS")
+            print(
+                "   Operação destrutiva apagou fios da fase semantic; "
+                "reexecutando somente as etapas afetadas: "
+                + ", ".join(step for step, _ in stale)
+            )
 
-        stats.discute_sobre_created = _run_step(
+            for step_name, step_func in stale:
+                step_func(driver)
+                checkpoint.mark_step_done(step_name)
+
+            checkpoint.mark_completed()
+
+            print("\n⏱️  Contagens depois da restauração:")
+            counts_after = verify_relationships(driver)
+
+            stats = SemanticRelationshipsStats(
+                discute_sobre_created=_real_created(
+                    counts_before, counts_after, "DISCUTE_SOBRE"
+                ),
+                regulamenta_created=_real_created(
+                    counts_before, counts_after, "REGULAMENTA"
+                ),
+            )
+
+            print("\n✅ Restauração da fase semantic concluída!")
+            print(f"   📊 DISCUTE_SOBRE criados: {stats.discute_sobre_created}")
+            print(f"   📊 REGULAMENTA criados: {stats.regulamenta_created}")
+
+            checkpoint.print_status("Semantic")
+            return
+
+        if stale_names:
+            print("\n⚠️  CHECKPOINT INCOMPLETO, MAS CONTAGENS ZERADAS")
+            print(
+                "   Etapas já marcadas no checkpoint estão sem fios no banco; "
+                "reexecutando: " + ", ".join(sorted(stale_names))
+            )
+
+        _run_step(
             driver,
             "discute_sobre_created",
             args.skip_discute_sobre,
             checkpoint,
             create_discute_sobre_relationships,
+            force="discute_sobre_created" in stale_names,
         )
 
-        stats.mentions_created = _run_step(
+        _run_step(
+            driver,
+            "regulamenta_created",
+            getattr(args, "skip_regulamenta", False),
+            checkpoint,
+            create_regulamenta_relationships,
+            force="regulamenta_created" in stale_names,
+        )
+
+        _run_step(
             driver,
             "mentions_created",
             args.skip_mentions,
@@ -249,27 +387,42 @@ def main(_args: argparse.Namespace | None = None):
             create_mentions_relationships,
         )
 
-        stats.similar_to_created = _run_step(
+        _run_step(
             driver,
             "similar_to_created",
             args.skip_similar_to,
             checkpoint,
             create_similar_to_relationships,
             embedder=embedder,
-            threshold=args.similarity_threshold,
-            max_pairs=args.max_similar_pairs,
-            batch_size=args.embedding_batch_size,
-            last_processed_chunk_id=args.last_chunk_id,
+            threshold=threshold,
+            max_pairs=getattr(args, "max_similar_pairs", DEFAULT_MAX_SIMILAR_PAIRS),
+            batch_size=getattr(
+                args, "embedding_batch_size", DEFAULT_EMBEDDING_BATCH_SIZE
+            ),
+            last_processed_chunk_id=getattr(args, "last_chunk_id", None),
         )
 
         checkpoint.mark_completed()
 
-        verify_relationships(driver)
+        print("\n⏱️  Contagens depois da execução:")
+        counts_after = verify_relationships(driver)
+
+        stats = SemanticRelationshipsStats(
+            discute_sobre_created=_real_created(
+                counts_before, counts_after, "DISCUTE_SOBRE"
+            ),
+            regulamenta_created=_real_created(
+                counts_before, counts_after, "REGULAMENTA"
+            ),
+            mentions_created=_real_created(counts_before, counts_after, "MENTIONS"),
+            similar_to_created=_real_created(counts_before, counts_after, "SIMILAR_TO"),
+        )
 
         print("\n✅ Relacionamentos semanticos avancados concluidos!")
-        print(f"   📊 DISCUTE_SOBRE: {stats.discute_sobre_created}")
-        print(f"   📊 MENTIONS: {stats.mentions_created}")
-        print(f"   📊 SIMILAR_TO: {stats.similar_to_created}")
+        print(f"   📊 DISCUTE_SOBRE criados: {stats.discute_sobre_created}")
+        print(f"   📊 REGULAMENTA criados: {stats.regulamenta_created}")
+        print(f"   📊 MENTIONS criados: {stats.mentions_created}")
+        print(f"   📊 SIMILAR_TO criados: {stats.similar_to_created}")
 
         checkpoint.print_status("Semantic")
 
