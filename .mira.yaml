@@ -10,10 +10,15 @@
 filter:
   max_comments: 5
 
+llm:
+  # O workflow base usa 8192; em diffs grandes o walkthrough estourava esse
+  # teto e a resposta saía em prosa (chunk descartado). 16384 dá folga.
+  max_tokens: 16384
+
 review:
-  # walkthrough false: minimax-m3 degrada tool-call→prose quando o prompt exige
-  # muito output (walkthrough extenso + diff grande) e o parser conta como
-  # partial — ver skill mira-code-review (diagnóstico 24/set/2026).
-  walkthrough: false
+  # walkthrough re-ligado em 2026-10-04 junto com a troca do modelo do caller
+  # para glm-5.3-flash e max_tokens 16384 (diagnóstico original de 24/set:
+  # minimax-m3 degradava tool-call→prose com output extenso).
+  walkthrough: true
   include_summary: true
   context_lines: 5
