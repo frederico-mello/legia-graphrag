@@ -16,9 +16,11 @@ llm:
   max_tokens: 16384
 
 review:
-  # walkthrough re-ligado em 2026-10-04 junto com a troca do modelo do caller
-  # para glm-5.3-flash e max_tokens 16384 (diagnóstico original de 24/set:
-  # minimax-m3 degradava tool-call→prose com output extenso).
+  # walkthrough re-ligado em 2026-10-04 com max_tokens 16384 (diagnóstico
+  # original de 24/set: minimax-m3 degradava tool-call→prose com output
+  # extenso no teto de 8192). Teste com glm-5.3-flash no mesmo dia gerou o
+  # walkthrough mas não concluiu o review no --pr em 20 min (2x cancelled);
+  # modelo do caller revertido para o default minimax-m3.
   walkthrough: true
   include_summary: true
   context_lines: 5
