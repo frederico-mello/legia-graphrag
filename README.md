@@ -144,6 +144,7 @@ docs/
 ├── adrs/               # 7 ADRs (decisões arquiteturais)
 ├── architecture.md     # Diagrama de alto nível
 ├── graph-schema.md     # Schema do grafo Neo4j
+├── reranker.md         # Reranker: retry ZeroEntropy + fallback Cohere (opt-in)
 ├── implementation-log.md
 └── implementation-guide.md
 ```

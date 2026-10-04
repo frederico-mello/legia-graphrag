@@ -4,18 +4,28 @@ Testa as funcoes do pacote retrieval/ isoladamente
 """
 
 import os
+import os.path
 import sys
 import unittest
 from typing import cast
 from unittest.mock import patch
 
-from legia_graphrag import VECTOR_INDEX_NAME
+_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# Variaveis exigidas na importacao de src/legia_graphrag.py (sem chamada de rede)
+os.environ.setdefault("NEO4J_PASSWORD", "test")
+os.environ.setdefault("OPENROUTER_API_KEY", "test")
+
+# src/legia_graphrag.py e importado como top-level "legia_graphrag"
+sys.path.append(os.path.join(_ROOT, "src"))
+
+from legia_graphrag import VECTOR_INDEX_NAME  # noqa: E402
 
 # Adiciona o diretorio ao path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 # Importa do pacote retrieval (nova estrutura)
-from src.retrieval import (
+from src.retrieval import (  # noqa: E402
     RELATION_WEIGHTS,
     calculate_graph_score,
     extract_chunks_from_graph,
@@ -24,12 +34,12 @@ from src.retrieval import (
     normalize_min_max,
     rerank_hybrid,
 )
-from src.retrieval.entities import (
+from src.retrieval.entities import (  # noqa: E402
     _extract_year_tokens,
     _is_year_token,
     extract_semantic_terms,
 )
-from src.retrieval.ranking import (
+from src.retrieval.ranking import (  # noqa: E402
     NORMA_TIPO_BOOST,
     _apply_hybrid_scores,
     _compute_effective_weights,
