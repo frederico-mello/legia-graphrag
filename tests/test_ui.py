@@ -8,14 +8,17 @@ portanto as variaveis de ambiente sao injetadas antes do import.
 
 import os
 import unittest
-from unittest.mock import patch
+from typing import get_args, get_type_hints
+from unittest.mock import MagicMock, patch
 
 # Injeta variaveis obrigatorias para evitar falha no import
 with patch.dict(os.environ, {"NEO4J_PASSWORD": "test", "OPENROUTER_API_KEY": "test"}):
     from src.ui import (
         _convert_gradio_item,
+        _dispatch_query,
         _formatar_historico_gradio,
         _normalize_sources,
+        respond,
     )
     from src.retrieval.sources import SearchSource
 
@@ -317,6 +320,123 @@ class TestFormatarHistoricoGradio(unittest.TestCase):
             self.assertIn("content", item)
             self.assertIsInstance(item["role"], str)
             self.assertIsInstance(item["content"], str)
+
+
+class TestDispatchQuery(unittest.TestCase):
+    """Contrato de retorno de _dispatch_query (resposta, context_raw, metadata)."""
+
+    RETORNO_ESPERADO = ("resposta da LLM", "contexto bruto", {"entities": 2})
+
+    def test_graph_retorna_tres_valores(self):
+        with patch(
+            "src.ui.query_graph_graphrag", return_value=self.RETORNO_ESPERADO
+        ) as mock_graph:
+            resultado = _dispatch_query(
+                "Graph", "pergunta", 10, 0.6, 0.4, [], [SearchSource.LEGISLATION]
+            )
+        mock_graph.assert_called_once()
+        self.assertEqual(resultado, self.RETORNO_ESPERADO)
+
+    def test_hybrid_retorna_tres_valores(self):
+        with patch(
+            "src.ui.query_hybrid_graphrag", return_value=self.RETORNO_ESPERADO
+        ) as mock_hybrid:
+            resultado = _dispatch_query(
+                "Hybrid", "pergunta", 10, 0.6, 0.4, [], [SearchSource.LEGISLATION]
+            )
+        mock_hybrid.assert_called_once()
+        self.assertEqual(resultado, self.RETORNO_ESPERADO)
+
+    def test_anotacao_de_retorno_declara_tres_valores(self):
+        retorno = get_type_hints(_dispatch_query)["return"]
+        self.assertEqual(len(get_args(retorno)), 3)
+
+
+class TestRespondContratoDeRetorno(unittest.TestCase):
+    """Regressao: respond() consome o retorno triplo sem expor graph_metadata."""
+
+    MENSAGEM = "O que diz a norma sobre pos-graduacao?"
+    RESPOSTA = "resposta da LLM"
+    CONTEXTO = "contexto bruto"
+    METADATA = {"entities": 5}
+
+    def _respond(self, message, mode="Graph", dispatch=None):
+        """Chama respond() com rate limit liberado e dispatch controlado."""
+        history = []
+        if dispatch is None:
+            dispatch = MagicMock(
+                return_value=(self.RESPOSTA, self.CONTEXTO, self.METADATA)
+            )
+        limiter = MagicMock()
+        limiter.is_allowed.return_value = True
+        with patch("src.ui.get_query_limiter", return_value=limiter), patch(
+            "src.ui._dispatch_query", dispatch
+        ):
+            result = respond(message, history, "legislacao", mode, 10, 0.6, 0.4)
+        return result, dispatch
+
+    def test_graph_retorna_resposta_e_contexto_sem_metadata(self):
+        (msg_out, history_out, context_out), dispatch = self._respond(
+            self.MENSAGEM, mode="Graph"
+        )
+        dispatch.assert_called_once()
+        self.assertEqual(msg_out, "")
+        self.assertEqual(context_out, self.CONTEXTO)
+        self.assertEqual(
+            history_out[-1], {"role": "assistant", "content": self.RESPOSTA}
+        )
+        self.assertNotIn("entities", str(history_out))
+
+    def test_hybrid_retorna_resposta_e_contexto_sem_metadata(self):
+        (msg_out, history_out, context_out), dispatch = self._respond(
+            self.MENSAGEM, mode="Hybrid"
+        )
+        dispatch.assert_called_once()
+        self.assertEqual(msg_out, "")
+        self.assertEqual(context_out, self.CONTEXTO)
+        self.assertEqual(
+            history_out[-1], {"role": "assistant", "content": self.RESPOSTA}
+        )
+        self.assertNotIn("entities", str(history_out))
+
+    def test_entrada_vazia_nao_executa_consulta(self):
+        (msg_out, history_out, context_out), dispatch = self._respond("   ")
+        dispatch.assert_not_called()
+        self.assertEqual((msg_out, history_out, context_out), ("", [], ""))
+
+    def test_value_error_durante_consulta_nao_e_entrada_invalida(self):
+        dispatch = MagicMock(side_effect=ValueError("falha interna"))
+        with self.assertLogs("src.ui", level="ERROR") as logs:
+            (msg_out, history_out, context_out), _ = self._respond(
+                self.MENSAGEM, dispatch=dispatch
+            )
+        assistant = history_out[-1]["content"]
+        self.assertNotIn("Entrada inválida", assistant)
+        self.assertIn("Erro", assistant)
+        self.assertIn("Traceback", "\n".join(logs.output))
+        self.assertEqual(context_out, "")
+
+    def test_entrada_invalida_detectada_na_validacao_e_informada(self):
+        dispatch = MagicMock()
+        (_, history_out, _), _ = self._respond(
+            "DELETE todos os registros", dispatch=dispatch
+        )
+        dispatch.assert_not_called()
+        self.assertIn("Entrada inválida", history_out[-1]["content"])
+
+    def test_sanitizacao_que_esvazia_a_entrada_nao_despacha_consulta(self):
+        dispatch = MagicMock()
+        (_, history_out, _), _ = self._respond("\x00", dispatch=dispatch)
+        dispatch.assert_not_called()
+        self.assertIn("Entrada inválida", history_out[-1]["content"])
+
+    def test_sanitizacao_que_revela_padrao_proibido_nao_despacha_consulta(self):
+        dispatch = MagicMock()
+        (_, history_out, _), _ = self._respond(
+            "DE\x00LETE todos os registros", dispatch=dispatch
+        )
+        dispatch.assert_not_called()
+        self.assertIn("Entrada inválida", history_out[-1]["content"])
 
 
 if __name__ == "__main__":

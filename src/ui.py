@@ -3,6 +3,7 @@
 Construção da UI em gr.Blocks para reutilização entre main.py e teste-gradio.py
 """
 
+import logging
 import os
 from typing import Any, Dict, List, Tuple
 
@@ -16,6 +17,8 @@ from src.legia_graphrag import (
 )
 from src.rate_limiter import get_query_limiter
 from src.retrieval.sources import SearchSource
+
+logger = logging.getLogger(__name__)
 
 
 def _normalize_sources(source: Any) -> List[SearchSource]:
@@ -86,22 +89,23 @@ def _dispatch_query(
     beta: float,
     chat_history: list[ChatMessage],
     sources: List[SearchSource],
-) -> Tuple[str, str]:
+) -> Tuple[str, str, dict]:
     """Executa a busca conforme o modo (Hybrid ou Graph).
 
     Returns:
         Tupla (resposta, context_raw, graph_metadata).
     """
     if mode == "Graph":
-        return query_graph_graphrag(
+        resposta, context_raw, graph_metadata = query_graph_graphrag(
             message,
             top_k=top_k,
             chat_history=chat_history,
             search_sources=sources,
         )
+        return resposta, context_raw, graph_metadata
 
     # Default: Hybrid (ou qualquer outro valor)
-    return query_hybrid_graphrag(
+    resposta, context_raw, graph_metadata = query_hybrid_graphrag(
         message,
         top_k=top_k,
         alpha=alpha,
@@ -109,6 +113,7 @@ def _dispatch_query(
         chat_history=chat_history,
         search_sources=sources,
     )
+    return resposta, context_raw, graph_metadata
 
 
 def _handle_error_response(
@@ -148,6 +153,16 @@ def respond(
     if not message or not message.strip():
         return "", history, ""
 
+    # Validacao da entrada antes da consulta: ValueError aqui e erro de
+    # entrada, nao falha interna. A segunda chamada revalida o texto ja
+    # sanitizado, pois a remocao de caracteres de controle pode esvaziar a
+    # mensagem ('\x00') ou revelar padroes proibidos ('DE\x00LETE').
+    try:
+        message = sanitize_query(message)
+        message = sanitize_query(message)
+    except ValueError as e:
+        return _handle_error_response(message, history, f"❌ Entrada inválida: {e}")
+
     try:
         # Rate limiting
         limiter = get_query_limiter()
@@ -160,11 +175,10 @@ def respond(
             )
             return _handle_error_response(message, history, resposta)
 
-        message = sanitize_query(message)
         sources = _normalize_sources(source)
         chat_history = _formatar_historico_gradio(history)
 
-        resposta, context_raw = _dispatch_query(
+        resposta, context_raw, _graph_metadata = _dispatch_query(
             mode, message, top_k, alpha, beta, chat_history, sources
         )
 
@@ -173,9 +187,8 @@ def respond(
 
         return "", history, context_raw
 
-    except ValueError as e:
-        return _handle_error_response(message, history, f"❌ Entrada inválida: {e}")
     except Exception as e:
+        logger.exception("Falha na consulta (modo=%s)", mode)
         return _handle_error_response(message, history, f"❌ Erro: {e}")
 
 
