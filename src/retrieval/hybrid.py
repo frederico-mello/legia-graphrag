@@ -14,7 +14,7 @@ from .cypher import execute_cypher_queries as execute_cypher_queries_direct
 from .cypher_agent import execute_cypher_queries as execute_cypher_queries_agent
 from .entities import extract_entities, extract_semantic_terms, semantic_fallback
 from .ranking import NORMA_TIPO_BOOST, deduplicate_by_content, rerank_hybrid
-from .reranker import get_reranker
+from .reranker import get_reranker, log_rerank_result
 
 if TYPE_CHECKING:
     from neo4j_graphrag.retrievers import (  # noqa: F401
@@ -153,22 +153,21 @@ def _resolve_use_graph(search_source: Any) -> bool:
 def _apply_graph_reranker(
     reranked: List[Dict], query_text: str, top_k: int
 ) -> List[Dict]:
-    """Aplica reranking opcional (Zerank-2) nos resultados do grafo."""
+    """Aplica o reranking em cascata nos resultados do grafo.
+
+    Loga o backend efetivamente aplicado ou que o reranking foi pulado, com a
+    razao segura; nunca afirma sucesso quando nenhum backend respondeu.
+    """
     if not reranked:
         return reranked
 
-    zerank_reranker = get_reranker()
-    if zerank_reranker.is_configured():
-        reranked = zerank_reranker.rerank(
-            query=query_text,
-            chunks=reranked,
-            top_k=top_k,
-        )
-        logger.info("[graph] Zerank-2 reranking aplicado: %d chunks", len(reranked))
-    else:
-        logger.debug("[graph] Zerank-2 nao configurado, pulando refinamento")
-
-    return reranked
+    resultado = get_reranker().rerank(
+        query=query_text,
+        chunks=reranked,
+        top_k=top_k,
+    )
+    log_rerank_result(logger, "[graph]", resultado)
+    return resultado.chunks
 
 
 def graph_retrieve(
@@ -594,23 +593,22 @@ def _apply_hybrid_reranking(
     beta: float,
     top_k: int,
 ) -> List[Dict]:
-    """Combina e rerankeia resultados com Zerank-2 opcional."""
+    """Combina e rerankeia resultados com cascata ZeroEntropy -> Cohere.
+
+    O log registra o backend realmente aplicado ou o reranking pulado; nao ha
+    mensagem de sucesso quando falha.
+    """
     reranked = rerank_hybrid(vector_chunks, graph_chunks, alpha, beta, top_k)
     if not reranked:
         return reranked
 
-    zerank_reranker = get_reranker()
-    if zerank_reranker.is_configured():
-        reranked = zerank_reranker.rerank(
-            query=query_text,
-            chunks=reranked,
-            top_k=top_k,
-        )
-        logger.info("[hybrid] Zerank-2 reranking aplicado: %d chunks", len(reranked))
-    else:
-        logger.debug("[hybrid] Zerank-2 nao configurado, pulando refinamento")
-
-    return reranked
+    resultado = get_reranker().rerank(
+        query=query_text,
+        chunks=reranked,
+        top_k=top_k,
+    )
+    log_rerank_result(logger, "[hybrid]", resultado)
+    return resultado.chunks
 
 
 def hybrid_retrieve(
@@ -633,7 +631,9 @@ def hybrid_retrieve(
         3. Executa queries Cypher no grafo com base nas entidades.
         4. Verifica se ha resultados; retorna vazio se nenhuma fonte encontrou.
         5. Combina resultados vetoriais + grafo via rerank_hybrid (alpha/beta).
-        6. Refina com ZeroEntropy Zerank 2 (se API key configurada).
+        6. Refina com o reranker em cascata (ZeroEntropy com retry, Cohere se
+           habilitada); se nenhum backend responder, mantem a ordem e loga o
+           reranking como pulado.
 
     Args:
         driver: Driver do Neo4J

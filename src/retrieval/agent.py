@@ -489,14 +489,11 @@ def _combine_and_rerank(
     hybrid = rerank_hybrid(vector_chunks, graph_chunks, alpha, beta, top_k=top_k)
 
     if hybrid:
-        from .reranker import get_reranker
+        from .reranker import get_reranker, log_rerank_result
 
-        zerank = get_reranker()
-        if zerank.is_configured():
-            hybrid = zerank.rerank(query=query, chunks=hybrid, top_k=top_k)
-            logger.info("[retrieve] Zerank-2 applied: %d chunks", len(hybrid))
-        else:
-            logger.debug("[retrieve] Zerank-2 not configured")
+        resultado = get_reranker().rerank(query=query, chunks=hybrid, top_k=top_k)
+        hybrid = resultado.chunks
+        log_rerank_result(logger, "[retrieve]", resultado)
 
     state["hybrid_chunks"] = hybrid
     logger.info("[retrieve] Hybrid combined: %d chunks", len(hybrid))

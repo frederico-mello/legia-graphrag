@@ -39,6 +39,9 @@ from .ranking import (
     rerank_hybrid,
 )
 
+# Reranker (cascata ZeroEntropy -> Cohere)
+from .reranker import RerankResult, get_reranker
+
 # Sources (fontes de busca)
 from .sources import SearchSource
 
@@ -62,6 +65,9 @@ __all__ = [
     "calculate_graph_score",
     "rerank_hybrid",
     "deduplicate_by_content",
+    # Reranker (cascata)
+    "RerankResult",
+    "get_reranker",
     # Principal
     "graph_retrieve",
     "hybrid_retrieve",
