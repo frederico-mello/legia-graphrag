@@ -348,8 +348,11 @@ class TestDispatchQuery(unittest.TestCase):
         self.assertEqual(resultado, self.RETORNO_ESPERADO)
 
     def test_anotacao_de_retorno_declara_tres_valores(self):
-        retorno = get_type_hints(_dispatch_query)["return"]
-        self.assertEqual(len(get_args(retorno)), 3)
+        args = get_args(get_type_hints(_dispatch_query)["return"])
+        self.assertEqual(len(args), 3)
+        self.assertEqual(args[0], str)
+        self.assertEqual(args[1], str)
+        self.assertEqual(args[2], dict)
 
 
 class TestRespondContratoDeRetorno(unittest.TestCase):
