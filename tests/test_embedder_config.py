@@ -57,10 +57,11 @@ class TestEmbedderDimensions(unittest.TestCase):
         )
 
     def test_invalid_dimension_raises_value_error(self):
-        """Valor nao-numerico em OLLAMA_EMBED_DIMENSIONS deve levantar ValueError."""
+        """Valor nao-numerico em OLLAMA_EMBED_DIMENSIONS deve levantar ValueError na importacao."""
         with patch.dict(os.environ, {"OLLAMA_EMBED_DIMENSIONS": "abc"}):
             with self.assertRaises(ValueError):
-                pass
+                # int(...) roda no import do modulo; o import precisa estar DENTRO do patch
+                import src.embedder  # noqa: F401
 
     # ------------------------------------------------------------------
     # _MODEL_NAME_MAP
