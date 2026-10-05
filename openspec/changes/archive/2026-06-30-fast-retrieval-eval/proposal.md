@@ -1,6 +1,6 @@
 ## Why
 
-O harness de avaliação atual do `graphrag-paper-evaluation` executa 810 runs com LLM completo (keywords + retrieval + answer generation via OpenRouter), levando 8,5 min/run = **~5 dias para completar** a avaliação completa. Isso é inviável para um prazo de 1 semana. A pergunta científica principal — "qual α maximiza a qualidade do retrieval?" — pode ser respondida sem o LLM, medindo apenas a qualidade das normas recuperadas por cada configuração.
+O harness de avaliação atual do `graphrag-paper-evaluation` executa 810 runs com LLM completo (keywords + retrieval + answer generation via OpenRouter), levando 8,5 min/run = **~5 dias para completar** a avaliação completa. Isso é inviável para um prazo de 1 semana. A pergunta científica principal, "qual α maximiza a qualidade do retrieval?", pode ser respondida sem o LLM, medindo apenas a qualidade das normas recuperadas por cada configuração.
 
 ## What Changes
 

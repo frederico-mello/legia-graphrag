@@ -1,4 +1,4 @@
-# Reranker — operação, parâmetros e gate do backend Cohere
+# Reranker: operação, parâmetros e gate do backend Cohere
 
 Guia operacional do reranking em cascata implementado em
 `src/retrieval/reranker.py` (change `add-reranker-fallback`).
@@ -22,7 +22,7 @@ Ordem da cascata:
    apenas após falha final ou indisponibilidade do primário, e somente se o
    fallback estiver **habilitado** (`opt-in`) e com credencial.
 3. Se nenhum backend responder, os **chunks originais são devolvidos** e a
-   consulta continua normalmente — o reranking é reportado como `skipped`.
+   consulta continua normalmente; o reranking é reportado como `skipped`.
 
 ### Contrato de retorno (`RerankResult`)
 
@@ -36,10 +36,10 @@ Códigos de `reason`: `sem_documentos`, `top_k_invalido`, `cascata_desabilitada`
 `cascata_sem_credencial`, `cascata_falhou`.
 
 `resultado.applied` é `True` somente quando um backend válido aplicou a
-ordenação. Consumidores usam `resultado.chunks`/`resultado.backend` — nunca
+ordenação. Consumidores usam `resultado.chunks`/`resultado.backend`, nunca
 tratam o retorno como lista crua.
 
-## 2. Primário ZeroEntropy — retry e backoff
+## 2. Primário ZeroEntropy: retry e backoff
 
 | Variável de ambiente             | Default | Descrição                                            |
 |----------------------------------|---------|------------------------------------------------------|
@@ -90,7 +90,7 @@ maioria das falhas rápidas custa só a soma dos backoffs (~`1,5 s`) mais o temp
 dos timeouts. Reduza `ZEROENTROPY_RERANK_TIMEOUT`/`MAX_ATTEMPTS` para limitar
 o pior caso em produção.
 
-## 3. Secundário Cohere — credenciais, modelo e limites
+## 3. Secundário Cohere: credenciais, modelo e limites
 
 | Variável de ambiente            | Default                            | Descrição                                            |
 |---------------------------------|------------------------------------|------------------------------------------------------|
@@ -105,7 +105,7 @@ Regras de uso:
 
 - Credencial **própria**: nunca reutiliza `ZEROENTROPY_API_KEY`.
 - Chamada única, **sem retry**; a falha do secundário vira `skipped`.
-- Apenas consulta e textos candidatos são enviados — nada de metadados
+- Apenas consulta e textos candidatos são enviados, sem metadados
   internos, chaves ou payloads de outras camadas.
 - Ordenação vem **somente** dos índices retornados pela Cohere; os scores
   `relevance_score` da Cohere **não são comparados nem fundidos** com os do
@@ -148,7 +148,7 @@ gerenciador de segredos do ambiente.
 | Reranking pulado após falha de backend                  | `WARNING` | idem, com a razão segura                           |
 | Tentativa transitória repetida                          | `WARNING` | `tentativa i/N falhou (<código>); próxima tentativa em Xs` |
 
-Os logs de reranking **não** contêm consulta, documentos, payloads nem chaves —
+Os logs de reranking **não** contêm consulta, documentos, payloads nem chaves;
 apenas códigos de erro, contagens e o backend aplicado. Nenhuma mensagem de
 `aplicado` é emitida quando o ranking falhou ou foi pulado.
 

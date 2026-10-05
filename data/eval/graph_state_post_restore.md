@@ -1,8 +1,8 @@
-# Estado do Grafo Neo4j — Pós-Restauração (fix-discute-sobre-schema-and-restore)
+# Estado do Grafo Neo4j: Pós-Restauração (fix-discute-sobre-schema-and-restore)
 
 **Data da restauração**: 2026-10-02 (change `2026-10-02-fix-discute-sobre-schema-and-restore`)
-**Banco**: Neo4j local desta máquina (CPU-524) — `neo4j://127.0.0.1:7687`, database `neo4j`
-**Método**: fase `semantic` (`python main.py semantic`) — step `discute_sobre_created`
+**Banco**: Neo4j local desta máquina (CPU-524), `neo4j://127.0.0.1:7687`, database `neo4j`
+**Método**: fase `semantic` (`python main.py semantic`), step `discute_sobre_created`
 (DISCUTE_SOBRE, Artigo → Tema) + step novo `regulamenta_created` (REGULAMENTA, Norma → Tema)
 **Duração observada**: ~2 min (DISCUTE_SOBRE, 54.946 artigos) + ~1,5 min (REGULAMENTA, 26.485 normas)
 
@@ -10,16 +10,16 @@
 
 | Relacionamento | Antes (pré) | Após restauração | Histórico | Divergência |
 |---|---|---|---|---|
-| DISCUTE_SOBRE | **0** | **42.720** | 1.864 (2026-06-29) | +40.856 — esperado: junho tinha 345 Artigos, hoje há 54.946 (design D2 previa "> 1.864") |
-| REGULAMENTA | **0** | **32.017** | 32.017 (`docs/implementation-log.md` §3.5) | **0 — idêntico ao histórico** |
+| DISCUTE_SOBRE | **0** | **42.720** | 1.864 (2026-06-29) | +40.856; esperado: junho tinha 345 Artigos, hoje há 54.946 (design D2 previa "> 1.864") |
+| REGULAMENTA | **0** | **32.017** | 32.017 (`docs/implementation-log.md` §3.5) | **0, idêntico ao histórico** |
 | MENTIONS | 105.734 | 105.734 | 105.734 | 0 |
 | SIMILAR_TO | 0 | 0 | 0 (skip por tempo) | 0 |
 | HAS_ARTIGO | 67.957 | 67.957 | 67.957 | 0 |
 | BELONGS_TO | 256.607 | 256.607 | 256.607 | 0 |
 | APLICA_A | 26.485 | 26.485 | 26.485 | 0 |
-| REVOGA | 134 | 134 | 173 | −39 — fora do escopo (limpeza de nós-fantasma da change `fix-graph-and-rerun-eval`) |
-| ALTERA | 5 | 5 | 10 | −5 — fora do escopo (idem) |
-| SUPERSEEDS | 0 | 0 | 2 | −2 — fora do escopo (non-goal do design D2) |
+| REVOGA | 134 | 134 | 173 | −39; fora do escopo (limpeza de nós-fantasma da change `fix-graph-and-rerun-eval`) |
+| ALTERA | 5 | 5 | 10 | −5; fora do escopo (idem) |
+| SUPERSEEDS | 0 | 0 | 2 | −2; fora do escopo (non-goal do design D2) |
 
 | Nó | Antes | Após | Histórico (2026-06-29) |
 |---|---|---|---|
@@ -33,7 +33,7 @@
 | **Total nós** | 338.350 | 338.350 | 283.860 |
 | **Total relacionamentos** | 456.922 | **531.659** | 458.832 |
 
-Delta total: +74.737 = 42.720 (DISCUTE_SOBRE) + 32.017 (REGULAMENTA) — nenhuma outra
+Delta total: +74.737 = 42.720 (DISCUTE_SOBRE) + 32.017 (REGULAMENTA); nenhuma outra
 contagem de relacionamento foi alterada pela restauração.
 
 ## Verificação
@@ -43,9 +43,9 @@ contagem de relacionamento foi alterada pela restauração.
   restauração (não silência).
 - Com o checkpoint marcado como concluído e contagens zeradas, a fase imprime
   `CHECKPOINT CONCLUÍDO, MAS CONTAGENS ZERADAS` e reexecuta **somente** as etapas afetadas
-  (`discute_sobre_created`, `regulamenta_created`) — MENTIONS/SIMILAR_TO não são tocados.
+  (`discute_sobre_created`, `regulamenta_created`); MENTIONS/SIMILAR_TO não são tocados.
 - **Re-execução idempotente** (mesma fase rodada 2× seguidas sobre o banco já restaurado):
-  `CONTAGENS IGUAIS ANTES/APOS: True` — DISCUTE_SOBRE 42.720 → 42.720, REGULAMENTA 32.017 →
+  `CONTAGENS IGUAIS ANTES/APOS: True`: DISCUTE_SOBRE 42.720 → 42.720, REGULAMENTA 32.017 →
   32.017, 0 fios duplicados (MERGE por identidade).
 - **Os dois caminhos de consulta retornam as Normas esperadas** no banco restaurado:
 
@@ -84,7 +84,7 @@ Legs: `reg` = normas via REGULAMENTA; `disc` = artigos via DISCUTE_SOBRE.
 | adesao / capacicao / iniciacao_didactica / estudos_de_posgraduacao / regimento_da_unesp / regulamento_do_grace / regulamento_da_pgs / programa_de_posgraduacao / pre_posu / codestrovertido | 0 | 0 | 0 |
 
 Os 10 temas sem nenhum fio também antes não tinham (REGULAMENTA=DISCUTE_SOBRE=0 desde o
-rebuild) — `DADO AUSENTE` na caracterização de comunidades cobre exatamente o caso em que
+rebuild); `DADO AUSENTE` na caracterização de comunidades cobre exatamente o caso em que
 **ambos** os totais zeram; aqui os totais globais são não-zero, então a caracterização roda.
 
 ## Evidência de execução protegida

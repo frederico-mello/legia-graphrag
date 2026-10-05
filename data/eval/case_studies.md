@@ -2,7 +2,7 @@
 
 Três perguntas que exibem o contraste entre os modos de retrieval.
 
-## Caso 1 — Busca vetorial vence
+## Caso 1: Busca vetorial vence
 
 **Pergunta**: Quais documentos são necessários apresentar para solicitar auxílio acadêmico da Prograd?
 
@@ -12,7 +12,7 @@ Três perguntas que exibem o contraste entre os modos de retrieval.
 | Híbrido (α=0.6) | 0.000 |
 | Grafo (α=0.0) | 0.000 |
 
-## Caso 2 — Busca por grafo vence
+## Caso 2: Busca por grafo vence
 
 **Pergunta**: O que é PROFNIT ?
 
@@ -22,7 +22,7 @@ Três perguntas que exibem o contraste entre os modos de retrieval.
 | Híbrido (α=0.6) | 0.000 |
 | Grafo (α=0.0) | 0.000 |
 
-## Caso 3 — Modo híbrido é ótimo
+## Caso 3: Modo híbrido é ótimo
 
 **Pergunta**: Como é o processo ou formulário de candidatura no Processo Seletivo Olimpíadas Científicas ?
 

@@ -1,6 +1,6 @@
 ## Why
 
-O Legia GraphRAG hoje roteia toda chamada de LLM por uma única camada de factory (`src/llm_factory.py` + `src/config.py`) que conhece apenas cinco provedores: `openrouter`, `openai`, `inception`, `anthropic` e `ollama`. Ao avaliar curvas adicionais de modelos brasileiros, precisamos adicionar **Maritaca AI** como provedor de primeira classe — tanto no pipeline principal (`query_hybrid_graphrag`) quanto no Cypher Agent — para que seja possível alternar entre `sabia-4` e outros modelos apenas mudando variáveis de ambiente, sem patches no código.
+O Legia GraphRAG hoje roteia toda chamada de LLM por uma única camada de factory (`src/llm_factory.py` + `src/config.py`) que conhece apenas cinco provedores: `openrouter`, `openai`, `inception`, `anthropic` e `ollama`. Ao avaliar curvas adicionais de modelos brasileiros, precisamos adicionar **Maritaca AI** como provedor de primeira classe, tanto no pipeline principal (`query_hybrid_graphrag`) quanto no Cypher Agent, para que seja possível alternar entre `sabia-4` e outros modelos apenas mudando variáveis de ambiente, sem patches no código.
 
 ## What Changes
 
@@ -17,7 +17,7 @@ Sem mudanças de comportamento para usuários existentes: o default permanece `o
 ## Capabilities
 
 ### New Capabilities
-<!-- Nenhuma nova capability — a configuração de provedores continua centralizada em llm-provider-config. -->
+<!-- Nenhuma nova capability: a configuração de provedores continua centralizada em llm-provider-config. -->
 
 ### Modified Capabilities
 - `llm-provider-config`: requisitos passam a listar `maritaca` ao lado de `inception`, `openrouter`, `openai`, `anthropic` e `ollama`; cenários adicionados para `LLM_PROVIDER=maritaca` no pipeline principal e no Cypher Agent, e para auto-detecção de `MARITACA_API_KEY`.

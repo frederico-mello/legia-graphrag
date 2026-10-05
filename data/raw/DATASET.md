@@ -1,4 +1,4 @@
-# Dataset de Avaliação — `testes-rag.csv`
+# Dataset de Avaliação: `testes-rag.csv`
 
 **Fonte**: Cópia local de `C:\Users\Frederico\Downloads\testes-rag.csv` (movida para `data/raw/`).
 **Total**: 127 perguntas (1 header + 126 linhas válidas, descontando 6 linhas em branco).
@@ -12,7 +12,7 @@
 | `Pergunta` | str | Pergunta original (formato livre) |
 | `Resposta Certa` | str | Resposta esperada (formato livre) |
 | `Embasamento` | str | Ground truth de citações (texto livre, ex: "Res 9/2024, art 11 e 12") |
-| `c1`–`c4` | str | Marcadores manuais (ok/nok/ok-XXXX) — avaliação humana de modelos variantes |
+| `c1`–`c4` | str | Marcadores manuais (ok/nok/ok-XXXX), usados na avaliação humana de modelos variantes |
 | `Análise` | str | Comentários qualitativos humanos |
 | `categoria` | str | Categoria atribuída (legislacao/site/wiki/noticias/outros) |
 | `tipo` | str | Tipo da pergunta (norm_ref/artigo/tema/conceito/procedimento/outros) |
@@ -24,8 +24,8 @@
 |---|---|---|---|
 | legislacao | 54 | ✅ | Perguntas cobertas pelo grafo UNESP |
 | outros | 51 | ❌ | Embasamento vazio ou ambíguo; análise qualitativa |
-| wiki | 12 | ❌ | Wikicrh — fora do escopo do grafo |
-| site | 10 | ❌ | Portal UNESP — fora do escopo do grafo |
+| wiki | 12 | ❌ | Wikicrh, fora do escopo do grafo |
+| site | 10 | ❌ | Portal UNESP, fora do escopo do grafo |
 | noticias | 0 | ❌ | Categoria esperada (notícias), mas nenhuma pergunta explícita |
 | **TOTAL** | **127** | | |
 
@@ -49,7 +49,7 @@
    - Referências a Estatuto/Regimento (sem número/ano).
    - Falsos negativos: perguntas cuja resposta completa está no grafo mas não foi anotada.
 2. **Categorização heurística**: a coluna `categoria` é atribuída por regex simples (50/54 legislacao corretas; 51 "outros" inclui Embasamento vazio e algumas que poderiam ser legislacao).
-3. **Tamanho**: 54 perguntas in-scope é estatisticamente modesto — cobertura limitada por categoria/tipo.
+3. **Tamanho**: 54 perguntas in-scope é estatisticamente modesto; a cobertura por categoria/tipo é limitada.
 4. **Marcadores manuais (c1-c4)**: 4 modelos pré-existentes; marcados como ok/nok, mas não usados nas métricas.
 
 ## Falsos Negativos do Parser de Citações
@@ -62,4 +62,4 @@ Relatório qualitativo sobre 5 amostras aleatórias (do output do categorizer):
 - "Res 52/23, 32/17 e Res 4/14" → 2 cits (Res 52/23 + Res 4/14; "32/17" sem prefixo não conta).
 - "Estatuto da UNESP" → 1 cit (estatuto, marcador especial).
 
-**Limitação documentada**: citações implícitas (ex: "artigo 11") são ignoradas por design — só contagens canônicas com número/ano contam.
+**Limitação documentada**: citações implícitas (ex: "artigo 11") são ignoradas por design; só contagens canônicas com número/ano contam.

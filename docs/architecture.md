@@ -83,7 +83,7 @@ Documento de alto nível da arquitetura do sistema. Para detalhes de schema do g
 ### 1. Ingestão (offline, idempotente)
 
 - **OpenSearch** é a fonte de verdade inicial (`leg20` index).
-- **Neo4j Loader** aplica batches com constraint UNIQUE em `Norma.id_norma` (criada em `create_indexes()` antes do primeiro batch — defesa contra cartesian bug).
+- **Neo4j Loader** aplica batches com constraint UNIQUE em `Norma.id_norma` (criada em `create_indexes()` antes do primeiro batch, como defesa contra cartesian bug).
 - **Ollama bge-m3** gera embeddings de Norma (ementa), Chunk, Tema, Conceito. Vector index `legia` (Chunk) criado em `create_indexes()`.
 - **Enrichment** (artigos, temas, keywords) usa TF-IDF amostrado (10k chunks) para evitar OOM.
 - **Semantic** (DISCUTE_SOBRE, MENTIONS, SIMILAR_TO) depende de embeddings estáveis.
@@ -107,18 +107,18 @@ Documento de alto nível da arquitetura do sistema. Para detalhes de schema do g
 
 ## Decisões-chave
 
-- **Por que Neo4j e não Postgres+pgvector?** — ver ADR-003.
-- **Por que bge-m3?** — ver ADR-002.
-- **Por que α/β em env vars e não hardcoded?** — para ablação empírica sem mudar código.
-- **Por que cache determinístico?** — para iteração barata (mudar parser de métrica, refazer relatório) sem custo de API.
+- **Por que Neo4j e não Postgres+pgvector?** Veja ADR-003.
+- **Por que bge-m3?** Veja ADR-002.
+- **Por que α/β em env vars e não hardcoded?** Para ablação empírica sem mudar código.
+- **Por que cache determinístico?** Para iteração barata (mudar parser de métrica, refazer relatório) sem custo de API.
 
 ## Limites conhecidos
 
 - **Múltiplas migrações** corrompem o grafo (UUIDs em vez de natural keys). Rebuild único é mandatório.
 - **Conceitos e Keywords** não migrados por padrão (depende de `enrich`).
 - **GDS plugin não instalado** (Community Edition). Análise topológica usa networkx via export.
-- **OpenRouter rate limits** — `RATE_LIMIT_MAX=10/60s` por padrão.
-- **LLM variance** — réplicas 3× com seeds distintas mitigam.
+- **OpenRouter rate limits:** `RATE_LIMIT_MAX=10/60s` por padrão.
+- **LLM variance:** réplicas 3× com seeds distintas mitigam.
 
 ## Stack
 

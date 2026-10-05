@@ -8,11 +8,11 @@ O Legia GraphRAG é um sistema GraphRAG (~284k nós, ~686k relações em Neo4j) 
 | Híbrido (default)| 0.6  | 0.4  | Vetorial + patterns Cypher               |
 | Grafo puro       | 0.0  | 1.0  | Apenas patterns Cypher (sem vetor)       |
 
-Implementação: `src/legia_graphrag.py` expõe `query_hybrid_graphrag(pergunta, top_k, alpha, beta)` que despacha para `src/retrieval/pipeline.py` (LCEL) e `src/retrieval/agent.py` (LangGraph). Para esta avaliação, o **agente LangGraph fica fora do escopo principal** (latência ~30s e variância alta prejudicam a ablação limpa) — é reportado apenas como estudo de caso qualitativo.
+Implementação: `src/legia_graphrag.py` expõe `query_hybrid_graphrag(pergunta, top_k, alpha, beta)` que despacha para `src/retrieval/pipeline.py` (LCEL) e `src/retrieval/agent.py` (LangGraph). Para esta avaliação, o **agente LangGraph fica fora do escopo principal** (latência ~30s e variância alta prejudicam a ablação limpa); é reportado apenas como estudo de caso qualitativo.
 
 **Stakeholders**:
-- Prof. Didier A. Vega-Oliveros (UNIFESP/PPGCC) — especialista em network science, avaliará com foco em grafos.
-- Turma de mestrado — público técnico geral.
+- Prof. Didier A. Vega-Oliveros (UNIFESP/PPGCC): especialista em network science, avaliará com foco em grafos.
+- Turma de mestrado: público técnico geral.
 
 **Restrições**:
 - Prazo: 7 dias (24/jun → 1º/jul).
@@ -26,14 +26,14 @@ Implementação: `src/legia_graphrag.py` expõe `query_hybrid_graphrag(pergunta,
 
 **Goals**:
 1. **Estudo empírico publicado**: responder, com dados, à pergunta "qual o impacto da estrutura de grafo no retrieval de legislação?"
-2. **Análise topológica**: caracterizar o grafo como objeto de network science (distribuição de grau, comunidades, centralidade) — material de interesse direto do professor.
+2. **Análise topológica**: caracterizar o grafo como objeto de network science (distribuição de grau, comunidades, centralidade), tema de interesse direto do professor.
 3. **Reprodutibilidade**: experimentos rodáveis a partir do repo com comandos simples, cache para evitar re-custo.
 4. **Paper de 8 páginas + slides** derivados dos resultados, no formato exigido pelo enunciado.
 
 **Non-Goals**:
 - Otimizar/melhorar a qualidade do retrieval (não é engenharia, é medição).
-- Refatorar migração, CLI ou desduplicar APIs (`legia_graphrag.py` vs `retrieval/`) — apenas registrar qual é a "oficial" para o paper.
-- Comparar contra sistemas externos (Microsoft GraphRAG, LightRAG) — apenas citação na seção de relacionados.
+- Refatorar migração, CLI ou desduplicar APIs (`legia_graphrag.py` vs `retrieval/`); apenas registrar qual é a "oficial" para o paper.
+- Comparar contra sistemas externos (Microsoft GraphRAG, LightRAG); apenas citação na seção de relacionados.
 - Estender a cobertura a notícias/site/wiki (categorias fora do escopo do grafo atual).
 
 ## Decisions
@@ -57,7 +57,7 @@ Implementação: `src/legia_graphrag.py` expõe `query_hybrid_graphrag(pergunta,
 - (b) Sweep contínuo com 20 pontos → custo computacional 3× maior, ganho marginal na visualização.
 - (c) **6 pontos** → curva legível no slide + cobre extremos + intermediários.
 
-**Por quê**: permite plotar F1-vs-α e identificar ponto de inflexão — visualização forte para slide.
+**Por quê**: permite plotar F1-vs-α e identificar ponto de inflexão, uma visualização forte para slide.
 
 ### D3. Métrica primária: F1 de citações normalizadas
 
@@ -76,7 +76,7 @@ Métricas secundárias:
 - (b) LLM-as-judge → caro, subjetivo, difícil de reproduzir. Usar **apenas como métrica secundária opcional** se sobrar tempo.
 - (c) **F1 de citações** → objetivo, barato, alinhado ao que `Embasamento` oferece.
 
-**Por quê**: o ground truth (`Embasamento`) é uma lista de normas — é natural tratá-lo como set-matching.
+**Por quê**: o ground truth (`Embasamento`) é uma lista de normas; é natural tratá-lo como set-matching.
 
 ### D4. Parser de citações flexível
 
@@ -123,15 +123,15 @@ Métricas secundárias:
 
 | Seção do enunciado           | Onde entra no paper                                  |
 |------------------------------|------------------------------------------------------|
-| Introdução (motivação)       | §1 — domínio jurídico é naturalmente grafual         |
-| Lacunas identificadas        | §1 — ausência de avaliação empírica em GraphRAG legal BR |
-| Trabalhos relacionados       | §2 — RAG, GraphRAG (Microsoft), LightRAG, HippoRAG   |
-| Estado da arte               | §2 — LLM+vector é default; estrutural é incipiente   |
-| Metodologia                  | §3 — arquitetura, modos, métricas                    |
-| Materiais e métodos (dataset)| §4 — grafo UNESP + 70 perguntas anotadas             |
-| Resultados experimentais     | §5 — tabela ablação + curva α/F1 + análise topológica|
-| Conclusões e impacto         | §6 — quando o grafo ajuda/hospitaliza                |
-| Reprodutibilidade            | §7 + Apêndice — repo + cache + scripts               |
+| Introdução (motivação)       | §1: domínio jurídico é naturalmente grafual         |
+| Lacunas identificadas        | §1: ausência de avaliação empírica em GraphRAG legal BR |
+| Trabalhos relacionados       | §2: RAG, GraphRAG (Microsoft), LightRAG, HippoRAG   |
+| Estado da arte               | §2: LLM+vector é default; estrutural é incipiente   |
+| Metodologia                  | §3: arquitetura, modos, métricas                    |
+| Materiais e métodos (dataset)| §4: grafo UNESP + 70 perguntas anotadas             |
+| Resultados experimentais     | §5: tabela ablação + curva α/F1 + análise topológica|
+| Conclusões e impacto         | §6: quando o grafo ajuda/hospitaliza                |
+| Reprodutibilidade            | §7 + Apêndice: repo + cache + scripts               |
 
 ### D9. ADRs como subproduto do design
 
@@ -186,8 +186,8 @@ Não há migração de dados nem mudanças em produção (sistema offline, banco
 
 ## Open Questions
 
-- **O1**: GDS instalado? (Resolvido rodando `probe_gds.py` — pendente execução).
+- **O1**: GDS instalado? (Resolvido rodando `probe_gds.py`; pendente execução).
 - **O2**: O `OPENSEARCH_*` ainda é necessário? Não entra nesta change, mas vale checar depois (não usado para retrieval).
-- **O3**: Qual modelo LLM fixar no experimento? Default atual (`moonshotai/kimi-k2.6` no .env, segundo `main.py`) — confirmar com usuário; barato e capaz. Sugiro manter.
+- **O3**: Qual modelo LLM fixar no experimento? Default atual (`moonshotai/kimi-k2.6` no .env, segundo `main.py`): confirmar com usuário; barato e capaz. Sugiro manter.
 - **O4**: Como categorizar as ~60 perguntas (norm_ref, tema, conceito, artigo)? Categorização manual rápida na Dia 1 ou via `classify_query_node` do `agent.py`?
-- **O5**: Idioma do paper — português (padrão SBPO/RBIE) ou inglês (JBCE)? Sugiro **português** pelos veículos SBC sugeridos.
+- **O5**: Idioma do paper: português (padrão SBPO/RBIE) ou inglês (JBCE)? Sugiro **português** pelos veículos SBC sugeridos.

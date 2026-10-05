@@ -2,12 +2,12 @@
 
 ## Purpose
 
-Defines how LLM providers are registered, configured, and consumed across the Legia GraphRAG system — covering both the main query pipeline and the Cypher Agent. Supports multiple OpenAI-compatible providers (`openrouter`, `openai`, `inception`, `maritaca`), as well as `anthropic` and `ollama`, through a unified factory and environment-driven configuration.
+Defines how LLM providers are registered, configured, and consumed across the Legia GraphRAG system, covering both the main query pipeline and the Cypher Agent. Supports multiple OpenAI-compatible providers (`openrouter`, `openai`, `inception`, `maritaca`), as well as `anthropic` and `ollama`, through a unified factory and environment-driven configuration.
 
 ## Requirements
 
 ### Requirement: Multi-provider LLM registry
-The system MUST register `inception` and `maritaca` as supported LLM providers in `LLMFactory`, alongside the existing `openrouter`, `openai`, `anthropic`, and `ollama` providers. The factory MUST resolve both providers to an OpenAI-compatible client — `inception` resolves to `neo4j_graphrag.llm.OpenAILLM`, while `maritaca` resolves to the local `DirectLLM` shim (because Maritaca's SDK compatibility quirks warrant a thin wrapper without neo4j_graphrag coupling).
+The system MUST register `inception` and `maritaca` as supported LLM providers in `LLMFactory`, alongside the existing `openrouter`, `openai`, `anthropic`, and `ollama` providers. The factory MUST resolve both providers to an OpenAI-compatible client: `inception` resolves to `neo4j_graphrag.llm.OpenAILLM`, while `maritaca` resolves to the local `DirectLLM` shim (because Maritaca's SDK compatibility quirks warrant a thin wrapper without neo4j_graphrag coupling).
 
 #### Scenario: Inception provider listed as supported
 - **WHEN** `LLMFactory.supported_providers()` is called
@@ -29,7 +29,7 @@ The system MUST register `inception` and `maritaca` as supported LLM providers i
 - **AND** the request payload sent to the API MUST set `model` to the literal string `"sabia-4"`
 
 ### Requirement: API key auto-detection per provider
-The system MUST auto-detect provider-specific environment variables when `LLM_PROVIDER` is set and no explicit `api_key` was passed to `get_llm()`. The recognised variables are `OPENROUTER_API_KEY` (for `openrouter`), `INCEPTION_API_KEY` (for `inception`) and `MARITACA_API_KEY` (for `maritaca`). Auto-detection MUST NOT raise if the variable is absent — the corresponding provider key resolves to `None` and the caller decides how to handle the missing credential.
+The system MUST auto-detect provider-specific environment variables when `LLM_PROVIDER` is set and no explicit `api_key` was passed to `get_llm()`. The recognised variables are `OPENROUTER_API_KEY` (for `openrouter`), `INCEPTION_API_KEY` (for `inception`) and `MARITACA_API_KEY` (for `maritaca`). Auto-detection MUST NOT raise if the variable is absent; the corresponding provider key resolves to `None` and the caller decides how to handle the missing credential.
 
 #### Scenario: Auto-detect INCEPTION_API_KEY
 - **WHEN** `get_llm()` is called with provider `inception`, no explicit `api_key`, and `INCEPTION_API_KEY` is set in the environment
@@ -86,7 +86,7 @@ The Cypher Agent (`src/retrieval/cypher_agent/agent.py`) MUST construct its LLM 
 - **THEN** the Cypher Agent MUST construct an LLM client targeting the OpenRouter API endpoint (existing behaviour preserved)
 
 ### Requirement: Provider documentation in environment template
-`.env.example` MUST document all supported providers — `openrouter`, `inception`, `maritaca`, `openai`, `anthropic` and `ollama` — with the required environment variables (`LLM_PROVIDER`, `LLM_MODEL`, `<PROVIDER>_API_KEY`) and a brief usage note explaining when to choose each.
+`.env.example` MUST document all supported providers (`openrouter`, `inception`, `maritaca`, `openai`, `anthropic` and `ollama`) with the required environment variables (`LLM_PROVIDER`, `LLM_MODEL`, `<PROVIDER>_API_KEY`) and a brief usage note explaining when to choose each.
 
 #### Scenario: env example lists Inception variables
 - **WHEN** a developer reads `.env.example`

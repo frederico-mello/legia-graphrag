@@ -1,13 +1,13 @@
 ## Why
 
-O pipeline GraphRAG (284k nós, embeddings bge-m3, consulta híbrida α/β custom e rerank Zerank-2 via REST) atende funcionalmente, mas a camada de consulta duplica o que o pacote oficial `neo4j-graphrag` já fornece (`HybridCypherRetriever`: busca vetorial + full-text + retrieval query Cypher com fusion rank-based), a dependência REST do ZeroEntropy é o maior ponto de latência/custo externo por consulta, e o índice vetorial é criado sem tuning explícito. A revisão de desempenho e aderência a GraphRAG (rascunho em `.openspec-research/graphrag-performance-overhaul.md`) recomenda migrar a perna vetorial/consulta para o pacote oficial preservando a fusão α/β custom — decisões já vinculadas pelo usuário.
+O pipeline GraphRAG (284k nós, embeddings bge-m3, consulta híbrida α/β custom e rerank Zerank-2 via REST) atende funcionalmente, mas a camada de consulta duplica o que o pacote oficial `neo4j-graphrag` já fornece (`HybridCypherRetriever`: busca vetorial + full-text + retrieval query Cypher com fusion rank-based), a dependência REST do ZeroEntropy é o maior ponto de latência/custo externo por consulta, e o índice vetorial é criado sem tuning explícito. A revisão de desempenho e aderência a GraphRAG (rascunho em `.openspec-research/graphrag-performance-overhaul.md`) recomenda migrar a perna vetorial/consulta para o pacote oficial preservando a fusão α/β custom, conforme decisões já vinculadas pelo usuário.
 
 ## What Changes
 
 - **Migração do retrieval vetorial/consulta** para `neo4j-graphrag` 1.19.x: substituir a busca vetorial ad-hoc (`_vector_search` em `src/retrieval/hybrid.py`) e o caminho do `VectorRetriever` (`src/legia_graphrag.py`) por `HybridCypherRetriever` (vetor + full-text `SEARCH` + `retrieval_query` Cypher), com `result_formatter` mantendo o formato `(content, metadata)` que o pipeline consome.
 - **Fusão α/β custom preservada** (não vinculante adotar o `HybridSearchRanker` LINEAR do pacote): `rerank_hybrid` (`src/retrieval/ranking.py`) e `DEFAULT_ALPHA=0.6`/`DEFAULT_BETA=0.4` (`src/retrieval/constants.py`) permanecem como fonte da verdade da fusão; o pacote fornece apenas candidatos.
 - **Fixação de dependência**: `requirements.txt` `neo4j-graphrag>=0.2` → pin `neo4j-graphrag==1.19.x` (compat com driver 5.x); o APPLY pode criar venv no worktree com a versão fixada.
-- **Tuning explícito do índice vetorial** (`setup_vector_index`, `src/legia_graphrag.py`): declarar `dimensions=1024` (bge-m3) + `similarity_function='cosine'` e checar/alinhar as versões do server; sem quantização int8 (backlog — requer Neo4j ≥ 2026.01).
+- **Tuning explícito do índice vetorial** (`setup_vector_index`, `src/legia_graphrag.py`): declarar `dimensions=1024` (bge-m3) + `similarity_function='cosine'` e checar/alinhar as versões do server; sem quantização int8 (backlog, requer Neo4j ≥ 2026.01).
 - **Avaliação comparativa** entre implementação atual e migrada com o harness existente (54 perguntas, F1 de citações, latência p50/p95) para provar que a migração não regride qualidade nem latência.
 - **NÃO entra neste change (backlog priorizado em `proposal#Backlog`)**: reranker local `bge-reranker-v2-m3`, tuning HNSW/quantização int8/`neo4j-admin database import`, HippoRAG/PPR como 4ª configuração da Tabela 5.1.
 
@@ -27,7 +27,7 @@ O pipeline GraphRAG (284k nós, embeddings bge-m3, consulta híbrida α/β custo
 - **Sistemas**: Neo4j 5.x Community (284k nós, ADR-003 sem GDS); Ollama on-prem (bge-m3); API ZeroEntropy (inicialmente mantida).
 - **Risco controlado**: fallback para o caminho atual via env var (`HYBRID_RETRIEVER_BACKEND=custom|graphrag`), rollback imediato sem rebuild de índice.
 
-## Backlog (priorizado — fora do escopo deste change)
+## Backlog (priorizado, fora do escopo deste change)
 
 Itens avaliados no rascunho de pesquisa que NÃO serão implementados aqui. Prioridade P1 = maior impacto/custo-benefício; P3 = exploração. Cada item lista origem (seção do rascunho) e critério de reentrada em change futuro.
 
@@ -52,6 +52,6 @@ Itens avaliados no rascunho de pesquisa que NÃO serão implementados aqui. Prio
 | 17 | P3 | Migrar `hybrid.py` p/ arquitetura LangGraph pura (remover LCEL legacy) | Refactor estético; sem ganho de desempenho comprovado | §1 |
 | 18 | P3 | Batch de embeddings de query em avaliação (amortizar probe Ollama por run) | Ganho limitado ao harness de avaliação | §1 |
 | 19 | P3 | Página de observabilidade: latência por etapa (vector_ms, graph_ms, merge_ms, rerank_ms) em dashboard | Instrumentação já existe em `graph_metadata`; falta agregação/visual | §1 |
-| 20 | P3 | Publicar benchmark comparativo (atual vs pacote) como artefato do paper | Depende dos resultados do APPLY | — |
+| 20 | P3 | Publicar benchmark comparativo (atual vs pacote) como artefato do paper | Depende dos resultados do APPLY | sem referência |
 
 Critério de reentrada: cada item vira change OpenSpec próprio com proposal próprio, ancorado nas seções citadas do rascunho `.openspec-research/graphrag-performance-overhaul.md`.

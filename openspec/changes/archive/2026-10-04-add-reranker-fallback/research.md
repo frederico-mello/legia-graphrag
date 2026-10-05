@@ -1,7 +1,7 @@
-# Pesquisa — backends secundários de reranking
+# Pesquisa: backends secundários de reranking
 
 Change: `add-reranker-fallback`  
-Fase: RESEARCH — shortlist para gate humano; nenhuma implementação/código alterado.
+Fase: RESEARCH, com shortlist para gate humano; nenhuma implementação/código alterado.
 
 ## Contexto e critérios
 
@@ -33,9 +33,9 @@ O `src/retrieval/reranker.py` usa `requests.post` contra ZeroEntropy (`/v1/model
 
 Fontes consultadas via MCP Parallel Web Search; prioridade a documentação/model cards primários. Preços, disponibilidade e limites podem mudar; confirmar no onboarding/contrato antes de codificar.
 
-- Cohere — Rerank API v2, schema/endpoint/model IDs: https://docs.cohere.com/reference/rerank
-- Cohere — overview de Rerank: https://docs.cohere.com/docs/rerank-overview
-- Jina — Reranker API, modelos e contexto: https://jina.ai/reranker/
-- Jina — limites por tier da API: https://jina.ai/api-dashboard/rate-limit
-- BAAI — model card `bge-reranker-v2-m3`, Apache-2.0 e instruções Transformers/Sentence Transformers: https://huggingface.co/BAAI/bge-reranker-v2-m3
-- BAAI — repositório FlagEmbedding (reranker inference e manutenção do toolkit): https://github.com/FlagOpen/FlagEmbedding
+- Cohere, Rerank API v2, schema/endpoint/model IDs: https://docs.cohere.com/reference/rerank
+- Cohere, overview de Rerank: https://docs.cohere.com/docs/rerank-overview
+- Jina, Reranker API, modelos e contexto: https://jina.ai/reranker/
+- Jina, limites por tier da API: https://jina.ai/api-dashboard/rate-limit
+- BAAI, model card `bge-reranker-v2-m3`, Apache-2.0 e instruções Transformers/Sentence Transformers: https://huggingface.co/BAAI/bge-reranker-v2-m3
+- BAAI, repositório FlagEmbedding (reranker inference e manutenção do toolkit): https://github.com/FlagOpen/FlagEmbedding

@@ -1,4 +1,4 @@
-# 05 — Componentes: os módulos do código e o papel de cada um
+# 05: Componentes, os módulos do código e seus papéis
 
 Se a arquitetura é o mapa da casa, esta é a planta dos cômodos: cada "peça" do
 código com sua função. Os caminhos de arquivo foram conferidos no commit
@@ -66,24 +66,24 @@ classDiagram
 
 ## 5.3 O que existe fora dos dois diagramas
 
-- **`src/utils/sanitize.py`** — a catraca anti *prompt injection* (chamada pelo
+- **`src/utils/sanitize.py`:** a catraca anti *prompt injection* (chamada pelo
   passo 1 do pipeline).
-- **`src/prompts/cypher_agent.py`** — os textos (prompts) que guiam a LLM do agente
+- **`src/prompts/cypher_agent.py`:** os textos (prompts) que guiam a LLM do agente
   Cypher.
-- **`src/ui.py` + `src/rate_limiter.py`** — interface e limitador de consultas
+- **`src/ui.py` + `src/rate_limiter.py`:** interface e limitador de consultas
   (`RATE_LIMIT_MAX`, proteção contra excesso de chamadas).
-- **`src/retrieval/agent.py`** — agente opcional de vários passos: classifica,
+- **`src/retrieval/agent.py`:** agente opcional de vários passos: classifica,
   decompõe e pode refinar a busca; não é o caminho padrão do chat.
-- **`src/graph_analysis/` + `scripts/analyze_graph.py`** — mede centralidade e
+- **`src/graph_analysis/` + `scripts/analyze_graph.py`:** mede centralidade e
   comunidades do mapa para a pesquisa; ver [ADR-007](../adrs/ADR-007-cypher-vs-graph-algorithms.md).
-- **`scripts/`** — utilitários de manutenção: sondas (`probe_*`),
+- **`scripts/`:** utilitários de manutenção: sondas (`probe_*`),
   verificações (`check_*`), reconstrução (`recreate_neo4j_db.py`) e os CLI de
   avaliação/análise.
-- **Ferramentas de apoio ao desenvolvimento** — o repositório carrega três geradas
+- **Ferramentas de apoio ao desenvolvimento:** o repositório carrega três geradas
   por ferramentas: `graphify-out/` (um grafo do próprio código, para perguntas tipo
   "como A se relaciona com B"), `openwiki/` (índice de evidências gerado) e
   `openspec/` (registro de mudanças planejadas). Não fazem parte do fluxo de
   pergunta do usuário.
-- **Testes e revisão automática** — `tests/` verifica comportamentos do código;
+- **Testes e revisão automática:** `tests/` verifica comportamentos do código;
   `.github/workflows/tests.yml` roda pytest, e `mira-review.yml`/
   `mira-push-review.yml` tratam da revisão por IA.

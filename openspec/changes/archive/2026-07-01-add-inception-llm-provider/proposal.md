@@ -18,7 +18,7 @@ OpenRouter is unreliable for the end-to-end LLM answer evaluation (Curva 2), cau
 
 ### Modified Capabilities
 
-- `retrieval-evaluation`: No requirement changes — this change only enables running the existing e2e ablation against a different LLM provider. Curva 2 behaviour remains identical.
+- `retrieval-evaluation`: No requirement changes. This change only enables running the existing e2e ablation against a different LLM provider. Curva 2 behaviour remains identical.
 
 ## Impact
 

@@ -1,6 +1,6 @@
 ## Why
 
-O paper da disciplina (apresentação 1/jul/2026) está vulnerável à crítica "você não testou GraphRAG — testou um grafo vazio e corrompido". Dados confirmam: 99,5% das 185 arestas Norma-Norma apontam para nós fantasma (MERGE com formato de chave incorreto), o bug cartesiano HAS_ARTIGO produz fan-out de 197× por Artigo, e `graph_metadata` está vazio em 100% das runs — a avaliação não registrou o que o grafo efetivamente fez. A curva F1-vs-α existe no modo retrieval-only (sem LLM) mas não no modo end-to-end (com LLM), impedindo a conclusão "GraphRAG não ajuda o sistema".
+O paper da disciplina (apresentação 1/jul/2026) está vulnerável à crítica "você não testou GraphRAG: testou um grafo vazio e corrompido". Dados confirmam: 99,5% das 185 arestas Norma-Norma apontam para nós fantasma (MERGE com formato de chave incorreto), o bug cartesiano HAS_ARTIGO produz fan-out de 197× por Artigo, e `graph_metadata` está vazio em 100% das runs; a avaliação não registrou o que o grafo efetivamente fez. A curva F1-vs-α existe no modo retrieval-only (sem LLM) mas não no modo end-to-end (com LLM), impedindo a conclusão "GraphRAG não ajuda o sistema".
 
 Esta change corrige os bugs estruturais mensuráveis, instrumenta a avaliação para capturar o comportamento real do grafo, e re-executa a avaliação completa (81 perguntas × 6 alphas com LLM) para produzir dados defensáveis.
 
@@ -10,14 +10,14 @@ Esta change corrige os bugs estruturais mensuráveis, instrumenta a avaliação 
 - **FIX** Referências Norma-Norma fantasma: `norms.py` MERGE cria nós fantasma com formato `X/AAAA` que não corresponde ao `id_norma` canônico (OpenSearch _id). Aplica filtro de integridade no retrieval e documenta o bug como análise de integridade
 - **NEW** Instrumentação do `runner.py`: captura real de `graph_metadata` (tools selecionadas pelo cypher_agent, entidades detectadas, normas retornadas, densidade do subgrafo tocado) em vez de parsing de strings inexistentes no `context_raw`
 - **NEW** Ablação end-to-end com LLM: 81 perguntas in-scope × 6 valores de α (0.0–1.0) via `query_hybrid_graphrag`, gerando Curva 2 (F1-answer vs α) comparável à Curva 1 (F1-retrieval vs α) já existente
-- **NEW** Relatório de integridade do grafo: phantom node count (% de arestas inválidas), cartesian bug quantification (fan-out médio por Artigo), formato de chave mismatch — como seção do paper
+- **NEW** Relatório de integridade do grafo: phantom node count (% de arestas inválidas), cartesian bug quantification (fan-out médio por Artigo), formato de chave mismatch; entra como seção do paper
 - **MODIFY** `retrieval-evaluation` spec: adiciona requirement de instrumentação de graph_metadata e modo de ablação end-to-end com LLM
 - **MODIFY** `graph-analysis` spec: adiciona requirement de análise de integridade referencial (fantasma detection, cartesian bug quantification)
 
 ## Capabilities
 
 ### New Capabilities
-<!-- Nenhuma — todas as mudanças são extensões de capabilities existentes -->
+<!-- Nenhuma: todas as mudanças são extensões de capabilities existentes -->
 
 ### Modified Capabilities
 - `retrieval-evaluation`: adiciona instrumentação de graph_metadata real (não string matching) e modo de ablação com LLM (Curva 2 end-to-end)

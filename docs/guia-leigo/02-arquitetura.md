@@ -1,4 +1,4 @@
-# 02 — Arquitetura: as peças e como se conectam
+# 02: Arquitetura, as peças e suas conexões
 
 A arquitetura do Legia tem **três blocos** que trabalham em horários diferentes:
 
@@ -8,7 +8,7 @@ A arquitetura do Legia tem **três blocos** que trabalham em horários diferente
    pergunta até a resposta citando normas.
 3. **Avaliação (offline, para o artigo):** o laboratório que mede a qualidade.
 
-## Diagrama de arquitetura — montagem do acervo
+## Diagrama de arquitetura: montagem do acervo
 
 Primeiro, o acervo original é importado e enriquecido com ligações. O modelo local
 ajuda a transformar textos em números para compará-los; o mapa fica no Neo4j.
@@ -19,7 +19,7 @@ flowchart LR
     V["Modelo local"] --> E
 ```
 
-## Diagrama de arquitetura — consulta
+## Diagrama de arquitetura: consulta
 
 Depois, uma pergunta atravessa a esteira de busca e redação. As caixas representam
 responsabilidades; o [passo a passo](03-fluxo-principal.md) mostra o caminho real.
@@ -43,21 +43,21 @@ idas e voltas ao banco e ao modelo para ficar legível.
 |---|---|---|
 | **Neo4j** | A fichoteca com fios | O banco de dados em forma de grafo guarda as leis (nós), os trechos (chunks) e os fios entre eles. Guarda também o índice de similaridade (HNSW). |
 | **OpenSearch da UNESP** | O arquivo original | Base de onde os documentos vêm (índice `leg20`). É a fonte de verdade inicial; o Neo4j é construído a partir dela. |
-| **Ollama local** | O tradutor de textos em números | Roda o modelo `bge-m3` na própria máquina e converte textos em *embeddings* (1024 números) — sem custo de API. |
+| **Ollama local** | O tradutor de textos em números | Roda o modelo `bge-m3` na própria máquina e converte textos em *embeddings* (1024 números), sem custo de API. |
 | **LLM via OpenRouter** | O redator | Sugere palavras-chave e redige uma resposta orientada a citar as normas. O modelo e o serviço podem mudar por configuração (`LLM_PROVIDER`, `LLM_MODEL`). |
 | **Pipeline de consulta** | O balcão de atendimento | A esteira fixa de passos: limpar a pergunta → palavras-chave → entidades → buscar → formatar → redigir → montar. |
 | **Busca híbrida** | Os dois estoquistas | Um procura por parecendo (vetor) e outro pelo mapa (Cypher); depois misturam na proporção α/β. |
 | **Reordenação externa** | O revisor (opcional) | Tenta ZeroEntropy quando configurado; se falhar, pode tentar Cohere, **somente** se o fallback estiver habilitado e autorizado. Sem serviço disponível, conserva a ordem dos trechos. Consulte [as condições de uso](../reranker.md). |
 | **UI Gradio / CLI** | A recepção | Interface de chat (`main.py ui`) ou terminal (`main.py query`). |
-| **Ingestão e enriquecimento** | A produção | Rotinas `migrate`, `repopulate`, `embeddings`, `enrich`, `semantic` — ver [03](03-fluxo-principal.md). |
+| **Ingestão e enriquecimento** | A produção | Rotinas `migrate`, `repopulate`, `embeddings`, `enrich`, `semantic`; veja o [fluxo de montagem](03-fluxo-principal.md). |
 | **Avaliação experimental** | O auditor | Roda as perguntas anotadas, mede F1 de citações e latência, gera relatórios. |
 
 ## Duas portas de entrada, um só núcleo
 
 Tanto o chat (Gradio) quanto a linha de comando chamam as mesmas funções em
 `src/legia_graphrag.py` (`query_hybrid_graphrag`, `query_graph_graphrag`). Existe
-ainda um caminho opcional mais elaborado — `query_with_agent`, um agente em
-LangGraph que decompõe a pergunta e refina a busca — mantido como camada opcional
+ainda um caminho opcional mais elaborado: `query_with_agent`, um agente em
+LangGraph que decompõe a pergunta e refina a busca. Ele é mantido como camada opcional
 fora da avaliação quantitativa porque é lento (~30 s) e variável (decisão
 registrada no ADR-006).
 

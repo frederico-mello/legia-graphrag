@@ -5,7 +5,7 @@ O pipeline `enrich/norms.py` extrai referências a outras normas via regex (`pat
 **Estado atual:**
 
 - OpenSearch leg20 armazena normas Legislação em chunks. O `metadata.idDocumento` é o `id_norma` (numérico). O `text` do primeiro chunk (split=0) começa com um cabeçalho no formato longo (`"RESOLUÇÃO UNESP Nº 80, DE 23 DE JULHO DE 2003"`). Notícias têm `metadata.noticia="true"` e `idDocumento` prefixado com `not-`.
-- Os nós `Norma` no Neo4j têm `tipo`, `numero`, `ano` todos `None` — a migração não populou estes campos.
+- Os nós `Norma` no Neo4j têm `tipo`, `numero`, `ano` todos `None`, pois a migração não populou estes campos.
 - O regex em `patterns.py` produz identificadores humanos como `"74/1983"` (descarta o tipo capturado).
 - `_is_canonical_id_format` rejeita tudo que não seja numérico puro ou `pag-*`, descartando ~99.5% das relações.
 
@@ -36,7 +36,7 @@ O pipeline `enrich/norms.py` extrai referências a outras normas via regex (`pat
 
 ## Decisions
 
-### D1 — Construção do reverse lookup a partir de Neo4j (chunk header)
+### D1: Construção do reverse lookup a partir de Neo4j (chunk header)
 
 **Escolha:** Uma query Cypher busca o primeiro chunk (split=0) de cada Norma; para cada um, `parse_citations(text)` extrai a primeira Citation como auto-identidade.
 
@@ -50,11 +50,11 @@ O pipeline `enrich/norms.py` extrai referências a outras normas via regex (`pat
 
 **Alternativa rejeitada:** Construir a partir de OpenSearch direto. Rejeitada por adicionar dependência de OpenSearch no runtime do enrich (que hoje só precisa de Neo4j).
 
-### D2 — Filtro por tipo de documento
+### D2: Filtro por tipo de documento
 
-**Escolha:** Só inclui no lookup o que parece Legislação — cabeçalho parseável E `idDocumento` numérico (sem prefixo `not-`).
+**Escolha:** Só inclui no lookup o que parece Legislação: cabeçalho parseável E `idDocumento` numérico (sem prefixo `not-`).
 
-**Porquê:** Notícias (`metadata.noticia="true"`, `idDocumento="not-*"`) não são alvo de relações Norma-Norma. Páginas (`pag-*`) também não fazem sentido no lookup reverso — ficam como fallback canónico.
+**Porquê:** Notícias (`metadata.noticia="true"`, `idDocumento="not-*"`) não são alvo de relações Norma-Norma. Páginas (`pag-*`) também não fazem sentido no lookup reverso; ficam como fallback canónico.
 
 **Como filtrar:** Antes de chamar `parse_citations`, verificar:
 - `id_norma` é numérico puro (sem prefixo como `pag-`, `not-`)
@@ -62,7 +62,7 @@ O pipeline `enrich/norms.py` extrai referências a outras normas via regex (`pat
 
 A primeira condição é a mais fiável. A segunda serve para apanhar documentos que poderiam ter `id_norma` numérico mas cujo chunk não tem header parseável (skip silencioso, log).
 
-### D3 — Captura do tipo no regex (NORMA_TYPES como grupo capturante)
+### D3: Captura do tipo no regex (NORMA_TYPES como grupo capturante)
 
 **Escolha:** Trocar `NORMA_TYPES = r"(?:Lei|...|Instrução Normativa)"` para `r"(Lei|...|Instrução Normativa)"` e ajustar `_extract_matches` para devolver `{(tipo, numero_raw)}` em vez de `{numero_raw}`.
 
@@ -70,7 +70,7 @@ A primeira condição é a mais fiável. A segunda serve para apanhar documentos
 
 **Alternativa rejeitada:** Capturar tipo fora do regex (segundo pass de matching). Rejeitada por ser mais complexa sem benefício.
 
-### D4 — Resolução via lookup, fallback canónico em segunda opção
+### D4: Resolução via lookup, fallback canónico em segunda opção
 
 **Escolha:** Em `_batch_create_relationships`, para cada `(norma_id, (tipo, numero_raw))`:
 
@@ -82,7 +82,7 @@ A primeira condição é a mais fiável. A segunda serve para apanhar documentos
 
 **Porquê:** Esta hierarquia (lookup → fallback canónico → skip) preserva compatibilidade e cobre o caso em que uma citação referencia um ID numérico direto (raro mas possível).
 
-### D5 — Tipos canónicos como chave do lookup
+### D5: Tipos canónicos como chave do lookup
 
 **Escolha:** O lookup usa as chaves canónicas do `parse_citations` (`"resolucao"`, `"portaria"`, `"lei"`, etc.), não os strings crus do OpenSearch.
 
@@ -90,7 +90,7 @@ A primeira condição é a mais fiável. A segunda serve para apanhar documentos
 
 **Detalhe subtil:** O `parse_citations` produz sempre tipos canónicos em minúsculas sem acento. O regex cru (NORMA_TYPES) produz tipos com acento e capitalização. Por isso normalizamos o tipo capturado pelo regex antes de consultar o lookup (mas não normalizamos o tipo produzido por `parse_citations`, que já vem canónico).
 
-### D6 — Construção do lookup uma vez no startup
+### D6: Construção do lookup uma vez no startup
 
 **Escolha:** O lookup é construído uma vez em `create_norma_norma_relationships(driver)` antes do loop de processamento, em memória como `dict`.
 
@@ -100,15 +100,15 @@ A primeira condição é a mais fiável. A segunda serve para apanhar documentos
 
 ## Risks / Trade-offs
 
-- **R1 — Coverage gap**: algumas normas podem ter cabeçalhos não-parseáveis ou chunks sem identidade clara. → Mitigação: log estruturado mostra quantas normas ficaram fora do lookup; coverage report pode ser adicionado se necessário.
+- **R1: Coverage gap**: algumas normas podem ter cabeçalhos não-parseáveis ou chunks sem identidade clara. → Mitigação: log estruturado mostra quantas normas ficaram fora do lookup; coverage report pode ser adicionado se necessário.
 
-- **R2 — Duplicatas no source data**: se duas Normas tiverem o mesmo `(tipo, numero, ano)`, o lookup guarda apenas a última entrada (sobrescreve). → Mitigação: detectar colisão durante a construção e logar warning. Decisão: `pick last` (em vez de `pick first`) por ser o comportamento default de dict.
+- **R2: Duplicatas no source data**: se duas Normas tiverem o mesmo `(tipo, numero, ano)`, o lookup guarda apenas a última entrada (sobrescreve). → Mitigação: detectar colisão durante a construção e logar warning. Decisão: `pick last` (em vez de `pick first`) por ser o comportamento default de dict.
 
-- **R3 — Headers em formatos não reconhecidos**: alguns cabeçalhos podem usar variantes ortográficas (`"Resolucao"` sem acento, ou `"Res."` abreviado). → Mitigação: `parse_citations` tem padrão curto (`"Res 9/2024"`) e longo (`"RESOLUÇÃO UNESP Nº 09, DE 30 DE ABRIL DE 1982"`). Cobre os formatos documentados. Formatos exóticos ficam como `unresolved_skipped`.
+- **R3: Headers em formatos não reconhecidos**: alguns cabeçalhos podem usar variantes ortográficas (`"Resolucao"` sem acento, ou `"Res."` abreviado). → Mitigação: `parse_citations` tem padrão curto (`"Res 9/2024"`) e longo (`"RESOLUÇÃO UNESP Nº 09, DE 30 DE ABRIL DE 1982"`). Cobre os formatos documentados. Formatos exóticos ficam como `unresolved_skipped`.
 
-- **R4 — Mudança de assinatura em `_extract_matches`**: quem chama `extract_norma_references` precisa adaptar-se ao novo formato (lista de `(tipo, numero_raw)` em vez de lista de strings). → Mitigação: `_extract_refs_from_batch` em `norms.py` é o único chamador. Adaptar junto.
+- **R4: Mudança de assinatura em `_extract_matches`**: quem chama `extract_norma_references` precisa adaptar-se ao novo formato (lista de `(tipo, numero_raw)` em vez de lista de strings). → Mitigação: `_extract_refs_from_batch` em `norms.py` é o único chamador. Adaptar junto.
 
-- **R5 — Performance**: O regex com tipo capturante não muda de performance significativamente (mesmo número de grupos, apenas estrutura interna). Construção do lookup é O(n) sobre 26K. Resolução é O(1) por citação. Sem regressão esperada.
+- **R5: Performance**: O regex com tipo capturante não muda de performance significativamente (mesmo número de grupos, apenas estrutura interna). Construção do lookup é O(n) sobre 26K. Resolução é O(1) por citação. Sem regressão esperada.
 
 ## Migration Plan
 
@@ -120,4 +120,4 @@ Não há migração. Deploy = merge + restart do pipeline. Não há dados a migr
 
 - **Q1**: Devemos também popular `tipo`/`numero`/`ano` nos nós `Norma` como efeito colateral desta change? Decisão atual: NÃO, fica fora do scope. Pode ser change separada.
 - **Q2**: Devemos adicionar uma constraint Neo4j `UNIQUE (n.tipo, n.numero, n.ano)` se/quando essas propriedades forem populadas? Decisão atual: NÃO nesta change.
-- **Q3**: Devemos persistir o lookup em JSON para reutilização entre runs? Decisão atual: NÃO — construção em runtime é rápida e mantém a fonte única de verdade no Neo4j.
+- **Q3**: Devemos persistir o lookup em JSON para reutilização entre runs? Decisão atual: NÃO; a construção em runtime é rápida e mantém a fonte única de verdade no Neo4j.

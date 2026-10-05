@@ -4,7 +4,7 @@ O pipeline `enrich/norms.py` cria relacionamentos Norma-Norma (ALTERA, REVOGA, S
 
 ## What Changes
 
-- **Novo reverse lookup** `(tipo, numero, ano) → id_norma` construído uma vez no startup a partir do primeiro chunk de cada Norma Legislação (cabeçalho de identidade como `"RESOLUÇÃO UNESP Nº 80, DE 23 DE JULHO DE 2003"`). Notícias (`metadata.idDocumento` com prefixo `not-`) são excluídas — não são alvo de relações Norma-Norma.
+- **Novo reverse lookup** `(tipo, numero, ano) → id_norma` construído uma vez no startup a partir do primeiro chunk de cada Norma Legislação (cabeçalho de identidade como `"RESOLUÇÃO UNESP Nº 80, DE 23 DE JULHO DE 2003"`). Notícias (`metadata.idDocumento` com prefixo `not-`) são excluídas porque não são alvo de relações Norma-Norma.
 
 - **Regex captura o tipo**: `NORMA_TYPES` em `patterns.py` passa de grupo não-capturante `(?:...)` para capturante `(...)`. `_extract_matches` devolve tuplas `(tipo, numero_raw)` em vez de só `numero_raw`.
 
@@ -26,7 +26,7 @@ O pipeline `enrich/norms.py` cria relacionamentos Norma-Norma (ALTERA, REVOGA, S
 
 ## Impact
 
-- `src/enrich/patterns.py` — `NORMA_TYPES` muda de não-capturante para capturante; `_extract_matches` muda assinatura.
-- `src/enrich/norms.py` — novo passo de construção do reverse lookup; `_batch_create_relationships` ganha resolução pré-MERGE.
-- `src/evaluation/metrics.py` — reutilização de `parse_citations` (já existe, sem alterações).
+- `src/enrich/patterns.py`: `NORMA_TYPES` muda de não-capturante para capturante; `_extract_matches` muda assinatura.
+- `src/enrich/norms.py`: novo passo de construção do reverse lookup; `_batch_create_relationships` ganha resolução pré-MERGE.
+- `src/evaluation/metrics.py`: reutilização de `parse_citations` (já existe, sem alterações).
 - Nenhuma mudança em schema Neo4j, dados migrados, ou dependências externas.

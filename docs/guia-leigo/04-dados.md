@@ -1,9 +1,9 @@
-# 04 — Dados: as entidades e os fios que ligam umas às outras
+# 04: Dados, as entidades e os fios que as ligam
 
 ## A ideia em uma frase
 
 Cada documento jurídico vira uma **ficha** (nó) dentro do banco, e as relações que
-existem no mundo real — "esta lei revogou aquela", "este trecho fala deste tema" —
+existem no mundo real ("esta lei revogou aquela", "este trecho fala deste tema")
 viram **fios** (relacionamentos) entre as fichas. Consultar o banco é seguir fios.
 
 > **Analogia:** pense numa fichoteca onde cada ficha de lei tem barbantes coloridos
@@ -11,7 +11,7 @@ viram **fios** (relacionamentos) entre as fichas. Consultar o banco é seguir fi
 > lei ao **tema** que ela regulamenta. Uma pergunta boa não lê as fichas uma a uma:
 > ela **segue os barbantes**.
 
-## Diagrama de relacionamentos — as fichas e seus trechos
+## Diagrama de relacionamentos: fichas e trechos
 
 Leia “uma norma pode ter vários artigos” e “um trecho pertence a uma norma”.
 Estas são as ligações estruturais documentadas no [schema](../graph-schema.md).
@@ -35,7 +35,7 @@ erDiagram
     CHUNK o|--o| CHUNK : NEXT_CHUNK
 ```
 
-## Diagrama de relacionamentos — os assuntos ligados às fichas
+## Diagrama de relacionamentos: assuntos ligados às fichas
 
 Além do texto, normas e trechos se ligam a temas, órgãos e conceitos. Separei
 estas ligações para que os fios não cubram as palavras no desenho anterior.
@@ -94,7 +94,7 @@ banco atual; o README do projeto arredonda para ~280 mil nós e ~700 mil relaç�
 
 ## Os fios (relacionamentos) e seus pesos
 
-Cada fio tem um **peso** — quão "forte" ele conta na hora de pontuar resultados:
+Cada fio tem um **peso**, que indica sua força na pontuação dos resultados:
 
 | Fio | De → Para | Peso | Criado em |
 |---|---|---|---|
@@ -122,22 +122,22 @@ O banco guarda quatro tipos de atalho (criados antes de qualquer dado entrar):
   cada chunk e acha os mais parecidos em milissegundos. São 4 índices: `legia`
   (chunks), `norma_ementa`, `conceito` e `tema`.
 - **Índice de texto completo (full-text):** o "procurar por palavra dentro do
-  texto", com variação de acento e flexão — usado, por exemplo, quando o agente
+  texto", com variação de acento e flexão. É usado, por exemplo, quando o agente
   Cypher precisa de correspondência flexível.
-- **Índices B-tree (comuns):** atalhos para filtros exatos — achar pela data, pelo
+- **Índices B-tree (comuns):** atalhos para filtros exatos, como achar pela data, pelo
   tipo, pela sigla.
 - **Constraint UNIQUE** em `Norma.id_norma`: a trava que garante que cada lei
-  apareça **uma única vez** com sua chave natural (`10.261/1968`) — defesa contra a
+  apareça **uma única vez** com sua chave natural (`10.261/1968`). Essa é uma defesa contra a
   corrupção por migração duplicada (ver [03](03-fluxo-principal.md#32-a-montagem-do-banco-o-trabalho-offline)).
 
 ## De onde vêm os dados
 
-A fonte original é o **OpenSearch** da UNESP (índice `leg20`) — um banco de busca
+A fonte original é o **OpenSearch** da UNESP (índice `leg20`), um banco de busca
 de documentos, que continua sendo a "verdade"; o Neo4j é um desenho dele otimizado
 para seguir fios. Os embeddings são todos gerados **localmente** pelo Ollama
 (`bge-m3`), e as relações semânticas dependem dos embeddings já existirem.
 
-Uma observação que a própria documentação faz: o schema mudou de versão — a v1.0
+Uma observação da própria documentação: o schema mudou de versão. A v1.0
 previa um nó `Document` e um relacionamento `GENERATES` que **nunca existiram de
 fato**; a v1.1 (a atual) removeu os dois. Quando a documentação diz "as-built", é
 isso: o desenho que existe no banco hoje, não o que foi imaginado no papel.

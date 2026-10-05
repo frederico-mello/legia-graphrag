@@ -10,7 +10,7 @@
 
 - [x] 2.1 Change `NORMA_TYPES` in `src/enrich/patterns.py` from non-capturing `(?:...)` to capturing `(...)`
 - [x] 2.2 Update `_extract_matches` to return `set[tuple[str, str]]` of `(tipo, numero_raw)` instead of `set[str]`
-- [x] 2.3 Adjust the regex group index handling — after making NORMA_TYPES capturing, `match.group(1)` is tipo and `match.group(2)` is numero_raw
+- [x] 2.3 Adjust the regex group index handling: after making NORMA_TYPES capturing, `match.group(1)` is tipo and `match.group(2)` is numero_raw
 - [x] 2.4 Update `extract_norma_references` to return dict values as `list[tuple[str, str]]` instead of `list[str]`
 - [x] 2.5 Verify no other callers of `_extract_matches` or `extract_norma_references` exist outside `norms.py`
 

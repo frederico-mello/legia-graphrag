@@ -1,7 +1,7 @@
-# Spec Delta — llm-provider-config (add Maritaca AI Sabiá-4)
+# Spec Delta: llm-provider-config (add Maritaca AI Sabiá-4)
 
 Este delta adiciona o provedor `maritaca` à spec existente `llm-provider-config`.
-A estrutura base da spec permanece inalterada — apenas os requisitos individuais
+A estrutura base da spec permanece inalterada; apenas os requisitos individuais
 passam a incluir `maritaca` (modelo `sabia-4`, endpoint
 `https://chat.maritaca.ai/api/v1`) como mais uma alternativa válida.
 
@@ -9,7 +9,7 @@ passam a incluir `maritaca` (modelo `sabia-4`, endpoint
 
 ### Requirement: Registro de provedores no LLMFactory
 
-The system MUST register `inception` and `maritaca` as supported LLM providers in `LLMFactory`, alongside the existing `openrouter`, `openai`, `anthropic`, and `ollama` providers. The factory MUST resolve both providers to an OpenAI-compatible client — `inception` and `maritaca` both implement the OpenAI Chat Completions protocol. `inception` resolves to `neo4j_graphrag.llm.OpenAILLM`, while `maritaca` resolves to the local `DirectLLM` shim (because Maritaca's SDK compatibility quirks warrant a thin wrapper without neo4j_graphrag coupling).
+The system MUST register `inception` and `maritaca` as supported LLM providers in `LLMFactory`, alongside the existing `openrouter`, `openai`, `anthropic`, and `ollama` providers. The factory MUST resolve both providers to an OpenAI-compatible client: `inception` and `maritaca` both implement the OpenAI Chat Completions protocol. `inception` resolves to `neo4j_graphrag.llm.OpenAILLM`, while `maritaca` resolves to the local `DirectLLM` shim (because Maritaca's SDK compatibility quirks warrant a thin wrapper without neo4j_graphrag coupling).
 
 #### Scenario: Lista de provedores inclui inception
 - **WHEN** `LLMFactory.supported_providers()` is called
@@ -32,7 +32,7 @@ The system MUST register `inception` and `maritaca` as supported LLM providers i
 
 ### Requirement: Auto-detecção de chaves por provedor
 
-The system MUST auto-detect provider-specific environment variables when `LLM_PROVIDER` is set and no explicit `api_key` was passed to `get_llm()`. The recognised variables are `OPENROUTER_API_KEY` (for `openrouter`), `INCEPTION_API_KEY` (for `inception`) and `MARITACA_API_KEY` (for `maritaca`). Auto-detection MUST NOT raise if the variable is absent — the corresponding provider key resolves to `None` and the caller decides how to handle the missing credential.
+The system MUST auto-detect provider-specific environment variables when `LLM_PROVIDER` is set and no explicit `api_key` was passed to `get_llm()`. The recognised variables are `OPENROUTER_API_KEY` (for `openrouter`), `INCEPTION_API_KEY` (for `inception`) and `MARITACA_API_KEY` (for `maritaca`). Auto-detection MUST NOT raise if the variable is absent; the corresponding provider key resolves to `None` and the caller decides how to handle the missing credential.
 
 #### Scenario: Auto-detecção de INCEPTION_API_KEY
 - **WHEN** `get_llm()` is called with provider `inception`, no explicit `api_key`, and `INCEPTION_API_KEY` is set in the environment
@@ -92,7 +92,7 @@ The Cypher Agent (`src/retrieval/cypher_agent/agent.py`) MUST construct its LLM 
 
 ### Requirement: Documentação no .env.example
 
-`.env.example` MUST document all supported providers — `openrouter`, `inception`, `maritaca`, `openai`, `anthropic` and `ollama` — with the required environment variables (`LLM_PROVIDER`, `LLM_MODEL`, `<PROVIDER>_API_KEY`) and a brief usage note explaining when to choose each.
+`.env.example` MUST document all supported providers (`openrouter`, `inception`, `maritaca`, `openai`, `anthropic` and `ollama`) with the required environment variables (`LLM_PROVIDER`, `LLM_MODEL`, `<PROVIDER>_API_KEY`) and a brief usage note explaining when to choose each.
 
 #### Scenario: .env.example documenta inception
 - **WHEN** a developer reads `.env.example`

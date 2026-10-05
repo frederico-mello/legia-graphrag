@@ -250,27 +250,27 @@ Documentado em [`data/eval/graph_state_pre_apply.md`](../data/eval/graph_state_p
 ### 10.2 Pacotes novos implementados
 
 **Avaliação experimental** (`src/evaluation/`):
-- `cache.py` — Cache determinístico SHA-256. Cada (pergunta, α, β, top_k, llm_model, prompt_version, replica) → hash → 1 arquivo JSON.
-- `metrics.py` — Parser regex de citações (Res/Por/Delib/Decreto/Lei/Estatuto/Regimento), normalização (ano 4 dígitos, herança de tipo entre vírgulas), recall/precision/F1.
-- `runner.py` — Wrapper sobre `query_hybrid_graphrag` com captura de latência, contexto, metadados.
-- `harness.py` — Iteração paralela sobre dataset × modos × réplicas com rate limiting.
-- `report.py` — Agregação tabular, gráficos matplotlib (F1-vs-α, Recall×Precision, heatmap), case studies.
+- `cache.py`: Cache determinístico SHA-256. Cada (pergunta, α, β, top_k, llm_model, prompt_version, replica) → hash → 1 arquivo JSON.
+- `metrics.py`: Parser regex de citações (Res/Por/Delib/Decreto/Lei/Estatuto/Regimento), normalização (ano 4 dígitos, herança de tipo entre vírgulas), recall/precision/F1.
+- `runner.py`: Wrapper sobre `query_hybrid_graphrag` com captura de latência, contexto, metadados.
+- `harness.py`: Iteração paralela sobre dataset × modos × réplicas com rate limiting.
+- `report.py`: Agregação tabular, gráficos matplotlib (F1-vs-α, Recall×Precision, heatmap), case studies.
 
 **Análise topológica** (`src/graph_analysis/`):
-- `topology.py` — Contagens, WCC (union-find), distribuição de grau + power-law fit (log-log polyfit).
-- `centrality.py` — PageRank + Betweenness, com fallback GDS → networkx automático.
-- `communities.py` — Louvain, com caracterização semântica (top-5 Temas, top-5 keywords por comunidade).
-- `export.py` — Cypher → networkx.MultiDiGraph (subgrafo normativo).
+- `topology.py`: Contagens, WCC (union-find), distribuição de grau + power-law fit (log-log polyfit).
+- `centrality.py`: PageRank + Betweenness, com fallback GDS → networkx automático.
+- `communities.py`: Louvain, com caracterização semântica (top-5 Temas, top-5 keywords por comunidade).
+- `export.py`: Cypher → networkx.MultiDiGraph (subgrafo normativo).
 
 **CLIs novos**:
-- `scripts/run_evaluation.py` — `--smoke` / `--full` / `--modes` / `--alphas` / `--replicas` / `--report-only`.
-- `scripts/analyze_graph.py` — `topology` / `centrality` / `communities` / `full`.
-- `scripts/categorize_dataset.py` — Categoriza `testes-rag.csv` (legislacao/noticias/site/wiki/outros) e tipo (norm_ref/artigo/tema/conceito/procedimento).
-- `scripts/generate_graph_report.py` — Consolida os 3 outputs JSON em `data/eval/graph_analysis_report.md`.
+- `scripts/run_evaluation.py`: `--smoke` / `--full` / `--modes` / `--alphas` / `--replicas` / `--report-only`.
+- `scripts/analyze_graph.py`: `topology` / `centrality` / `communities` / `full`.
+- `scripts/categorize_dataset.py`: Categoriza `testes-rag.csv` (legislacao/noticias/site/wiki/outros) e tipo (norm_ref/artigo/tema/conceito/procedimento).
+- `scripts/generate_graph_report.py`: Consolida os 3 outputs JSON em `data/eval/graph_analysis_report.md`.
 
 ### 10.3 Testes
 
-**`tests/test_evaluation_metrics.py`** — 28 testes unitários, todos passando (`python -m unittest tests.test_evaluation_metrics`):
+**`tests/test_evaluation_metrics.py`:** 28 testes unitários, todos passando (`python -m unittest tests.test_evaluation_metrics`):
 - Parser de citações (12 testes): Resolução, Portaria, Deliberação, Decreto, Lei, Lei Complementar, Estatuto, Regimento, dedup, ano curto, variações de prefixo.
 - Ground truth (4 testes): herança de tipo entre vírgulas, separadores múltiplos, vazio.
 - Métricas (5 testes): perfect, partial, no overlap, empty retrieved, empty expected.
@@ -290,13 +290,13 @@ Documentado em [`data/eval/graph_state_pre_apply.md`](../data/eval/graph_state_p
 
 ### 10.5 Documentação
 
-- `README.md` — narrativa de apresentação, 3 comandos para rodar.
-- `docs/architecture.md` — diagrama de alto nível, camadas, decisões.
-- `docs/graph-schema.md` — corrigido: removido `Document`/`GENERATES`; alinhado ao estado real pós-fix do cartesian bug.
-- `docs/adrs/ADR-001..007.md` — 7 ADRs cobrindo GraphRAG vs RAG puro, bge-m3, Neo4j, α/β default, separação enrich/semantic, LangGraph, Cypher vs GDS.
-- `docs/paper/paper.md` — esqueleto do paper de 8 páginas com cronograma.
-- `docs/presentation/slides.md` — esqueleto dos 12 slides.
-- `data/raw/DATASET.md` — origem, estatísticas, limitações do dataset.
+- `README.md`: narrativa de apresentação, 3 comandos para rodar.
+- `docs/architecture.md`: diagrama de alto nível, camadas, decisões.
+- `docs/graph-schema.md`: corrigido, com remoção de `Document`/`GENERATES` e alinhamento ao estado real pós-fix do cartesian bug.
+- `docs/adrs/ADR-001..007.md`: 7 ADRs cobrindo GraphRAG vs RAG puro, bge-m3, Neo4j, α/β default, separação enrich/semantic, LangGraph, Cypher vs GDS.
+- `docs/paper/paper.md`: esqueleto do paper de 8 páginas com cronograma.
+- `docs/presentation/slides.md`: esqueleto dos 12 slides.
+- `data/raw/DATASET.md`: origem, estatísticas, limitações do dataset.
 
 ### 10.6 Dependências adicionadas (em `requirements.txt`)
 
@@ -310,27 +310,27 @@ pandas>=2.0
 ### 10.7 Estado do change (tasks)
 
 - **Implementação offline** (código + docs): ✅ **31/84 tasks completas**
-- **Execução de migração** (Tasks 0.3-0.9): ⏸️ **Bloqueada** — aguarda confirmação do usuário para wipe + re-migração
-- **Execução de LLM evaluation** (Tasks 4.1-4.4): ⏸️ **Pendente** — custo ~$4 USD / R$20-25; usuário dispara via `python scripts/run_evaluation.py --full`
-- **Paper e slides** (Tasks 7.x, 9.x): ⏸️ **Com o usuário** — esqueleto pronto em `docs/`
+- **Execução de migração** (Tasks 0.3-0.9): ⏸️ **Bloqueada**; aguarda confirmação do usuário para wipe + re-migração
+- **Execução de LLM evaluation** (Tasks 4.1-4.4): ⏸️ **Pendente**; custo ~$4 USD / R$20-25. Usuário dispara via `python scripts/run_evaluation.py --full`
+- **Paper e slides** (Tasks 7.x, 9.x): ⏸️ **Com o usuário**; esqueleto pronto em `docs/`
 
 ### 10.8 Próximos passos recomendados
 
-1. **Rebuild do grafo** (Tasks 0.3-0.9) — **CONCLUÍDO**:
+1. **Rebuild do grafo** (Tasks 0.3-0.9): **CONCLUÍDO**:
    - `python scripts/utils/recreate_neo4j_db.py` (wipe) ✅
-   - `python scripts/migrate_opensearch_chunks.py` (migração correta por `metadata.idDocumento`) ✅ — 7h49min, 26.485 normas, 256.607 chunks
-   - `python main.py repopulate --skip-check --force` ✅ — 26.485 normas com ementa+full_text
-   - `python main.py enrich --force` ✅ — artigos, temas, keywords, embeddings
+   - `python scripts/migrate_opensearch_chunks.py` (migração correta por `metadata.idDocumento`) ✅: 7h49min, 26.485 normas, 256.607 chunks
+   - `python main.py repopulate --skip-check --force` ✅: 26.485 normas com ementa+full_text
+   - `python main.py enrich --force` ✅: artigos, temas, keywords, embeddings
    - `python -m src.semantic.cli` (DISCUTE_SOBRE + MENTIONS via Cypher) ✅
    - `python scripts/create_vector_index.py` (criação de `legia` + fulltext) ✅
    - `python scripts/force_create_mentions.py` (105.734 MENTIONS) ✅
-   - `python scripts/analyze_graph.py full` ✅ — 91 comunidades, modularidade 0.910
+   - `python scripts/analyze_graph.py full` ✅: 91 comunidades, modularidade 0.910
    - `git tag paper-experiment-v1` ⏸️ pendente autorização
 
 2. **Avaliação experimental** (Tasks 4.1-4.3):
    - `python scripts/run_evaluation.py --smoke` ✅ (1 run, retrieval OK)
-   - `python scripts/run_evaluation.py --full` ⏸️ — pendente (~30-60 min, ~$4 USD)
-   - `python scripts/run_evaluation.py --report-only` ⏸️ — pendente
+   - `python scripts/run_evaluation.py --full` ⏸️: pendente (~30-60 min, ~$4 USD)
+   - `python scripts/run_evaluation.py --report-only` ⏸️: pendente
 
 3. **Escrita do paper** (Tasks 7.3-7.11): usuário (esqueleto pronto).
 
@@ -366,7 +366,7 @@ Normalização NFKD (remove acentos) aplicada antes do regex.
 
 ### 11.3 Avaliação retrieval-only
 
-**Método**: `python scripts/run_retrieval_eval.py --alphas 0.0,0.2,0.4,0.6,0.8,1.0` — para cada (pergunta, α), executa hybrid_retrieve (sem LLM), mapeia chunks → normas via lookup, compara com ground truth.
+**Método**: `python scripts/run_retrieval_eval.py --alphas 0.0,0.2,0.4,0.6,0.8,1.0`. Para cada (pergunta, α), executa hybrid_retrieve (sem LLM), mapeia chunks → normas via lookup e compara com ground truth.
 
 **Resultados (486 runs = 81 Q × 6 α)**:
 
@@ -407,4 +407,4 @@ python scripts/run_retrieval_eval.py --report
 
 ---
 
-*Documento atualizado em 2026-06-30 11:20 UTC — Change `fast-retrieval-eval` concluído (486 runs, F1=0.120)*
+*Documento atualizado em 2026-06-30 11:20 UTC. Change `fast-retrieval-eval` concluído (486 runs, F1=0.120).*

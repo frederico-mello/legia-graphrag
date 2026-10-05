@@ -5,7 +5,7 @@ The system SHALL detect and quantify structural integrity issues in the Neo4j gr
 
 #### Scenario: Phantom Norma node detection
 - **WHEN** the integrity analysis is executed
-- **THEN** the system queries for Norma nodes that lack essential properties (tipo IS NULL AND orgao IS NULL AND ementa IS NULL) — likely created by malformed MERGE operations during enrichment
+- **THEN** the system queries for Norma nodes that lack essential properties (tipo IS NULL AND orgao IS NULL AND ementa IS NULL), likely created by malformed MERGE operations during enrichment
 - **AND** reports: count of phantom nodes, count of orphan edges pointing to phantoms (by relationship type: REVOGA, ALTERA, SUPERSEEDS), percentage of total Norma-Norma edges that are invalid
 - **AND** produces a table with format: `| Metric | Value | Percentage |`
 

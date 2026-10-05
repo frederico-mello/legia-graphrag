@@ -1,13 +1,13 @@
-# 06 — Pesquisa: o que a web confirmou (ou mudou) nas decisões de design
+# 06: Pesquisa sobre as decisões de design
 
 Este capítulo preserva a pesquisa do **pacote original**, feita em 02/10/2026
 com o Parallel CLI (v0.9.3: três buscas e leitura das páginas-fonte). **Não é
 uma nova consulta feita na data de integração deste guia.** Os links permitem
 revisar as fontes caso versões ou políticas tenham mudado.
 
-## Achado 1 — O nome "GraphRAG" tem um pai, e o Legia é um primo
+## Achado 1: o nome "GraphRAG" tem um pai, e o Legia é um primo
 
-**Fonte:** [Project GraphRAG — Microsoft Research](https://www.microsoft.com/en-us/research/project/graphrag/)
+**Fonte:** [Project GraphRAG, Microsoft Research](https://www.microsoft.com/en-us/research/project/graphrag/)
 (página lida em 02/10/2026).
 
 A Microsoft define GraphRAG como "extração de texto + análise de rede + prompts e
@@ -16,7 +16,7 @@ resumos com LLM num sistema ponta a ponta", e o grafo deles é explicitamente
 *inventa* as entidades e ligações. Eles também têm os modos de busca *local* e
 *global* e, depois, DRIFT e LazyGraphRAG.
 
-**O que isso mudou na explicação:** confirmou que Legia pertence a essa família —
+**O que isso mudou na explicação:** confirmou que Legia pertence a essa família
 e revelou a diferença central. No Legia, o grafo **não é inteiramente criado por LLM**: as
 ligações vêm de regras (regex que acha "altera/revoga" no texto, listas de temas e
 órgãos, dicionário de conceitos, similaridade numérica). A LLM do Legia trabalha
@@ -25,38 +25,38 @@ escrito no código (`src/enrich/`, `src/semantic/`), não é achado externo.
 
 > **(inferência)** A escolha por regras em vez de LLM para construir o grafo parece
 > voltada a **determinismo e custo** (regra reproduz exatamente; LLM varia e cobra
-> por token) — é a minha leitura do benefício, não uma declaração de intenção nos
+> por token). Essa é a minha leitura do benefício, não uma declaração de intenção nos
 > documentos do projeto.
 
-## Achado 2 — O modelo de embeddings e a receita de pipeline que ele recomenda
+## Achado 2: o modelo de embeddings e a receita de pipeline que recomenda
 
-**Fonte:** [BAAI/bge-m3 — Hugging Face](https://huggingface.co/BAAI/bge-m3)
+**Fonte:** [BAAI/bge-m3, Hugging Face](https://huggingface.co/BAAI/bge-m3)
 (página lida em 02/10/2026).
 
 O cartão do modelo diz: **multi-funcionalidade** (busca densa + esparsa + multi-vetor
 num modelo só), **multi-linguagem** (mais de 100 idiomas) e **multi-granularidade**
 (textos de frases curtas até 8192 tokens). E, num trecho que vale ouro para este
-projeto, os autores do modelo recomendam: *"hybrid retrieval + re-ranking"* —
+projeto, os autores do modelo recomendam *"hybrid retrieval + re-ranking"*:
 busca híbrida seguida de reordenação.
 
 **O que isso mudou na explicação:** confirmou por dentro a decisão ADR-002 (bge-m3
-por ser multilíngue — PT-BR com citações latinas — e aguentar chunks longos, sem
+por ser multilíngue (PT-BR com citações latinas) e aguentar chunks longos, sem
 custo de API porque roda no Ollama local) **e** deu o carimbo da literatura para a
 forma do pipeline do Legia: buscar por dois caminhos e depois reordenar é
 compatível com a receita que os autores do modelo sugerem. O Legia mistura pesos
 localmente e oferece reordenação externa por ZeroEntropy; Cohere pode atuar como
-segunda opção **somente se habilitada** — ver [guia do revisor](../reranker.md).
+segunda opção **somente se habilitada**; veja o [guia do revisor](../reranker.md).
 
-## Achado 3 — A segunda opção de backend vem do pacote oficial do Neo4j
+## Achado 3: a segunda opção de backend vem do pacote oficial do Neo4j
 
 **Fonte:** exemplo
-[HybridCypherRetriever — neo4j-graphrag-python (GitHub)](https://github.com/neo4j/neo4j-graphrag-python/blob/main/examples/retrieve/hybrid_cypher_retriever.py)
+[HybridCypherRetriever, neo4j-graphrag-python (GitHub)](https://github.com/neo4j/neo4j-graphrag-python/blob/main/examples/retrieve/hybrid_cypher_retriever.py)
 e [documentação de API do pacote](https://neo4j.com/docs/neo4j-graphrag-python/current/api.html)
 (páginas lidas em 02/10/2026).
 
 O pacote oficial `neo4j-graphrag` oferece um `HybridCypherRetriever` que faz, numa
 única chamada: busca vetorial + busca por texto completo + uma travessia do grafo
-por um Cypher de "retrieval" personalizado — o análogo ao que o Legia faz à mão com
+por um Cypher de "retrieval" personalizado, análogo ao que o Legia faz à mão com
 dois caminhos separados.
 
 **O que isso mudou na explicação:** deu sentido à variável

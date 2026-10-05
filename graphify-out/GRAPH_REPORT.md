@@ -104,7 +104,7 @@
 - Requirement: Parser de citações formato longo
 - Requirement: Parser de citações formato longo
 - Requirements
-- Legia GraphRAG — Quickstart
+- Legia GraphRAG: Quickstart
 - ADDED Requirements
 - ADDED Requirements
 - Decisions
@@ -135,8 +135,8 @@
 - Requirement: Safe path resolution confines file access to working directory
 - Legia GraphRAG
 - mentions.py
-- Estado do Grafo Neo4j — Pós-Rebuild (graphrag-paper-evaluation)
-- Estado do Grafo Neo4j — Pré-Aplicação (graphrag-paper-evaluation)
+- Estado do Grafo Neo4j: Pós-Rebuild (graphrag-paper-evaluation)
+- Estado do Grafo Neo4j: Pré-Aplicação (graphrag-paper-evaluation)
 - Decisions
 - 3. Evaluation Results Summary
 - probe_gds.py
@@ -148,7 +148,7 @@
 - discute.py
 - Relatório de Análise Topológica do Grafo
 - Relatório de Integridade Referencial do Grafo
-- Dataset de Avaliação — `testes-rag.csv`
+- Dataset de Avaliação: `testes-rag.csv`
 - 6. Enriquecimento do Grafo
 - 8. Sistema de Recuperação Híbrida
 - proposal.md
@@ -177,7 +177,7 @@
 - 7. Criação de Relacionamentos Semânticos
 - Apêndice A: Comandos Rápidos de Referência
 - Métricas para o Paper
-- Legia GraphRAG — Comprehensive Documentation Summary
+- Legia GraphRAG: Comprehensive Documentation Summary
 - 5. Key Insights and Recommendations
 - Core Services
 - Relationship Types
@@ -186,8 +186,8 @@
 - launch_e2e_ablation.py
 - 1. Introdução e Visão Geral
 - Paper Output Bundle (consolidated)
-- Tabela Primária — Métricas por Modo de Retrieval
-- Tabela Primária — Métricas por Modo de Retrieval
+- Tabela Primária: Métricas por Modo de Retrieval
+- Tabela Primária: Métricas por Modo de Retrieval
 - build_paper_bundle.py
 - generate_graph_report.py
 - results_e2e.md
@@ -221,11 +221,11 @@
 - 1-file cycle: `src/migrate_opensearch/__init__.py -> src/migrate_opensearch/__init__.py`
 
 ## Hyperedges (group relationships)
-- **OpenSpec Change Lifecycle** — opencode_commands_opsx_propose, opencode_commands_opsx_apply, opencode_commands_opsx_sync, opencode_commands_opsx_archive [EXTRACTED 1.00]
-- **Codacy Python Toolchain** — codacy_tools_configs_languages_config, concept_codacy [INFERRED 0.95]
-- **GraphRAG Core Data Model** — docs_graph_schema_norma, docs_graph_schema_artigo, docs_graph_schema_chunk, docs_graph_schema_tema, docs_graph_schema_conceito, docs_graph_schema_orgao [EXTRACTED 1.00]
-- **OpenSearch -> Neo4j Migration Pipeline** — docs_graph_schema_opensearch_leg20, docs_implementation_guide_opensearchclient, docs_implementation_guide_neo4jwriter, docs_implementation_guide_migrationpipeline, docs_implementation_guide_migrationstats [EXTRACTED 1.00]
-- **fix-path-injection-ingest-news Change Bundle** — openspec_changes_archive_fix_path_injection_ingest_news_proposal_safe_path_resolution, openspec_changes_archive_fix_path_injection_ingest_news_design_resolve_safe_path, openspec_changes_archive_fix_path_injection_ingest_news_specs_safe_path_resolution_spec_resolve_safe_path, openspec_changes_archive_fix_path_injection_ingest_news_tasks, openspec_specs_safe_path_resolution_spec_resolve_safe_path [EXTRACTED 1.00]
+- **OpenSpec Change Lifecycle**: opencode_commands_opsx_propose, opencode_commands_opsx_apply, opencode_commands_opsx_sync, opencode_commands_opsx_archive [EXTRACTED 1.00]
+- **Codacy Python Toolchain**: codacy_tools_configs_languages_config, concept_codacy [INFERRED 0.95]
+- **GraphRAG Core Data Model**: docs_graph_schema_norma, docs_graph_schema_artigo, docs_graph_schema_chunk, docs_graph_schema_tema, docs_graph_schema_conceito, docs_graph_schema_orgao [EXTRACTED 1.00]
+- **OpenSearch -> Neo4j Migration Pipeline**: docs_graph_schema_opensearch_leg20, docs_implementation_guide_opensearchclient, docs_implementation_guide_neo4jwriter, docs_implementation_guide_migrationpipeline, docs_implementation_guide_migrationstats [EXTRACTED 1.00]
+- **fix-path-injection-ingest-news Change Bundle**: openspec_changes_archive_fix_path_injection_ingest_news_proposal_safe_path_resolution, openspec_changes_archive_fix_path_injection_ingest_news_design_resolve_safe_path, openspec_changes_archive_fix_path_injection_ingest_news_specs_safe_path_resolution_spec_resolve_safe_path, openspec_changes_archive_fix_path_injection_ingest_news_tasks, openspec_specs_safe_path_resolution_spec_resolve_safe_path [EXTRACTED 1.00]
 
 ## Communities (182 total, 11 thin omitted)
 
@@ -411,7 +411,7 @@ Nodes (14): create_aplica_a_relationships(), _create_regulamenta_for_tema(), cre
 
 ### Community 45 - "UI Source Normalization Tests"
 Cohesion: 0.05
-Nodes (46): main(), Run end-to-end alpha sweep (Curva 2) with LLM — subset version.  Limits to fir, build_parser(), cmd_ablation(), cmd_full(), cmd_report(), cmd_retrieval_only(), cmd_smoke() (+38 more)
+Nodes (46): main(), Run end-to-end alpha sweep (Curva 2) with LLM: subset version.  Limits to fir, build_parser(), cmd_ablation(), cmd_full(), cmd_report(), cmd_retrieval_only(), cmd_smoke() (+38 more)
 
 ### Community 46 - "Embedding Cache"
 Cohesion: 0.08
@@ -503,7 +503,7 @@ Nodes (27): Purpose, Requirement: Centralidade de nós via PageRank e Betweennes
 
 ### Community 68 - "Migrate OpenSearch Package"
 Cohesion: 0.47
-Nodes (3): Configuracoes do pacote migrate_opensearch.  Fornece todas as constantes de co, Pacote migrate_opensearch — extracao de dados do OpenSearch leg20.  Fornece:, Cliente OpenSearch para extracao de dados do indice leg20.  Fornece a classe O
+Nodes (3): Configuracoes do pacote migrate_opensearch.  Fornece todas as constantes de co, Pacote migrate_opensearch: extracao de dados do OpenSearch leg20.  Fornece:, Cliente OpenSearch para extracao de dados do indice leg20.  Fornece a classe O
 
 ### Community 69 - "Codacy Quality Config"
 Cohesion: 0.60
@@ -531,7 +531,7 @@ Nodes (23): ADDED Requirements, Requirement: Avaliação de modos de retrieval s
 
 ### Community 75 - "Graphify Plugin"
 Cohesion: 0.11
-Nodes (13): get_llm(), Cria instância do LLM abstrato baseado na configuração.      Args:         **, Testes para o LLMFactory — registro e criação de provedores., Valida a deteccao automatica de INCEPTION_API_KEY em config.get_llm., get_llm(provider='inception') sem api_key deve ler INCEPTION_API_KEY., api_key explicita passada para get_llm() deve sobresair INCEPTION_API_KEY., Quando INCEPTION_API_KEY nao esta no ambiente, get_llm passa api_key=None., Valida a deteccao automatica de MARITACA_API_KEY em config.get_llm. (+5 more)
+Nodes (13): get_llm(), Cria instância do LLM abstrato baseado na configuração.      Args:         **, Testes para o LLMFactory: registro e criação de provedores., Valida a deteccao automatica de INCEPTION_API_KEY em config.get_llm., get_llm(provider='inception') sem api_key deve ler INCEPTION_API_KEY., api_key explicita passada para get_llm() deve sobresair INCEPTION_API_KEY., Quando INCEPTION_API_KEY nao esta no ambiente, get_llm passa api_key=None., Valida a deteccao automatica de MARITACA_API_KEY em config.get_llm. (+5 more)
 
 ### Community 78 - "Artigo Node Docs"
 Cohesion: 0.04
@@ -565,7 +565,7 @@ Nodes (19): ADDED Requirements, Requirement: Avaliação retrieval-only sem LLM,
 Cohesion: 0.10
 Nodes (19): Purpose, Requirement: Canonical id fallback preserved, Requirement: Citations resolved to real Norma ids before MERGE, Requirement: Pipeline statistics distinguish resolution paths, Requirement: Regex extraction captures norm type, Requirement: Reverse lookup from Legislação identity headers, Requirements, Scenario: ALTERA pattern captures tipo and numero (+11 more)
 
-### Community 92 - "Legia GraphRAG — Quickstart"
+### Community 92 - "Legia GraphRAG: Quickstart"
 Cohesion: 0.10
 Nodes (18): Change Notes, Citation Parsing Strategy, CLI, CLI Entry Points, Dataset, Evaluation and Graph Analysis, Evaluation Harness, Export Strategy (GDS Fallback) (+10 more)
 
@@ -603,7 +603,7 @@ Nodes (12): Context, Decision 1: New provider entry in `_PROVIDERS`, not a new c
 
 ### Community 101 - "Decisions"
 Cohesion: 0.15
-Nodes (12): Context, D1 — Construção do reverse lookup a partir de Neo4j (chunk header), D2 — Filtro por tipo de documento, D3 — Captura do tipo no regex (NORMA_TYPES como grupo capturante), D4 — Resolução via lookup, fallback canónico em segunda opção, D5 — Tipos canónicos como chave do lookup, D6 — Construção do lookup uma vez no startup, Decisions (+4 more)
+Nodes (12): Context, D1: Construção do reverse lookup a partir de Neo4j (chunk header), D2: Filtro por tipo de documento, D3: Captura do tipo no regex (NORMA_TYPES como grupo capturante), D4: Resolução via lookup, fallback canónico em segunda opção, D5: Tipos canónicos como chave do lookup, D6: Construção do lookup uma vez no startup, Decisions (+4 more)
 
 ### Community 102 - "run_retrieval_eval.py"
 Cohesion: 0.29
@@ -623,7 +623,7 @@ Nodes (11): Análise topológica do grafo (essencial para o perfil do professor)
 
 ### Community 106 - "tasks.md"
 Cohesion: 0.17
-Nodes (11): 0. REBUILD DO GRAFO (Dia 0 — Qua 24/jun, CRÍTICO), 10. Buffer e Entrega (Dia 7) — **com o usuário**, 1. Setup e Descoberta (Dia 1 — Qui 25/jun), 2. Harness de Avaliação — Núcleo (Dia 1-2), 3. Categorização do Dataset (Dia 2), 4. Execução Principal (Dia 2-3), 5. Relatório e Visualizações (Dia 3-4), 6. Análise Topológica do Grafo (Dia 3) ★ (+3 more)
+Nodes (11): 0. REBUILD DO GRAFO (Dia 0: Qua 24/jun, CRÍTICO), 10. Buffer e Entrega (Dia 7): **com o usuário**, 1. Setup e Descoberta (Dia 1: Qui 25/jun), 2. Harness de Avaliação: Núcleo (Dia 1-2), 3. Categorização do Dataset (Dia 2), 4. Execução Principal (Dia 2-3), 5. Relatório e Visualizações (Dia 3-4), 6. Análise Topológica do Grafo (Dia 3) ★ (+3 more)
 
 ### Community 107 - "metrics.py"
 Cohesion: 0.21
@@ -667,11 +667,11 @@ Nodes (9): 2.1 Requisitos Funcionais, 2.2 Requisitos Não-Funcionais, 2.3 Estrut
 
 ### Community 117 - "§5.X Integridade Referencial do Grafo (NOVA SEÇÃO)"
 Cohesion: 0.20
-Nodes (9): §5.X Integridade Referencial do Grafo (NOVA SEÇÃO), §5.Y Curva F1-vs-α: Retrieval vs End-to-End (NOVA SEÇÃO), §7 Conclusões (REFORMULADA), Atualização do Paper — Integridade do Grafo e Curva Dual F1-vs-α, Correções aplicadas, Tabela 1: Phantom Norma Nodes (MERGE cego), Tabela 2: Arestas Norma-Norma Inválidas, Tabela 3: HAS_ARTIGO Cartesian Fan-Out (+1 more)
+Nodes (9): §5.X Integridade Referencial do Grafo (NOVA SEÇÃO), §5.Y Curva F1-vs-α: Retrieval vs End-to-End (NOVA SEÇÃO), §7 Conclusões (REFORMULADA), Atualização do Paper: Integridade do Grafo e Curva Dual F1-vs-α, Correções aplicadas, Tabela 1: Phantom Norma Nodes (MERGE cego), Tabela 2: Arestas Norma-Norma Inválidas, Tabela 3: HAS_ARTIGO Cartesian Fan-Out (+1 more)
 
 ### Community 118 - "design.md"
 Cohesion: 0.20
-Nodes (9): Context, D1: HAS_ARTIGO — identidade composta via MERGE com ambas as chaves, D2: MERGE fantasma — filtro no retrieval + análise documentada, D3: Instrumentação do runner — extensão do retorno do pipeline, D4: Estratégia de re-run — 81 × 6 com LLM, cache agressivo, Decisions, Goals / Non-Goals, Open Questions (+1 more)
+Nodes (9): Context, D1: HAS_ARTIGO: identidade composta via MERGE com ambas as chaves, D2: MERGE fantasma: filtro no retrieval + análise documentada, D3: Instrumentação do runner: extensão do retorno do pipeline, D4: Estratégia de re-run: 81 × 6 com LLM, cache agressivo, Decisions, Goals / Non-Goals, Open Questions (+1 more)
 
 ### Community 119 - "Requirement: End-to-end ablation with LLM (Curva 2)"
 Cohesion: 0.20
@@ -689,13 +689,13 @@ Nodes (10): ADRs, Arquitetura, Estrutura, Legia GraphRAG, Licença, O que é, Pa
 Cohesion: 0.27
 Nodes (9): create_mentions_relationships(), _detect_conceitos_in_norma(), _insert_mentions_batch(), _load_mentions_metadata(), Relacionamentos MENTIONS (Norma -> Conceito).  Uma Norma "mentions" um Conceit, Cria relacionamentos MENTIONS entre Norma e Conceito.      Processa normas em, Carrega metadados iniciais: contagens e listas de conceitos e normas.      Arg, Varre chunks de uma norma e detecta conceitos mencionados.      Para no primei (+1 more)
 
-### Community 123 - "Estado do Grafo Neo4j — Pós-Rebuild (graphrag-paper-evaluation)"
+### Community 123 - "Estado do Grafo Neo4j: Pós-Rebuild (graphrag-paper-evaluation)"
 Cohesion: 0.22
-Nodes (8): Decisões tomadas neste rebuild, Estado do Grafo Neo4j — Pós-Rebuild (graphrag-paper-evaluation), GDS, Limitação conhecida, Próximos passos, Relacionamentos, Resumo, Índices
+Nodes (8): Decisões tomadas neste rebuild, Estado do Grafo Neo4j: Pós-Rebuild (graphrag-paper-evaluation), GDS, Limitação conhecida, Próximos passos, Relacionamentos, Resumo, Índices
 
-### Community 124 - "Estado do Grafo Neo4j — Pré-Aplicação (graphrag-paper-evaluation)"
+### Community 124 - "Estado do Grafo Neo4j: Pré-Aplicação (graphrag-paper-evaluation)"
 Cohesion: 0.22
-Nodes (8): Decisão Requerida (Task 0.3-0.9), Diagnóstico de `id_norma` (corrupção por múltiplas migrações), Estado do Grafo Neo4j — Pré-Aplicação (graphrag-paper-evaluation), Estado dos Índices / Embeddings, GDS (Graph Data Science), Resumo, Tipos de Relacionamento (atuais), Tipos de Relacionamento Faltando (esperados)
+Nodes (8): Decisão Requerida (Task 0.3-0.9), Diagnóstico de `id_norma` (corrupção por múltiplas migrações), Estado do Grafo Neo4j: Pré-Aplicação (graphrag-paper-evaluation), Estado dos Índices / Embeddings, GDS (Graph Data Science), Resumo, Tipos de Relacionamento (atuais), Tipos de Relacionamento Faltando (esperados)
 
 ### Community 125 - "Decisions"
 Cohesion: 0.22
@@ -703,7 +703,7 @@ Nodes (8): 1. Diretorio base: `os.getcwd()`, 2. Local da funcao: `src/utils/sani
 
 ### Community 126 - "3. Evaluation Results Summary"
 Cohesion: 0.22
-Nodes (9): 3. Evaluation Results Summary, Ablation Study Results (by α), Global Statistics, Graph Analysis Report, Node Distribution, Primary Table — Metrics by Retrieval Mode, Relationship Distribution, Retrieval-Only Mode (Detailed) (+1 more)
+Nodes (9): 3. Evaluation Results Summary, Ablation Study Results (by α), Global Statistics, Graph Analysis Report, Node Distribution, Primary Table: Metrics by Retrieval Mode, Relationship Distribution, Retrieval-Only Mode (Detailed) (+1 more)
 
 ### Community 127 - "probe_gds.py"
 Cohesion: 0.39
@@ -711,7 +711,7 @@ Nodes (8): check_gds(), graph_stats(), main(), Any, Verifica disponibilidade do 
 
 ### Community 128 - "tasks.md"
 Cohesion: 0.25
-Nodes (7): 1. LLM Factory — register Inception provider, 2. Config — INCEPTION_API_KEY auto-detection, 3. Legacy wrapper — stop hardcoding provider, 4. Cypher Agent — route through config, 5. Documentation, 6. Tests, 7. Smoke test
+Nodes (7): 1. LLM Factory: register Inception provider, 2. Config: INCEPTION_API_KEY auto-detection, 3. Legacy wrapper: stop hardcoding provider, 4. Cypher Agent: route through config, 5. Documentation, 6. Tests, 7. Smoke test
 
 ### Community 129 - "1. ADR Decisions Summary"
 Cohesion: 0.25
@@ -741,9 +741,9 @@ Nodes (6): 1. Estatísticas Globais, 2. Componentes Fracamente Conectados (subgr
 Cohesion: 0.29
 Nodes (6): 1. Phantom Norma Nodes (criados por MERGE cego no enriquecimento), 2. Arestas Norma-Norma Inválidas (apontam para fantasmas), 3. HAS_ARTIGO Cartesian Bug, 4. Key Format Mismatch, 5. Impact Assessment, Relatório de Integridade Referencial do Grafo
 
-### Community 136 - "Dataset de Avaliação — `testes-rag.csv`"
+### Community 136 - "Dataset de Avaliação: `testes-rag.csv`"
 Cohesion: 0.29
-Nodes (6): Dataset de Avaliação — `testes-rag.csv`, Estatísticas (anotadas), Estrutura do CSV, Falsos Negativos do Parser de Citações, Limitações, Tipos de Pergunta (sub-classificação)
+Nodes (6): Dataset de Avaliação: `testes-rag.csv`, Estatísticas (anotadas), Estrutura do CSV, Falsos Negativos do Parser de Citações, Limitações, Tipos de Pergunta (sub-classificação)
 
 ### Community 137 - "6. Enriquecimento do Grafo"
 Cohesion: 0.29
@@ -807,7 +807,7 @@ Nodes (6): 9.1 Testes Unitários, 9.2 Teste de Integração, 9.3 Verificação d
 
 ### Community 152 - "tasks.md"
 Cohesion: 0.33
-Nodes (5): 1. Parser — Estender formato longo, 2. Lookup Table, 3. Retrieval-Only Runner, 4. Integração com CLI existente, 5. Validação Científica
+Nodes (5): 1. Parser: Estender formato longo, 2. Lookup Table, 3. Retrieval-Only Runner, 4. Integração com CLI existente, 5. Validação Científica
 
 ### Community 153 - "tasks.md"
 Cohesion: 0.33
@@ -815,11 +815,11 @@ Nodes (5): 1. Reverse lookup construction, 2. Regex type capture, 3. Resolution 
 
 ### Community 154 - "tasks.md"
 Cohesion: 0.33
-Nodes (5): 1. Parser — Estender formato longo, 2. Lookup Table, 3. Retrieval-Only Runner, 4. Integração com CLI existente, 5. Validação Científica
+Nodes (5): 1. Parser: Estender formato longo, 2. Lookup Table, 3. Retrieval-Only Runner, 4. Integração com CLI existente, 5. Validação Científica
 
 ### Community 155 - "Casos Qualitativos"
 Cohesion: 0.40
-Nodes (4): Caso 1 — Busca vetorial vence, Caso 2 — Busca por grafo vence, Caso 3 — Modo híbrido é ótimo, Casos Qualitativos
+Nodes (4): Caso 1: Busca vetorial vence, Caso 2: Busca por grafo vence, Caso 3: Modo híbrido é ótimo, Casos Qualitativos
 
 ### Community 156 - "ADR-002: Modelo de Embedding BAAI/bge-m3"
 Cohesion: 0.40
@@ -857,9 +857,9 @@ Nodes (5): Apêndice A: Comandos Rápidos de Referência, Enriquecimento, Interf
 Cohesion: 0.40
 Nodes (4): Graph Metadata Coverage, Métricas para o Paper, Tabela Primária (F1 por modo e alpha), Tools executadas pelo cypher agent:
 
-### Community 165 - "Legia GraphRAG — Comprehensive Documentation Summary"
+### Community 165 - "Legia GraphRAG: Comprehensive Documentation Summary"
 Cohesion: 0.40
-Nodes (4): 2. Graph Schema Details, Indexes, Legia GraphRAG — Comprehensive Documentation Summary, Overview
+Nodes (4): 2. Graph Schema Details, Indexes, Legia GraphRAG: Comprehensive Documentation Summary, Overview
 
 ### Community 166 - "5. Key Insights and Recommendations"
 Cohesion: 0.40
@@ -896,7 +896,7 @@ Nodes (3): Conteúdo, Paper Output Bundle (consolidated), Resumo dos achados
 ## Knowledge Gaps
 - **654 isolated node(s):** `O que é`, `Por que GraphRAG para legislação?`, `1. Setup`, `2. Subir o grafo (Neo4j + migração)`, `3. Avaliação experimental` (+649 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **11 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **11 thin communities (<3 nodes) omitted from report**: run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_

@@ -1,16 +1,16 @@
-# 01 — Visão geral: o que é o Legia GraphRAG
+# 01: Visão geral do Legia GraphRAG
 
 ## O problema: acha-se "por palavra", mas precisa-se "por relação"
 
 Imagina que alguém pergunta: *"Quais portarias regulamentam estágio na UNESP?"*.
 
 Uma busca comum (a que o Google faz) procura os documentos em que a palavra
-**estágio** aparece. Isso funciona razoavelmente bem — até a pergunta envolver
+**estágio** aparece. Isso funciona razoavelmente bem, até a pergunta envolver
 relações entre leis. Por exemplo: *"O que a Lei 10.261/1968 alterou?"* exige saber
 que **uma lei pode modificar, revogar ou substituir outra lei**, e a resposta não
 está escrita num único documento: está no fio que liga uma norma à outra.
 
-A legislação é naturalmente relacional — leis alteram leis, portarias regulamentam
+A legislação é naturalmente relacional: leis alteram leis, portarias regulamentam
 temas, órgãos aplicam normas. **Legia GraphRAG** nasceu para aproveitar esses fios.
 
 > **Analogia da fichoteca:** uma busca por palavras é como folhear fichas atrás de
@@ -21,17 +21,17 @@ temas, órgãos aplicam normas. **Legia GraphRAG** nasceu para aproveitar esses 
 ## O que é, na prática
 
 O projeto descreve cerca de **26 mil normas da UNESP** organizadas num banco de
-dados em forma de **grafo** — o Neo4j — com aproximadamente **280 mil nós**
+dados em forma de **grafo**, o Neo4j, com aproximadamente **280 mil nós**
 (fichas) e **700 mil relacionamentos** (fios). São contagens históricas da
 documentação, não uma medição do banco hoje. O sistema responde perguntas em
 português combinando três habilidades:
 
-1. **Buscar por similaridade** ("o que soa parecido com a pergunta") — usando
+1. **Buscar por similaridade** ("o que soa parecido com a pergunta"), usando
    *embeddings*, que são representações numéricas do texto (explicado em
    [glossario](glossario.md#embedding)); modelo `BAAI/bge-m3`, rodando localmente.
-2. **Buscar por estrutura** ("o que está ligado no mapa") — consultas em *Cypher*,
+2. **Buscar por estrutura** ("o que está ligado no mapa"), com consultas em *Cypher*,
    a linguagem de perguntas do Neo4j (o "Google do grafo").
-3. **Escrever a resposta** — uma LLM (um modelo de linguagem grande, tipo um
+3. **Escrever a resposta:** uma LLM (um modelo de linguagem grande, tipo um
    assistente de IA) recebe os trechos encontrados e tenta redigir a resposta
    **com referências às normas**. As referências precisam ser conferidas.
 
@@ -68,7 +68,7 @@ documentos jurídicos?** O artigo está em desenvolvimento em `docs/paper/`.
   configuração) evita repetir chamadas quando encontra um resultado já salvo.
 - **A análise do grafo:** rotinas que medem o formato do mapa (centralidade,
   comunidades) para o artigo.
-- **Decisões registradas:** 7 ADRs em `docs/adrs/` — documentos curtos que registram
+- **Decisões registradas:** 7 ADRs em `docs/adrs/`, documentos curtos que registram
   "por que escolhemos X em vez de Y" (Neo4j, bge-m3, pesos α/β etc.).
 
 ## Um resumo da jornada
@@ -89,5 +89,5 @@ precisam executar literalmente ao mesmo tempo. O passo a passo detalhado está e
 - **Curioso do código:** quer o mapa das peças antes de abrir os arquivos.
 
 > **(inferência)** O repositório foi estruturado como projeto de pesquisa (paper,
-> ADRs, licença "uso acadêmico") mais do que como produto de produção — leitura do
+> ADRs, licença "uso acadêmico") mais do que como produto de produção. Essa é uma leitura do
 > README e da pasta `docs/paper/`, não uma declaração de intenção no código.

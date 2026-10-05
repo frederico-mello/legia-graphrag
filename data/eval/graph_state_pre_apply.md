@@ -1,4 +1,4 @@
-# Estado do Grafo Neo4j — Pré-Aplicação (graphrag-paper-evaluation)
+# Estado do Grafo Neo4j: Pré-Aplicação (graphrag-paper-evaluation)
 
 **Data do probe**: 2026-06-29
 **Script**: `python scripts/utils/probe_gds.py`
@@ -49,10 +49,10 @@ Amostra de `id_norma` (deveria ser natural key, ex: "10.261/1968"):
 
 ## Tipos de Relacionamento Faltando (esperados)
 
-- MENTIONS (~295.886) — não foi enriquecido
-- DISCUTE_SOBRE (~1.873) — não foi enriquecido
-- SIMILAR_TO (~5.000) — não foi enriquecido
-- REVOGA, ALTERA, SUPERSEEDS (~181) — não foi enriquecido
+- MENTIONS (~295.886): não foi enriquecido
+- DISCUTE_SOBRE (~1.873): não foi enriquecido
+- SIMILAR_TO (~5.000): não foi enriquecido
+- REVOGA, ALTERA, SUPERSEEDS (~181): não foi enriquecido
 
 ## Decisão Requerida (Task 0.3-0.9)
 
@@ -64,7 +64,7 @@ O grafo precisa ser **reconstruído do zero** (wipe + migração única) antes d
 - 0.8 `python main.py semantic --force`
 - 0.9 re-probe
 
-**A migração é destrutiva** (apaga `data/databases` do Neo4j). **NÃO foi executada** — aguarda confirmação explícita do usuário.
+**A migração é destrutiva** (apaga `data/databases` do Neo4j). **NÃO foi executada**; aguarda confirmação explícita do usuário.
 
 **Estimativa de tempo**: 30-90 min (depende do `OpenSearch → Neo4j` throughput + `Ollama bge-m3` para embeddings).
 

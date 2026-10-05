@@ -1,23 +1,23 @@
-# Slides — Legia GraphRAG
+# Slides: Legia GraphRAG
 
 > **Formato**: Marp (Markdown → PDF) ou Beamer
 > **Tempo alvo**: 15 min + 5 Q&A
 
 ---
 
-## Slide 1 — Título + Problema
+## Slide 1: Título e problema
 
 **GraphRAG Jurídico: Impacto da Estrutura de Grafo no Retrieval de Legislação**
 
 Estudo empírico com a base normativa UNESP
 
-Frederico — Prof. Didier A. Vega-Oliveros (orientador)
+Frederico. Orientador: Prof. Didier A. Vega-Oliveros.
 
-> "RAG vetorial responde perguntas literais; GraphRAG pode responder perguntas estruturais — mas isso foi avaliado empiricamente?"
+> "RAG vetorial responde perguntas literais; GraphRAG pode responder perguntas estruturais, mas isso foi avaliado empiricamente?"
 
 ---
 
-## Slide 2 — Por que GraphRAG para Legislação?
+## Slide 2: Por que GraphRAG para Legislação?
 
 - Legislação é **intrinsecamente relacional**
   - Normas alteram, revogam, substituem outras
@@ -30,7 +30,7 @@ Frederico — Prof. Didier A. Vega-Oliveros (orientador)
 
 ---
 
-## Slide 3 — Arquitetura
+## Slide 3: Arquitetura
 
 ```
 [Ingestão] → [Grafo Neo4j] → [Retrieval Híbrido] → [LLM] → [Resposta]
@@ -48,7 +48,7 @@ Frederico — Prof. Didier A. Vega-Oliveros (orientador)
 
 ---
 
-## Slide 4 — Schema do Grafo (Números Reais)
+## Slide 4: Schema do Grafo (Números Reais)
 
 | Label | Nós |
 |-------|-----|
@@ -66,13 +66,13 @@ Embeddings: bge-m3 (1024d)
 
 ---
 
-## Slide 5 — Análise Topológica
+## Slide 5: Análise Topológica
 
-**Distribuição de Grau**: lei de potência (α ≈ 2.1–2.5, R² > 0.7) — rede **scale-free**
+**Distribuição de Grau**: lei de potência (α ≈ 2.1–2.5, R² > 0.7), rede **scale-free**
 
 ![degree_distribution](figures/degree_distribution.png)
 
-**Top-10 PageRank**: normas estruturantes (e.g., Res. 47/2019 — estrutura administrativa)
+**Top-10 PageRank**: normas estruturantes (e.g., Res. 47/2019, estrutura administrativa)
 
 **Top-10 Betweenness**: normas-ponte entre áreas temáticas
 
@@ -80,7 +80,7 @@ Embeddings: bge-m3 (1024d)
 
 ---
 
-## Slide 6 — Comunidades Detectadas
+## Slide 6: Comunidades Detectadas
 
 ![communities_2d](figures/communities_2d.png)
 
@@ -94,7 +94,7 @@ Clusters temáticos coerentes:
 
 ---
 
-## Slide 7 — Metodologia Experimental
+## Slide 7: Metodologia Experimental
 
 **Dataset**: 54 perguntas anotadas (categoria `legislacao`)
 
@@ -112,19 +112,19 @@ Clusters temáticos coerentes:
 
 ---
 
-## Slide 8 — Resultados: Tabela de Ablação
+## Slide 8: Resultados, tabela de ablação
 
 | Modo | Recall | Precision | F1 | Latência |
 |------|--------|-----------|----|----------|
-| Vetorial (α=1.0) | — | — | — | — |
-| Híbrido (α=0.6) | — | — | — | — |
-| Grafo (α=0.0) | — | — | — | — |
+| Vetorial (α=1.0) | a preencher | a preencher | a preencher | a preencher |
+| Híbrido (α=0.6) | a preencher | a preencher | a preencher | a preencher |
+| Grafo (α=0.0) | a preencher | a preencher | a preencher | a preencher |
 
 > *Tabela a ser preenchida após execução completa*
 
 ---
 
-## Slide 9 — Curva F1 vs α
+## Slide 9: Curva F1 vs α
 
 ![f1_vs_alpha](figures/f1_vs_alpha.png)
 
@@ -132,7 +132,7 @@ Ponto ótimo: α ≈ 0.4–0.6 (equilíbrio vetor + grafo)
 
 ---
 
-## Slide 10 — Casos Qualitativos
+## Slide 10: Casos Qualitativos
 
 | Caso | Vencedor | Por quê |
 |------|----------|---------|
@@ -142,7 +142,7 @@ Ponto ótimo: α ≈ 0.4–0.6 (equilíbrio vetor + grafo)
 
 ---
 
-## Slide 11 — Limitações e Trabalho Futuro
+## Slide 11: Limitações e Trabalho Futuro
 
 **Limitações**:
 - Parser de citações perde referências implícitas
@@ -156,7 +156,7 @@ Ponto ótimo: α ≈ 0.4–0.6 (equilíbrio vetor + grafo)
 
 ---
 
-## Slide 12 — Conclusão + Reprodutibilidade
+## Slide 12: Conclusão e Reprodutibilidade
 
 **RQ**: "Qual o impacto da estrutura de grafo no retrieval de legislação?"
 

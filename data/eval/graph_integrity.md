@@ -70,7 +70,7 @@ Análise gerada por `scripts/analyze_integrity.py`
 | Outro com hífen | 16781 | 0 |
 | `X/AAAA` (regex output) | 0 | 103 |
 
-**Conclusão**: zero Normas reais usam o formato `X/AAAA` que o regex produz. O desalinhamento é total — nenhum phantom `X/AAAA` pode ser resolvido via matching direto no `id_norma`.
+**Conclusão**: zero Normas reais usam o formato `X/AAAA` que o regex produz. O desalinhamento é total: nenhum phantom `X/AAAA` pode ser resolvido via matching direto no `id_norma`.
 
 ## 5. Impact Assessment
 

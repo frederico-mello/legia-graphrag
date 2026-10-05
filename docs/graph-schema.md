@@ -1,4 +1,4 @@
-# Schema do Grafo Neo4j — Legia GraphRAG
+# Schema do Grafo Neo4j: Legia GraphRAG
 
 > **Versão**: 1.1 (atualizada em 2026-06-29)
 > **Status de implementação**: ver [`graph-schema-implementation-status.md`](graph-schema-implementation-status.md) (gerado por `scripts/analyze_graph.py topology`)
@@ -49,18 +49,18 @@ graph TB
 
 | Propriedade | Tipo | Descrição | Indexada |
 |---|---|---|---|
-| `id_norma` | String | **Chave natural** (ex: `"10.261/1968"`) — NÃO UUID | ✅ B-tree (UNIQUE constraint) |
+| `id_norma` | String | **Chave natural** (ex: `"10.261/1968"`), NÃO UUID | ✅ B-tree (UNIQUE constraint) |
 | `tipo` | String | "Lei", "Decreto", "Resolução", "Portaria", "Deliberação" | ✅ B-tree |
 | `data` | DateTime | Data de publicação | ✅ Range |
 | `orgao` | String | "UNESP" (e variantes) | ✅ B-tree |
 | `numero` | String | Número da norma | ✅ B-tree |
 | `ano` | Integer | Ano de publicação | ✅ B-tree |
-| `ementa` | String | Resumo | — |
-| `full_text` | String | Texto completo | — |
+| `ementa` | String | Resumo | Não especificado |
+| `full_text` | String | Texto completo | Não especificado |
 | `ementa_embedding` | List<Float> | bge-m3 1024d | ✅ Vector index |
-| `created_at` | DateTime | Timestamp de criação | — |
+| `created_at` | DateTime | Timestamp de criação | Não especificado |
 
-> [!] **Versão 1.0 dizia `id_norma` poderia ser UUID**: **ERRADO**. A constraint UNIQUE em `id_norma` (criada em `create_indexes()` antes do primeiro batch) garante que a chave natural seja usada. UUIDs no grafo indicam corrupção por múltiplas migrações — faça rebuild.
+> [!] **Versão 1.0 dizia `id_norma` poderia ser UUID**: **ERRADO**. A constraint UNIQUE em `id_norma` (criada em `create_indexes()` antes do primeiro batch) garante que a chave natural seja usada. UUIDs no grafo indicam corrupção por múltiplas migrações; nesse caso, faça rebuild.
 
 ### Artigo
 

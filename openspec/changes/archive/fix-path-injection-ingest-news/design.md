@@ -1,6 +1,6 @@
 ## Context
 
-`scripts/ingest_news.py:168` executa `open(args.input, ...)` diretamente sobre input do CLI sem validacao de path. A regra SonarCloud `pythonsecurity:S8707` sinaliza isso como vulnerabilidade porque em agentic workflows um LLM—potencialmente manipulado via prompt injection—pode passar paths com `../` para escapar do diretorio de trabalho.
+`scripts/ingest_news.py:168` executa `open(args.input, ...)` diretamente sobre input do CLI sem validacao de path. A regra SonarCloud `pythonsecurity:S8707` sinaliza isso como vulnerabilidade porque em agentic workflows um LLM, potencialmente manipulado via prompt injection, pode passar paths com `../` para escapar do diretorio de trabalho.
 
 O projeto ja possui `src/utils/sanitize.py`, modulo de seguranca que mitiga Cypher injection e prompt injection. A nova funcao de validacao de paths se encaixa naturalmente ali.
 
@@ -13,7 +13,7 @@ O projeto ja possui `src/utils/sanitize.py`, modulo de seguranca que mitiga Cyph
 
 **Non-Goals:**
 - Auditar ou corrigir outros scripts alem de `ingest_news.py`
-- Restringir a um diretorio de dados especifico (ex: `data/`) — manter `cwd` como base
+- Restringir a um diretorio de dados especifico (ex: `data/`); manter `cwd` como base
 - Implementar whitelist de extensoes de arquivo
 
 ## Decisions
@@ -28,7 +28,7 @@ O projeto ja possui `src/utils/sanitize.py`, modulo de seguranca que mitiga Cyph
 
 **Escolha:** Adicionar `resolve_safe_path()` no modulo de sanitizacao existente.
 
-**Alternativa considerada:** Criar `src/utils/paths.py` novo. Descartada por simplicidade — e uma funcao unica e o modulo `sanitize.py` ja tem a responsabilidade tematica de seguranca.
+**Alternativa considerada:** Criar `src/utils/paths.py` novo. Descartada por simplicidade: e uma funcao unica e o modulo `sanitize.py` ja tem a responsabilidade tematica de seguranca.
 
 ### 3. Comportamento em caso de violacao
 
@@ -54,4 +54,4 @@ Tratamento especial: se o path canonico for exatamente igual ao `base_dir` (sem 
 - **Symlinks fora do cwd:** `os.path.realpath` resolve symlinks. Um symlink dentro do cwd apontando para fora seria bloqueado. Comportamento desejado para seguranca.
 - **Path absoluto como input:** `os.path.join(base, "/abs/path")` descarta `base` e retorna `/abs/path`. O check `startswith` captura isso corretamente.
 - **Nao ha breaking changes:** Script continua aceitando paths relativos dentro do cwd como antes.
-- **Performance:** `os.path.realpath` faz stat syscall, mas e chamado uma unica vez por execucao — negligenciavel.
+- **Performance:** `os.path.realpath` faz stat syscall, mas e chamado uma unica vez por execucao; o custo e negligenciavel.

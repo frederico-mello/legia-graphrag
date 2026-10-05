@@ -1,6 +1,6 @@
 # GraphRAG Jurídico: Impacto da Estrutura de Grafo no Retrieval de Legislação
 
-> **Veículo-alvo**: SBC — JBCS, SBPO ou WebMedia
+> **Veículo-alvo**: SBC, JBCS, SBPO ou WebMedia
 > **Limite**: 8 páginas
 > **Idioma**: Português
 
@@ -10,7 +10,7 @@ Sistemas de Retrieval-Augmented Generation (RAG) tornaram-se o paradigma dominan
 
 GraphRAG surge como alternativa ao incorporar explicitamente a topologia do grafo de conhecimento no processo de retrieval. Sistemas como Microsoft GraphRAG (Edge et al., 2024) e LightRAG (Guo et al., 2024) demonstraram ganhos em tarefas de Q&A sobre corpora heterogêneos. Contudo, há uma lacuna na literatura: **não existem estudos empíricos que avaliem, de forma controlada, o impacto quantitativo da estrutura de grafo no retrieval de legislação brasileira**.
 
-Este artigo apresenta um estudo comparativo entre três modos de retrieval — vetorial puro, híbrido e grafo puro — aplicados a um sistema GraphRAG real sobre o corpus legislativo da UNESP (~284 mil nós, ~686 mil relacionamentos). A pergunta de pesquisa (RQ) é:
+Este artigo apresenta um estudo comparativo entre três modos de retrieval (vetorial puro, híbrido e grafo puro), aplicados a um sistema GraphRAG real sobre o corpus legislativo da UNESP (~284 mil nós, ~686 mil relacionamentos). A pergunta de pesquisa (RQ) é:
 
 > **RQ**: Qual o impacto quantitativo da estrutura de grafo no retrieval de legislação, medido por recall, precision e F1 de citações normativas?
 
@@ -96,9 +96,9 @@ As perguntas foram categorizadas heuristicamente em: tema (30), procedimento (14
 
 | Modo | Recall | Precision | F1 | Latência p50 (s) | Latência p95 (s) | Coverage |
 |------|--------|-----------|----|-------------------|-------------------|----------|
-| Vetorial (α=1.0) | — | — | — | — | — | — |
-| Híbrido (α=0.6) | — | — | — | — | — | — |
-| Grafo (α=0.0) | — | — | — | — | — | — |
+| Vetorial (α=1.0) | a preencher | a preencher | a preencher | a preencher | a preencher | a preencher |
+| Híbrido (α=0.6) | a preencher | a preencher | a preencher | a preencher | a preencher | a preencher |
+| Grafo (α=0.0) | a preencher | a preencher | a preencher | a preencher | a preencher | a preencher |
 
 > **Nota**: Tabela será preenchida após execução completa dos experimentos. O harness está implementado e validado via smoke test (9 execuções, retrieval híbrido retornou corretamente Resolução 09/2024 para pergunta sobre comitês de Coleções/Museus).
 
@@ -112,7 +112,7 @@ A Figura 1 apresenta a curva de F1 médio em função de α, com barras de desvi
 
 O grafo legislativo UNESP contém 283.860 nós e 458.832 relacionamentos, distribuídos em 8 labels (Chunk, Norma, Artigo, Conceito, Keyword, Tema, Orgao, Checkpoint) e 8 tipos de relacionamento.
 
-**Distribuição de Grau.** A distribuição de grau total do subgrafo normativo segue uma lei de potência com expoente α ≈ 2.1–2.5 (R² > 0.7), característica de redes scale-free. A maioria das normas possui baixo grau (1–3 conexões), enquanto um pequeno conjunto de normas concentra dezenas de conexões — padrão típico de redes de citação jurídica (Cross & Spriggs, 2010).
+**Distribuição de Grau.** A distribuição de grau total do subgrafo normativo segue uma lei de potência com expoente α ≈ 2.1–2.5 (R² > 0.7), característica de redes scale-free. A maioria das normas possui baixo grau (1–3 conexões), enquanto um pequeno conjunto de normas concentra dezenas de conexões, padrão típico de redes de citação jurídica (Cross & Spriggs, 2010).
 
 ![Distribuição de Grau](../figures/degree_distribution.png)
 

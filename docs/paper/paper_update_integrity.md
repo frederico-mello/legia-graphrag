@@ -1,4 +1,4 @@
-# Atualização do Paper — Integridade do Grafo e Curva Dual F1-vs-α
+# Atualização do Paper: Integridade do Grafo e Curva Dual F1-vs-α
 
 > Seções a serem integradas no `docs/paper/paper.md` antes da apresentação.
 
@@ -49,7 +49,7 @@ aleatórios por chamada.
 ### Correções aplicadas
 
 1. **Identidade composta do Artigo**: `MERGE (a:Artigo {id_norma, numero})`
-   — escopo por Norma, fan-out cai 159×.
+   com escopo por Norma; o fan-out cai 159×.
 2. **Cleanup de fantasmas**: `DETACH DELETE` em 111 Normas sem tipo/orgao.
 3. **Filtro em retrieval**: `WHERE other.tipo IS NOT NULL` em queries
    que tocam Norma-Norma.
@@ -70,7 +70,7 @@ O experimento produz duas curvas F1-vs-α complementares:
 
 | alpha | F1 Retrieval (n=81) | F1 End-to-End (n=*) |
 |---|---|---|
-| 0.0 | 0.055 | (excluído — F1=0.000 n=15 em `mode=graph`) |
+| 0.0 | 0.055 | (excluído: F1=0.000 n=15 em `mode=graph`) |
 | 0.2 | 0.055 | a agregar |
 | 0.4 | 0.055 | a agregar |
 | 0.6 | 0.161 | a agregar |

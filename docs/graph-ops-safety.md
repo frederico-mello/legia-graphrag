@@ -1,11 +1,11 @@
-# Operações destrutivas no grafo — execução protegida
+# Operações destrutivas no grafo: execução protegida
 
 > Spec: `graph-ops-safety` (change `2026-10-02-fix-discute-sobre-schema-and-restore`)
 
 Toda operação que remove nós com seus relacionamentos (`DETACH DELETE` ou
 equivalente) roda **dentro** de `src/graph_ops_safety.py:destructive_guard`.
 O guard conta relacionamentos por tipo antes e depois, imprime o relatório e
-**falha** quando algum tipo diminuiu — listando antes, depois e diferença de
+**falha** quando algum tipo diminuiu, listando antes, depois e diferença de
 cada tipo, mais a fase/comando que recria os fios perdidos.
 
 ## Fluxo protegido: reconstrução de Artigos
@@ -47,12 +47,12 @@ estado zerado nunca é reportado como conclusão limpa.
   - DISCUTE_SOBRE: fase `semantic` → `python main.py semantic`
 ```
 
-A falha é um `RelationshipLossError` (exit code ≠ 0) — não é sucesso silencioso.
+A falha é um `RelationshipLossError` (exit code ≠ 0), não um sucesso silencioso.
 
 ## Limpeza total do banco
 
 `python main.py clear`, `scripts/utils/clear_neo4j.py` e
-`scripts/utils/wipe_neo4j.py` apagam **todo** o banco — e também rodam sob o
+`scripts/utils/wipe_neo4j.py` apagam **todo** o banco e também rodam sob o
 guard, porque o delta exige registro por tipo e falha para **toda** remoção de
 nós com relacionamentos. Como o banco fica vazio por definição, limpar um
 banco que tinha fios **sempre** termina em `RelationshipLossError` (exit ≠ 0)
@@ -60,7 +60,7 @@ com a lista de tipos destruídos e a fase que os recria; só limpar um banco já
 vazio conclui como sucesso.
 
 Nos três fluxos a contagem final (`Nós: 0 / Relacionamentos: 0`) é impressa
-**antes** do relatório, e a saída termina com a falha — nenhum deles reporta o
+**antes** do relatório, e a saída termina com a falha. Nenhum deles reporta o
 estado zerado como conclusão limpa:
 
 | Fluxo | Guard | Saída com perda |

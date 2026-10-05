@@ -1,4 +1,4 @@
-# Glossário — todos os termos técnicos do pacote, em português do dia a dia
+# Glossário: os termos técnicos em português do dia a dia
 
 *(os termos aparecem em ordem alfabética; os links internos levam ao texto completo)*
 
@@ -42,7 +42,7 @@ recomeçar. Cada fase (`enrich`, `semantic`) tem o seu.
 
 ## Chunk
 
-Pedaço de texto (cerca de 512 tokens) cortado de um documento maior — a unidade que
+Pedaço de texto (cerca de 512 tokens) cortado de um documento maior. É a unidade que
 é buscada e devolvida. Guardar pedaços torna a busca fina e a leitura viável.
 
 ## Constraint (UNIQUE)
@@ -52,7 +52,7 @@ norma apareça uma única vez pela sua chave natural (`10.261/1968`).
 
 ## Cypher
 
-A linguagem de perguntas do Neo4j — o "Google do grafo". Exemplo: achar normas que
+A linguagem de perguntas do Neo4j, como um "Google do grafo". Exemplo: achar normas que
 **REVOGAM** outra norma. `MATCH (a)-[:REVOGA]->(b) RETURN a, b`.
 
 ## cosseno (similaridade de)
@@ -72,7 +72,7 @@ mesmo sentido fiquem próximos nessa lista. É a ponte entre "parecer" e "conta"
 
 ## Ementa
 
-Resumo oficial de uma norma — o resuminho que vem antes do texto completo.
+Resumo oficial de uma norma, aquele que vem antes do texto completo.
 
 ## F1
 
@@ -82,7 +82,7 @@ perfeito; é a métrica principal do artigo.
 
 ## Full-text (índice de texto completo)
 
-Índice que acha uma palavra **dentro** dos textos, ignorando acento e variações —
+Índice que acha uma palavra **dentro** dos textos, ignorando acento e variações,
 diferente do índice comum, que compara valores inteiros (tipo, data).
 
 ## Grafo (banco de grafo)
@@ -110,13 +110,13 @@ repetidas já causaram problemas; use os checkpoints e confira o estado antes de
 
 ## LCEL
 
-"LangChain Expression Language" — a forma de encadear passos de um pipeline com o
+"LangChain Expression Language": a forma de encadear passos de um pipeline com o
 símbolo `|` (pipe), tipo: `limpar | buscar | redigir`. É o que o `pipeline.py` usa.
 
 ## LangChain / LangGraph
 
 LangChain é a caixa de ferramentas para montar pipelines com LLMs; LangGraph é a
-extensão para **grafos de estado** — programas onde a LLM decide qual nó visitar
+extensão para **grafos de estado**, programas onde a LLM decide qual nó visitar
 depois (usado no agente opcional).
 
 ## LLM (Large Language Model)
@@ -133,7 +133,7 @@ Pasta com código Python organizado por assunto (`src/retrieval/`, `src/enrich/`
 ## Neo4j
 
 O banco de grafo usado pelo Legia (versão Community, gratuita). Guarda fichas,
-fios e os índices de busca — tudo no mesmo lugar.
+fios e os índices de busca, tudo no mesmo lugar.
 
 ## Nó (node) / Relacionamento (relationship)
 
@@ -142,17 +142,17 @@ numa fotografia histórica; a quantidade real deve ser consultada no banco.
 
 ## Normalização (min-max)
 
-Escalar números para a faixa 0..1 antes de compará-los — para que a pontuação do
+Escalar números para a faixa 0..1 antes de compará-los, para que a pontuação do
 vetor e a do grafo disputem na mesma régua.
 
 ## OpenSearch
 
-Banco de busca de documentos (da família Elasticsearch) — a fonte original dos
+Banco de busca de documentos (da família Elasticsearch), a fonte original dos
 dados da UNESP (índice `leg20`). O Neo4j é construído a partir dele.
 
 ## OpenRouter
 
-Serviço que dá acesso a vários LLMs por uma API só — o "balcão" que o Legia usa
+Serviço que dá acesso a vários LLMs por uma API só, o "balcão" que o Legia usa
 para redigir respostas (dá para trocar por OpenAI, Anthropic, Ollama etc. pela
 variável `LLM_PROVIDER`).
 
@@ -175,11 +175,11 @@ responder.
 
 ## GraphRAG
 
-RAG que além de buscar textos **segue ligações num grafo** — para perguntas que
+RAG que além de buscar textos **segue ligações num grafo**, útil para perguntas que
 dependem de relações ("o que isto alterou?"). É o assunto do projeto inteiro.
 
 > O GraphRAG "clássico" (Microsoft) constrói o grafo com LLM; o Legia constrói com
-> regras — ver [`06-pesquisa-design.md`](06-pesquisa-design.md).
+> regras; veja [`06-pesquisa-design.md`](06-pesquisa-design.md).
 
 ## Recall (revocação)
 
@@ -188,7 +188,7 @@ conta do F1.
 
 ## Rerank (reordenação)
 
-Depois da busca bruta, um segundo passo reordena os candidatos com mais cuidado —
+Depois da busca bruta, um segundo passo reordena os candidatos com mais cuidado,
 como o revisor que relê os currículos que o triador pré-selecionou.
 
 ## Runner / Harness
@@ -223,5 +223,5 @@ cada peça para achar os mais parecidos rápido (HNSW).
 
 ## Migrations / migração
 
-O processo de levar dados de um banco para outro (OpenSearch → Neo4j) — a mudança
+O processo de levar dados de um banco para outro (OpenSearch → Neo4j), a mudança
 de casa do acervo.

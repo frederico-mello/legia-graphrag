@@ -34,7 +34,7 @@ Ver `data/eval/figures/f1_vs_alpha_retrieval.png`.
 
 ## Comparação com Harness Completo (com LLM)
 
-[Não realizada neste momento — `run_evaluation.py --full` ainda em execução pelo usuário. A validação cruzada pode ser feita após.]
+[Não realizada neste momento: `run_evaluation.py --full` ainda em execução pelo usuário. A validação cruzada pode ser feita após.]
 
 Estimativa: F1 com LLM provavelmente similar (0.10-0.15), porque:
 - O retrieval-only captura as normas que o LLM **tem disponível** no contexto
@@ -44,13 +44,13 @@ Estimativa: F1 com LLM provavelmente similar (0.10-0.15), porque:
 ## Limitações Conhecidas
 
 1. **Cobertura do lookup**: 5% das normas legislativas não foram parseadas (headers em formato não-canonical). Recall real provavelmente é ~5% maior.
-2. **Citações implícitas**: ground truth contém "art 11 e 12" após "Res 9/2024". O retrieval-only não contabiliza artigos — só normas. Recall de norma é cap inferior do recall de "informação completa".
+2. **Citações implícitas**: ground truth contém "art 11 e 12" após "Res 9/2024". O retrieval-only não contabiliza artigos, apenas normas. Recall de norma é cap inferior do recall de "informação completa".
 3. **Retrieval sem keywords**: o step de keyword generation via LLM (presente no pipeline completo) pode melhorar retrieval. Comparação direta com LLM vai quantificar esse gap.
 
 ## Implicações para o Paper
 
 1. **Resposta à RQ**: α=0.6 (default atual) está próximo do ótimo na curva F1-α.
-2. **Ablation findings**: o grafo estrutural ajuda modestamente — híbrido > vetor puro em recall.
+2. **Ablation findings**: o grafo estrutural ajuda modestamente; híbrido > vetor puro em recall.
 3. **Metodologia forte**: usar retrieval-only isola a variável α da variância do LLM. Resultado é determinístico e reproduzível (cache por hash).
 4. **Trade-off**: precision baixa (0.10) sugere que o retrieval traz muitas normas extras além das relevantes. Para aumentar precision, top_k menor ou filtros de pós-processamento.
 

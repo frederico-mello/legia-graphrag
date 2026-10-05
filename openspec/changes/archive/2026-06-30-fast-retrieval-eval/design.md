@@ -30,7 +30,7 @@ A descoberta de que:
 - Refatorar o pipeline de retrieval (mantém `query_hybrid_graphrag` existente).
 - Otimizar o número de chunks recuperados (top_k=5 mantido).
 - Mudar o modelo LLM para a parte com LLM (mantém `mercury-2:nitro`).
-- Substituir o harness existente — apenas adicionar um método `run_retrieval_only()`.
+- Não substituir o harness existente; apenas adicionar um método `run_retrieval_only()`.
 
 ## Decisions
 
@@ -39,8 +39,8 @@ A descoberta de que:
 **Decisão**: Construir um mapa `id_norma → Citation` uma única vez, lendo o primeiro chunk de cada Norma e parseando o cabeçalho. Durante a avaliação, cada chunk recuperado tem `norma_id` → lookup → Citation.
 
 **Alternativas**:
-- (a) Parsear o conteúdo de cada chunk recuperado on-the-fly: rejeitado por inconsistência — nem todo chunk contém o cabeçalho (chunks de meio do documento não têm).
-- (b) Usar properties da Norma (tipo, ano): rejeitado — `migrate_opensearch_chunks.py` define `tipo='Norma'` (hardcoded), sem `numero` ou `ano`.
+- (a) Parsear o conteúdo de cada chunk recuperado on-the-fly: rejeitado por inconsistência, pois nem todo chunk contém o cabeçalho (chunks de meio do documento não têm).
+- (b) Usar properties da Norma (tipo, ano): rejeitado, pois `migrate_opensearch_chunks.py` define `tipo='Norma'` (hardcoded), sem `numero` ou `ano`.
 - (c) **Lookup table**: escolhido. Robusto, determinístico, rápido (~30s), idempotente.
 
 **Como**: `MATCH (c:Chunk)-[:BELONGS_TO]->(n:Norma) WHERE c.split = '0' OR c.split = 0 RETURN DISTINCT n.id_norma, c.content`. Para cada Norma, parseia o header do primeiro chunk com o parser de formato longo. Persiste em `data/eval/norma_lookup.json`.
@@ -89,11 +89,11 @@ A descoberta de que:
 
 - **[~30% das normas sem cabeçalho parseável]** → O lookup para essas normas será vazio (sem Citation). Impacto: falsos negativos no recall. Mitigação: tentar fallback via ementa da Norma (mais frágil, mas cobre casos como `pag-*` que são notícias, não normas legislativas). Documentar a cobertura do lookup no relatório.
 - **[Citações implícitas no ground truth]** → "art 11 e 12" após "Res 9/2024" não são contabilizadas como normas separadas. Impacto: recall subestimado. Mitigação: documentar como limitação metodológica. O retrieval-only mede recall de NORMA, não de artigo.
-- **[Retrieval sem keywords pode degradar a qualidade]** → O step de keyword generation enriquece o retrieval com termos extraídos pelo LLM. Sem ele, o vector search é puramente baseado na embedding da pergunta. Impacto: a qualidade do retrieval pode ser diferente do pipeline completo. Mitigação: documentar que o retrieval-only é uma **aproximação inferior** do pipeline real — o experimento com LLM (162 runs) valida a diferença.
+- **[Retrieval sem keywords pode degradar a qualidade]** → O step de keyword generation enriquece o retrieval com termos extraídos pelo LLM. Sem ele, o vector search é puramente baseado na embedding da pergunta. Impacto: a qualidade do retrieval pode ser diferente do pipeline completo. Mitigação: documentar que o retrieval-only é uma **aproximação inferior** do pipeline real. O experimento com LLM (162 runs) valida a diferença.
 
 ## Migration Plan
 
-Puramente aditivo — não modifica o pipeline de retrieval existente, não afeta o harness existente. Rollback: remover os arquivos novos e reverter a edição em metrics.py.
+Puramente aditivo: não modifica o pipeline de retrieval existente nem afeta o harness existente. Rollback: remover os arquivos novos e reverter a edição em metrics.py.
 
 ## Open Questions
 

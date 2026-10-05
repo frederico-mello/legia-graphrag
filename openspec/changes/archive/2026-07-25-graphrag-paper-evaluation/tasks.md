@@ -1,4 +1,4 @@
-## 0. REBUILD DO GRAFO (Dia 0 — Qua 24/jun, CRÍTICO)
+## 0. REBUILD DO GRAFO (Dia 0: Qua 24/jun, CRÍTICO)
 
 > **Contexto**: descobrimos que o grafo atual está corrompido por múltiplas
 > execuções da migração (HAS_ARTIGO com média 2.617 por Artigo; Normas com
@@ -26,7 +26,7 @@
 
 > **REGRA DE OURO pós-rebuild**: NUNCA re-rodar `migrate`/`enrich`/`semantic` sem `--reset` (=wipe). O pipeline é quase-idempotente mas tem race condition sob multithreading.
 
-## 1. Setup e Descoberta (Dia 1 — Qui 25/jun)
+## 1. Setup e Descoberta (Dia 1: Qui 25/jun)
 
 - [x] 1.1 Confirmar probe do Dia 0 (GDS não instalado → estratégia networkx em D6 do design) ✅
 - [x] 1.2 Copiar `C:\Users\Frederico\Downloads\testes-rag.csv` para `data/raw/testes-rag.csv` ✅ (movido de raiz do repo)
@@ -36,7 +36,7 @@
 - [x] 1.6 Criar diretórios de saída: `data/eval/{results,figures,raw}/` + `.gitkeep` ✅
 - [x] 1.7 Commit base: "chore: scaffolding evaluation + graph_analysis packages" ⏸️ pendente (não comitar sem autorização)
 
-## 2. Harness de Avaliação — Núcleo (Dia 1-2)
+## 2. Harness de Avaliação: Núcleo (Dia 1-2)
 
 - [x] 2.1 Implementar `src/evaluation/cache.py`: hash SHA-256 da configuração + save/load JSON ✅
 - [x] 2.2 Implementar `src/evaluation/metrics.py`: parser regex hierárquico de citações (`Res|Resolução|Por|Portaria|Delib ... \d+/\d{2,4}`) ✅
@@ -45,14 +45,14 @@
 - [x] 2.5 Implementar `src/evaluation/runner.py`: chama `query_hybrid_graphrag(pergunta, top_k, alpha, beta)` capturando resposta, contextos, latência ✅
 - [x] 2.6 Implementar `src/evaluation/harness.py`: itera sobre dataset × configurações × réplicas, paralelização simples com `ThreadPoolExecutor` (respeitando `src/rate_limiter.py`) ✅
 - [x] 2.7 Implementar `scripts/run_evaluation.py` com flags `--smoke` / `--full` / `--modes` / `--alphas` / `--replicas` ✅
-- [x] 2.8 Smoke test: `python scripts/run_evaluation.py --smoke` em 3 perguntas × 3 modos × 1 réplica = 9 execuções ✅ — retrieval híbrido retornou Resolução 09/2024 corretamente para pergunta sobre comitês de Coleções/Museus.
+- [x] 2.8 Smoke test: `python scripts/run_evaluation.py --smoke` em 3 perguntas × 3 modos × 1 réplica = 9 execuções ✅; retrieval híbrido retornou Resolução 09/2024 corretamente para pergunta sobre comitês de Coleções/Museus.
 - [x] 2.9 Testes unitários mínimos em `tests/test_evaluation_metrics.py`: parser + normalização + métricas em casos sintéticos ✅ (28 testes passando)
 
 ## 3. Categorização do Dataset (Dia 2)
 
 - [x] 3.1 Filtrar CSV: separar perguntas "legislação" (~60) das demais categorias (notícias, site, wiki) ✅ (`scripts/categorize_dataset.py` → 54 legislacao, 51 outros, 12 wiki, 10 site)
 - [x] 3.2 Categorizar manualmente as ~60 em {norm_ref, tema, conceito, artigo} (ou usar `classify_query_node` do `agent.py`) ✅ (via regex heurística: 30 tema, 14 procedimento, 12 conceito, 9 norm_ref, 5 artigo, 57 outros)
-- [x] 3.3 Validar parser de citações sobre a coluna `Embasamento` inteira — quantos falsos negativos? ✅ (28 testes em `tests/test_evaluation_metrics.py` cobrem parser + herança de tipo)
+- [x] 3.3 Validar parser de citações sobre a coluna `Embasamento` inteira: quantos falsos negativos? ✅ (28 testes em `tests/test_evaluation_metrics.py` cobrem parser + herança de tipo)
 - [x] 3.4 Documentar dataset em `data/raw/DATASET.md` (origem, categorias, limitações) ✅
 
 ## 4. Execução Principal (Dia 2-3)
@@ -84,7 +84,7 @@
 - [x] 6.9 Gerar relatório `data/eval/graph_analysis_report.md` com discussão comparada a literature de complex networks ✅
 - [x] 6.10 Gerar visualizações: `degree_distribution.png`, `communities_2d.png` (spring layout sobre subgrafo normativo), `bridge_norms.png` ✅ (implementado em `src/graph_analysis/visualize.py`; CLI `--figures` flag; gera via `python scripts/analyze_graph.py --figures` ou `python scripts/analyze_graph.py figures`)
 
-## 7. Paper (Dia 4-5) — **com o usuário**
+## 7. Paper (Dia 4-5): **com o usuário**
 
 - [x] 7.1 Definir veículo-alvo: SBC (JBCS/SBPO/WebMedia), template Markdown em `docs/paper/paper.md` ✅
 - [x] 7.2 Esboçar esqueleto do paper em `docs/paper/paper.md` com 8 seções do enunciado ✅
@@ -105,7 +105,7 @@
 - [x] 8.3 Atualizar `docs/graph-schema.md`: remover `Document`/`GENERATES` (§11 do `implementation-log.md`), alinhar contagens, marcar nós "planejados vs implementados" ✅
 - [x] 8.4 Criar `docs/architecture.md` com diagrama de alto nível (ingestão → grafo → retrieval → geração) ✅
 
-## 9. Apresentação (Dia 6) — **com o usuário**
+## 9. Apresentação (Dia 6): **com o usuário**
 
 - [x] 9.1 Definir estrutura dos slides derivada do paper (1 slide por seção principal + slides de resultados) ✅ (esqueleto em `docs/presentation/slides.md`)
 - [x] 9.2 Slide 1: Título + problema em 1 frase ✅
@@ -121,7 +121,7 @@
 - [x] 9.12 Slide 12: Conclusão + reprodutibilidade (QR code do repo) ✅
 - [ ] 9.13 Exportar PDF, testar em projetor, ensaiar cronometrado ⏸️ pendente template
 
-## 10. Buffer e Entrega (Dia 7) — **com o usuário**
+## 10. Buffer e Entrega (Dia 7): **com o usuário**
 
 - [ ] 10.1 Ensaio cronometrado completo (tempo alvo: a definir pelo professor; default 15 min + 5 Q&A) ⏸️ pendente slides PDF
 - [ ] 10.2 Plano B para demo ao vivo (vídeo pre-gravado de 1 query caso internet/LLM falhe) ⏸️ pendente

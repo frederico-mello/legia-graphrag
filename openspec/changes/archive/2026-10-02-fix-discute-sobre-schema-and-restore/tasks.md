@@ -2,8 +2,8 @@
 
 ## 1. Consultas de retrieval por Tema
 
-- [x] 1.1 Corrigir a expansão em `src/retrieval/cypher.py` para alcançar Normas pelo caminho Tema ← DISCUTE_SOBRE — Artigo ← HAS_ARTIGO — Norma; verificar com teste de consulta que os dois caminhos (REGULAMENTA e DISCUTE_SOBRE) retornam as Normas esperadas sem exigir DISCUTE_SOBRE em Chunk.
-- [x] 1.2 Corrigir o fallback em `src/retrieval/entities.py` para percorrer Tema ← DISCUTE_SOBRE — Artigo ← HAS_ARTIGO — Chunk e preservar amostra de conteúdo e formato; verificar com teste de tema sem artigos que os demais caminhos do fallback continuam operando.
+- [x] 1.1 Corrigir a expansão em `src/retrieval/cypher.py` para alcançar Normas a partir de Tema via `DISCUTE_SOBRE` em Artigo e `HAS_ARTIGO` em Norma; verificar com teste de consulta que os dois caminhos (REGULAMENTA e DISCUTE_SOBRE) retornam as Normas esperadas sem exigir DISCUTE_SOBRE em Chunk.
+- [x] 1.2 Corrigir o fallback em `src/retrieval/entities.py` para percorrer de Tema a Artigo via `DISCUTE_SOBRE` e de Artigo a Chunk via `HAS_ARTIGO`, preservando amostra de conteúdo e formato; verificar com teste de tema sem artigos que os demais caminhos do fallback continuam operando.
 
 ## 2. Verificação e segurança de operações destrutivas
 

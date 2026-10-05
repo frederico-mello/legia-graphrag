@@ -1,4 +1,4 @@
-# Estado do Grafo Neo4j — Pós-Rebuild (graphrag-paper-evaluation)
+# Estado do Grafo Neo4j: Pós-Rebuild (graphrag-paper-evaluation)
 
 **Data do rebuild**: 2026-06-29 (Dia 0)
 **Método**: `python scripts/utils/recreate_neo4j_db.py` + `python scripts/migrate_opensearch_chunks.py`
@@ -32,8 +32,8 @@
 | REVOGA | 173 | 170 | ✅ 101.7% |
 | ALTERA | 10 | 9 | ✅ 111% |
 | SUPERSEEDS | 2 | 2 | ✅ 100% |
-| REGULAMENTA | (inferred) | — | — |
-| NEXT_CHUNK | (inferred) | — | — |
+| REGULAMENTA | (inferred) | sem meta | não avaliado |
+| NEXT_CHUNK | (inferred) | sem meta | não avaliado |
 | SIMILAR_TO | 0 | 5.000 | ❌ (skip por tempo) |
 
 ## Índices
@@ -48,10 +48,10 @@
 
 ## Decisões tomadas neste rebuild
 
-1. **Script de migração**: usado `migrate_opensearch_chunks.py` (agrupa por `metadata.idDocumento`), NÃO `migrate_opensearch_to_neo4j.py` (que tem bug — usa `_id` UUID em vez de `id_norma` natural).
-2. **Bug do NEXT_CHUNK** em `migrate_opensearch_chunks.py:379` (variável `chunks` não está em scope no RETURN) — não-crítico, NEXT_CHUNK é apenas para ordenação textual.
-3. **MENTIONS via Cypher direto** (`scripts/force_create_mentions.py`) — bypass do checkpoint buggy do `semantic/cli.py`. Resultado: 105.734 MENTIONS criados.
-4. **Índice `legia` criado manualmente** (`scripts/force_create_legia_index.py`) — o enrich cria `chunk_embedding_index` mas o `legia_graphrag.py` espera `legia`.
+1. **Script de migração**: usado `migrate_opensearch_chunks.py` (agrupa por `metadata.idDocumento`), NÃO `migrate_opensearch_to_neo4j.py` (que tem bug: usa `_id` UUID em vez de `id_norma` natural).
+2. **Bug do NEXT_CHUNK** em `migrate_opensearch_chunks.py:379` (variável `chunks` não está em scope no RETURN): não é crítico, pois NEXT_CHUNK serve apenas para ordenação textual.
+3. **MENTIONS via Cypher direto** (`scripts/force_create_mentions.py`): bypass do checkpoint buggy do `semantic/cli.py`. Resultado: 105.734 MENTIONS criados.
+4. **Índice `legia` criado manualmente** (`scripts/force_create_legia_index.py`): o enrich cria `chunk_embedding_index`, mas o `legia_graphrag.py` espera `legia`.
 5. **HAS_ARTIGO cartesian bug**: conhecido e pre-existente (vide `probe_has_artigo.py`). Cada Artigo está conectado a ~197 normas. Limitação documentada; não-bloqueante para a avaliação principal (que usa Chunk→Norma via BELONGS_TO).
 6. **SIMILAR_TO skipped**: demora ~3h para 256k chunks com 10 vizinhos cada. Documentado como trabalho futuro.
 
@@ -59,7 +59,7 @@
 
 1. **Git tag** `paper-experiment-v1` (após commit).
 2. **Smoke test do evaluation harness** (`python scripts/run_evaluation.py --smoke`).
-3. **Full evaluation** (`python scripts/run_evaluation.py --full`) — ~$4 USD.
+3. **Full evaluation** (`python scripts/run_evaluation.py --full`): ~$4 USD.
 4. **Ablation** (já incluída no --full).
 5. **Análise topológica** (`python scripts/analyze_graph.py full`).
 

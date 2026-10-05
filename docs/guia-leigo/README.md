@@ -1,4 +1,4 @@
-# Legia GraphRAG — guia para quem está chegando
+# Legia GraphRAG: guia para quem está chegando
 
 **Em uma frase:** o Legia GraphRAG é um "bibliotecário jurídico digital" que responde
 perguntas em português sobre a legislação da UNESP consultando um mapa de leis

@@ -1,4 +1,4 @@
-# Tabela Primária — Métricas por Modo de Retrieval
+# Tabela Primária: Métricas por Modo de Retrieval
 
 Cada linha agrega todas as perguntas (com réplicas) sob um modo. Métricas: precision/recall/F1 (citações) + latência (s) + coverage.
 

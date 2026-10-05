@@ -1,16 +1,14 @@
 # Estilo da documentação
 
-Regras de escrita para o README, para os arquivos de `docs/` e para qualquer
-texto novo produzido para este repositório.
+Regras de escrita para todo Markdown versionado no repositório, incluindo README,
+`docs/`, relatórios, especificações e materiais gerados.
 
 ## 1. Travessão está proibido
 
-Pedido de Frederico em 05/10/2026: o uso frequente do travessão
-(caractere `—`, Unicode U+2014) virou um vício de escrita nos textos do
-projeto, principalmente nos textos gerados por assistentes de IA.
+O uso frequente do travessão (Unicode U+2014) prejudica a clareza dos textos
+do projeto. Esta convenção vale para documentação e textos novos.
 
-**Regra:** não usar o travessão na prosa. A única exceção é a menção literal do
-próprio caractere dentro desta norma, feita entre crases.
+**Regra:** não usar o travessão na prosa, títulos, tabelas ou exemplos desta norma.
 
 **Substituir por**, conforme o sentido da frase:
 
@@ -24,26 +22,24 @@ próprio caractere dentro desta norma, feita entre crases.
 
 Exemplos:
 
-- Ruim: `o pipeline tem três etapas — extração, busca e síntese.`
+- Ruim: separar a lista de etapas por um travessão em vez de introduzi-la.
 - Bom: `o pipeline tem três etapas: extração, busca e síntese.`
 - Ruim: `resultado maior F1 porém maior latência.`
 - Bom: `resultado: F1 maior, porém latência maior.`
 
 ## 2. Verificação
 
-Contagem de ocorrências no repositório:
+Contagem de ocorrências em todos os arquivos Markdown versionados:
 
 ```bash
-grep -rlP '\x{2014}' --include='*.md' README.md docs/
-grep -oP '\x{2014}' --include='*.md' -r README.md docs/ | wc -l
+git grep -nP '\x{2014}' -- '*.md'
+git grep -oP '\x{2014}' -- '*.md' | wc -l
 ```
 
-Em 05/10/2026, na véspera da criação deste arquivo, havia 217 ocorrências em
-18 arquivos `.md` (as ocorrências dos exemplos proibidos acima não contam). A
-correção dos
-arquivos já existentes é um trabalho à parte e segue aprovada caso a caso,
-porque substituir cada ocorrência exige decidir entre vírgula, dois pontos,
-ponto e vírgula ou nova frase, e nunca uma troca cega por um caractere só.
+A revisão dos arquivos existentes escolhe a pontuação adequada em cada frase.
+Não substitua automaticamente todas as ocorrências pelo mesmo sinal.
+Relatórios gerados também devem ser conferidos novamente após cada geração,
+pois a fonte original pode reintroduzir a pontuação antiga.
 
 ## 3. Demais convenções
 
