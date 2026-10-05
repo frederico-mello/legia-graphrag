@@ -7,6 +7,7 @@ portanto as variaveis de ambiente sao injetadas antes do import.
 """
 
 import os
+import re
 import unittest
 from typing import get_args, get_type_hints
 from unittest.mock import MagicMock, patch
@@ -14,17 +15,262 @@ from unittest.mock import MagicMock, patch
 # Injeta variaveis obrigatorias para evitar falha no import
 with patch.dict(os.environ, {"NEO4J_PASSWORD": "test", "OPENROUTER_API_KEY": "test"}):
     from src.ui import (
+        MENSAGEM_FALHA_PROCESSAMENTO,
+        UI_CONTRAST_PAIRS,
         _convert_gradio_item,
         _dispatch_query,
         _formatar_historico_gradio,
         _normalize_sources,
+        build_theme,
+        build_ui,
+        clear_conversation,
         respond,
     )
     from src.retrieval.sources import SearchSource
 
+NOMES_CORES_NOMEADAS = {"white": "#ffffff", "black": "#000000"}
+
+
+def _hex_cor(cor: str) -> str:
+    cor = NOMES_CORES_NOMEADAS.get(cor, cor)
+    hexa = cor.lstrip("#")
+    if len(hexa) == 3:
+        hexa = "".join(c * 2 for c in hexa)
+    if len(hexa) != 6:
+        raise ValueError(f"cor invalida: {cor!r}")
+    return hexa
+
+
+def _luminancia(cor: str) -> float:
+    hexa = _hex_cor(cor)
+    canais = [int(hexa[i : i + 2], 16) / 255 for i in (0, 2, 4)]
+
+    def _linear(c: float) -> float:
+        return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+
+    r, g, b = (_linear(c) for c in canais)
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def _razao_contraste(fundo_claro: str, texto_escuro: str) -> float:
+    """Razao de contraste WCAG 2.2 (texto normal exige >= 4,5:1)."""
+    la, lb = _luminancia(fundo_claro), _luminancia(texto_escuro)
+    maior, menor = max(la, lb), min(la, lb)
+    return (maior + 0.05) / (menor + 0.05)
+
+
+def _variaveis_por_modo(theme) -> dict:
+    """Resolve o CSS gerado do tema em variaveis por modo (light e dark).
+
+    O CSS do Gradio traz o modo claro em ``:root`` e o modo escuro em
+    ``:root.dark, :root .dark``; o mapa do escuro herda as variaveis que
+    ele nao sobrescreve, como o navegador faz.
+    """
+    css = theme._get_theme_css()
+    if not isinstance(css, str) or not css.strip():
+        raise AssertionError("tema nao gerou CSS")
+
+    claro: dict = {}
+    escuro: dict = {}
+    for seletor, corpo in re.findall(r"([^{}]+)\{([^{}]*)\}", css):
+        seletor = seletor.strip()
+        if seletor.startswith("@"):
+            continue
+        variaveis = dict(re.findall(r"(--[\w-]+)\s*:\s*([^;]+);", corpo))
+        if seletor == ":root":
+            claro.update(variaveis)
+        elif "dark" in seletor:
+            escuro.update(variaveis)
+
+    if not claro:
+        raise AssertionError("CSS sem bloco ':root' (modo claro)")
+    if not escuro:
+        raise AssertionError("CSS sem bloco do modo escuro")
+    return {"light": claro, "dark": {**claro, **escuro}}
+
+
+def _cor_css(variaveis: dict, nome_variavel: str, _profundidade: int = 0) -> str:
+    """Segue as referencias ``var(--x)`` do CSS resolvido ate uma cor."""
+    if _profundidade > 10:
+        raise AssertionError(f"referencia circular no CSS: {nome_variavel}")
+    valor = variaveis.get(nome_variavel)
+    if valor is None:
+        raise AssertionError(f"variavel ausente no CSS resolvido: {nome_variavel}")
+    valor = valor.strip()
+    if valor.startswith("var("):
+        alvo = valor[4:].rstrip(")").split(",")[0].strip()
+        return _cor_css(variaveis, alvo, _profundidade + 1)
+    cor = NOMES_CORES_NOMEADAS.get(valor, valor)
+    if not re.fullmatch(r"#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})", cor):
+        raise AssertionError(f"cor nao resolvida no CSS: {nome_variavel} -> {valor!r}")
+    return cor
+
+
+def _cor_do_token(variaveis: dict, token: str) -> str:
+    """Cor resolvida de um token do tema no CSS (``foo_bar`` -> ``--foo-bar``)."""
+    return _cor_css(variaveis, "--" + token.replace("_", "-"))
+
+
+def _textos_da_abertura(demo) -> str:
+    """Concatena value/placeholder/label de todos os componentes da UI."""
+    partes = []
+    for componente in demo.blocks.values():
+        for atributo in ("value", "placeholder", "label"):
+            valor = getattr(componente, atributo, None)
+            if isinstance(valor, str):
+                partes.append(valor)
+    return "\n".join(partes)
+
+
+class TestTemaContraste(unittest.TestCase):
+    """Itens 1.1/1.2: contraste >= 4,5:1 e abertura sem instrucoes .env."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.demo = build_ui()
+        tema = getattr(cls.demo, "_deprecated_theme", None) or cls.demo.theme
+        cls.tema = tema
+
+    def test_build_ui_aplica_o_tema_auditado(self):
+        self.assertIsNotNone(
+            self.tema, "build_ui() deve aplicar um tema ao Blocks do Gradio"
+        )
+        self.assertEqual(self.tema.to_dict(), build_theme().to_dict())
+
+    def test_todas_as_combinacoes_aferidas_atingem_4_5_nos_dois_modos(self):
+        self.assertTrue(UI_CONTRAST_PAIRS, "pares de contraste devem estar declarados")
+        por_modo = _variaveis_por_modo(self.tema)
+        for modo, variaveis in por_modo.items():
+            for nome, (texto, fundo) in UI_CONTRAST_PAIRS.items():
+                with self.subTest(modo=modo, combina=nome):
+                    cor_texto = _cor_do_token(variaveis, texto)
+                    cor_fundo = _cor_do_token(variaveis, fundo)
+                    razao = _razao_contraste(cor_fundo, cor_texto)
+                    self.assertGreaterEqual(
+                        razao,
+                        4.5,
+                        f"[{modo}] {nome}: {cor_texto} sobre {cor_fundo} = "
+                        f"{razao:.2f}:1",
+                    )
+
+    def test_abertura_nao_inclui_instrucoes_de_configuracao_env(self):
+        textos = _textos_da_abertura(self.demo)
+        self.assertNotIn(".env", textos)
+        self.assertNotIn("NEO4J_URI", textos)
+        self.assertNotIn("NEO4J_PASSWORD", textos)
+        self.assertNotIn("OPENROUTER_API_KEY", textos)
+
+    def test_abertura_mantem_titulo_e_descricao_do_chatbot(self):
+        textos = _textos_da_abertura(self.demo)
+        self.assertIn("Legia GraphRAG", textos)
+        self.assertIn("Chatbot com contexto de conversa", textos)
+
+
+class TestLimparConversa(unittest.TestCase):
+    """Item 2.1: limpar esvazia chatbot E painel de contexto."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.demo = build_ui()
+        cls._evento_limpar = next(
+            (
+                block_function
+                for block_function in cls.demo.fns.values()
+                if getattr(block_function.fn, "__name__", "") == "clear_conversation"
+            ),
+            None,
+        )
+
+    def test_clear_conversation_retorna_chatbot_e_contexto_vazios(self):
+        chatbot, contexto = clear_conversation()
+        self.assertEqual(chatbot, [])
+        self.assertEqual(contexto, "")
+
+    def test_evento_de_limpeza_alvoja_os_dois_paineis(self):
+        self.assertIsNotNone(self._evento_limpar, "evento de limpeza nao registrado")
+        tipos = [type(o).__name__ for o in self._evento_limpar.outputs]
+        self.assertEqual(len(self._evento_limpar.outputs), 2)
+        self.assertIn("Chatbot", tipos)
+        self.assertIn("Textbox", tipos)
+        rotulos = [getattr(o, "label", None) for o in self._evento_limpar.outputs]
+        self.assertIn("Contexto recebido pela LLM", rotulos)
+
+    def test_apos_conversa_com_contexto_os_dois_outputs_ficam_vazios(self):
+        limiter = MagicMock()
+        limiter.is_allowed.return_value = True
+        with patch("src.ui.get_query_limiter", return_value=limiter), patch(
+            "src.ui._dispatch_query",
+            return_value=("resposta da LLM", "contexto bruto preenchido", {}),
+        ):
+            _, historico, contexto = respond(
+                "pergunta", [], SearchSource.LEGISLATION.value, "Hybrid", 10, 0.6, 0.4
+            )
+
+        self.assertTrue(historico)
+        self.assertEqual(contexto, "contexto bruto preenchido")
+
+        chatbot_saida, contexto_saida = self._evento_limpar.fn()
+        self.assertEqual(chatbot_saida, [])
+        self.assertEqual(contexto_saida, "")
+        self.assertNotEqual(contexto_saida, contexto)
+
+
+class TestSelecaoUnicaDeFonte(unittest.TestCase):
+    """Item 4.1: gr.Radio (escolha unica) mantendo lista unitaria interna."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.demo = build_ui()
+        cls.radio = next(
+            (
+                componente
+                for componente in cls.demo.blocks.values()
+                if type(componente).__name__ == "Radio"
+                and getattr(componente, "label", None) == "Fonte de Busca"
+            ),
+            None,
+        )
+
+    def test_ui_nao_possui_seletor_multiplo(self):
+        tipos = {type(c).__name__ for c in self.demo.blocks.values()}
+        self.assertNotIn("CheckboxGroup", tipos)
+
+    def test_ui_usa_radio_com_valor_escalar(self):
+        self.assertIsNotNone(self.radio, "componente de fonte nao encontrado")
+        self.assertIsInstance(self.radio.value, str)
+        self.assertEqual(self.radio.value, SearchSource.LEGISLATION.value)
+
+    def test_valor_do_radio_normaliza_para_lista_unitaria(self):
+        self.assertEqual(
+            _normalize_sources(self.radio.value), [SearchSource.LEGISLATION]
+        )
+        self.assertEqual(
+            _normalize_sources(SearchSource.NEWS.value), [SearchSource.NEWS]
+        )
+
+    def test_respond_encaminha_fonte_unica_normalizada(self):
+        limiter = MagicMock()
+        limiter.is_allowed.return_value = True
+        fonte_capturada = {}
+
+        def _capturar(mode, message, top_k, alpha, beta, chat_history, sources):
+            fonte_capturada["sources"] = sources
+            return "resposta", "contexto", {}
+
+        with patch("src.ui.get_query_limiter", return_value=limiter), patch(
+            "src.ui._dispatch_query", side_effect=_capturar
+        ):
+            _, historico, _ = respond(
+                "pergunta", [], self.radio.value, "Hybrid", 10, 0.6, 0.4
+            )
+
+        self.assertEqual(fonte_capturada["sources"], [SearchSource.LEGISLATION])
+        self.assertEqual(len(fonte_capturada["sources"]), 1)
+        self.assertTrue(historico)
+
 
 class TestNormalizeSources(unittest.TestCase):
-    """Testes para _normalize_sources"""
+    """Testes para _normalize_sources (contrato de lista unitaria/iteracao)."""
 
     def test_none_returns_default(self):
         result = _normalize_sources(None)
@@ -415,7 +661,7 @@ class TestRespondContratoDeRetorno(unittest.TestCase):
             )
         assistant = history_out[-1]["content"]
         self.assertNotIn("Entrada inválida", assistant)
-        self.assertIn("Erro", assistant)
+        self.assertEqual(assistant, MENSAGEM_FALHA_PROCESSAMENTO)
         self.assertIn("Traceback", "\n".join(logs.output))
         self.assertEqual(context_out, "")
 
@@ -440,6 +686,54 @@ class TestRespondContratoDeRetorno(unittest.TestCase):
         )
         dispatch.assert_not_called()
         self.assertIn("Entrada inválida", history_out[-1]["content"])
+
+
+class TestErroSeguroDeConsulta(unittest.TestCase):
+    """Item 2.2: falha segura, sem detalhe interno e distinta de resultados vazios."""
+
+    MENSAGEM = "O que diz a norma sobre pos-graduacao?"
+    DETALHE_INTERNO = "segredo interno do banco"
+
+    def _falha_durante_consulta(self):
+        dispatch = MagicMock(side_effect=ValueError(self.DETALHE_INTERNO))
+        limiter = MagicMock()
+        limiter.is_allowed.return_value = True
+        with patch("src.ui.get_query_limiter", return_value=limiter), patch(
+            "src.ui._dispatch_query", dispatch
+        ), self.assertLogs("src.ui", level="ERROR") as logs:
+            result = respond(
+                self.MENSAGEM, [], "legislacao", "Graph", 10, 0.6, 0.4
+            )
+        return result, "\n".join(logs.output)
+
+    def test_falha_mostra_mensagem_fixa_sem_detalhe_interno(self):
+        (msg_out, history_out, context_out), log_text = (
+            self._falha_durante_consulta()
+        )
+        assistant = history_out[-1]["content"]
+        self.assertEqual(assistant, MENSAGEM_FALHA_PROCESSAMENTO)
+        self.assertNotIn(self.DETALHE_INTERNO, assistant)
+        self.assertNotIn("ValueError", assistant)
+        self.assertNotIn("Traceback", assistant)
+        self.assertNotIn("❌ Erro", assistant)
+        self.assertEqual((msg_out, context_out), ("", ""))
+
+    def test_traceback_fica_somente_no_log(self):
+        _, log_text = self._falha_durante_consulta()
+        self.assertIn("Traceback", log_text)
+        self.assertIn(self.DETALHE_INTERNO, log_text)
+
+    def test_mensagem_de_falha_e_distinta_da_ausencia_de_resultados(self):
+        mensagem_ausencia = "Nenhum resultado encontrado para esta pergunta."
+        self.assertNotEqual(MENSAGEM_FALHA_PROCESSAMENTO, mensagem_ausencia)
+        self.assertNotIn("Nenhum resultado", MENSAGEM_FALHA_PROCESSAMENTO)
+        self.assertNotIn("resultado", MENSAGEM_FALHA_PROCESSAMENTO.lower())
+
+    def test_resposta_de_falha_nao_vem_de_mensagem_de_resultados_vazios(self):
+        (msg_out, history_out, _), _ = self._falha_durante_consulta()
+        assistant = history_out[-1]["content"]
+        self.assertFalse(assistant.startswith("⚠️"))
+        self.assertNotIn("encontrado", assistant)
 
 
 if __name__ == "__main__":

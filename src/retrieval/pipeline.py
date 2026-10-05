@@ -281,14 +281,28 @@ def create_graph_retrieval_step(
 # =============================================================================
 
 
+FALLBACK_LABEL = "Fonte não identificada"
+
+
 def _extract_result_label(result: Dict[str, Any]) -> str:
-    """Extrai o label (norma_tipo + norma_id) de um resultado."""
-    metadata = result.get("metadata", {})
+    """Extrai o rótulo normativo (tipo + número/identificador) de um resultado.
+
+    O método de recuperação (``source``) nunca compõe o rótulo; sem dados
+    normativos suficientes o fallback é ``FALLBACK_LABEL``.
+    """
+    metadata = result.get("metadata", {}) or {}
     norma_tipo = (
         result.get("norma_tipo")
         or result.get("tipo")
         or metadata.get("norma_tipo")
         or metadata.get("tipo")
+        or ""
+    )
+    norma_numero = (
+        result.get("norma_numero")
+        or result.get("numero")
+        or metadata.get("norma_numero")
+        or metadata.get("numero")
         or ""
     )
     norma_id = (
@@ -297,8 +311,9 @@ def _extract_result_label(result: Dict[str, Any]) -> str:
         or metadata.get("norma_id")
         or ""
     )
-    source = result.get("source", "unknown")
-    return f"{norma_tipo} {norma_id}".strip() if norma_tipo or norma_id else source
+    identificacao = norma_numero or norma_id
+    rotulo = f"{norma_tipo} {identificacao}".strip()
+    return rotulo or FALLBACK_LABEL
 
 
 def _format_single_result(
@@ -442,9 +457,9 @@ def create_generate_answer_step(
             llm_messages = _to_llm_messages(prompt_value)
             response = await llm.ainvoke(llm_messages)
             answer = response.content if hasattr(response, "content") else str(response)
-        except Exception as e:
+        except Exception:
             logger.exception("[generate] Erro ao invocar LLM")
-            answer = f"Erro ao gerar resposta: {e}"
+            raise
 
         logger.info("[generate] Resposta gerada: %d caracteres", len(answer))
 
@@ -622,7 +637,8 @@ def _build_results_section(results: list) -> List[str]:
     parts = ["📊 **Contexto do Grafo:**\n"]
     for i, result in enumerate(results, 1):
         texto = result.get("texto", result.get("text", ""))
-        parts.append(f"{i}. [{result.get('source', '?')}] {texto}\n")
+        label = _extract_result_label(result)
+        parts.append(f"{i}. [{label}] {texto}\n")
         vector_score = result.get("vector_score", 0.0)
         graph_score = result.get("graph_score", 0.0)
         hybrid_score = result.get("hybrid_score", 0.0)
@@ -1021,14 +1037,19 @@ def run_hybrid_pipeline(
     Returns:
         Tuple (resposta, contexto_raw, graph_metadata). graph_metadata
         e o dict com metricas em tempo real (entities, tools, norms).
+
+    Raises:
+        Exception: Qualquer falha da execucao e propagada com o traceback
+            registrado no log. A mensagem da excecao NUNCA vira texto de
+            resposta, para que o handler seguro da UI a trate.
     """
     inputs = {"query": query, "chat_history": chat_history or []}
 
     try:
         result = pipeline.invoke(inputs)
-    except Exception as e:
+    except Exception:
         logger.exception("[pipeline] Erro na execução")
-        return f"Erro ao processar consulta: {e}", "", {}
+        raise
 
     answer = result.get("answer", "Sem resposta")
     context_raw = result.get("context_raw", result.get("context_formatted", ""))
@@ -1057,14 +1078,19 @@ async def run_hybrid_pipeline_async(
 
     Returns:
         Tuple (resposta, contexto_raw, graph_metadata).
+
+    Raises:
+        Exception: Qualquer falha da execucao e propagada com o traceback
+            registrado no log. A mensagem da excecao NUNCA vira texto de
+            resposta, para que o handler seguro da UI a trate.
     """
     inputs = {"query": query, "chat_history": chat_history or []}
 
     try:
         result = await pipeline.ainvoke(inputs)
-    except Exception as e:
+    except Exception:
         logger.exception("[pipeline] Erro na execução async")
-        return f"Erro ao processar consulta: {e}", "", {}
+        raise
 
     answer = result.get("answer", "Sem resposta")
     context_raw = result.get("context_raw", result.get("context_formatted", ""))

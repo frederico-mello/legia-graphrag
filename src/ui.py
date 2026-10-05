@@ -20,12 +20,75 @@ from src.retrieval.sources import SearchSource
 
 logger = logging.getLogger(__name__)
 
+MENSAGEM_FALHA_PROCESSAMENTO = (
+    "Não foi possível processar sua pergunta agora. Tente novamente em instantes."
+)
+
+_THEME_TOKEN_OVERRIDES: Dict[str, str] = {
+    "block_label_text_color": "*primary_700",
+    "block_title_text_color": "*primary_700",
+    "button_primary_background_fill": "*primary_600",
+    "button_primary_background_fill_hover": "*primary_700",
+    "checkbox_label_background_fill_selected": "*primary_700",
+    "input_placeholder_color": "*neutral_600",
+    "body_text_color_subdued": "*neutral_600",
+    "button_primary_background_fill_hover_dark": "*primary_700",
+    "button_secondary_background_fill_hover_dark": "*primary_600",
+    "input_placeholder_color_dark": "*neutral_300",
+}
+
+UI_CONTRAST_PAIRS: Dict[str, Tuple[str, str]] = {
+    "rótulo de componente": ("block_label_text_color", "block_label_background_fill"),
+    "título da abertura": ("block_title_text_color", "block_title_background_fill"),
+    "texto normal do corpo": ("body_text_color", "body_background_fill"),
+    "texto auxiliar": ("body_text_color_subdued", "body_background_fill"),
+    "botão primário": (
+        "button_primary_text_color",
+        "button_primary_background_fill",
+    ),
+    "botão primário (hover)": (
+        "button_primary_text_color_hover",
+        "button_primary_background_fill_hover",
+    ),
+    "botão secundário": (
+        "button_secondary_text_color",
+        "button_secondary_background_fill",
+    ),
+    "botão secundário (hover)": (
+        "button_secondary_text_color_hover",
+        "button_secondary_background_fill_hover",
+    ),
+    "fonte selecionada (radio)": (
+        "checkbox_label_text_color_selected",
+        "checkbox_label_background_fill_selected",
+    ),
+    "placeholder do campo de pergunta": (
+        "input_placeholder_color",
+        "input_background_fill",
+    ),
+}
+
+
+def build_theme() -> gr.themes.Base:
+    """Monta o tema nativo do Gradio com pares de contraste WCAG AA (4,5:1).
+
+    Os overrides cobrem explicitamente os dois modos: os tokens ``*_dark``
+    do Gradio tem padroes proprios (hover e placeholder do modo escuro) e
+    por isso recebem overrides separados dos tokens claros.
+    """
+    theme = gr.themes.Soft(primary_hue="blue")
+    theme.set(**_THEME_TOKEN_OVERRIDES)
+    return theme
+
 
 def _normalize_sources(source: Any) -> List[SearchSource]:
     """Normaliza o parametro 'source' do Gradio para uma lista de SearchSource.
 
+    O ``gr.Radio`` entrega um escalar; o contrato interno segue em lista
+    unitária para os consumidores atuais.
+
     Args:
-        source: Pode ser None, string, ou lista de strings.
+        source: Pode ser None, string (valor do Radio), ou lista de strings.
 
     Returns:
         Lista de SearchSource.
@@ -187,23 +250,22 @@ def respond(
 
         return "", history, context_raw
 
-    except Exception as e:
+    except Exception:
         logger.exception("Falha na consulta (modo=%s)", mode)
-        return _handle_error_response(message, history, f"❌ Erro: {e}")
+        return _handle_error_response(message, history, MENSAGEM_FALHA_PROCESSAMENTO)
+
+
+def clear_conversation() -> Tuple[List[Dict[str, str]], str]:
+    """Limpa o histórico da conversa e o painel de contexto."""
+    return [], ""
 
 
 def build_ui():
     """Constrói a interface Gradio (gr.Blocks) com todos os componentes."""
-    theme = gr.themes.Soft(primary_hue="blue")
+    theme = build_theme()
     with gr.Blocks(title="Legia GraphRAG - Busca Inteligente", theme=theme) as demo:
         gr.Markdown("# 🔍 Legia GraphRAG - Busca Inteligente")
-        gr.Markdown(
-            "💬 **Chatbot com contexto de conversa**\n\n"
-            "⚠️ Configure as variáveis de ambiente no arquivo `.env`:\n"
-            "- `NEO4J_URI` (ex: `bolt://127.0.0.1:7687`)\n"
-            "- `NEO4J_PASSWORD`\n"
-            "- `OPENROUTER_API_KEY`"
-        )
+        gr.Markdown("💬 **Chatbot com contexto de conversa**")
 
         with gr.Row():
             with gr.Column(scale=2):
@@ -234,12 +296,12 @@ def build_ui():
                     label="Número de resultados (top_k)",
                 )
 
-                source_toggle = gr.CheckboxGroup(
+                source_toggle = gr.Radio(
                     choices=[
                         ("Legislação", SearchSource.LEGISLATION.value),
                         ("Notícias", SearchSource.NEWS.value),
                     ],
-                    value=[SearchSource.LEGISLATION.value],
+                    value=SearchSource.LEGISLATION.value,
                     label="Fonte de Busca",
                     interactive=True,
                 )
@@ -306,14 +368,10 @@ def build_ui():
         )
 
         # Evento: limpar conversa
-        def clear_conversation():
-            """Limpa o histórico da conversa."""
-            return []
-
         clear_btn.click(
             fn=clear_conversation,
             inputs=[],
-            outputs=[chatbot],
+            outputs=[chatbot, context_output],
         )
 
         # Exemplos
