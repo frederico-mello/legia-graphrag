@@ -103,50 +103,33 @@ O **Legia GraphRAG** é um sistema de Recuperação-Augmented Generation (RAG) b
 ```
 legia-graphrag/
 ├── docs/                          # Documentação
-│   └── graph-schema.md           # Schema do grafo
-├── enrich/                        # Pipeline de enriquecimento
-│   ├── __init__.py
-│   ├── articles.py                # Extração de artigos
-│   ├── cli.py                    # CLI do enriquecimento
-│   ├── constraints.py            # Constraints e índices
-│   ├── embeddings.py            # Geração de embeddings
-│   ├── keywords.py              # Extração de keywords
-│   ├── norms.py                  # Normalização
-│   ├── patterns.py              # Padrões de extração
-│   └── themes.py                # Criação de temas
-├── migrate_opensearch/           # Scripts de migração
-│   ├── config.py
-│   ├── opensearch_client.py
-│   └── stats.py
-├── retrieval/                    # Sistema de recuperação
-│   ├── __init__.py
-│   ├── chunks.py
-│   ├── constants.py
-│   ├── cypher.py
-│   ├── entities.py
-│   ├── hybrid.py
-│   └── ranking.py
-├── semantic/                     # Relacionamentos semânticos
-│   ├── __init__.py
-│   ├── cli.py
-│   ├── discute.py
-│   ├── mentions.py
-│   ├── similarity.py
-│   └── verify.py
-├── scripts/                     # Utilitários
-│   ├── clear_neo4j.py
-│   ├── check_graph_status.py
-│   └── create_conceitos.py
-├── tests/                       # Testes unitários
-│   ├── test_hybrid_retriever.py
-│   └── test_vector_retriever.py
-├── .env.example                 # Template de configuração
+│   ├── architecture.md            # Arquitetura do sistema
+│   ├── graph-schema.md            # Schema do grafo
+│   └── ...                        # Guias, ADRs, paper, slides
+├── src/                           # Código-fonte (pacote principal)
+│   ├── enrich/                    # Pipeline de enriquecimento
+│   ├── evaluation/                # Harness de avaliação
+│   ├── graph_analysis/            # Análise topológica do grafo
+│   ├── migrate_opensearch/        # Migração do OpenSearch
+│   ├── prompts/                   # Prompts (agente Cypher)
+│   ├── retrieval/                 # Sistema de recuperação
+│   ├── semantic/                  # Relacionamentos semânticos
+│   ├── utils/                     # Utilitários internos
+│   ├── config.py                  # Configuração (LLM, Neo4j, etc.)
+│   ├── embedder.py                # Embedder canônico (Ollama)
+│   ├── legia_graphrag.py          # Núcleo Gradio (usado por main.py ui)
+│   ├── llm_factory.py             # Fábrica de LLMs por provedor
+│   ├── ui.py                      # Interface Gradio
+│   └── ...                        # checkpoint, constants, rate_limiter etc.
+├── scripts/                       # Utilitários avulsos (migração, avaliação, probes)
+│   └── utils/                     # Scripts de verificação (check_*)
+├── tests/                         # Testes unitários (pytest)
+├── data/                          # Dados de entrada e de avaliação
+├── openspec/                      # Especificações OpenSpec
+├── .env.example                   # Template de configuração
 ├── .gitignore
-├── constants.py                 # Constantes compartilhadas
-├── embedder.py                   # Embedder canônico (Ollama)
-├── legia_graphrag.py            # Interface Gradio
-├── requirements.txt             # Dependências Python
-└── rate_limiter.py              # Limitação de taxa
+├── main.py                        # CLI: migrate, repopulate, enrich, semantic, embeddings, query, ui, status, clear
+└── requirements.txt               # Dependências Python
 ```
 
 ---
@@ -166,7 +149,7 @@ legia-graphrag/
 
 ```bash
 # 1. Clonar o repositório
-git clone https://github.com/unesp/legia-graphrag.git
+git clone https://github.com/frederico-mello/legia-graphrag.git  # privado, requer acesso
 cd legia-graphrag
 
 # 2. Criar ambiente virtual (recomendado)
@@ -248,7 +231,7 @@ cypher-shell -u neo4j -p sua-senha "RETURN 1"
 
 ### 4.1 Schema de Nós
 
-Consulte o documento completo em [`docs/graph-schema.md`](docs/graph-schema.md:1) para a definição detalhada.
+Consulte o documento completo em [`docs/graph-schema.md`](graph-schema.md:1) para a definição detalhada.
 
 #### 4.1.1 Nó Norma (Principal)
 
@@ -344,7 +327,7 @@ RELATION_WEIGHTS = {
 }
 ```
 
-Consulte [`constants.py`](constants.py:11) para a implementação.
+Consulte [`src/constants.py`](../src/constants.py:11) para a implementação.
 
 ### 4.4 Índices Necessários
 
@@ -434,22 +417,22 @@ OpenSearch (leg20) → Extractor → Transformer → Neo4j Loader
 
 ### 5.2 Script de Migração
 
-O script principal de migração é [`migrate_opensearch_to_neo4j.py`](migrate_opensearch_to_neo4j.py:1).
+O script principal de migração é [`scripts/migrate_opensearch_to_neo4j.py`](../scripts/migrate_opensearch_to_neo4j.py:1).
 
 #### 5.2.1 Uso Básico
 
 ```bash
 # Migração completa com criação de índices
-python migrate_opensearch_to_neo4j.py
+python scripts/migrate_opensearch_to_neo4j.py
 
 # Apenas criar índices (sem migração)
-python migrate_opensearch_to_neo4j.py --create-indexes-only
+python scripts/migrate_opensearch_to_neo4j.py --create-indexes-only
 
 # Migração com embeddings (requer Ollama)
-python migrate_opensearch_to_neo4j.py --with-embeddings
+python scripts/migrate_opensearch_to_neo4j.py --with-embeddings
 
 # Personalizar tamanho do lote
-python migrate_opensearch_to_neo4j.py --batch-size 100
+python scripts/migrate_opensearch_to_neo4j.py --batch-size 100
 ```
 
 #### 5.2.2 Opções da Linha de Comando
@@ -467,7 +450,7 @@ python migrate_opensearch_to_neo4j.py --batch-size 100
 Responsável por extrair dados do OpenSearch:
 
 ```python
-from migrate_opensearch_to_neo4j import OpenSearchClient
+from src.migrate_opensearch.opensearch_client import OpenSearchClient
 
 client = OpenSearchClient(
     uri="https://localhost:9200",
@@ -481,14 +464,14 @@ for doc in client.scroll_all(batch_size=100):
     print(doc['_id'], doc['_source'])
 ```
 
-Localização: [`migrate_opensearch_to_neo4j.py:86`](migrate_opensearch_to_neo4j.py:86)
+Localização: [`scripts/migrate_opensearch_to_neo4j.py:86`](../scripts/migrate_opensearch_to_neo4j.py:86)
 
 #### 5.3.2 Neo4jWriter
 
 Responsável por escrever dados no Neo4j:
 
 ```python
-from migrate_opensearch_to_neo4j import Neo4jWriter
+from scripts.migrate_opensearch_to_neo4j import Neo4jWriter
 
 writer = Neo4jWriter(
     uri="neo4j+s://localhost:7687",
@@ -510,14 +493,14 @@ norma_data = {
 writer.write_norma(norma_data, stats)
 ```
 
-Localização: [`migrate_opensearch_to_neo4j.py:220`](migrate_opensearch_to_neo4j.py:220)
+Localização: [`scripts/migrate_opensearch_to_neo4j.py:220`](../scripts/migrate_opensearch_to_neo4j.py:220)
 
 #### 5.3.3 MigrationPipeline
 
 Orquestra todo o processo:
 
 ```python
-from migrate_opensearch_to_neo4j import MigrationPipeline
+from scripts.migrate_opensearch_to_neo4j import MigrationPipeline
 
 pipeline = MigrationPipeline(
     os_uri="https://localhost:9200",
@@ -541,13 +524,13 @@ print(f"Chunks: {stats.chunks_created}")
 print(f"Artigos: {stats.artigos_created}")
 ```
 
-Localização: [`migrate_opensearch_to_neo4j.py:788`](migrate_opensearch_to_neo4j.py:788)
+Localização: [`scripts/migrate_opensearch_to_neo4j.py:788`](../scripts/migrate_opensearch_to_neo4j.py:788)
 
 ### 5.4 Processamento de Texto
 
 #### 5.4.1 Extração de Artigos
 
-O método [`Neo4jWriter._extract_artigos()`](migrate_opensearch_to_neo4j.py:564) extrai artigos do texto da norma:
+O método [`Neo4jWriter._extract_artigos()`](../scripts/migrate_opensearch_to_neo4j.py:564) extrai artigos do texto da norma:
 
 ```python
 artigos = Neo4jWriter._extract_artigos(texto)
@@ -562,7 +545,7 @@ Padrões reconhecidos:
 
 #### 5.4.2 Divisão em Chunks
 
-O método [`Neo4jWriter._split_into_chunks()`](migrate_opensearch_to_neo4j.py:645) divide o texto em chunks:
+O método [`Neo4jWriter._split_into_chunks()`](../scripts/migrate_opensearch_to_neo4j.py:645) divide o texto em chunks:
 
 ```python
 chunks = Neo4jWriter._split_into_chunks(texto, chunk_size=500)
@@ -576,7 +559,7 @@ Estratégia:
 
 #### 5.4.3 Extração de Temas
 
-O método [`Neo4jWriter._extract_temas()`](migrate_opensearch_to_neo4j.py:692) identifica temas:
+O método [`Neo4jWriter._extract_temas()`](../scripts/migrate_opensearch_to_neo4j.py:692) identifica temas:
 
 ```python
 temas = Neo4jWriter._extract_temas(texto)
@@ -591,7 +574,7 @@ Mapeamento de temas disponíveis:
 
 ### 5.5 Estatísticas de Migração
 
-A classe `MigrationStats` ([`migrate_opensearch_to_neo4j.py:69`](migrate_opensearch_to_neo4j.py:69)) tracking:
+A classe `MigrationStats` ([`scripts/migrate_opensearch_to_neo4j.py:69`](../scripts/migrate_opensearch_to_neo4j.py:69)) tracking:
 
 ```python
 @dataclass
@@ -612,10 +595,10 @@ O script usa logging configurável:
 
 ```bash
 # Ver logs detalhados
-python migrate_opensearch_to_neo4j.py 2>&1 | tee migration.log
+python scripts/migrate_opensearch_to_neo4j.py 2>&1 | tee migration.log
 
 # Apenas erros
-python migrate_opensearch_to_neo4j.py --log-level ERROR
+python scripts/migrate_opensearch_to_neo4j.py --log-level ERROR
 ```
 
 ---
@@ -624,10 +607,10 @@ python migrate_opensearch_to_neo4j.py --log-level ERROR
 
 ### 6.1 Visão Geral do Pipeline
 
-O enriquecimento é executado via CLI em [`enrich/cli.py`](enrich/cli.py:1):
+O enriquecimento é executado via CLI em [`src/enrich/cli.py`](../src/enrich/cli.py:1):
 
 ```bash
-python -m enrich.cli
+python main.py enrich
 ```
 
 O pipeline executa em ordem:
@@ -647,27 +630,27 @@ O pipeline executa em ordem:
 
 ```bash
 # Executar enriquecimento completo
-python -m enrich.cli
+python main.py enrich
 
 # Pular geração de embeddings
-python -m enrich.cli --skip-embeddings
+python main.py enrich --skip-embeddings
 
 # Pular extração de artigos
-python -m enrich.cli --skip-articles
+python main.py enrich --skip-articles
 
 # Pular keywords
-python -m enrich.cli --skip-keywords
+python main.py enrich --skip-keywords
 
 # Pular relacionamentos Norma-Norma
-python -m enrich.cli --skip-norma-relationships
+python main.py enrich --skip-norma-relationships
 ```
 
 ### 6.3 Constraints e Índices
 
-Criados via [`enrich/constraints.py`](enrich/constraints.py:1):
+Criados via [`src/enrich/constraints.py`](../src/enrich/constraints.py:1):
 
 ```python
-from enrich.constraints import create_constraints, create_keyword_indexes, create_vector_indexes
+from src.enrich.constraints import create_constraints, create_keyword_indexes, create_vector_indexes
 
 # Constraints de unicidade
 create_constraints(driver)
@@ -681,10 +664,10 @@ create_vector_indexes(driver)
 
 ### 6.4 Extração de Artigos
 
-Via [`enrich/articles.py`](enrich/articles.py:1):
+Via [`src/enrich/articles.py`](../src/enrich/articles.py:1):
 
 ```python
-from enrich.articles import extract_articles_batch
+from src.enrich.articles import extract_articles_batch
 
 # Extrai artigos de todos os chunks
 count = extract_articles_batch(driver)
@@ -693,16 +676,16 @@ print(f"{count} artigos criados")
 
 Processo:
 1. Itera sobre todos os chunks com conteúdo
-2. Usa patterns de [`enrich/patterns.py`](enrich/patterns.py:1) para extrair artigos
+2. Usa patterns de [`src/enrich/patterns.py`](../src/enrich/patterns.py:1) para extrair artigos
 3. Cria nós Artigo via MERGE (evita duplicatas)
 4. Cria relacionamentos HAS_ARTIGO
 
 ### 6.5 Geração de Embeddings
 
-Via [`enrich/embeddings.py`](enrich/embeddings.py:1):
+Via [`src/enrich/embeddings.py`](../src/enrich/embeddings.py:1):
 
 ```python
-from enrich.embeddings import generate_chunk_embeddings, generate_tema_embeddings
+from src.enrich.embeddings import generate_chunk_embeddings, generate_tema_embeddings
 from embedder import OllamaEmbedder
 
 embedder = OllamaEmbedder()
@@ -721,10 +704,10 @@ generate_tema_embeddings(driver, embedder)
 
 ### 6.6 Temas e Órgãos
 
-Criados via [`enrich/themes.py`](enrich/themes.py:1):
+Criados via [`src/enrich/themes.py`](../src/enrich/themes.py:1):
 
 ```python
-from enrich.themes import enrich_themes, enrich_orgaos
+from src.enrich.themes import enrich_themes, enrich_orgaos
 
 # Criar temas predefinidos
 enrich_themes(driver)
@@ -749,27 +732,27 @@ themes = [
 
 ### 7.1 CLI de Relacionamentos Semânticos
 
-Via [`semantic/cli.py`](semantic/cli.py:1):
+Via [`src/semantic/cli.py`](../src/semantic/cli.py:1):
 
 ```bash
 # Criar todos os tipos de relacionamentos
-python -m semantic.cli
+python main.py semantic
 
 # Com threshold customizado
-python -m semantic.cli --similarity-threshold 0.85
+python main.py semantic --similarity-threshold 0.85
 
 # Pular tipos específicos
-python -m semantic.cli --skip-discute-sobre --skip-mentions
+python main.py semantic --skip-discute-sobre --skip-mentions
 ```
 
 ### 7.2 DISCUTE_SOBRE (Artigo → Tema)
 
-Via [`semantic/discute.py`](semantic/discute.py:1):
+Via [`src/semantic/discute.py`](../src/semantic/discute.py:1):
 
 ```python
-from semantic.discute import create_discute_sobre_relationships
+from src.semantic.discute import create_discute_sobre_relationships
 
-count = create_discute_obre_relationships(driver)
+count = create_discute_sobre_relationships(driver)
 print(f"{count} relacionamentos DISCUTE_SOBRE criados")
 ```
 
@@ -781,10 +764,10 @@ print(f"{count} relacionamentos DISCUTE_SOBRE criados")
 
 ### 7.3 MENTIONS (Norma → Conceito)
 
-Via [`semantic/mentions.py`](semantic/mentions.py:1):
+Via [`src/semantic/mentions.py`](../src/semantic/mentions.py:1):
 
 ```python
-from semantic.mentions import create_mentions_relationships
+from src.semantic.mentions import create_mentions_relationships
 
 count = create_mentions_relationships(driver)
 print(f"{count} relacionamentos MENTIONS criados")
@@ -798,10 +781,10 @@ print(f"{count} relacionamentos MENTIONS criados")
 
 ### 7.4 SIMILAR_TO (Chunk → Chunk)
 
-Via [`semantic/similarity.py`](semantic/similarity.py:1):
+Via [`src/semantic/similarity.py`](../src/semantic/similarity.py:1):
 
 ```python
-from semantic.similarity import create_similar_to_relationships
+from src.semantic.similarity import create_similar_to_relationships
 
 count = create_similar_to_relationships(
     driver,
@@ -847,10 +830,10 @@ Query → Embedding → Busca Vetorial (top-k)
 
 ### 8.2 Uso do Hybrid Retriever
 
-Via [`retrieval/hybrid.py`](retrieval/hybrid.py:1):
+Via [`src/retrieval/hybrid.py`](../src/retrieval/hybrid.py:1):
 
 ```python
-from retrieval.hybrid import hybrid_retrieve
+from src.retrieval.hybrid import hybrid_retrieve
 from embedder import OllamaEmbedder
 
 embedder = OllamaEmbedder()
@@ -871,10 +854,10 @@ for r in results:
 
 ### 8.3 Extração de Entidades
 
-Via [`retrieval/entities.py`](retrieval/entities.py:1):
+Via [`src/retrieval/entities.py`](../src/retrieval/entities.py:1):
 
 ```python
-from retrieval.entities import extract_entities, identify_entity_type
+from src.retrieval.entities import extract_entities, identify_entity_type
 
 # Extrair entidades da query
 entities = extract_entities("Artigo 10 da lei 5.728/2024")
@@ -892,10 +875,10 @@ entity_type = identify_entity_type(driver, "artigo:10")
 
 ### 8.4 Queries Cypher
 
-Via [`retrieval/cypher.py`](retrieval/cypher.py:1):
+Via [`src/retrieval/cypher.py`](../src/retrieval/cypher.py:1):
 
 ```python
-from retrieval.cypher import execute_cypher_queries
+from src.retrieval.cypher import execute_cypher_queries
 
 results = execute_cypher_queries(driver, query_text, entities)
 # Retorna estrutura com article_connections, theme_norms, etc.
@@ -912,7 +895,7 @@ results = execute_cypher_queries(driver, query_text, entities)
 
 ### 8.5 Parâmetros de Ponderação
 
-Via [`retrieval/constants.py`](retrieval/constants.py:1):
+Via [`src/retrieval/constants.py`](../src/retrieval/constants.py:1):
 
 ```python
 DEFAULT_ALPHA = 0.6  # Peso vetorial
@@ -929,10 +912,10 @@ DEFAULT_BETA = 0.4   # Peso grafo
 
 ### 8.6 Reranking
 
-Via [`retrieval/ranking.py`](retrieval/ranking.py:1):
+Via [`src/retrieval/ranking.py`](../src/retrieval/ranking.py:1):
 
 ```python
-from retrieval.ranking import rerank_hybrid
+from src.retrieval.ranking import rerank_hybrid
 
 reranked = rerank_hybrid(
     vector_chunks,  # Resultados da busca vetorial
@@ -965,15 +948,15 @@ python -m pytest tests/ -v
 python -m pytest tests/test_hybrid_retriever.py -v
 
 # Com cobertura
-python -m pytest tests/ --cov=retrieval --cov-report=html
+python -m pytest tests/ --cov=src --cov-report=html
 ```
 
 **Testes disponíveis:**
 
 | Arquivo | Cobertura |
 |---------|-----------|
-| [`test_hybrid_retriever.py`](test_hybrid_retriever.py:1) | Extração de entidades, normalização, reranking |
-| [`test_vector_retriever.py`](test_vector_retriever.py:1) | VectorRetriever do neo4j-graphrag |
+| [`tests/test_hybrid_retriever.py`](../tests/test_hybrid_retriever.py:1) | Extração de entidades, normalização, reranking |
+| [`tests/test_vector_retriever.py`](../tests/test_vector_retriever.py:1) | VectorRetriever do neo4j-graphrag |
 
 ### 9.2 Teste de Integração
 
@@ -997,20 +980,20 @@ result = retriever.search(query_text='O que é legia', top_k=5)
 
 ### 9.3 Verificação do Schema
 
-Use os scripts de verificação em `scripts/`:
+Use os scripts de verificação em `scripts/utils/`:
 
 ```bash
 # Verificar status do grafo
-python check_graph_status.py
+python scripts/utils/check_graph_status.py
 
 # Verificar schema
-python check_schema.py
+python scripts/utils/check_schema.py
 
 # Verificar relacionamentos
-python check_relationships.py
+python scripts/utils/check_relationships.py
 
 # Verificar propriedades de normas
-python check_norma_properties.py
+python scripts/utils/check_norma_properties.py
 ```
 
 ### 9.4 Teste de Carga
@@ -1018,7 +1001,7 @@ python check_norma_properties.py
 ```bash
 # Simular múltiplas queries
 for i in {1..100}; do
-    python -c "from retrieval.hybrid import hybrid_retrieve; \
+    python -c "from src.retrieval.hybrid import hybrid_retrieve; \
         hybrid_retrieve(driver, 'legia', embedder, 'test query $i')"
 done
 ```
@@ -1123,9 +1106,9 @@ neo4j-admin database restore --backup-path=/backups/legia-20240101 --database=ne
 | Problema | Solução |
 |----------|--------|
 | `OLLAMA_BASE_URL não configurada` | Verificar variável no `.env` |
-|Embedding timeout | Aumentar timeout em [`embedder.py:168`](embedder.py:168) |
+|Embedding timeout | Aumentar timeout em [`src/embedder.py:168`](../src/embedder.py:168) |
 |Índice vetorial não encontrado | Executar `CREATE INDEX` novamente |
-|Chunks sem embedding | Executar `python -m enrich.cli` |
+|Chunks sem embedding | Executar `python main.py enrich` |
 |Query Cypher lenta | Verificar se índices B-tree existem |
 
 ### 10.5脚本 de Limpeza
@@ -1140,7 +1123,7 @@ python clear_neo4j.py
 # (manter nós e índices)
 ```
 
-Consulte [`clear_neo4j.py`](clear_neo4j.py:1) para implementação.
+Consulte [`scripts/utils/clear_neo4j.py`](../scripts/utils/clear_neo4j.py:1) para implementação.
 
 ### 10.6 Atualização de Embeddings
 
@@ -1158,7 +1141,7 @@ driver.close()
 "
 
 # 2. Regenerar
-python -m enrich.cli --skip-articles --skip-keywords
+python main.py enrich --skip-articles --skip-keywords
 ```
 
 ---
@@ -1169,37 +1152,37 @@ python -m enrich.cli --skip-articles --skip-keywords
 
 ```bash
 # Criar apenas índices
-python migrate_opensearch_to_neo4j.py --create-indexes-only
+python scripts/migrate_opensearch_to_neo4j.py --create-indexes-only
 
 # Migração completa
-python migrate_opensearch_to_neo4j.py --batch-size 100 --with-embeddings
+python scripts/migrate_opensearch_to_neo4j.py --batch-size 100 --with-embeddings
 ```
 
 ### Enriquecimento
 
 ```bash
 # Completo
-python -m enrich.cli
+python main.py enrich
 
 # Sem embeddings (mais rápido)
-python -m enrich.cli --skip-embeddings
+python main.py enrich --skip-embeddings
 ```
 
 ### Relacionamentos Semânticos
 
 ```bash
 # Completo
-python -m semantic.cli
+python main.py semantic
 
 # Com threshold customizado
-python -m semantic.cli --similarity-threshold 0.85
+python main.py semantic --similarity-threshold 0.85
 ```
 
 ### Interface Gradio
 
 ```bash
 # Iniciar interface
-python legia_graphrag.py
+python main.py ui
 
 # Acessar: http://localhost:7860
 ```
@@ -1260,6 +1243,5 @@ RATE_LIMIT_WINDOW=60
 
 ---
 
-*Documento gerado em: 2024*
 *Versão do schema: 1.0*
 *Modelo de embedding: BAAI/bge-m3 (1024 dimensões)*

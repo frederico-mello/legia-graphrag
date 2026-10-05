@@ -71,7 +71,7 @@ Documento de alto nível da arquitetura do sistema. Para detalhes de schema do g
 │            └──────┬──────┘                                               │
 │                   ▼                                                      │
 │            ┌─────────────┐                                               │
-│            │ LLM         │ (OpenRouter inception/mercury-2:nitro)        │
+│            │ LLM         │ (padrão qwen/qwen3.6-plus)                    │
 │            │ Resposta +  │                                               │
 │            │ citações    │                                               │
 │            └─────────────┘                                               │
@@ -96,9 +96,9 @@ Documento de alto nível da arquitetura do sistema. Para detalhes de schema do g
 - **Graph search**: padrões Cypher parametrizados por entidades detectadas.
 - **Combinação**: `α × vector_score + β × graph_score` (β = 1 − α).
 - **Rerank**: BM25 term overlap (substituível por cross-encoder).
-- **LLM**: OpenRouter API; modelo default `inception/mercury-2:nitro`.
+- **LLM**: API compatível com OpenRouter (provedores `openrouter`, `openai`, `anthropic`, `ollama`, `inception`, `maritaca` via `LLM_PROVIDER`); modelo padrão `qwen/qwen3.6-plus`. O harness de avaliação (`src/evaluation/harness.py`) mantém `inception/mercury-2:nitro`.
 
-### 3. Avaliação (offline, this change)
+### 3. Avaliação (offline)
 
 - **Harness** itera sobre `data/raw/testes-rag-annotated.csv` × (modo, α, replica).
 - **Cache determinístico** (SHA-256) em `data/eval/results/<hash>.json`.
@@ -127,9 +127,9 @@ Documento de alto nível da arquitetura do sistema. Para detalhes de schema do g
 | Banco de grafo | Neo4j 5.x (Community) |
 | Vector index | Neo4j nativo (HNSW + cosine, 1024d) |
 | Embeddings | BAAI/bge-m3 via Ollama local |
-| LLM | OpenRouter (default inception/mercury-2:nitro) |
+| LLM | OpenRouter e compatíveis (padrão qwen/qwen3.6-plus) |
 | Pipeline | LangChain LCEL |
 | Agent (opcional) | LangGraph |
 | Source | OpenSearch (leg20) |
 | UI | Gradio |
-| Avaliação | matplotlib + networkx (este change) |
+| Avaliação | matplotlib + networkx |
