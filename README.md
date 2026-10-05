@@ -2,6 +2,11 @@
 
 **Sistema GraphRAG de Q&A sobre legislação da UNESP** — estudo empírico sobre o impacto da estrutura de grafo no retrieval de documentos jurídicos.
 
+**Chegando agora?** Leia o [guia em linguagem simples](docs/guia-leigo/README.md):
+ele acompanha uma pergunta do chat até a resposta e explica os diagramas sem
+exigir conhecimento de programação. Este README continua sendo a referência para
+instalação, comandos e avaliação.
+
 ## O que é
 
 Legia GraphRAG indexa ~26k normas da UNESP em um grafo Neo4j (~280k nós, ~700k relacionamentos) e responde perguntas em português combinando:
@@ -43,8 +48,10 @@ var `HYBRID_RETRIEVER_BACKEND`:
   (vetor + full-text + `retrieval_query` Cypher com fusion), maior F1 (+1,9 pp) e
   maior latência (p50 ~1,7 s). Rollback: basta voltar a env var para `custom`.
 
-A comparação quantitativa que fixou o default está em
-`data/eval/compare_d5/cutover_verdict.json` (gates do design D5).
+A comparação está registrada no
+[design arquivado do teste D5](openspec/changes/archive/2026-09-24-graphrag-performance-overhaul/design.md).
+O arquivo bruto `data/eval/compare_d5/cutover_verdict.json`, citado ali, não está
+versionado neste checkout; os números acima não foram recalculados aqui.
 
 ### 2. Subir o grafo (Neo4j + migração)
 
@@ -111,6 +118,7 @@ python scripts/analyze_graph.py full
 ```
 
 Detalhes em [`docs/architecture.md`](docs/architecture.md).
+Para a explicação passo a passo, veja [como as peças se conectam](docs/guia-leigo/02-arquitetura.md).
 
 ## Estrutura
 
@@ -140,6 +148,7 @@ data/
     └── graph_analysis_report.md
 
 docs/
+├── guia-leigo/         # Guia de leitura em linguagem simples, com diagramas e glossário
 ├── paper/              # Artigo (8 páginas, em desenvolvimento)
 ├── adrs/               # 7 ADRs (decisões arquiteturais)
 ├── architecture.md     # Diagrama de alto nível
