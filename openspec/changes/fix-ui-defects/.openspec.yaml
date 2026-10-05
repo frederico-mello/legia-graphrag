@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-10-04
+goal: "Corrigir cinco defeitos objetivos da UI: contraste WCAG AA, limpeza de
+  contexto, erro seguro, rótulo normativo e seleção de fonte única."

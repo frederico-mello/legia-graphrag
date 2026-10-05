@@ -1377,6 +1377,55 @@ def search_chunks_fulltext(
         return []
 
 
+_FONTES_NORMATIVAS = frozenset({"fulltext", "tema", "keyword"})
+
+
+def _norma_id_do_resultado(r: Dict[str, Any]) -> str:
+    """Identificador normativo de um resultado do ``semantic_fallback``.
+
+    ``fulltext_search_normas``, ``search_norms_via_themes`` e
+    ``search_by_keywords`` entregam o ``id_norma`` apenas em ``id``.
+    ``id`` so e aceito quando o resultado veio de uma dessas fontes
+    normativas; em chunks e reranking ``id`` identifica o chunk, nunca a
+    norma, e fica descartado.
+    """
+    direto = r.get("norma_id") or r.get("id_norma") or ""
+    if direto:
+        return str(direto)
+    if r.get("source") in _FONTES_NORMATIVAS:
+        return str(r.get("id") or "")
+    return ""
+
+
+def _semantic_norma_chunk(
+    r: Dict[str, Any], matched_terms: List[str]
+) -> Dict[str, Any]:
+    """Converte resultado normativo do semantic_fallback em chunk de reranking.
+
+    Preserva tipo, número e identificador normativo para que o rótulo do
+    painel de contexto identifique a norma sem recorrer ao método de
+    recuperação. ``id`` continua sendo o identificador do reranking; o
+    identificador normativo vem de ``norma_id``/``id_norma`` ou, nas buscas
+    normativas, de ``id``.
+    """
+    return {
+        "id": r.get("id", r.get("id_norma", "")),
+        "texto": r.get("texto", r.get("ementa", "")),
+        "ementa": r.get("ementa", ""),
+        "full_text": r.get("full_text", ""),
+        "source": r.get("source", "semantic_fallback"),
+        "graph_score": min(r.get("score", 0) / 20.0, 1.0)
+        if r.get("score")
+        else 0.3,
+        "matched_terms": matched_terms,
+        "tema": r.get("tema", None),
+        "keywords": r.get("keywords", []),
+        "norma_tipo": r.get("norma_tipo") or r.get("tipo") or "",
+        "norma_numero": r.get("norma_numero") or r.get("numero") or "",
+        "norma_id": _norma_id_do_resultado(r),
+    }
+
+
 def semantic_fallback(
     driver,
     query_text: str,
@@ -1483,22 +1532,8 @@ def semantic_fallback(
 
     # 6. Converte para formato esperado pelo reranking
     chunks = []
-    for i, r in enumerate(combined):
-        chunks.append(
-            {
-                "id": r.get("id", r.get("id_norma", "")),
-                "texto": r.get("texto", r.get("ementa", "")),
-                "ementa": r.get("ementa", ""),
-                "full_text": r.get("full_text", ""),
-                "source": r.get("source", "semantic_fallback"),
-                "graph_score": min(r.get("score", 0) / 20.0, 1.0)
-                if r.get("score")
-                else 0.3,
-                "matched_terms": enriched_terms,
-                "tema": r.get("tema", None),
-                "keywords": r.get("keywords", []),
-            }
-        )
+    for r in combined:
+        chunks.append(_semantic_norma_chunk(r, enriched_terms))
 
     # 7. Adiciona chunks encontrados diretamente (com score normalizado)
     #    que não estejam já duplicados.
