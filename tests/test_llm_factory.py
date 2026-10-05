@@ -76,8 +76,12 @@ class TestLLMFactoryBuildInitKwargs(unittest.TestCase):
             kwargs["model_params"], {"temperature": 0.0, "max_tokens": 4096}
         )
 
-    def test_inception_vs_openrouter_kwargs_mesma_estrutura(self):
-        """Inception e openrouter devem produzir kwargs com as mesmas chaves."""
+    def test_inception_vs_openrouter_kwargs_nucleo_comum(self):
+        """Inception e openrouter compartilham o nucleo de kwargs.
+
+        Inception (DirectLLM) carrega ainda a chave extra `rate_limit_handler`,
+        slot reservado aos provedores de API compativel — diferenca intencional.
+        """
         inception = LLMFactory._build_init_kwargs(
             provider="inception",
             model_name="m1",
@@ -94,7 +98,11 @@ class TestLLMFactoryBuildInitKwargs(unittest.TestCase):
             base_url="https://openrouter.ai/api/v1",
             max_tokens=4096,
         )
-        self.assertEqual(set(inception.keys()), set(openrouter.keys()))
+        self.assertEqual(
+            set(inception.keys()) - {"rate_limit_handler"},
+            set(openrouter.keys()),
+        )
+        self.assertIsNone(inception["rate_limit_handler"])
 
     def test_maritaca_kwargs_possui_chaves_essenciais(self):
         """_build_init_kwargs para maritaca deve conter model_name, api_key, base_url e model_params."""
@@ -119,13 +127,17 @@ class TestLLMFactoryBuildInitKwargs(unittest.TestCase):
 
 
 class TestLLMFactoryCreate(unittest.TestCase):
-    """Valida que LLMFactory.create cria instancia via neo4j_graphrag.llm.OpenAILLM."""
+    """Valida que LLMFactory.create instancia a classe correta por provedor."""
 
-    @patch("neo4j_graphrag.llm.OpenAILLM")
-    def test_create_inception_passa_kwargs_corretos(self, mock_openai_llm):
-        """Factory deve chamar OpenAILLM com model_name, api_key e base_url corretos."""
+    @patch("src.llm_factory.DirectLLM")
+    def test_create_inception_passa_kwargs_corretos(self, mock_direct_llm):
+        """Inception usa DirectLLM (local) com model_name, api_key e base_url corretos.
+
+        O OpenAILLM do neo4j_graphrag e incompativel com openai > 2.20; por isso
+        inception/maritaca usam a classe local DirectLLM.
+        """
         mock_instance = MagicMock()
-        mock_openai_llm.return_value = mock_instance
+        mock_direct_llm.return_value = mock_instance
 
         result = LLMFactory.create(
             provider="inception",
@@ -136,11 +148,12 @@ class TestLLMFactoryCreate(unittest.TestCase):
             max_tokens=4096,
         )
 
-        mock_openai_llm.assert_called_once_with(
+        mock_direct_llm.assert_called_once_with(
             model_name="mercury-2",
             model_params={"temperature": 0.0, "max_tokens": 4096},
             api_key="test-key-123",
             base_url="https://api.inceptionlabs.ai/v1",
+            rate_limit_handler=None,
         )
         self.assertIs(result, mock_instance)
 
