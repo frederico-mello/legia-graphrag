@@ -149,7 +149,6 @@ data/
 
 docs/
 ├── guia-leigo/         # Guia de leitura em linguagem simples, com diagramas e glossário
-├── estilo.md           # Regras de escrita da documentação (sem travessão)
 ├── paper/              # Artigo (8 páginas, em desenvolvimento)
 ├── adrs/               # 7 ADRs (decisões arquiteturais)
 ├── architecture.md     # Diagrama de alto nível
