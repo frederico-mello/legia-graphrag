@@ -1,6 +1,6 @@
 # Tasks
 
-## 1. A — UI e pipeline de recuperação
+## 1. A: UI e pipeline de recuperação
 
 - [x] 1.1 Normalizar os resultados de cada caminho de recuperação para `norma_tipo`, `norma_numero`, `norma_id` e `chunk_id` opcional, sem inferir a norma de um `id` ambíguo; verificar com testes por caminho que `norma_id` e `chunk_id` permanecem distintos.
 - [x] 1.2 Ajustar a substituição de duplicatas em `ranking.py` para preencher campos normativos vazios do vencedor com os valores disponíveis no perdedor, sem alterar o vencedor por score; verificar com testes de score maior, campos preservados e campos já preenchidos.
@@ -9,7 +9,7 @@
 - [x] 1.5 Associar payload ao estado de sessão pela chave do ID da mensagem do assistente em `metadata.id`, e limpar chatbot, painel de contexto e evidências na mesma ação; verificar em execução Gradio que turnos distintos continuam recuperáveis e a limpeza esvazia os três estados.
 - [x] 1.6 Atualizar a documentação do fluxo de consulta com o contrato de evidências e os três estados; verificar que nomes, campos e semântica documentados coincidem com a spec `turn-evidence`.
 
-## 2. B — graph_analysis e consulta de estatísticas do corpus
+## 2. B: graph_analysis e consulta de estatísticas do corpus
 
 - [x] 2.1 Implementar a consulta Neo4j de contagens por tipo, órgão e fonte, excluindo identificadores `pag-` e `not-`, sem usar o JSON de avaliação nem o total fixo; verificar com teste de consulta/dados controlados que cada agregação exclui esses registros.
 - [x] 2.2 Incluir agregação temática opcional derivada de `REGULAMENTA`; verificar que quando habilitada os resultados agrupam por tema e que o caminho básico funciona sem ela.

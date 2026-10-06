@@ -27,4 +27,4 @@ Afeta o pipeline de recuperação e deduplicação (`src/retrieval/ranking.py` e
 
 ## Perguntas em aberto
 
-- **Status de turno para falha parcial**: quando a consulta devolve resultados, mas uma ou mais fontes falharam, deve o turno ganhar um quarto status (ex.: `com_evidencias_parciais`) ou o campo de cobertura já gravado por fonte (`resultado_por_fonte`, com `ok`/`vazio`/`falhou`) basta? A decisão fica para uma change futura — esta change grava apenas o par fonte → outcome e mantém os três status atuais (`com_evidencias`, `sem_resultados_apos_busca_concluida`, `erro_ou_consulta_nao_concluida`).
+- **Status de turno para falha parcial**: quando a consulta devolve resultados, mas uma ou mais fontes falharam, deve o turno ganhar um quarto status (ex.: `com_evidencias_parciais`) ou o campo de cobertura já gravado por fonte (`resultado_por_fonte`, com `ok`/`vazio`/`falhou`) basta? A decisão fica para uma change futura; esta change grava apenas o par fonte → outcome e mantém os três status atuais (`com_evidencias`, `sem_resultados_apos_busca_concluida`, `erro_ou_consulta_nao_concluida`).

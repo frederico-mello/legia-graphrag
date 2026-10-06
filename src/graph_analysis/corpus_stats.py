@@ -30,15 +30,15 @@ Contrato de saída (sempre um ``dict``; a função NUNCA propaga exceção)::
 
 Contagens disponíveis
 ---------------------
-* ``by_type`` — normas por ``n.tipo`` (Lei, Decreto, ...); sem tipo agrupa
+* ``by_type``: normas por ``n.tipo`` (Lei, Decreto, ...); sem tipo agrupa
   como ``sem_tipo``.
-* ``by_agency`` — normas por ``n.orgao``; sem órgão agrupa como
+* ``by_agency``: normas por ``n.orgao``; sem órgão agrupa como
   ``sem_orgao``.
-* ``by_source`` — normas por fonte/origem do registro. Usa ``n.fonte``
+* ``by_source``: normas por fonte/origem do registro. Usa ``n.fonte``
   quando a propriedade estiver preenchida; caso contrário deriva do
   ``id_norma``: ``grad-`` → ``graduacao``, numérico → ``legislacao``,
   demais formatos → ``outros``.
-* ``by_theme`` — opcional; contagem de normas por tema derivada dos
+* ``by_theme``: opcional; contagem de normas por tema derivada dos
   relacionamentos ``REGULAMENTA`` (Norma → Tema). Só é consultado quando
   ``include_themes=True``.
 
@@ -61,20 +61,20 @@ Indisponibilidade e bloqueio
 A leitura é limitada por ``timeout`` segundos (padrão
 ``DEFAULT_UI_TIMEOUT_SECONDS``): se o Neo4j não responder nesse tempo, o
 payload volta com ``available=False``, contagens ``None`` e
-``generated_at=None``, e a falha vai apenas para o log — a montagem da UI
+``generated_at=None``, e a falha vai apenas para o log; a montagem da UI
 não é derrubada.
 
 O estado indisponível é **transitório, não dado**: ele expõe
 ``last_attempt_at`` (instante da última tentativa) e ``retry_at``, é
-guardado com um TTL curto e distinto (``DEFAULT_UNAVAILABLE_TTL_SECONDS``)
-— nunca entra no cache normal sem TTL — e, enquanto durar, é reutilizado
+guardado com um TTL curto e distinto (``DEFAULT_UNAVAILABLE_TTL_SECONDS``),
+nunca entra no cache normal sem TTL, e, enquanto durar, é reutilizado
 nas leituras seguintes sem refazer a consulta ao Neo4j a cada pintura da
 interface. A tentativa é registrada **antes** de iniciar a leitura, de modo
 que ``retry_at`` é sempre concreto (inclusive quando a leitura expira sem
 terminar) e corresponde ao mesmo deadline do cache negativo gravado no
-timeout. Ao expirar, a próxima leitura tenta de novo — mesmo que a leitura
+timeout. Ao expirar, a próxima leitura tenta de novo, mesmo que a leitura
 anterior ainda esteja em andamento, cujo resultado vencido é descartado em
-vez de publicado — até a primeira leitura bem-sucedida substituir o estado
+vez de publicado, até a primeira leitura bem-sucedida substituir o estado
 por contagens reais. Use ``timeout=0`` para leitura adiada (refresh em
 thread de fundo, retorno imediato com cache ou com o estado
 indisponível).
@@ -181,7 +181,7 @@ class _Entry:
 _cache: dict[str, _Entry] = {}
 # seq -> thread da tentativa mais recente de cada chave.
 _refreshing: dict[str, tuple[int, threading.Thread]] = {}
-# Tentativa registrada por chave — registrada ANTES de iniciar a leitura.
+# Tentativa registrada por chave: registrada ANTES de iniciar a leitura.
 _attempts: dict[str, _Attempt] = {}
 # Seq da tentativa que publicou a entrada atual do cache.
 _published_seq: dict[str, int] = {}
@@ -446,7 +446,7 @@ def get_corpus_stats(
         ):
             # Tempo esgotado com a leitura ainda em andamento: guarda a
             # indisponibilidade pelo MESMO deadline da tentativa, com
-            # ``retry_at`` concreto — retry seguro sem nova query a cada
+            # ``retry_at`` concreto: retry seguro sem nova query a cada
             # pintura, sem sobrescrever um resultado já publicado.
             payload = _unavailable_payload_for(attempt)
             _cache[key] = _Entry(payload, attempt.deadline)

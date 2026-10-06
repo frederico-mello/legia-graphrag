@@ -2,16 +2,16 @@
 
 Cobertura por critério de aceitação:
 
-* 2.1 — cada agregação (tipo, órgão, fonte) exclui ``pag-``/``not-`` e não usa
+* 2.1: cada agregação (tipo, órgão, fonte) exclui ``pag-``/``not-`` e não usa
   JSON de avaliação nem total fixo.
-* 2.2 — agregação por tema (``REGULAMENTA``) é opcional.
-* 2.3 — cache com TTL, timestamp de geração e comportamento com Neo4j
+* 2.2: agregação por tema (``REGULAMENTA``) é opcional.
+* 2.3: cache com TTL, timestamp de geração e comportamento com Neo4j
   indisponível (montagem da UI continua, sem contagem/timestamp falso), mais a
   cláusula de retry: indisponível é estado transitório com ``last_attempt_at``
   e ``retry_at``, TTL curto e distinto (``DEFAULT_UNAVAILABLE_TTL_SECONDS``)
   e nenhuma nova query a cada pintura.
-* 2.4 — documentação de contagens, filtros, TTL e timestamp.
-* 2.5 — integração na montagem da UI (``main.py::cmd_ui``) e independência do
+* 2.4: documentação de contagens, filtros, TTL e timestamp.
+* 2.5: integração na montagem da UI (``main.py::cmd_ui``) e independência do
   fluxo offline de topologia.
 
 O Neo4j real não é usado: os drivers falsos aplicam o ``WHERE`` de exclusão
@@ -209,7 +209,7 @@ class BaseStatsTest(unittest.TestCase):
 
 
 class ConsultaExclusaoTest(BaseStatsTest):
-    """Task 2.1 — agregações por tipo, órgão e fonte sem pag-/not-."""
+    """Task 2.1: agregações por tipo, órgão e fonte sem pag-/not-."""
 
     def _contagens(self):
         driver = _StatsDriver()
@@ -275,7 +275,7 @@ class ConsultaExclusaoTest(BaseStatsTest):
 
 
 class AgregacaoTematicaTest(BaseStatsTest):
-    """Task 2.2 — REGULAMENTA é opcional."""
+    """Task 2.2: REGULAMENTA é opcional."""
 
     def _ler_com_tema(self, incluir):
         driver = _StatsDriver()
@@ -312,7 +312,7 @@ class AgregacaoTematicaTest(BaseStatsTest):
 
 
 class CacheTTLTest(BaseStatsTest):
-    """Task 2.3 — primeira leitura, reutilização e atualização."""
+    """Task 2.3: primeira leitura, reutilização e atualização."""
 
     def test_primeira_leitura_vem_do_neo4j_com_timestamp(self):
         driver = _StatsDriver()
@@ -359,7 +359,7 @@ class CacheTTLTest(BaseStatsTest):
 
 
 class Neo4jIndisponivelTest(BaseStatsTest):
-    """Task 2.3 (correção do coordenador) — falha não derruba a montagem."""
+    """Task 2.3 (correção do coordenador): falha não derruba a montagem."""
 
     def test_leitura_falhando_retorna_estado_indisponivel_sem_timestamp(self):
         with patch(
@@ -461,7 +461,7 @@ class Neo4jIndisponivelTest(BaseStatsTest):
 
 
 class EstadoIndisponivelTransitorioTest(BaseStatsTest):
-    """Fechamento do grupo B — indisponível é estado transitório, não dado.
+    """Fechamento do grupo B: indisponível é estado transitório, não dado.
 
     Verifica a cláusula de retry da spec: TTL curto e distinto
     (``DEFAULT_UNAVAILABLE_TTL_SECONDS = 10.0``), ``last_attempt_at`` e
@@ -584,11 +584,11 @@ class EstadoIndisponivelTransitorioTest(BaseStatsTest):
 class FindingsReviewTest(BaseStatsTest):
     """Correções dos dois MEDIUMs do grupo B apontados na review.
 
-    MEDIUM 1 — timeout/boot devolviam ``retry_at=None`` (e o boot podia vir
+    MEDIUM 1: timeout/boot devolviam ``retry_at=None`` (e o boot podia vir
     sem ``last_attempt_at``): a tentativa agora é registrada ANTES de iniciar
     a thread e o ``retry_at`` usa o mesmo deadline do cache negativo.
 
-    MEDIUM 2 — o timeout só limitava o join, não gravava cache negativo e a
+    MEDIUM 2: o timeout só limitava o join, não gravava cache negativo e a
     thread viva impedia o retry após o TTL: a indisponibilidade agora é
     guardada pelo prazo, o retry é liberado quando a tentativa vence e a
     publicação de tentativa vencida é descartada.
@@ -708,7 +708,7 @@ class FindingsReviewTest(BaseStatsTest):
 
 
 class RegistroTimeoutTest(BaseStatsTest):
-    """FIX-R2 LOW — registrar no log o timeout que produz o indisponível."""
+    """FIX-R2 LOW: registrar no log o timeout que produz o indisponível."""
 
     @staticmethod
     def _lento(liberado):
@@ -787,7 +787,7 @@ class RegistroTimeoutTest(BaseStatsTest):
 
 
 class DocumentacaoTest(BaseStatsTest):
-    """Task 2.4 — documentação x assinatura de saída x spec."""
+    """Task 2.4: documentação x assinatura de saída x spec."""
 
     DOC = os.path.join(_PROJECT_ROOT, "docs", "corpus-statistics.md")
 
@@ -894,7 +894,7 @@ class DocumentacaoTest(BaseStatsTest):
 
 
 class IntegracaoUITest(BaseStatsTest):
-    """Task 2.5 — montagem da UI e independência do fluxo offline."""
+    """Task 2.5: montagem da UI e independência do fluxo offline."""
 
     def test_cmd_ui_chama_as_estatisticas_durante_a_montagem(self):
         caminho = os.path.join(_PROJECT_ROOT, "main.py")

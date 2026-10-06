@@ -129,7 +129,7 @@ falha é logada no próprio adaptador e devolvida como marcador `None`,
 distinto de `[]` (busca concluída sem itens). Cada fonte executada entra
 no payload em `resultado_por_fonte`; a fronteira só emite
 `erro_ou_consulta_nao_concluida` quando alguma fonte falhou e nenhum
-resultado chegou — `metadata["sources"]` não serve para isso, porque
+resultado chegou: `metadata["sources"]` não serve para isso, porque
 contagem de itens é zero tanto para vazio quanto para falha.
 
 Cada evidência contém `norma_tipo`, `norma_numero`, `norma_id`, `score` e

@@ -35,15 +35,15 @@ de fundo) e `refresh` (ignora o cache válido).
 
 ## Contagens disponíveis
 
-- **`by_type`** — normas agrupadas por `n.tipo` (Lei, Decreto, Resolução...);
+- **`by_type`**: normas agrupadas por `n.tipo` (Lei, Decreto, Resolução...);
   normas sem tipo entram como `sem_tipo`.
-- **`by_agency`** — normas agrupadas por `n.orgao`; sem órgão entram como
+- **`by_agency`**: normas agrupadas por `n.orgao`; sem órgão entram como
   `sem_orgao`.
-- **`by_source`** — normas agrupadas por fonte do registro: usa `n.fonte`
+- **`by_source`**: normas agrupadas por fonte do registro: usa `n.fonte`
   quando a propriedade estiver preenchida; caso contrário deriva do
   `id_norma` (`grad-` → `graduacao`, numérico → `legislacao`, demais
   formatos → `outros`).
-- **`by_theme`** — opcional, derivada dos relacionamentos `REGULAMENTA`
+- **`by_theme`**: opcional, derivada dos relacionamentos `REGULAMENTA`
   (Norma → Tema). Só é consultada quando `include_themes=True`; sem ela o
   caminho básico roda as três primeiras agregações.
 
@@ -52,7 +52,7 @@ a leitura não toca `data/eval/` e não soma um número de corpus pré-definido.
 
 ## Filtros de exclusão
 
-Cada agregação exclui normas cujo `id_norma` começa por `pag-` ou `not-` —
+Cada agregação exclui normas cujo `id_norma` começa por `pag-` ou `not-`,
 a mesma convenção de `scripts/coverage_legislative.py`:
 
 ```cypher
@@ -79,12 +79,12 @@ O filtro vale para tipo, órgão, fonte e também para o agregado por tema.
   o estado indisponível, com o refresh acontecendo em thread de fundo.
 - Se o Neo4j falhar, não responder nesse tempo ou a leitura expirar no
   `timeout`, o retorno é `available=False`, contagens `None` e
-  `generated_at=None`; a falha — inclusive o timeout — vai apenas para o log
+  `generated_at=None`; a falha, inclusive o timeout, vai apenas para o log
   (`src.graph_analysis.corpus_stats`), registrada uma única vez junto com o
   registro do estado indisponível, e a montagem da UI não é derrubada.
 - **O estado indisponível é transitório, não dado.** Ele expõe
   `last_attempt_at` e `retry_at` (campos obrigatórios) e é guardado com o
-  TTL curto e distinto `DEFAULT_UNAVAILABLE_TTL_SECONDS = 10.0` — nunca entra
+  TTL curto e distinto `DEFAULT_UNAVAILABLE_TTL_SECONDS = 10.0`: nunca entra
   no cache normal de contagens (`DEFAULT_TTL_SECONDS = 300.0`) sem TTL.
 - **Retry declarado:** a tentativa é refeita na próxima leitura depois de
   `DEFAULT_UNAVAILABLE_TTL_SECONDS = 10.0`, intervalo distinto do TTL normal
@@ -103,7 +103,7 @@ O filtro vale para tipo, órgão, fonte e também para o agregado por tema.
 
 ## Verificação
 
-- `tests/test_corpus_stats.py` — exclusão `pag-`/`not-` por agregação, tema
+- `tests/test_corpus_stats.py`: exclusão `pag-`/`not-` por agregação, tema
   opcional, cache/TTL/timestamp, estado indisponível transitório
   (`last_attempt_at` + `retry_at`, TTL curto de 10s, retry após o intervalo,
   sem query a cada pintura), integração em `main.py::cmd_ui`, documentação x
