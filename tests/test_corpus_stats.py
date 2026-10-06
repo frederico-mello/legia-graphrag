@@ -20,6 +20,7 @@ consulta faz as contagens incluir os registros excluídos e o teste falha.
 """
 
 import ast
+import glob
 import importlib.util
 import json
 import os
@@ -786,6 +787,30 @@ class RegistroTimeoutTest(BaseStatsTest):
             _junta_threads_refresh()
 
 
+def _caminhos_spec_corpus_stats():
+    """Candidatos da spec delta: primeiro a change arquivada, senao a principal."""
+    padrao = os.path.join(
+        _PROJECT_ROOT,
+        "openspec",
+        "changes",
+        "archive",
+        "*turn-evidence-and-corpus-stats*",
+        "specs",
+        "corpus-statistics",
+        "spec.md",
+    )
+    principal = os.path.join(
+        _PROJECT_ROOT, "openspec", "specs", "corpus-statistics", "spec.md"
+    )
+    return tuple(sorted(glob.glob(padrao))) + (principal,)
+
+
+def _acha_spec_corpus_stats():
+    """Primeiro candidato existente; sem nenhum, devolve o principal."""
+    candidatos = _caminhos_spec_corpus_stats()
+    return next((c for c in candidatos if os.path.exists(c)), candidatos[-1])
+
+
 class DocumentacaoTest(BaseStatsTest):
     """Task 2.4: documentação x assinatura de saída x spec."""
 
@@ -797,15 +822,7 @@ class DocumentacaoTest(BaseStatsTest):
             return fh.read()
 
     def _spec(self):
-        caminho = os.path.join(
-            _PROJECT_ROOT,
-            "openspec",
-            "changes",
-            "turn-evidence-and-corpus-stats",
-            "specs",
-            "corpus-statistics",
-            "spec.md",
-        )
+        caminho = _acha_spec_corpus_stats()
         self.assertTrue(os.path.exists(caminho), "delta da spec ausente")
         with open(caminho, encoding="utf-8") as fh:
             return fh.read()
@@ -876,15 +893,7 @@ class DocumentacaoTest(BaseStatsTest):
             self.assertIn(key, doc, f"chave '{key}' documentada ausente")
 
     def test_spec_delta_tem_cenario_de_falha(self):
-        spec = os.path.join(
-            _PROJECT_ROOT,
-            "openspec",
-            "changes",
-            "turn-evidence-and-corpus-stats",
-            "specs",
-            "corpus-statistics",
-            "spec.md",
-        )
+        spec = _acha_spec_corpus_stats()
         with open(spec, encoding="utf-8") as fh:
             texto = fh.read()
 
