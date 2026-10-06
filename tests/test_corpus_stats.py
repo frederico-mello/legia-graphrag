@@ -788,7 +788,16 @@ class RegistroTimeoutTest(BaseStatsTest):
 
 
 def _caminhos_spec_corpus_stats():
-    """Candidatos da spec delta: primeiro a change arquivada, senao a principal."""
+    """Candidatos da spec delta, na ordem: change ativa, change arquivada, principal."""
+    ativa = os.path.join(
+        _PROJECT_ROOT,
+        "openspec",
+        "changes",
+        "turn-evidence-and-corpus-stats",
+        "specs",
+        "corpus-statistics",
+        "spec.md",
+    )
     padrao = os.path.join(
         _PROJECT_ROOT,
         "openspec",
@@ -802,7 +811,7 @@ def _caminhos_spec_corpus_stats():
     principal = os.path.join(
         _PROJECT_ROOT, "openspec", "specs", "corpus-statistics", "spec.md"
     )
-    return tuple(sorted(glob.glob(padrao))) + (principal,)
+    return (ativa,) + tuple(sorted(glob.glob(padrao))) + (principal,)
 
 
 def _acha_spec_corpus_stats():
