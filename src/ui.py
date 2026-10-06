@@ -5,7 +5,7 @@ Construção da UI em gr.Blocks para reutilização entre main.py e teste-gradio
 
 import logging
 import os
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 import gradio as gr
 
@@ -16,6 +16,13 @@ from src.legia_graphrag import (
     sanitize_query,
 )
 from src.rate_limiter import get_query_limiter
+from src.retrieval.pipeline import (
+    MENSAGEM_BUSCA_NAO_CONCLUIDA,
+    STATUS_ERRO_CONSULTA,
+    extrair_payload_turno,
+    montar_filtros_usados,
+    montar_payload_turno,
+)
 from src.retrieval.sources import SearchSource
 
 logger = logging.getLogger(__name__)
@@ -23,6 +30,14 @@ logger = logging.getLogger(__name__)
 MENSAGEM_FALHA_PROCESSAMENTO = (
     "Não foi possível processar sua pergunta agora. Tente novamente em instantes."
 )
+
+# Marcador EXCLUSIVO do texto de ausencia do passo de geracao quando a
+# busca conclui sem itens ("Nao encontrei informacoes sobre X na base de ...").
+# O produtor de score baixo ("Nao encontrei informacoes CONFIAVEIS sobre X",
+# status com_evidencias) nao casa com ele e fica intocado; ver spec
+# turn-evidence. Mesmo casando, o texto so e trocado se o status do turno
+# for erro_ou_consulta_nao_concluida.
+_MARCADOR_AUSENCIA = "não encontrei informações sobre"
 
 _THEME_TOKEN_OVERRIDES: Dict[str, str] = {
     "block_label_text_color": "*primary_700",
@@ -179,15 +194,161 @@ def _dispatch_query(
     return resposta, context_raw, graph_metadata
 
 
+def _estado_evidencias(evidencias_estado: Any) -> Dict[str, Dict[str, Any]]:
+    """Retorna uma copia do estado de evidencias da sessao (ou vazio)."""
+    return dict(evidencias_estado) if isinstance(evidencias_estado, dict) else {}
+
+
+def turn_id_da_mensagem(mensagem: Any) -> Optional[str]:
+    """Le o ``turn_id`` gravado em ``metadata.id`` da mensagem.
+
+    O payload arbitrario de uma mensagem e descartado pelo postprocess do
+    Gradio; ``metadata`` (inclusive ``id``) e preservado, por isso o
+    identificador do turno vive la e nao em um campo proprio da mensagem.
+    """
+    if not isinstance(mensagem, dict):
+        return None
+    metadata = mensagem.get("metadata")
+    if not isinstance(metadata, dict):
+        return None
+    turn_id = metadata.get("id")
+    if turn_id is None or turn_id == "":
+        return None
+    return str(turn_id)
+
+
+def evidencia_do_turno(
+    mensagem: Any, evidencias_estado: Any
+) -> Optional[Dict[str, Any]]:
+    """Recupera o payload de evidencias de um turno pela mensagem."""
+    turn_id = turn_id_da_mensagem(mensagem)
+    if turn_id is None:
+        return None
+    if not isinstance(evidencias_estado, dict):
+        return None
+    payload = evidencias_estado.get(turn_id)
+    return payload if isinstance(payload, dict) else None
+
+
+def evidencias_do_historico(
+    historico: Any, evidencias_estado: Any
+) -> List[Dict[str, Any]]:
+    """Recupera os payloads dos turnos na ordem das mensagens do assistente."""
+    payloads: List[Dict[str, Any]] = []
+    for item in historico or []:
+        if not isinstance(item, dict) or item.get("role") != "assistant":
+            continue
+        payload = evidencia_do_turno(item, evidencias_estado)
+        if payload is not None:
+            payloads.append(payload)
+    return payloads
+
+
+def _filtros_da_consulta(
+    source: Any, mode: str, top_k: int, alpha: float, beta: float
+) -> Dict[str, Any]:
+    """Monta os filtros da consulta do ponto de vista da UI."""
+    hibrido = mode == "Hybrid"
+    return montar_filtros_usados(
+        modo=mode,
+        top_k=top_k,
+        fontes=_normalize_sources(source),
+        alpha=alpha if hibrido else None,
+        beta=beta if hibrido else None,
+    )
+
+
+def _payload_do_turno(
+    graph_metadata: Any, message: str, filtros_usados: Dict[str, Any]
+) -> Dict[str, Any]:
+    """Recupera o payload do turno registrado pelo pipeline.
+
+    Sem payload do pipeline a consulta nao pode ser classificada como
+    busca concluida: o turno e registrado como nao concluido em vez de
+    ausencia de resultados.
+    """
+    payload = extrair_payload_turno(graph_metadata)
+    if payload is not None:
+        return payload
+    logger.warning(
+        "[evidence] Pipeline sem payload de turno; registrando consulta nao concluida"
+    )
+    return montar_payload_turno(
+        consulta=message,
+        filtros_usados=filtros_usados,
+        status=STATUS_ERRO_CONSULTA,
+    )
+
+
+def _e_texto_de_ausencia(resposta: Any) -> bool:
+    """Detecta o texto de ausencia de resultados vindo do pipeline.
+
+    E a mensagem precoce do passo de geracao quando a busca conclui sem
+    itens (contexto vazio). NAO casa com o produtor de score baixo
+    ("Nao encontrei informacoes CONFIAVEIS ..."), que acompanha status
+    ``com_evidencias`` e deve ser exibido como esta. Fora dos dois formatos
+    a resposta nao e texto de ausencia e segue sem intervencao.
+    """
+    if not isinstance(resposta, str):
+        return False
+    return _MARCADOR_AUSENCIA in resposta.lower()
+
+
+def _resposta_para_exibir(resposta: Any, payload: Dict[str, Any]) -> str:
+    """Aplica a precedencia do status de erro sobre o texto de ausencia.
+
+    Spec ``turn-evidence``: com ``status=erro_ou_consulta_nao_concluida`` o
+    resultado NAO pode ser apresentado como ausencia de resultados. Por
+    isso a mensagem segura do payload substitui o texto de vazio ANTES que
+    ele chegue ao chatbot. Nos demais status a resposta do pipeline passa
+    inalterada: ausencia real continua sendo ausencia.
+
+    Args:
+        resposta: Texto devolvido pelo despacho da consulta.
+        payload: Payload de evidencias do turno.
+
+    Returns:
+        O texto final exibido no chatbot.
+    """
+    texto = resposta if isinstance(resposta, str) else ""
+    if payload.get("status") != STATUS_ERRO_CONSULTA:
+        return texto
+    if not _e_texto_de_ausencia(texto):
+        return texto
+    mensagem_segura = payload.get("mensagem") or MENSAGEM_BUSCA_NAO_CONCLUIDA
+    logger.warning(
+        "[ui] status=%s; texto de ausencia substituido pela mensagem segura",
+        STATUS_ERRO_CONSULTA,
+    )
+    return mensagem_segura
+
+
 def _handle_error_response(
     message: str,
     history: List[Dict[str, str]],
     error_msg: str,
-) -> Tuple[str, List[Dict[str, str]], str]:
-    """Adiciona resposta de erro ao historico e retorna valores padrao."""
+    evidencias_estado: Any = None,
+    filtros_usados: Optional[Dict[str, Any]] = None,
+) -> Tuple[str, List[Dict[str, str]], str, Dict[str, Dict[str, Any]]]:
+    """Registra a consulta nao concluida e retorna valores padrao.
+
+    O turno recebe status ``erro_ou_consulta_nao_concluida`` preservando o
+    que foi procurado e os filtros conhecidos; a falha nunca vira
+    ausencia de resultados.
+    """
+    estado = _estado_evidencias(evidencias_estado)
+    payload = montar_payload_turno(
+        consulta=message,
+        filtros_usados=filtros_usados,
+        status=STATUS_ERRO_CONSULTA,
+    )
+    turn_id = payload["turn_id"]
+
     history.append({"role": "user", "content": message})
-    history.append({"role": "assistant", "content": error_msg})
-    return "", history, ""
+    history.append(
+        {"role": "assistant", "content": error_msg, "metadata": {"id": turn_id}}
+    )
+    return "", history, "", {**estado, turn_id: payload}
 
 
 def respond(
@@ -198,7 +359,8 @@ def respond(
     top_k: int,
     alpha: float,
     beta: float,
-) -> Tuple[str, List[Dict[str, str]], str]:
+    evidencias_estado: Any = None,
+) -> Tuple[str, List[Dict[str, str]], str, Dict[str, Dict[str, Any]]]:
     """Processa mensagem e retorna resposta com historico atualizado.
 
     Args:
@@ -209,12 +371,19 @@ def respond(
         top_k: Numero maximo de resultados.
         alpha: Peso Vector (Hybrid).
         beta: Peso Graph (Hybrid).
+        evidencias_estado: Estado de sessao {turn_id: payload de turno}.
 
     Returns:
-        Tupla (mensagem vazia, historico atualizado, contexto raw).
+        Tupla (mensagem vazia, historico atualizado, contexto raw,
+        estado de evidencias com o turno registrado). O ``turn_id`` do
+        payload e gravado em ``metadata.id`` da mensagem do assistente.
     """
+    estado = _estado_evidencias(evidencias_estado)
+
     if not message or not message.strip():
-        return "", history, ""
+        return "", history, "", estado
+
+    filtros_usados = _filtros_da_consulta(source, mode, top_k, alpha, beta)
 
     # Validacao da entrada antes da consulta: ValueError aqui e erro de
     # entrada, nao falha interna. A segunda chamada revalida o texto ja
@@ -224,7 +393,9 @@ def respond(
         message = sanitize_query(message)
         message = sanitize_query(message)
     except ValueError as e:
-        return _handle_error_response(message, history, f"❌ Entrada inválida: {e}")
+        return _handle_error_response(
+            message, history, f"❌ Entrada inválida: {e}", estado, filtros_usados
+        )
 
     try:
         # Rate limiting
@@ -236,28 +407,44 @@ def respond(
                 f"⚠️ Rate limit excedido. Tente novamente em breve. "
                 f"({remaining} restantes)"
             )
-            return _handle_error_response(message, history, resposta)
+            return _handle_error_response(
+                message, history, resposta, estado, filtros_usados
+            )
 
         sources = _normalize_sources(source)
         chat_history = _formatar_historico_gradio(history)
 
-        resposta, context_raw, _graph_metadata = _dispatch_query(
+        resposta, context_raw, graph_metadata = _dispatch_query(
             mode, message, top_k, alpha, beta, chat_history, sources
         )
 
-        history.append({"role": "user", "content": message})
-        history.append({"role": "assistant", "content": resposta})
+        payload = _payload_do_turno(graph_metadata, message, filtros_usados)
+        turn_id = payload["turn_id"]
+        # Status de erro tem precedencia: o texto de ausencia nunca vai ao
+        # chatbot quando a consulta nao concluiu (spec turn-evidence).
+        resposta = _resposta_para_exibir(resposta, payload)
 
-        return "", history, context_raw
+        history.append({"role": "user", "content": message})
+        history.append(
+            {"role": "assistant", "content": resposta, "metadata": {"id": turn_id}}
+        )
+
+        return "", history, context_raw, {**estado, turn_id: payload}
 
     except Exception:
         logger.exception("Falha na consulta (modo=%s)", mode)
-        return _handle_error_response(message, history, MENSAGEM_FALHA_PROCESSAMENTO)
+        return _handle_error_response(
+            message, history, MENSAGEM_FALHA_PROCESSAMENTO, estado, filtros_usados
+        )
 
 
-def clear_conversation() -> Tuple[List[Dict[str, str]], str]:
-    """Limpa o histórico da conversa e o painel de contexto."""
-    return [], ""
+def clear_conversation() -> Tuple[List[Dict[str, str]], str, Dict[str, Dict[str, Any]]]:
+    """Limpa historico da conversa, painel de contexto e evidencias.
+
+    Os tres estados sao zerados na mesma acao: chatbot vazio, contexto
+    vazio e estado de evidencias da sessao removido.
+    """
+    return [], "", {}
 
 
 def build_ui():
@@ -266,6 +453,9 @@ def build_ui():
     with gr.Blocks(title="Legia GraphRAG - Busca Inteligente", theme=theme) as demo:
         gr.Markdown("# 🔍 Legia GraphRAG - Busca Inteligente")
         gr.Markdown("💬 **Chatbot com contexto de conversa**")
+
+        # Estado de sessao: {turn_id: payload de evidencias do turno}.
+        evidencias_estado = gr.State({})
 
         with gr.Row():
             with gr.Column(scale=2):
@@ -348,8 +538,9 @@ def build_ui():
                 top_k_input,
                 alpha_input,
                 beta_input,
+                evidencias_estado,
             ],
-            outputs=[msg_input, chatbot, context_output],
+            outputs=[msg_input, chatbot, context_output, evidencias_estado],
         )
 
         # Evento: enviar com Enter (Shift+Enter para nova linha)
@@ -363,15 +554,16 @@ def build_ui():
                 top_k_input,
                 alpha_input,
                 beta_input,
+                evidencias_estado,
             ],
-            outputs=[msg_input, chatbot, context_output],
+            outputs=[msg_input, chatbot, context_output, evidencias_estado],
         )
 
-        # Evento: limpar conversa
+        # Evento: limpar conversa (chatbot, contexto e evidencias)
         clear_btn.click(
             fn=clear_conversation,
             inputs=[],
-            outputs=[chatbot, context_output],
+            outputs=[chatbot, context_output, evidencias_estado],
         )
 
         # Exemplos

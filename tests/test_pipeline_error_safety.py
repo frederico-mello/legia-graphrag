@@ -108,7 +108,9 @@ class TestFalhaDoPipelineChegaAoHandlerSeguro(unittest.TestCase):
     def test_value_error_apos_validacao_exibe_mensagem_segura(self):
         falha = MagicMock(side_effect=ValueError(DETALHE_INTERNO))
         with self.assertLogs(level="ERROR") as registros:
-            msg_out, history, context_out = self._responder(_LLMFuncional(), falha)
+            msg_out, history, context_out, _estado = self._responder(
+                _LLMFuncional(), falha
+            )
 
         assistant = history[-1]["content"]
         _assert_mensagem_segura(self, assistant, DETALHE_INTERNO)
@@ -121,7 +123,9 @@ class TestFalhaDoPipelineChegaAoHandlerSeguro(unittest.TestCase):
     def test_falha_do_llm_exibe_mensagem_segura(self):
         entrega = MagicMock(return_value=(RESULTADO_GRAFO, {}, METADATA_GRAFO))
         with self.assertLogs(level="ERROR") as registros:
-            msg_out, history, context_out = self._responder(_LLMComFalha(), entrega)
+            msg_out, history, context_out, _estado = self._responder(
+                _LLMComFalha(), entrega
+            )
 
         assistant = history[-1]["content"]
         _assert_mensagem_segura(self, assistant, DETALHE_LLM)
@@ -134,7 +138,9 @@ class TestFalhaDoPipelineChegaAoHandlerSeguro(unittest.TestCase):
     def test_falha_do_llm_nao_vira_resposta_de_ausencia_de_resultados(self):
         entrega = MagicMock(return_value=(RESULTADO_GRAFO, {}, METADATA_GRAFO))
         with self.assertLogs(level="ERROR"):
-            _, history, context_out = self._responder(_LLMComFalha(), entrega)
+            _, history, context_out, _estado = self._responder(
+                _LLMComFalha(), entrega
+            )
 
         assistant = history[-1]["content"]
         self.assertNotIn("encontr", assistant)
