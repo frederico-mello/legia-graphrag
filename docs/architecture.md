@@ -98,6 +98,64 @@ Documento de alto nível da arquitetura do sistema. Para detalhes de schema do g
 - **Rerank**: BM25 term overlap (substituível por cross-encoder).
 - **LLM**: API compatível com OpenRouter (provedores `openrouter`, `openai`, `anthropic`, `ollama`, `inception`, `maritaca` via `LLM_PROVIDER`); modelo padrão `qwen/qwen3.6-plus`. O harness de avaliação (`src/evaluation/harness.py`) mantém `inception/mercury-2:nitro`.
 
+#### Evidências por turno
+
+Cada consulta registra um payload de evidências por turno. O payload é
+montado em `src/retrieval/pipeline.py` (`montar_payload_turno`) logo após a
+recuperação, trafega como `graph_metadata["turn_evidence"]` no retorno
+triplo dos runners e é guardado pela UI em `src/ui.py` no estado de sessão,
+sob a chave `turn_id`.
+
+O `turn_id` também é gravado em `metadata.id` da mensagem do assistente. O
+Gradio preserva `metadata` (inclusive `id` e `log`) e descarta campos
+arbitrários da mensagem, por isso a mensagem carrega apenas o
+identificador e o payload permanece no estado da sessão; a mensagem e o
+turno são relacionados por esse ID.
+
+Contrato do payload:
+
+| Campo | Conteúdo |
+|---|---|
+| `turn_id` | Identificador do turno; igual a `metadata.id` da mensagem do assistente |
+| `status` | `com_evidencias`, `sem_resultados_apos_busca_concluida` ou `erro_ou_consulta_nao_concluida` |
+| `evidencias` | Lista de evidências; vazia fora de `com_evidencias` |
+| `filtros_usados` | Filtros aplicados: modo, `top_k`, fontes e `alpha`/`beta` no Hybrid |
+| `procurado` | O que foi procurado (texto da busca) |
+| `resultado_por_fonte` | Mapa `fonte -> ok`/`vazio`/`falhou` das fontes efetivamente executadas na busca |
+| `mensagem` | Mensagem segura quando o status é `erro_ou_consulta_nao_concluida`; vazia nos demais status |
+
+Os adaptadores de recuperação nunca convertem exceção em lista vazia: a
+falha é logada no próprio adaptador e devolvida como marcador `None`,
+distinto de `[]` (busca concluída sem itens). Cada fonte executada entra
+no payload em `resultado_por_fonte`; a fronteira só emite
+`erro_ou_consulta_nao_concluida` quando alguma fonte falhou e nenhum
+resultado chegou — `metadata["sources"]` não serve para isso, porque
+contagem de itens é zero tanto para vazio quanto para falha.
+
+Cada evidência contém `norma_tipo`, `norma_numero`, `norma_id`, `score` e
+`trecho`, e `chunk_id` somente quando o caminho de recuperação informa um:
+
+- `norma_id` identifica a norma e `chunk_id` identifica o chunk; `chunk_id`
+  nunca substitui `norma_id` e `id` ambíguo de um caminho não é inferido
+  como norma nem como chunk (normalização na fronteira da evidência);
+- `score` é o `hybrid_score` quando existe, senão o score do caminho que
+  produziu o resultado (`score` vetorial ou `graph_score` do grafo e do
+  fallback semântico);
+- `trecho` tem no máximo 400 caracteres e termina com reticências quando
+  truncado; identificadores normativos vêm de campos próprios e não são
+  cortados junto com o trecho.
+
+Os três estados de um turno:
+
+| Status | Quando é registrado |
+|---|---|
+| `com_evidencias` | a busca concluiu e devolveu um ou mais itens |
+| `sem_resultados_apos_busca_concluida` | a busca concluiu com zero itens |
+| `erro_ou_consulta_nao_concluida` | a execução falhou ou não chegou ao fim; preserva `procurado` e filtros conhecidos e não é apresentada como ausência de resultados |
+
+**Limpar conversa** zera na mesma ação o histórico do chatbot, o painel de
+contexto e o estado de evidências da sessão.
+
 ### 3. Avaliação (offline)
 
 - **Harness** itera sobre `data/raw/testes-rag-annotated.csv` × (modo, α, replica).

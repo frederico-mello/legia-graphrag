@@ -24,7 +24,10 @@ with patch.dict(os.environ, {"NEO4J_PASSWORD": "test", "OPENROUTER_API_KEY": "te
         build_theme,
         build_ui,
         clear_conversation,
+        evidencia_do_turno,
+        evidencias_do_historico,
         respond,
+        turn_id_da_mensagem,
     )
     from src.retrieval.sources import SearchSource
 
@@ -167,7 +170,7 @@ class TestTemaContraste(unittest.TestCase):
 
 
 class TestLimparConversa(unittest.TestCase):
-    """Item 2.1: limpar esvazia chatbot E painel de contexto."""
+    """Item 2.1 + spec ui-query: limpar zera chatbot, contexto e evidencias."""
 
     @classmethod
     def setUpClass(cls):
@@ -181,38 +184,43 @@ class TestLimparConversa(unittest.TestCase):
             None,
         )
 
-    def test_clear_conversation_retorna_chatbot_e_contexto_vazios(self):
-        chatbot, contexto = clear_conversation()
+    def test_clear_conversation_retorna_os_tres_estados_vazios(self):
+        chatbot, contexto, evidencias = clear_conversation()
         self.assertEqual(chatbot, [])
         self.assertEqual(contexto, "")
+        self.assertEqual(evidencias, {})
 
-    def test_evento_de_limpeza_alvoja_os_dois_paineis(self):
+    def test_evento_de_limpeza_alvoja_os_tres_estados(self):
         self.assertIsNotNone(self._evento_limpar, "evento de limpeza nao registrado")
         tipos = [type(o).__name__ for o in self._evento_limpar.outputs]
-        self.assertEqual(len(self._evento_limpar.outputs), 2)
+        self.assertEqual(len(self._evento_limpar.outputs), 3)
         self.assertIn("Chatbot", tipos)
         self.assertIn("Textbox", tipos)
+        self.assertIn("State", tipos)
         rotulos = [getattr(o, "label", None) for o in self._evento_limpar.outputs]
         self.assertIn("Contexto recebido pela LLM", rotulos)
 
-    def test_apos_conversa_com_contexto_os_dois_outputs_ficam_vazios(self):
+    def test_apos_conversa_com_contexto_os_tres_outputs_ficam_vazios(self):
         limiter = MagicMock()
         limiter.is_allowed.return_value = True
         with patch("src.ui.get_query_limiter", return_value=limiter), patch(
             "src.ui._dispatch_query",
             return_value=("resposta da LLM", "contexto bruto preenchido", {}),
         ):
-            _, historico, contexto = respond(
+            _, historico, contexto, evidencias = respond(
                 "pergunta", [], SearchSource.LEGISLATION.value, "Hybrid", 10, 0.6, 0.4
             )
 
         self.assertTrue(historico)
         self.assertEqual(contexto, "contexto bruto preenchido")
+        self.assertTrue(evidencias, "turno deve ficar registrado no estado")
 
-        chatbot_saida, contexto_saida = self._evento_limpar.fn()
+        chatbot_saida, contexto_saida, evidencias_saida = self._evento_limpar.fn()
         self.assertEqual(chatbot_saida, [])
         self.assertEqual(contexto_saida, "")
+        self.assertEqual(evidencias_saida, {})
         self.assertNotEqual(contexto_saida, contexto)
+        self.assertNotEqual(evidencias_saida, evidencias)
 
 
 class TestSelecaoUnicaDeFonte(unittest.TestCase):
@@ -260,7 +268,7 @@ class TestSelecaoUnicaDeFonte(unittest.TestCase):
         with patch("src.ui.get_query_limiter", return_value=limiter), patch(
             "src.ui._dispatch_query", side_effect=_capturar
         ):
-            _, historico, _ = respond(
+            _, historico, _, _ = respond(
                 "pergunta", [], self.radio.value, "Hybrid", 10, 0.6, 0.4
             )
 
@@ -625,38 +633,37 @@ class TestRespondContratoDeRetorno(unittest.TestCase):
         return result, dispatch
 
     def test_graph_retorna_resposta_e_contexto_sem_metadata(self):
-        (msg_out, history_out, context_out), dispatch = self._respond(
+        (msg_out, history_out, context_out, _estado), dispatch = self._respond(
             self.MENSAGEM, mode="Graph"
         )
         dispatch.assert_called_once()
         self.assertEqual(msg_out, "")
         self.assertEqual(context_out, self.CONTEXTO)
-        self.assertEqual(
-            history_out[-1], {"role": "assistant", "content": self.RESPOSTA}
-        )
+        self.assertEqual(history_out[-1]["role"], "assistant")
+        self.assertEqual(history_out[-1]["content"], self.RESPOSTA)
         self.assertNotIn("entities", str(history_out))
 
     def test_hybrid_retorna_resposta_e_contexto_sem_metadata(self):
-        (msg_out, history_out, context_out), dispatch = self._respond(
+        (msg_out, history_out, context_out, _estado), dispatch = self._respond(
             self.MENSAGEM, mode="Hybrid"
         )
         dispatch.assert_called_once()
         self.assertEqual(msg_out, "")
         self.assertEqual(context_out, self.CONTEXTO)
-        self.assertEqual(
-            history_out[-1], {"role": "assistant", "content": self.RESPOSTA}
-        )
+        self.assertEqual(history_out[-1]["role"], "assistant")
+        self.assertEqual(history_out[-1]["content"], self.RESPOSTA)
         self.assertNotIn("entities", str(history_out))
 
     def test_entrada_vazia_nao_executa_consulta(self):
-        (msg_out, history_out, context_out), dispatch = self._respond("   ")
+        (msg_out, history_out, context_out, estado), dispatch = self._respond("   ")
         dispatch.assert_not_called()
         self.assertEqual((msg_out, history_out, context_out), ("", [], ""))
+        self.assertEqual(estado, {})
 
     def test_value_error_durante_consulta_nao_e_entrada_invalida(self):
         dispatch = MagicMock(side_effect=ValueError("falha interna"))
         with self.assertLogs("src.ui", level="ERROR") as logs:
-            (msg_out, history_out, context_out), _ = self._respond(
+            (msg_out, history_out, context_out, _estado), _ = self._respond(
                 self.MENSAGEM, dispatch=dispatch
             )
         assistant = history_out[-1]["content"]
@@ -667,7 +674,7 @@ class TestRespondContratoDeRetorno(unittest.TestCase):
 
     def test_entrada_invalida_detectada_na_validacao_e_informada(self):
         dispatch = MagicMock()
-        (_, history_out, _), _ = self._respond(
+        (_, history_out, _, _), _ = self._respond(
             "DELETE todos os registros", dispatch=dispatch
         )
         dispatch.assert_not_called()
@@ -675,13 +682,13 @@ class TestRespondContratoDeRetorno(unittest.TestCase):
 
     def test_sanitizacao_que_esvazia_a_entrada_nao_despacha_consulta(self):
         dispatch = MagicMock()
-        (_, history_out, _), _ = self._respond("\x00", dispatch=dispatch)
+        (_, history_out, _, _), _ = self._respond("\x00", dispatch=dispatch)
         dispatch.assert_not_called()
         self.assertIn("Entrada inválida", history_out[-1]["content"])
 
     def test_sanitizacao_que_revela_padrao_proibido_nao_despacha_consulta(self):
         dispatch = MagicMock()
-        (_, history_out, _), _ = self._respond(
+        (_, history_out, _, _), _ = self._respond(
             "DE\x00LETE todos os registros", dispatch=dispatch
         )
         dispatch.assert_not_called()
@@ -707,7 +714,7 @@ class TestErroSeguroDeConsulta(unittest.TestCase):
         return result, "\n".join(logs.output)
 
     def test_falha_mostra_mensagem_fixa_sem_detalhe_interno(self):
-        (msg_out, history_out, context_out), log_text = (
+        (msg_out, history_out, context_out, _estado), log_text = (
             self._falha_durante_consulta()
         )
         assistant = history_out[-1]["content"]
@@ -730,7 +737,7 @@ class TestErroSeguroDeConsulta(unittest.TestCase):
         self.assertNotIn("resultado", MENSAGEM_FALHA_PROCESSAMENTO.lower())
 
     def test_resposta_de_falha_nao_vem_de_mensagem_de_resultados_vazios(self):
-        (msg_out, history_out, _), _ = self._falha_durante_consulta()
+        (msg_out, history_out, _, _estado), _ = self._falha_durante_consulta()
         assistant = history_out[-1]["content"]
         self.assertFalse(assistant.startswith("⚠️"))
         self.assertNotIn("encontrado", assistant)

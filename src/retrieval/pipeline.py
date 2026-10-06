@@ -19,9 +19,13 @@ Uso:
 """
 
 import logging
+import uuid
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from langchain_core.runnables import Runnable, RunnablePassthrough
+
+from src.retrieval.entities import RESULTADO_FALHOU
+from src.retrieval.ranking import FONTES_COM_IDENTIDADE_DE_CHUNK
 
 logger = logging.getLogger(__name__)
 
@@ -615,6 +619,315 @@ def _extract_norm_refs(text: str) -> set:
 
 
 # =============================================================================
+# Step 4.5: Evidencias por turno (contrato turn-evidence)
+# =============================================================================
+
+TRECHO_MAXIMO = 400
+"""Numero maximo de caracteres do ``trecho`` de uma evidencia."""
+
+STATUS_COM_EVIDENCIAS = "com_evidencias"
+STATUS_SEM_RESULTADOS = "sem_resultados_apos_busca_concluida"
+STATUS_ERRO_CONSULTA = "erro_ou_consulta_nao_concluida"
+STATUS_DE_EVIDENCIA = (
+    STATUS_COM_EVIDENCIAS,
+    STATUS_SEM_RESULTADOS,
+    STATUS_ERRO_CONSULTA,
+)
+
+MENSAGEM_BUSCA_NAO_CONCLUIDA = (
+    "Não foi possível concluir a busca agora. Tente novamente em instantes."
+)
+"""Mensagem segura do payload de turno quando a consulta não concluiu.
+
+Nunca carrega excecao, stack trace ou detalhe interno, e nunca e a
+mensagem de ausencia de resultados (spec turn-evidence).
+"""
+
+
+def montar_filtros_usados(
+    modo: str,
+    top_k: Any,
+    fontes: Optional[Sequence[Any]] = None,
+    alpha: Optional[float] = None,
+    beta: Optional[float] = None,
+) -> Dict[str, Any]:
+    """Monta o registro dos filtros aplicados a uma consulta.
+
+    Args:
+        modo: Modo de busca ('Hybrid' ou 'Graph').
+        top_k: Numero maximo de resultados.
+        fontes: Fontes de busca (SearchSource ou string).
+        alpha: Peso vetorial (apenas Hybrid).
+        beta: Peso grafo (apenas Hybrid).
+
+    Returns:
+        Dict com os filtros usados, prontos para o payload do turno.
+    """
+    filtros: Dict[str, Any] = {"modo": modo, "top_k": top_k}
+    if alpha is not None:
+        filtros["alpha"] = alpha
+    if beta is not None:
+        filtros["beta"] = beta
+    if fontes:
+        filtros["fontes"] = [getattr(fonte, "value", str(fonte)) for fonte in fontes]
+    return filtros
+
+
+def _identidade_da_evidencia(result: Dict[str, Any]) -> Dict[str, Any]:
+    """Extrai a identidade normativa e (quando existir) a do chunk.
+
+    Cada caminho de recuperacao tem uma convencao propria para ``id``:
+    o caminho vetorial e o fulltext de chunks guardam o id do chunk, o
+    caminho do grafo guarda o ``id_norma`` nos metadados e as buscas
+    normativas do fallback semantico guardam o ``id_norma`` em ``id``.
+    A normalizacao e feita na fronteira da evidencia, a partir dos campos
+    explicitos de cada caminho; ``id`` ambiguo nao e inferido como norma
+    nem como chunk. Quando o ranking ja gravou ``chunk_id`` explicito
+    antes de trocar a fonte (ex.: fallback em chunks virando ``graph``),
+    esse ``chunk_id`` tem precedencia sobre a inferencia por fonte.
+
+    Args:
+        result: Resultado bruto de um dos caminhos de recuperacao.
+
+    Returns:
+        Dict com ``norma_tipo``, ``norma_numero``, ``norma_id`` e, apenas
+        quando identificada pelo caminho, ``chunk_id``.
+    """
+    metadata = result.get("metadata")
+    if not isinstance(metadata, dict):
+        metadata = {}
+
+    norma_tipo = (
+        result.get("norma_tipo")
+        or result.get("tipo")
+        or metadata.get("norma_tipo")
+        or metadata.get("tipo")
+        or ""
+    )
+    norma_numero = (
+        result.get("norma_numero")
+        or result.get("numero")
+        or metadata.get("norma_numero")
+        or metadata.get("numero")
+        or ""
+    )
+    norma_id = (
+        result.get("norma_id") or metadata.get("id_norma") or metadata.get("norma_id")
+    )
+
+    identidade: Dict[str, Any] = {
+        "norma_tipo": norma_tipo,
+        "norma_numero": norma_numero,
+        "norma_id": "" if norma_id is None else str(norma_id),
+    }
+    chunk_id = result.get("chunk_id")
+    if not chunk_id and result.get("source") in FONTES_COM_IDENTIDADE_DE_CHUNK:
+        chunk_id = result.get("id")
+    if chunk_id:
+        identidade["chunk_id"] = str(chunk_id)
+    return identidade
+
+
+def _score_da_evidencia(result: Dict[str, Any]) -> float:
+    """Retorna o score que ranqueou o item.
+
+    Usa ``hybrid_score`` quando existir; senao o score do caminho que
+    produziu o resultado (``score`` vetorial ou ``graph_score`` do
+    grafo/fallback semantico).
+    """
+    for campo in ("hybrid_score", "score", "graph_score"):
+        if campo not in result or result[campo] is None:
+            continue
+        try:
+            return float(result[campo])
+        except (TypeError, ValueError):
+            continue
+    return 0.0
+
+
+def _trecho_limitado(texto: Any) -> str:
+    """Limita o trecho a ``TRECHO_MAXIMO`` caracteres com reticencias.
+
+    Apenas o texto e truncado: identificadores normativos vem de campos
+    proprios da evidencia e nunca sao cortados junto com o trecho.
+    """
+    if texto is None:
+        return ""
+    if not isinstance(texto, str):
+        texto = str(texto)
+    if len(texto) <= TRECHO_MAXIMO:
+        return texto
+    return texto[: TRECHO_MAXIMO - 3] + "..."
+
+
+def montar_evidencias(resultados: Optional[Sequence[Dict[str, Any]]]) -> List[Dict]:
+    """Converte resultados ranqueados na lista de evidencias do turno.
+
+    Args:
+        resultados: Resultados brutos dos caminhos de recuperacao.
+
+    Returns:
+        Lista de evidencias com ``norma_tipo``, ``norma_numero``,
+        ``norma_id``, ``score``, ``trecho`` (ate 400 caracteres) e
+        ``chunk_id`` apenas quando o caminho informou um.
+    """
+    evidencias: List[Dict] = []
+    for result in resultados or []:
+        if not isinstance(result, dict):
+            continue
+        evidencia = _identidade_da_evidencia(result)
+        evidencia["score"] = _score_da_evidencia(result)
+        evidencia["trecho"] = _trecho_limitado(
+            result.get("texto") or result.get("text") or ""
+        )
+        evidencias.append(evidencia)
+    return evidencias
+
+
+def montar_payload_turno(
+    turn_id: Optional[str] = None,
+    *,
+    consulta: str = "",
+    resultados: Optional[Sequence[Dict[str, Any]]] = None,
+    filtros_usados: Optional[Dict[str, Any]] = None,
+    status: Optional[str] = None,
+    resultado_por_fonte: Optional[Dict[str, str]] = None,
+    mensagem: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Monta o payload de evidencias de um turno de consulta.
+
+    O payload distingue explicitamente busca concluida com resultados,
+    busca concluida sem resultados e consulta falha/nao concluida: uma
+    falha nunca vira ausencia de resultados. Os tres status existentes
+    continuam sendo os unicos (nao ha quarto estado); a cobertura por
+    fonte fica registrada em ``resultado_por_fonte``.
+
+    Args:
+        turn_id: Identificador do turno. Gerado quando nao informado.
+        consulta: O que foi procurado (texto da busca).
+        resultados: Resultados ranqueados, quando a busca concluiu.
+        filtros_usados: Filtros aplicados a consulta.
+        status: Status explicito; derivado dos resultados e das falhas
+            de fonte quando ausente.
+        resultado_por_fonte: Par fonte -> ``ok``/``vazio``/``falhou``
+            gravado pelos adapters de recuperacao.
+        mensagem: Mensagem segura para o consumidor. Quando ausente, o
+            status de erro recebe ``MENSAGEM_BUSCA_NAO_CONCLUIDA``.
+
+    Returns:
+        Dict com ``turn_id``, ``status``, ``evidencias``,
+        ``filtros_usados``, ``procurado``, ``resultado_por_fonte`` e
+        ``mensagem``.
+    """
+    fontes: Dict[str, str] = dict(resultado_por_fonte or {})
+
+    if status is None:
+        if resultados:
+            status = STATUS_COM_EVIDENCIAS
+        elif any(valor == RESULTADO_FALHOU for valor in fontes.values()):
+            # Alguma fonte falhou e nenhum resultado chegou: a consulta
+            # nao concluiu e nao pode ser apresentada como ausencia.
+            status = STATUS_ERRO_CONSULTA
+        else:
+            status = STATUS_SEM_RESULTADOS
+    if status not in STATUS_DE_EVIDENCIA:
+        raise ValueError(f"status de turno desconhecido: {status!r}")
+
+    if status == STATUS_COM_EVIDENCIAS:
+        evidencias = montar_evidencias(resultados)
+    else:
+        # Falha ou busca concluida sem itens: nenhuma evidencia e
+        # apresentada e a ausencia de resultados nao e inferida de erro.
+        evidencias = []
+
+    if mensagem is None:
+        mensagem = (
+            MENSAGEM_BUSCA_NAO_CONCLUIDA if status == STATUS_ERRO_CONSULTA else ""
+        )
+
+    return {
+        "turn_id": turn_id or uuid.uuid4().hex,
+        "status": status,
+        "evidencias": evidencias,
+        "filtros_usados": dict(filtros_usados or {}),
+        "procurado": consulta,
+        "resultado_por_fonte": fontes,
+        "mensagem": mensagem,
+    }
+
+
+def extrair_payload_turno(graph_metadata: Optional[Dict[str, Any]]) -> Optional[Dict]:
+    """Recupera o payload de turno registrado pelo pipeline.
+
+    Args:
+        graph_metadata: Metadados devolvidos pelo runner do pipeline.
+
+    Returns:
+        O payload do turno ou ``None`` quando o pipeline nao registrou um.
+    """
+    if not isinstance(graph_metadata, dict):
+        return None
+    payload = graph_metadata.get("turn_evidence")
+    if isinstance(payload, dict) and payload.get("turn_id"):
+        return payload
+    return None
+
+
+def create_evidence_step(
+    modo: str,
+    top_k: Any,
+    alpha: Optional[float] = None,
+    beta: Optional[float] = None,
+    search_sources: Optional[Sequence[Any]] = None,
+) -> Runnable:
+    """
+    Registra o payload de evidencias do turno a partir dos resultados.
+
+    Consome ``graph_metadata["resultado_por_fonte"]`` (par fonte ->
+    ok/vazio/falhou gravado pelos adapters) para nao inferir que uma
+    busca concluida quando alguma fonte falhou.
+
+    Args:
+        modo: Modo de busca ('Hybrid' ou 'Graph').
+        top_k: Numero maximo de resultados.
+        alpha: Peso vetorial (apenas Hybrid).
+        beta: Peso grafo (apenas Hybrid).
+        search_sources: Fontes de busca aplicadas.
+
+    Returns:
+        Runnable que adiciona "turn_evidence" ao state.
+    """
+    filtros_usados = montar_filtros_usados(
+        modo=modo, top_k=top_k, fontes=search_sources, alpha=alpha, beta=beta
+    )
+
+    def _build(inputs: Dict[str, Any]) -> Dict[str, Any]:
+        consulta = inputs.get("query_sanitized", inputs.get("query", ""))
+        graph_metadata = inputs.get("graph_metadata")
+        fontes = (
+            graph_metadata.get("resultado_por_fonte")
+            if isinstance(graph_metadata, dict)
+            else None
+        )
+        payload = montar_payload_turno(
+            consulta=consulta,
+            resultados=inputs.get("hybrid_results", []),
+            filtros_usados=filtros_usados,
+            resultado_por_fonte=fontes,
+        )
+        logger.info(
+            "[evidence] turn=%s status=%s evidencias=%d fontes=%s",
+            payload["turn_id"],
+            payload["status"],
+            len(payload["evidencias"]),
+            payload["resultado_por_fonte"],
+        )
+        return {**inputs, "turn_evidence": payload}
+
+    return _CustomRunnable(_build)
+
+
+# =============================================================================
 # Step 6: Context Assembly (para retorno)
 # =============================================================================
 
@@ -712,7 +1025,7 @@ def create_hybrid_pipeline(
 
     Fluxo:
         query → sanitize → extract_entities → hybrid_retrieve →
-        format_context → generate_answer → assemble_context
+        turn_evidence → format_context → generate_answer → assemble_context
 
     Args:
         driver: Neo4j driver
@@ -750,6 +1063,15 @@ def create_hybrid_pipeline(
         search_source=search_sources[0] if search_sources else None,
     )
 
+    # Step 3.5: Evidencias do turno
+    evidence = create_evidence_step(
+        modo="Hybrid",
+        top_k=top_k,
+        alpha=alpha,
+        beta=beta,
+        search_sources=search_sources,
+    )
+
     # Step 4: Format context
     format_ctx = create_format_context_step(include_graph_context=include_graph_context)
 
@@ -765,11 +1087,18 @@ def create_hybrid_pipeline(
 
     # Compose using LCEL pipe operator
     pipeline = (
-        sanitize | keywords | extract | retrieve | format_ctx | generate | assemble
+        sanitize
+        | keywords
+        | extract
+        | retrieve
+        | evidence
+        | format_ctx
+        | generate
+        | assemble
     )
 
     logger.info(
-        "[pipeline] Pipeline criado: sanitize → keywords → extract → retrieve → format → generate → assemble"
+        "[pipeline] Pipeline criado: sanitize → keywords → extract → retrieve → evidence → format → generate → assemble"
     )
 
     return pipeline
@@ -834,7 +1163,8 @@ def create_hybrid_pipeline_with_validation(
 
     Fluxo:
         query → sanitize → keywords → extract → retrieve →
-        format_ctx → generate → validate → [regenerate?] → assemble
+        turn_evidence → format_ctx → generate → validate →
+        [regenerate?] → assemble
 
     Se a validacao indicar problemas, o pipeline regenera a resposta
     ate max_regenerations vezes.
@@ -866,6 +1196,13 @@ def create_hybrid_pipeline_with_validation(
         alpha=alpha,
         beta=beta,
         search_source=search_sources[0] if search_sources else None,
+    )
+    evidence = create_evidence_step(
+        modo="Hybrid",
+        top_k=top_k,
+        alpha=alpha,
+        beta=beta,
+        search_sources=search_sources,
     )
     format_ctx = create_format_context_step(include_graph_context=include_graph_context)
     generate = create_generate_answer_step(
@@ -928,6 +1265,7 @@ def create_hybrid_pipeline_with_validation(
         | keywords
         | extract
         | retrieve
+        | evidence
         | format_ctx
         | generate
         | validate
@@ -936,7 +1274,7 @@ def create_hybrid_pipeline_with_validation(
     )
 
     logger.info(
-        "[pipeline] Pipeline com validacao criado: sanitize → keywords → extract → retrieve → format → generate → validate → [regen?] → assemble"
+        "[pipeline] Pipeline com validacao criado: sanitize → keywords → extract → retrieve → evidence → format → generate → validate → [regen?] → assemble"
     )
 
     return pipeline
@@ -955,7 +1293,7 @@ def create_graph_pipeline(
 
     Fluxo:
         query → sanitize → keywords → extract → graph_retrieve →
-        format_context → generate_answer → assemble_context
+        turn_evidence → format_context → generate_answer → assemble_context
 
     Args:
         driver: Neo4j driver
@@ -977,6 +1315,11 @@ def create_graph_pipeline(
         top_k=top_k,
         search_source=search_sources[0] if search_sources else None,
     )
+    evidence = create_evidence_step(
+        modo="Graph",
+        top_k=top_k,
+        search_sources=search_sources,
+    )
     format_ctx = create_format_context_step(include_graph_context=include_graph_context)
     generate = create_generate_answer_step(
         llm=llm,
@@ -986,11 +1329,18 @@ def create_graph_pipeline(
     assemble = create_context_assembly_step(include_graph_context=include_graph_context)
 
     pipeline = (
-        sanitize | keywords | extract | retrieve | format_ctx | generate | assemble
+        sanitize
+        | keywords
+        | extract
+        | retrieve
+        | evidence
+        | format_ctx
+        | generate
+        | assemble
     )
 
     logger.info(
-        "[pipeline] Graph pipeline criado: sanitize → keywords → extract → graph_retrieve → format → generate → assemble"
+        "[pipeline] Graph pipeline criado: sanitize → keywords → extract → graph_retrieve → evidence → format → generate → assemble"
     )
 
     return pipeline
@@ -1020,6 +1370,29 @@ def run_graph_pipeline(
 # =============================================================================
 
 
+def _anexa_payload_turno(
+    result: Dict[str, Any], graph_metadata: Dict[str, Any]
+) -> Dict[str, Any]:
+    """Expoe o payload de evidencias do turno nos metadados do runner.
+
+    O contrato de retorno do runner continua triplo; o payload do turno
+    trafega em ``graph_metadata["turn_evidence"]`` para a UI associa-lo a
+    mensagem do assistente correspondente.
+
+    Args:
+        result: Estado final do pipeline.
+        graph_metadata: Metadados de grafo a complementar.
+
+    Returns:
+        Novo dict de metadados com "turn_evidence" quando o pipeline
+        registrou o payload do turno.
+    """
+    payload = result.get("turn_evidence")
+    if isinstance(payload, dict):
+        return {**graph_metadata, "turn_evidence": payload}
+    return graph_metadata
+
+
 def run_hybrid_pipeline(
     pipeline: Runnable,
     query: str,
@@ -1036,7 +1409,8 @@ def run_hybrid_pipeline(
 
     Returns:
         Tuple (resposta, contexto_raw, graph_metadata). graph_metadata
-        e o dict com metricas em tempo real (entities, tools, norms).
+        e o dict com metricas em tempo real (entities, tools, norms),
+        incluindo o payload de evidencias do turno em "turn_evidence".
 
     Raises:
         Exception: Qualquer falha da execucao e propagada com o traceback
@@ -1053,7 +1427,7 @@ def run_hybrid_pipeline(
 
     answer = result.get("answer", "Sem resposta")
     context_raw = result.get("context_raw", result.get("context_formatted", ""))
-    graph_metadata = result.get("graph_metadata", {})
+    graph_metadata = _anexa_payload_turno(result, result.get("graph_metadata", {}))
 
     return answer, context_raw, graph_metadata
 
@@ -1094,7 +1468,7 @@ async def run_hybrid_pipeline_async(
 
     answer = result.get("answer", "Sem resposta")
     context_raw = result.get("context_raw", result.get("context_formatted", ""))
-    graph_metadata = result.get("graph_metadata", {})
+    graph_metadata = _anexa_payload_turno(result, result.get("graph_metadata", {}))
 
     return answer, context_raw, graph_metadata
 
@@ -1111,10 +1485,21 @@ __all__ = [
     "create_entity_extraction_step",
     "create_hybrid_retrieval_step",
     "create_graph_retrieval_step",
+    "create_evidence_step",
     "create_format_context_step",
     "create_generate_answer_step",
     "create_validation_step",
     "create_context_assembly_step",
+    "montar_evidencias",
+    "montar_filtros_usados",
+    "montar_payload_turno",
+    "extrair_payload_turno",
+    "STATUS_COM_EVIDENCIAS",
+    "STATUS_SEM_RESULTADOS",
+    "STATUS_ERRO_CONSULTA",
+    "STATUS_DE_EVIDENCIA",
+    "TRECHO_MAXIMO",
+    "MENSAGEM_BUSCA_NAO_CONCLUIDA",
     "run_hybrid_pipeline",
     "run_hybrid_pipeline_async",
     "run_graph_pipeline",

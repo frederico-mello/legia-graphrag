@@ -13,6 +13,68 @@ from .constants import DEFAULT_TOP_K
 logger = logging.getLogger(__name__)
 
 # =============================================================================
+# Resultado por fonte (spec turn-evidence: par fonte -> ok/vazio/falhou)
+# =============================================================================
+#
+# Contrato dos adapters (spec turn-evidence):
+#   - itens na lista  -> RESULTADO_OK (busca concluida com resultados)
+#   - []              -> RESULTADO_VAZIO (busca concluida sem resultados)
+#   - None            -> RESULTADO_FALHOU (marcador DISTINTO de vazio: a
+#                        excecao e capturada e logada no proprio adapter)
+# Nenhum adapter converte excecao em lista vazia; o consumidor distingue
+# falha de ausencia sem depender de excecao atravessando a fronteira.
+
+RESULTADO_OK = "ok"
+RESULTADO_VAZIO = "vazio"
+RESULTADO_FALHOU = "falhou"
+
+
+def classifica_resultado(itens: Optional[List[Dict[str, Any]]]) -> str:
+    """Classifica a saida de um adapter de recuperacao.
+
+    Args:
+        itens: Lista devolvida pelo adapter, ou ``None`` quando falhou.
+
+    Returns:
+        ``ok``, ``vazio`` ou ``falhou``.
+    """
+    if itens is None:
+        return RESULTADO_FALHOU
+    return RESULTADO_OK if itens else RESULTADO_VAZIO
+
+
+def registra_resultado_fonte(
+    metadata: Dict[str, Any],
+    fonte: str,
+    itens: Optional[List[Dict[str, Any]]],
+) -> List[Dict[str, Any]]:
+    """Registra o resultado de uma fonte nos metadados da busca.
+
+    Grava o par ``fonte -> ok|vazio|falhou`` em
+    ``metadata["resultado_por_fonte"]``. A contagem em
+    ``metadata["sources"]`` continua sendo apenas numero de itens (0 para
+    vazio e para falha) e nao e o registro autoritativo de cobertura.
+
+    Args:
+        metadata: Metadados carregados pelo chamador (mutado no lugar).
+        fonte: Rotulo da fonte (``fulltext``, ``tema``, ``keyword``, ...).
+        itens: ``None`` quando o adapter falhou; ``[]`` quando concluiu vazio.
+
+    Returns:
+        A lista de itens (sempre uma lista; ``None`` vira ``[]``) para o
+        chamador seguir com o restante do fluxo.
+    """
+    if itens is None:
+        metadata.setdefault("resultado_por_fonte", {})[fonte] = RESULTADO_FALHOU
+        return []
+    metadata.setdefault("sources", {})[fonte] = len(itens)
+    metadata.setdefault("resultado_por_fonte", {})[fonte] = (
+        RESULTADO_OK if itens else RESULTADO_VAZIO
+    )
+    return itens
+
+
+# =============================================================================
 # Padroes Regex compilados no nivel do modulo (compilados UMA vez, reusados)
 # =============================================================================
 
@@ -920,9 +982,13 @@ def verify_entity_type(
 
 def fulltext_search_normas(
     driver, terms: List[str], limit: int = 10
-) -> List[Dict[str, Any]]:
+) -> Optional[List[Dict[str, Any]]]:
     """
     Busca full-text nas normas usando os termos extraídos.
+
+    Contrato (spec turn-evidence): devolve ``None`` quando a execução
+    falha (marcador distinto de busca concluída vazia) e loga a exceção;
+    devolve ``[]`` apenas quando a busca conclui sem itens.
 
     Args:
         driver: Driver do Neo4j
@@ -930,7 +996,8 @@ def fulltext_search_normas(
         limit: Número máximo de resultados
 
     Returns:
-        Lista de dicts com 'id_norma', 'ementa', 'full_text', 'score'
+        Lista de dicts com 'id_norma', 'ementa', 'full_text', 'score',
+        ou ``None`` em caso de falha.
     """
     if not terms:
         return []
@@ -983,15 +1050,19 @@ def fulltext_search_normas(
             ]
 
     except Exception:
-        logger.exception("Erro na busca fulltext")
-        return []
+        logger.exception("Erro na busca fulltext (fonte 'fulltext' falhou)")
+        return None
 
 
 def fulltext_search_conceitos(
     driver, terms: List[str], limit: int = 5
-) -> List[Dict[str, Any]]:
+) -> Optional[List[Dict[str, Any]]]:
     """
     Busca full-text em conceitos usando os termos extraídos.
+
+    Contrato (spec turn-evidence): devolve ``None`` quando a execução
+    falha (marcador distinto de busca concluída vazia) e loga a exceção;
+    devolve ``[]`` apenas quando a busca conclui sem itens.
 
     Args:
         driver: Driver do Neo4j
@@ -999,7 +1070,8 @@ def fulltext_search_conceitos(
         limit: Número máximo de resultados
 
     Returns:
-        Lista de dicts com 'nome', 'definicao', 'categoria', 'score'
+        Lista de dicts com 'nome', 'definicao', 'categoria', 'score',
+        ou ``None`` em caso de falha.
     """
     if not terms:
         return []
@@ -1039,17 +1111,21 @@ def fulltext_search_conceitos(
             ]
 
     except Exception:
-        logger.exception("Erro na busca de conceitos")
-        return []
+        logger.exception("Erro na busca de conceitos (fonte 'conceito' falhou)")
+        return None
 
 
 def search_norms_via_themes(
     driver, terms: List[str], limit: int = 15
-) -> List[Dict[str, Any]]:
+) -> Optional[List[Dict[str, Any]]]:
     """
     Encontra normas através de busca por Temas relacionados aos termos.
 
     Usa traversal no grafo: Temas que casam com os termos -> Normas relacionadas.
+
+    Contrato (spec turn-evidence): devolve ``None`` quando a execução
+    falha (marcador distinto de busca concluída vazia) e loga a exceção;
+    devolve ``[]`` apenas quando a busca conclui sem itens.
 
     Args:
         driver: Driver do Neo4j
@@ -1057,7 +1133,8 @@ def search_norms_via_themes(
         limit: Número máximo de normas a retornar
 
     Returns:
-        Lista de dicts com 'id_norma', 'ementa', 'tema', 'tema_score'
+        Lista de dicts com 'id_norma', 'ementa', 'tema', 'tema_score',
+        ou ``None`` em caso de falha.
     """
     if not terms:
         return []
@@ -1120,13 +1197,13 @@ def search_norms_via_themes(
             ]
 
     except Exception:
-        logger.exception("Erro na busca por temas")
-        return []
+        logger.exception("Erro na busca por temas (fonte 'tema' falhou)")
+        return None
 
 
 def search_by_keywords(
     driver, terms: List[str], limit: int = 10
-) -> List[Dict[str, Any]]:
+) -> Optional[List[Dict[str, Any]]]:
     """
     Busca normas através do índice full-text de Keywords.
 
@@ -1134,13 +1211,18 @@ def search_by_keywords(
     esta função busca no índice keyword_fulltext para encontrar termos
     relacionados e depois navega para as normas associadas.
 
+    Contrato (spec turn-evidence): devolve ``None`` quando a execução
+    falha (marcador distinto de busca concluída vazia) e loga a exceção;
+    devolve ``[]`` apenas quando a busca conclui sem itens.
+
     Args:
         driver: Driver do Neo4j
         terms: Lista de termos para buscar
         limit: Número máximo de resultados
 
     Returns:
-        Lista de dicts com 'id_norma', 'ementa', 'keyword', 'score'
+        Lista de dicts com 'id_norma', 'ementa', 'keyword', 'score',
+        ou ``None`` em caso de falha.
     """
     if not terms:
         return []
@@ -1215,8 +1297,8 @@ def search_by_keywords(
             ]
 
     except Exception:
-        logger.exception("Erro na busca por keywords")
-        return []
+        logger.exception("Erro na busca por keywords (fonte 'keyword' falhou)")
+        return None
 
 
 # =============================================================================
@@ -1320,9 +1402,13 @@ def search_chunks_fulltext(
     driver,
     terms: List[str],
     limit: int = 10,
-) -> List[Dict[str, Any]]:
+) -> Optional[List[Dict[str, Any]]]:
     """
     Busca chunks pelo índice fulltext.
+
+    Contrato (spec turn-evidence): devolve ``None`` quando a execução
+    falha (marcador distinto de busca concluída vazia) e loga a exceção;
+    devolve ``[]`` apenas quando a busca conclui sem itens.
 
     Args:
         driver: Driver do Neo4j
@@ -1330,7 +1416,8 @@ def search_chunks_fulltext(
         limit: Número máximo de resultados
 
     Returns:
-        Lista de dicts com 'id', 'texto', 'score', 'norma_id'
+        Lista de dicts com 'id', 'texto', 'score', 'norma_id',
+        ou ``None`` em caso de falha.
     """
     if not terms:
         return []
@@ -1373,8 +1460,8 @@ def search_chunks_fulltext(
                 for r in records
             ]
     except Exception:
-        logger.exception("Erro na busca fulltext em chunks")
-        return []
+        logger.exception("Erro na busca fulltext em chunks (fonte 'chunk' falhou)")
+        return None
 
 
 _FONTES_NORMATIVAS = frozenset({"fulltext", "tema", "keyword"})
@@ -1426,6 +1513,34 @@ def _semantic_norma_chunk(
     }
 
 
+def _consome_future(
+    future, fonte: str, metadata: Dict[str, Any]
+) -> List[Dict[str, Any]]:
+    """Consome o future de um adapter registrando ``ok``/``vazio``/``falhou``.
+
+    Contrato (spec turn-evidence): os adapters já devolvem ``None``
+    quando falham (captura e log feitos dentro do próprio adapter). Esta
+    captura por future é defesa para exceção não prevista e afeta SOMENTE
+    este slot do par fonte -> resultado: uma fonte fora do ar não pode
+    derrubar as demais nem a consulta inteira (os futures rodam no mesmo
+    ``ThreadPoolExecutor``).
+
+    Args:
+        future: Future retornado pelo ``executor.submit``.
+        fonte: Rotulo da fonte (``fulltext``, ``tema``, ``keyword``).
+        metadata: Metadados do fallback (mutado no lugar).
+
+    Returns:
+        Lista de itens da fonte (``[]`` quando a fonte falhou).
+    """
+    try:
+        itens = future.result()
+    except Exception:
+        logger.exception("semantic_fallback: exceção não prevista na fonte '%s'", fonte)
+        itens = None
+    return registra_resultado_fonte(metadata, fonte, itens)
+
+
 def semantic_fallback(
     driver,
     query_text: str,
@@ -1443,6 +1558,10 @@ def semantic_fallback(
     3. Busca por Keywords (keyword_fulltext)
     4. Busca em Chunks via fulltext (chunk_content_fulltext)
     5. Combina e retorna resultados ordenados por relevância
+
+    Cada fonte é consumida isoladamente: a falha de uma delas vira
+    ``resultado_por_fonte[fonte] = falhou`` e as demais continuam sendo
+    usadas (spec turn-evidence).
 
     Args:
         driver: Driver do Neo4j
@@ -1468,6 +1587,9 @@ def semantic_fallback(
             "keyword": 0,
             "chunk": 0,
         },
+        # Par fonte -> ok|vazio|falhou (registro autoritativo de cobertura;
+        # "sources" acima e apenas contagem de itens).
+        "resultado_por_fonte": {},
     }
 
     # Se nao ha termos e nao ha keywords, retorna vazio
@@ -1509,19 +1631,17 @@ def semantic_fallback(
         f2 = executor.submit(search_norms_via_themes, driver, enriched_terms, top_k * 2)
         f3 = executor.submit(search_by_keywords, driver, enriched_terms, top_k * 2)
 
-        fulltext_results = f1.result()
-        metadata["sources"]["fulltext"] = len(fulltext_results)
-
-        theme_results = f2.result()
-        metadata["sources"]["tema"] = len(theme_results)
-
-        keyword_results = f3.result()
-        metadata["sources"]["keyword"] = len(keyword_results)
+        fulltext_results = _consome_future(f1, "fulltext", metadata)
+        theme_results = _consome_future(f2, "tema", metadata)
+        keyword_results = _consome_future(f3, "keyword", metadata)
 
     # 4. Garante índice fulltext em chunks e busca chunks (executa após as 3 acima)
     _ensure_chunk_fulltext_index(driver)
-    chunk_results = search_chunks_fulltext(driver, enriched_terms, limit=top_k * 2)
-    metadata["sources"]["chunk"] = len(chunk_results)
+    chunk_results = registra_resultado_fonte(
+        metadata,
+        "chunk",
+        search_chunks_fulltext(driver, enriched_terms, limit=top_k * 2),
+    )
 
     # 5. Combina resultados (normas + chunks)
     #    Usa top_k * 4 para garantir que haja competição entre normas e chunks.

@@ -6,14 +6,24 @@ Coordena extracoes, queries Cypher e reranking.
 import logging
 import os
 import threading
-from typing import Any, Dict, List, Tuple, TYPE_CHECKING
+from typing import Any, Dict, List, Optional, Tuple, TYPE_CHECKING
 
 from .chunks import extract_chunks_from_graph
 from .constants import DEFAULT_ALPHA, DEFAULT_BETA, DEFAULT_TOP_K, MIN_VECTOR_SIMILARITY
 from .cypher import execute_cypher_queries as execute_cypher_queries_direct
 from .cypher_agent import execute_cypher_queries as execute_cypher_queries_agent
-from .entities import extract_entities, extract_semantic_terms, semantic_fallback
-from .ranking import NORMA_TIPO_BOOST, deduplicate_by_content, rerank_hybrid
+from .entities import (
+    classifica_resultado,
+    extract_entities,
+    extract_semantic_terms,
+    semantic_fallback,
+)
+from .ranking import (
+    NORMA_TIPO_BOOST,
+    deduplicate_by_content,
+    preserva_chunk_id,
+    rerank_hybrid,
+)
 from .reranker import get_reranker, log_rerank_result
 
 if TYPE_CHECKING:
@@ -81,18 +91,24 @@ def _should_use_agent(entities: List[str]) -> bool:
 
 def _vector_search(
     driver, vector_index_name: str, query_embedding: List[float], top_k: int
-) -> List[Dict]:
+) -> Optional[List[Dict]]:
     """
     Executa busca vetorial no indice do Neo4j.
+
+    Contrato (spec turn-evidence): a excecao NAO vira lista vazia. A
+    falha e logada aqui e devolvida como ``None`` (marcador distinto de
+    busca concluida sem resultados), para o chamador gravar
+    ``resultado_por_fonte['vector'] = falhou``.
 
     Args:
         driver: Driver do Neo4J.
         vector_index_name: Nome do indice vetorial.
         query_embedding: Embedding da consulta (lista de floats).
-        top_k: Numero de resultados a retornar.
+        top_k: Numero maximo de resultados.
 
     Returns:
-        Lista de dicts com 'id', 'texto', 'score' de cada chunk encontrado.
+        Lista de dicts com 'id', 'texto', 'score' de cada chunk encontrado,
+        ``[]`` quando a busca conclui sem itens ou ``None`` quando falha.
     """
     try:
         with driver.session() as session:
@@ -132,8 +148,8 @@ def _vector_search(
             )
             return chunks
     except Exception:
-        logger.exception("Erro na busca vetorial")
-        return []
+        logger.exception("Erro na busca vetorial (fonte 'vector' falhou)")
+        return None
 
 
 def _resolve_use_graph(search_source: Any) -> bool:
@@ -213,6 +229,7 @@ def graph_retrieve(
         "subgraph_density": 0.0,
         "fallback_used": None,
         "vector_results": 0,
+        "resultado_por_fonte": {},
     }
 
     if not use_graph:
@@ -279,6 +296,10 @@ def _rank_graph_only(graph_chunks: List[Dict], top_k: int) -> List[Dict]:
                 "source": "graph",
             }
         )
+        # A fonte vira "graph" aqui; a identidade de chunk do caminho de
+        # origem (ex.: fallback semantico em chunks) e gravada antes da
+        # troca, senao a fronteira da evidencia perde o chunk_id.
+        preserva_chunk_id(scored[-1], chunk.get("source"))
 
     scored.sort(key=lambda x: x["hybrid_score"], reverse=True)
 
@@ -414,22 +435,30 @@ def _graphrag_vector_candidates(
     query_text: str,
     effective_index: str,
     top_k: int,
-) -> List[Dict]:
+) -> Optional[List[Dict]]:
     """Candidatos da perna vetorial via pacote oficial (HybridCypherRetriever).
 
-    Retorna List[Dict] no mesmo contrato do caminho custom (_vector_search):
-    chaves `id`, `texto`, `score`, `source`, `norma_tipo`, `norma_id` —
-    consumidas por rerank_hybrid sem alterar a fusão α/β (design D1).
+    Contrato (spec turn-evidence): a excecao NAO vira lista vazia. A
+    falha e logada aqui e devolvida como ``None`` (marcador distinto de
+    busca concluida sem resultados); embedding vazio tambem e falha, pois
+    a busca vetorial nem chegou a ser executada.
 
-    Score: no server >= 2026.01 o pacote usa cláusula SEARCH com scores
-    normalizados pelo máximo do batch; o limiar MIN_VECTOR_SIMILARITY é
+    Retorna List[Dict] no mesmo contrato do caminho custom (_vector_search):
+    chaves `id`, `texto`, `score`, `source`, `norma_tipo`, `norma_id` - e
+    consumidas por rerank_hybrid sem alterar a fusao a/b (design D1).
+
+    Score: no server >= 2026.01 o pacote usa clausula SEARCH com scores
+    normalizados pelo maximo do batch; o limiar MIN_VECTOR_SIMILARITY e
     aplicado nessa escala (registrado em design.md para os gates D5).
     """
     try:
         query_embedding = embedder.embed_query(query_text)
         if not query_embedding:
-            logger.warning("Embedding da query vazio, pulando backend graphrag")
-            return []
+            logger.warning(
+                "Embedding da query vazio - busca vetorial graphrag nao executada "
+                "(fonte 'vector' falhou)"
+            )
+            return None
 
         retriever = _get_graphrag_retriever(driver, effective_index)
         raw = retriever.get_search_results(
@@ -467,20 +496,25 @@ def _graphrag_vector_candidates(
         return chunks
     except Exception:
         logger.exception(
-            "[graphrag] Falha no backend de candidatos do pacote — retornando vazio"
+            "[graphrag] Falha no backend de candidatos do pacote - "
+            "fonte 'vector' falhou (marcador de falha, nao lista vazia)"
         )
-        return []
+        return None
 
 
 def _do_vector_search_for_hybrid(
     driver, embedder, query_text: str, effective_index: str, top_k: int
-) -> List[Dict]:
+) -> Optional[List[Dict]]:
     """Gera embedding e executa busca vetorial (switch de backend).
 
     HYBRID_RETRIEVER_BACKEND=custom (default durante o work): caminho ad-hoc
     atual (_vector_search). HYBRID_RETRIEVER_BACKEND=graphrag: pacote oficial
     (_graphrag_vector_candidates). Rollback instantâneo via env var, sem
     rebuild de índice (design D1 / spec hybrid-retrieval).
+
+    Contrato (spec turn-evidence): nenhuma excecao vira lista vazia.
+    Falha de embedding, de backend ou da busca devolve ``None``
+    (marcador de falha); ``[]`` so significa busca concluida sem itens.
     """
     backend = HYBRID_RETRIEVER_BACKEND
     if backend == "graphrag":
@@ -494,14 +528,21 @@ def _do_vector_search_for_hybrid(
         )
     try:
         query_embedding = embedder.embed_query(query_text)
-        if query_embedding:
-            chunks = _vector_search(driver, effective_index, query_embedding, top_k)
-            logger.info("Chunks vetoriais: %d", len(chunks))
-            return chunks
-        logger.warning("Embedding da query vazio, pulando busca vetorial")
     except Exception:
-        logger.exception("Falha ao gerar embedding da query")
-    return []
+        logger.exception("Falha ao gerar embedding da query (fonte 'vector' falhou)")
+        return None
+    if not query_embedding:
+        logger.warning(
+            "Embedding da query vazio - busca vetorial nao executada "
+            "(fonte 'vector' falhou)"
+        )
+        return None
+    chunks = _vector_search(driver, effective_index, query_embedding, top_k)
+    logger.info(
+        "Chunks vetoriais: %s",
+        "falhou" if chunks is None else len(chunks),
+    )
+    return chunks
 
 
 def _do_graph_search_for_hybrid(
@@ -527,6 +568,9 @@ def _do_graph_search_for_hybrid(
         "norms_returned": 0,
         "subgraph_density": 0.0,
         "fallback_used": None,
+        # Par fonte -> ok|vazio|falhou consumido pela fronteira de evidencia
+        # (spec turn-evidence).
+        "resultado_por_fonte": {},
     }
 
     if entities:
@@ -560,6 +604,11 @@ def _do_graph_search_for_hybrid(
                 graph_results.get("_tools_executed", [])
             )
 
+        # Resultado da fonte 'graph': o que a capa Cypher devolveu (ok/vazio).
+        graph_metadata["resultado_por_fonte"]["graph"] = classifica_resultado(
+            graph_chunks
+        )
+
     # Fallback semantico quando Cypher nao retorna resultados
     if not graph_chunks:
         semantic_terms = extract_semantic_terms(query_text)
@@ -576,6 +625,12 @@ def _do_graph_search_for_hybrid(
                 keywords=keywords,
             )
             graph_metadata["fallback_used"] = "semantic"
+            # Cada fonte do fallback entra com o proprio resultado; a falha
+            # de uma nao substitui o resultado das demais.
+            if isinstance(graph_results, dict):
+                graph_metadata["resultado_por_fonte"].update(
+                    graph_results.get("resultado_por_fonte") or {}
+                )
 
     graph_metadata["chunks_returned"] = len(graph_chunks)
     graph_metadata["norms_returned"] = len(
@@ -648,7 +703,8 @@ def hybrid_retrieve(
     Returns:
         Tuple de (chunks_rerankados, graph_results, graph_metadata)
         graph_metadata inclui contagens, tools usadas, entidades detectadas,
-        densidade do subgrafo tocado.
+        densidade do subgrafo tocado e o par fonte -> ok|vazio|falhou em
+        ``resultado_por_fonte`` (spec turn-evidence).
     """
     effective_index, use_graph = _resolve_search_config(
         search_source, vector_index_name
@@ -670,6 +726,11 @@ def hybrid_retrieve(
     vector_chunks = _do_vector_search_for_hybrid(
         driver, embedder, query_text, effective_index, top_k
     )
+    # None = falha da fonte vetorial (marcador distinto de vazio); a
+    # combinacao segue com a perna do grafo, mas a falha fica registrada.
+    resultado_vector = classifica_resultado(vector_chunks)
+    if vector_chunks is None:
+        vector_chunks = []
 
     graph_chunks: List[Dict] = []
     graph_results: Dict = {}
@@ -683,6 +744,7 @@ def hybrid_retrieve(
         "fallback_used": None,
         "vector_results": len(vector_chunks),
         "retriever_backend": HYBRID_RETRIEVER_BACKEND,
+        "resultado_por_fonte": {},
     }
     if use_graph:
         graph_chunks, graph_results, graph_metadata = _do_graph_search_for_hybrid(
@@ -692,6 +754,10 @@ def hybrid_retrieve(
         logger.info("Busca por grafo desabilitada para esta fonte")
     graph_metadata["vector_results"] = len(vector_chunks)
     graph_metadata["retriever_backend"] = HYBRID_RETRIEVER_BACKEND
+    # Par fonte -> ok|vazio|falhou consumido pela fronteira de evidencia.
+    fontes: Dict[str, str] = dict(graph_metadata.get("resultado_por_fonte") or {})
+    fontes["vector"] = resultado_vector
+    graph_metadata["resultado_por_fonte"] = fontes
 
     logger.info("Chunks do grafo: %d", len(graph_chunks))
 

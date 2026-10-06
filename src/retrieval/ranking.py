@@ -4,7 +4,7 @@ Reranking hibrido: normalizacao, score de grafo e combinacao ponderada.
 
 import hashlib
 from types import MappingProxyType
-from typing import Dict, List, Mapping
+from typing import Any, Dict, List, Mapping
 
 from src.constants import RELATION_WEIGHTS
 
@@ -106,6 +106,93 @@ def _get_norma_tipo_boost(chunk: Dict) -> float:
     return NORMA_TIPO_BOOST.get(tipo, 1.0)
 
 
+CAMPOS_NORMATIVOS = ("norma_tipo", "norma_numero", "norma_id")
+
+# Fontes cujo ``id`` identifica um chunk (nunca uma norma). Usado para
+# gravar o ``chunk_id`` explicito ANTES de o ranking trocar a fonte
+# (ex.: fallback semantico em chunks vira ``source="graph"``).
+FONTES_COM_IDENTIDADE_DE_CHUNK = frozenset({"vector", "both", "chunk"})
+
+# Aliases por campo: primeiro os campos planos, depois os de ``metadata``
+# (chunks do grafo carregam id_norma/tipo/numero la dentro).
+_ALIASES_NORMATIVOS: Dict[str, tuple] = {
+    "norma_tipo": (("norma_tipo", "tipo"), ("norma_tipo", "tipo")),
+    "norma_numero": (("norma_numero", "numero"), ("norma_numero", "numero")),
+    "norma_id": (("norma_id",), ("id_norma", "norma_id")),
+}
+
+
+def valor_normativo(chunk: Dict, campo: str) -> Any:
+    """Resolve um campo normativo no chunk plano ou nos aliases de metadata.
+
+    O ``id`` do chunk nunca e lido aqui: ele e ambiguo (chunk, norma ou id
+    de reranking conforme o caminho) e nao pode virar identificacao normativa.
+
+    Args:
+        chunk: Dict do resultado (caminho vetorial, grafo ou fallback).
+        campo: Um de ``CAMPOS_NORMATIVOS``.
+
+    Returns:
+        O valor encontrado ou ``""`` quando ausente.
+    """
+    planos, metadados = _ALIASES_NORMATIVOS[campo]
+    for chave in planos:
+        valor = chunk.get(chave)
+        if valor:
+            return valor
+    metadata = chunk.get("metadata")
+    if isinstance(metadata, dict):
+        for chave in metadados:
+            valor = metadata.get(chave)
+            if valor:
+                return valor
+    return ""
+
+
+def preserva_campos_normativos(vencedor: Dict, perdedor: Dict) -> None:
+    """Preenche no vencedor campos normativos vazios com os do perdedor.
+
+    A substituicao por maior score nao muda: o vencedor continua sendo o
+    candidato com maior score. Apenas metadados normativos ausentes no
+    vencedor sao copiados do perdedor, para nao descartar identificacao
+    normativa disponivel. Campos ja preenchidos nunca sao sobrescritos.
+
+    Le tanto os campos planos quanto os aliases de ``metadata`` (chunks do
+    grafo real guardam ``id_norma``/``tipo``/``numero`` la dentro) e grava
+    sempre no campo plano do vencedor, e e consumido pela fronteira da
+    evidencia. Score e escolha do vencedor nao sao alterados.
+
+    Args:
+        vencedor: Chunk que permanece na lista final.
+        perdedor: Chunk descartado pela deduplicacao.
+    """
+    for campo in CAMPOS_NORMATIVOS:
+        if valor_normativo(vencedor, campo):
+            continue
+        valor = valor_normativo(perdedor, campo)
+        if valor:
+            vencedor[campo] = valor
+
+
+def preserva_chunk_id(item: Dict, fonte_original: Any) -> None:
+    """Grava ``chunk_id`` explicito antes de a fonte ser sobrescrita.
+
+    O ranking reclassifica a fonte (o fallback semantico em chunks, por
+    exemplo, sai como ``source="chunk"`` e entra como ``source="graph"``).
+    Sem esta gravação a fronteira da evidencia perde a identidade de chunk.
+    A identidade so e gravada quando a fonte de origem identifica um chunk
+    e o item tem ``id``; nada muda para fontes normativas.
+
+    Args:
+        item: Dict do resultado (mutado no lugar).
+        fonte_original: ``source`` do item antes da troca.
+    """
+    if item.get("chunk_id") or not item.get("id"):
+        return
+    if fonte_original in FONTES_COM_IDENTIDADE_DE_CHUNK:
+        item["chunk_id"] = str(item["id"])
+
+
 def _text_key(chunk: Dict) -> str:
     """Extrai chave de texto normalizada para deduplicacao por conteudo.
 
@@ -134,6 +221,8 @@ def deduplicate_by_content(
 
     Chunks com o mesmo texto (hash MD5) sao considerados duplicados.
     O item com maior hybrid_score (ou graph_score como fallback) é mantido.
+    Campos normativos vazios do vencedor sao preenchidos com os valores do
+    perdedor (`preserva_campos_normativos`), sem trocar o vencedor.
 
     Esta deduplicacao complementa a deduplicacao por ID feita em rerank_hybrid,
     cobrindo casos onde normas/chunks diferentes possuem texto identico
@@ -169,12 +258,15 @@ def deduplicate_by_content(
             exist_score = existing.get("hybrid_score", existing.get("graph_score", 0.0))
             if curr_score > exist_score:
                 # Substitui no seen_hashes e em unique
+                preserva_campos_normativos(chunk, existing)
                 seen_hashes[content_hash] = chunk
                 try:
                     idx = unique.index(existing)
                     unique[idx] = chunk
                 except ValueError:
                     unique.append(chunk)
+            else:
+                preserva_campos_normativos(existing, chunk)
 
     return unique[:top_k]
 
@@ -334,6 +426,10 @@ def rerank_hybrid(
         item_data["hybrid_score"] = round(item["hybrid_score"], 4)
         item_data["vector_score"] = round(item["vector_score"], 4)
         item_data["graph_score"] = round(item["graph_score"], 4)
+        # A fonte combinada ("vector"/"graph"/"both") substitui a de origem;
+        # a identidade de chunk da fonte original e gravada antes da troca,
+        # senao a fronteira da evidencia perde o chunk_id (spec turn-evidence).
+        preserva_chunk_id(item_data, item["item"].get("source"))
         item_data["source"] = item["source"]
         result.append(item_data)
 

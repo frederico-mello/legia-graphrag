@@ -663,6 +663,23 @@ def cmd_ui(args):
         auth = (gradio_user, gradio_password)
         print(f"🔒 Autenticação Gradio: usuário '{gradio_user}'")
 
+    # Estatisticas do corpus (spec corpus-statistics): leitura adiada, para a
+    # montagem da UI nao bloquear nem depender do Neo4j. O refresh roda em
+    # segundo plano e a chamada recebe o cache ou o estado indisponivel.
+    from src.graph_analysis import get_corpus_stats
+
+    estatisticas = get_corpus_stats(timeout=0)
+    if estatisticas["available"]:
+        print(
+            "Estatisticas do corpus disponiveis "
+            f"(geradas em {estatisticas['generated_at']})"
+        )
+    else:
+        print(
+            "Estatisticas do corpus indisponiveis no momento; "
+            "leitura adiada em segundo plano"
+        )
+
     demo = build_ui()
     print(f"\n🌐 Interface disponível em: http://localhost:{args.port}")
     demo.launch(

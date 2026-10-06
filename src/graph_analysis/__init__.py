@@ -37,3 +37,10 @@ def _get_driver():
     from src.legia_graphrag import get_neo4j_driver
 
     return get_neo4j_driver()
+
+
+# Estatísticas do corpus (spec corpus-statistics): função Python usada na
+# montagem da UI, com cache TTL, timestamp de geração e estado indisponível.
+from src.graph_analysis.corpus_stats import get_corpus_stats  # noqa: E402
+
+__all__ = ["choose_backend", "get_corpus_stats"]
