@@ -2,7 +2,7 @@
 
 Documento versionado que fixa os critérios operacionais do fluxo antes de qualquer sorteio, vetorização ou execução empírica. Complementa `design.md` e `specs/normative-cluster-comparison/spec.md`: onde houver conflito, este documento prevalece, porque contém os critérios testáveis.
 
-Status: versão 1 congelada em 08/11/2026, com as decisões D1 a D5 e D7 confirmadas pela pessoa pesquisadora. A opção de D6 está escolhida, mas o provisionamento da credencial de leitura continua pendente do usuário, sem data confirmada, e é pré-condição bloqueante da primeira leitura da base. A tabela em `## 12. Decisões de produto e estado` traz o estado de cada uma.
+Status: versão 1 congelada em 08/11/2026, com as decisões D1 a D5, D7, D9 e D11 confirmadas pela pessoa pesquisadora e D6 provisionada e verificada. A pré-condição de acesso está resolvida. Continuam em aberto D10 (alinhamento com a professora), D12 (escopo da leitura na revisão humana) e a identificação nominal dos dois avaliadores de D9. A tabela em `## 12. Decisões de produto e estado` traz o estado de cada uma.
 
 **Rastro de alterações deste documento.** O congelamento vale para o momento do sorteio e da execução empírica, e nenhum dos dois ocorreu até 08/11/2026. As alterações abaixo foram feitas antes deles, para corrigir erros de medição e registrar fatos verificados no ambiente; nenhuma delas reescreve resultado, porque não existe resultado. O congelamento efetivo só é declarado quando D6, D9, D11 e D12 estiverem resolvidas e o documento receber a versão 2.
 
@@ -14,6 +14,8 @@ Status: versão 1 congelada em 08/11/2026, com as decisões D1 a D5 e D7 confirm
 | 08/11/2026 | Registrado o comportamento real das bibliotecas do ambiente | networkx 3.6.1 lança `ZeroDivisionError` em modularidade sem arestas; scikit-learn 1.8.0 devolve ARI e NMI perfeitos em partições constantes; o driver 6.1.0 aceita `default_access_mode` só na sessão |
 | 08/11/2026 | D8 resolvida, com as versões efetivas | o manifesto precisa das versões do ambiente real |
 | 08/11/2026 | Criada D12 (escopo da leitura na revisão) e dimensionada a carga de D9 | a carga medida e a concentração do texto na cauda mudam a decisão de capacidade |
+| 08/11/2026 | D9 confirmada (dois avaliadores, cerca de 147 itens) e D11 confirmada (universo nas 8.764 normas numéricas) | decisões da pessoa pesquisadora, tomadas sobre a evidência medida |
+| 08/11/2026 | D6 provisionada e verificada por execução | o perfil `legia_leitura` foi criado com o papel `reader`, e a leitura somente leitura foi provada por tentativas de escrita negadas |
 
 ## 1. Identidade do documento
 
@@ -117,6 +119,7 @@ Cada item fora do marco produz um teste que **demonstra a ausência de suporte**
 - Registro de julgamento por item: identificador do item, tipo, decisão (confirmada, duvidosa, não confirmada), direção, destino, alcance, evidência com trecho e localização, avaliador, data e discrepância.
 - Com um avaliador, declarar. Com dois, manter as divergências e não resolvê-las por média.
 - Os quadros têm denominadores próprios. A proporção confirmada do quadro não capturado não é recuperação do corpus.
+- **Escala confirmada em 08/11/2026 (D9)**: dois avaliadores e o plano inicial da seção 8, com cerca de **147 itens** e cerca de **294 julgamentos**. A carga medida que sustenta essa confirmação, e a proposta de escala alternativa, estão em `design.md`, seção 4; a alternativa fica registrada como referência, não como plano vigente.
 - **Populações e carga medidas em 08/11/2026**, para a decisão de capacidade (D9): autorrelações 25 (87.224 caracteres em 25 documentos); relações elegíveis `REVOGA` 104 arestas em 104 documentos de origem, mediana 1.479 caracteres por origem; `ALTERA` 2 arestas em 2 documentos; documentos de `U_corpus` 8.694 utilizáveis, mediana 940 caracteres; pares capturados 114 pares sobre 159 documentos; pares não capturados, dependentes da busca. O plano inicial soma cerca de **147 itens**, ou cerca de **294 julgamentos** com dois avaliadores. O detalhamento e a proposta de escala estão em `design.md`, seção 4.
 - **Escopo da leitura na revisão humana, pendente de decisão (D12)**: a regra deve declarar se o avaliador lê o documento inteiro ou apenas o trecho que sustenta o julgamento. O texto do corpus é fortemente concentrado na cauda: de 8.694 documentos utilizáveis, 976 passam de 5.000 caracteres e concentram 15,9 dos 24,5 milhões de caracteres, e 17 passam de 50.000. A escolha muda o esforço em uma a duas ordens de grandeza e muda o que se pode afirmar depois. Enquanto D12 não for decidida, o quadro de julgamento registra o campo de escopo efetivamente lido, para que o resultado não esconda a escolha.
 
@@ -172,13 +175,13 @@ Diretório do retrato, escrito por execução, com criação exclusiva e sem sob
 | D3 | Representação textual | `full_text`, fallback em chunks, parâmetros fixos da seção 6 | pesquisadora | antes do sorteio | DECIDIDA em 08/11/2026 | 3.3, 3.4 |
 | D4 | Escopo do marco mínimo | Corrigir (a) a (f); dispositivo, alcance, destino externo e órgão fora (seção 5) | pesquisadora | antes da implementação | DECIDIDA em 08/11/2026 | 2.3, 2.4 |
 | D5 | Limiares de viabilidade e degenerescência | `|U_cmp| >= 30`, arestas `>= 10`, predicados da seção 7 | pesquisadora | antes da implementação | DECIDIDA em 08/11/2026 | 3.4 a 3.6 |
-| D6 | Credencial de leitura da origem | usuário de banco dedicado somente leitura, com credencial separada da aplicação | pesquisadora e operação | antes da primeira leitura | OPÇÃO ESCOLHIDA em 08/11/2026; PROVISIONAMENTO PENDENTE, sem data confirmada | 1.1, 1.2, 1.3 e o congelamento até 11/11/2026 |
+| D6 | Credencial de leitura da origem | usuário de banco dedicado somente leitura, com credencial separada da aplicação | pesquisadora e operação | antes da primeira leitura | PROVISIONADA e VERIFICADA em 08/11/2026: perfil `legia_leitura` com o papel nativo `reader`, escrita negada por execução e acesso ao banco `system` negado | 1.1, 1.2 |
 | D7 | Issue e cronograma no Project nº 35 | criar 4 issues desta change e vinculá-las ao Project nº 35 com Status e Data; a autorização não cobre push nem PR do repositório | pesquisadora | antes do Apply | DECIDIDA em 08/11/2026 | nada no código |
 | D8 | Dependências e versões efetivas | registradas em 08/11/2026: Python 3.12.3, driver neo4j 6.1.0, scikit-learn 1.8.0, networkx 3.6.1, scipy 1.17.1, pandas 3.0.2, numpy 2.4.4, python-dotenv 1.2.2; servidor Neo4j 2026.04.0 enterprise, base `neo4j` | implementação | antes do congelamento | RESOLVIDA em 08/11/2026 | 0.3 |
-| D9 | Disponibilidade de avaliador(es) e tamanho da amostra | dois avaliadores, amostra inicial da seção 8; carga medida em 08/11/2026: cerca de 147 itens, ou 294 julgamentos com dois avaliadores; quadro documentado em `design.md`, seção 4 | pesquisadora | antes do sorteio | EM ABERTO | 2.6 a 2.9 |
+| D9 | Disponibilidade de avaliador(es) e tamanho da amostra | dois avaliadores, amostra inicial da seção 8, **confirmado em 08/11/2026**: cerca de 147 itens, ou 294 julgamentos com dois avaliadores; quadro documentado em `design.md`, seção 4 | pesquisadora | antes do sorteio | DECIDIDA em 08/11/2026 | 2.6 a 2.9 |
 | D10 | Alinhamento com a professora sobre o recorte | recorte sem classificação e sem regras de associação | pesquisadora | antes da entrega | EM ABERTO | 4.6 |
-| D12 | Escopo da leitura na revisão humana | declarar se o avaliador lê o documento inteiro ou apenas o trecho que sustenta o julgamento, e registrar o escopo efetivamente lido em cada item | pesquisadora | antes do sorteio | EM ABERTO | 2.6 a 2.9 |
-| D11 | Prefixos no universo | entrar no `U_corpus` apenas as normas com `id_norma` numérico, excluindo `not-` (16.716), `pag-` (940) e `grad-` (65); registrar os excluídos na auditoria | pesquisadora | antes do sorteio | DECIDIDA PELA EVIDÊNCIA, CONFIRMAÇÃO PENDENTE | 2.1, 3.1 |
+| D12 | Escopo da leitura na revisão humana | declarar se o avaliador lê o documento inteiro ou apenas o trecho que sustenta o julgamento, e registrar o escopo efetivamente lido em cada item | pesquisadora | antes do sorteio | EM ABERTO; a escala de D9 foi confirmada em 08/11/2026 com 147 itens e dois avaliadores, e a definição do escopo ficou como última decisão antes do sorteio | 2.6 a 2.9 |
+| D11 | Prefixos no universo | entrar no `U_corpus` apenas as normas com `id_norma` numérico, excluindo `not-` (16.716), `pag-` (940) e `grad-` (65); registrar os excluídos na auditoria | pesquisadora | antes do sorteio | DECIDIDA e CONFIRMADA pela pessoa pesquisadora em 08/11/2026 | 2.1, 3.1 |
 
 **Rastreabilidade (D7):** as issues da change e os itens correspondentes no Project nº 35 (`legia-graphrag`, frederico-mello) são:
 
@@ -191,7 +194,9 @@ Diretório do retrato, escrito por execução, com criação exclusiva e sem sob
 
 As datas são as datas-alvo do plano de estudo, não compromissos. A criação das issues não cobre push nem PR do repositório.
 
-**Pre-condição bloqueante da leitura (D6):** o provisionamento do usuário de banco somente leitura é responsabilidade da pessoa pesquisadora, está pendente e sem data confirmada. Sem ele, a primeira leitura da base não acontece e ficam bloqueados o retrato, a auditoria, a revisão humana e o congelamento até 11/11/2026. Nenhuma etapa do fluxo afrouxa o controle de leitura para cumprir data; a alternativa registrada é trabalhar sobre retrato já existente ou exportado por outra via, se a pessoa pesquisadora autorizar.
+**Provisionamento da credencial de leitura (D6):** executado e verificado em 08/11/2026. O perfil `legia_leitura` foi criado no servidor Neo4j 2026.04.0 enterprise com senha de 32 caracteres gerada aleatoriamente e recebeu o papel nativo `reader`. A verificação por execução mostrou: `SHOW CURRENT USER` devolve `["reader", "PUBLIC"]` e nenhum papel `admin`; a leitura devolve 26.485 nós `Norma` e 139 relações normativas; `CREATE`, `MERGE`, `DELETE` e `LOAD CSV ... CREATE` são negados com `permission/access denied`; o acesso ao banco `system` é negado; e a contagem do grafo é inalterada depois das tentativas. O risco residual do papel `PUBLIC`, que executa procedimentos de gerenciamento de conexões, foi eliminado com `DENY EXECUTE PROCEDURE`, reversível com `REVOKE DENY` e sem efeito sobre o `PUBLIC` compartilhado. A senha não foi registrada em nenhum artefato e não é versionada. O procedimento completo está em `design.md`, seção 1, e a tarefa 1.1 pode ser executada.
+
+**Pre-condição de acesso resolvida.** A leitura da base não está mais bloqueada por credencial. O que segue bloqueado é de outra natureza: o retrato congelado, a auditoria, a revisão humana e o congelamento dependem da **execução** do fluxo, que é do escopo do Maestro, e não de provisão de acesso. As decisões de produto ainda em aberto são D10 (alinhamento com a professora), D12 (escopo da leitura na revisão humana) e a identificação nominal dos dois avaliadores de D9.
 
 ## 13. Fora do primeiro marco
 
