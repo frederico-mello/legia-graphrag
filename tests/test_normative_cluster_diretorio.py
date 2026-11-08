@@ -4,6 +4,7 @@ cobertura por git check-ignore, varredura de credenciais e escape de CSV. Sem se
 from __future__ import annotations
 
 import csv
+import json
 import os
 import stat
 import subprocess
@@ -219,8 +220,8 @@ class CsvTest(DiretorioBaseTest):
 class VarreduraDeCredenciaisTest(DiretorioBaseTest):
     def test_padrao_de_senha_e_uri_com_credencial_sao_detectados(self):
         self.assertIn("uri_com_credencial", padroes_encontrados("conexao neo4j://legia_leitura:abc123@host:7687"))
-        self.assertIn("atribuicao_de_senha_ou_segredo", padroes_encontrados('{"senha": "abc123xyz"}'))
-        self.assertIn("atribuicao_de_senha_ou_segredo", padroes_encontrados("LEGIAG_LEITURA_SENHA=abc123xyz"))
+        self.assertIn("atribuicao_de_credencial", padroes_encontrados('{"senha": "abc123xyz"}'))
+        self.assertIn("atribuicao_de_credencial", padroes_encontrados("LEGIAG_LEITURA_SENHA=abc123xyz"))
         self.assertIn("senha_literal_em_cypher", padroes_encontrados("CREATE USER x SET PLAINTEXT PASSWORD 'abc123xyz'"))
 
     def test_padrao_de_atribuicao_pega_variavel_de_ambiente_e_nao_palavra_que_so_contem_a_chave(self):
@@ -233,7 +234,7 @@ class VarreduraDeCredenciaisTest(DiretorioBaseTest):
         ]
         for texto in positivos:
             with self.subTest(texto=texto):
-                self.assertIn("atribuicao_de_senha_ou_segredo", padroes_encontrados(texto))
+                self.assertIn("atribuicao_de_credencial", padroes_encontrados(texto))
         negativos = [
             "contrassenha: 998877",
             "Os tokenizadores geram tokens: vários",
@@ -241,7 +242,7 @@ class VarreduraDeCredenciaisTest(DiretorioBaseTest):
         ]
         for texto in negativos:
             with self.subTest(texto=texto):
-                self.assertNotIn("atribuicao_de_senha_ou_segredo", padroes_encontrados(texto))
+                self.assertNotIn("atribuicao_de_credencial", padroes_encontrados(texto))
 
     def test_texto_limpo_passa_sem_achado(self):
         limpo = (
@@ -274,16 +275,81 @@ class VarreduraDeCredenciaisTest(DiretorioBaseTest):
             self.assertEqual(limpa.varrer_credenciais(), {})
 
     def test_relatorio_de_varredura_registra_arquivo_e_padrao_sem_conteudo(self):
-        """B1 em nível de arquivo: o relatório lista arquivo e padrão, nunca o trecho casado."""
+        """O relatório lista escopo e padrão por arquivo, e nunca o trecho casado nem o valor."""
         with DiretorioExecucao(self.raiz, "exec-rel", agora=AGORA) as dirx:
             dirx.escrever("suspeito.txt", b"URI: neo4j://legia_leitura:abc123xyz@host:7687\n")
             dirx.escrever("limpo.txt", b"texto sem credencial\n")
-            relatorio = dirx.relatorio_varredura(["limpo.txt", "suspeito.txt"])
+            relatorio = dirx.relatorio_varredura()
         self.assertTrue(relatorio["executada"])
-        self.assertEqual(relatorio["arquivos_varridos"], ["limpo.txt", "suspeito.txt"])
-        self.assertEqual(list(relatorio["achados"]), ["suspeito.txt"])
-        self.assertIn("uri_com_credencial", relatorio["achados"]["suspeito.txt"])
+        self.assertEqual(relatorio["verificacao_exata"], "nao_executada, valor de LEGIAG_LEITURA_SENHA nao informado")
+        self.assertEqual(relatorio["arquivos"]["limpo.txt"], {"escopo": "sistema", "achados": []})
+        self.assertIn("uri_com_credencial", relatorio["arquivos"]["suspeito.txt"]["achados"])
         self.assertNotIn("abc123xyz", repr(relatorio))
+
+    def test_arquivo_de_corpus_com_senha_dois_pontos_nao_aborta_e_e_contado_por_campo(self):
+        """Decisão A: texto legítimo do corpus não aborta; o padrão genérico é contado no campo."""
+        registro = {"id_norma": "9001", "full_text": "O candidato recebera a senha: ABC12345 no balcao.",
+                    "chunks": [{"texto": "token: 12345 em outro trecho"}]}
+        with DiretorioExecucao(self.raiz, "exec-corpus-ok", agora=AGORA, arquivos_corpus=["normas.jsonl"]) as dirx:
+            dirx.escrever("normas.jsonl", (json.dumps(registro, ensure_ascii=False) + "\n").encode("utf-8"))
+            relatorio = dirx.relatorio_varredura()
+            self.assertEqual(dirx.varrer_credenciais(), {})
+            dirx.concluir({"estado": "concluido"})
+        entrada = relatorio["arquivos"]["normas.jsonl"]
+        self.assertEqual(entrada["escopo"], "corpus")
+        self.assertEqual(entrada["abortos"], {})
+        self.assertEqual(entrada["contagens_por_campo"]["full_text"], {"atribuicao_de_credencial": 1})
+        self.assertEqual(entrada["contagens_por_campo"]["chunks[].texto"], {"atribuicao_de_credencial": 1})
+        self.assertNotIn("ABC12345", repr(relatorio))
+
+    def test_arquivo_de_corpus_com_uri_com_credencial_aborta_sem_ecoar_o_valor(self):
+        registro = {"id_norma": "9001", "full_text": "conexao neo4j://legia_leitura:abc123xyz@host:7687 citada"}
+        with DiretorioExecucao(self.raiz, "exec-corpus-uri", agora=AGORA, arquivos_corpus=["normas.jsonl"]) as dirx:
+            dirx.escrever("normas.jsonl", (json.dumps(registro, ensure_ascii=False) + "\n").encode("utf-8"))
+            reprovados = dirx.varrer_credenciais()
+        self.assertEqual(reprovados, {"normas.jsonl": ["full_text:uri_com_credencial"]})
+
+    def test_arquivo_de_corpus_com_valor_exato_do_segredo_aborta_sem_ecoar_o_valor(self):
+        segredo = "senha-sintetica-de-teste-123"
+        registro = {"id_norma": "9001", "ementa": f"texto vazou {segredo} aqui"}
+        with DiretorioExecucao(self.raiz, "exec-corpus-exato", agora=AGORA, arquivos_corpus=["normas.jsonl"],
+                               segredos_exatos=[segredo]) as dirx:
+            dirx.escrever("normas.jsonl", (json.dumps(registro, ensure_ascii=False) + "\n").encode("utf-8"))
+            reprovados = dirx.varrer_credenciais()
+            relatorio = dirx.relatorio_varredura()
+        self.assertEqual(reprovados, {"normas.jsonl": ["ementa:valor_exato_do_segredo_configurado"]})
+        self.assertEqual(relatorio["verificacao_exata"], "executada")
+        self.assertNotIn(segredo, repr(relatorio))
+
+    def test_valor_exato_e_casado_tambem_na_forma_escapada_em_json(self):
+        segredo = 'pa"ss\\word-1234'
+        registro = {"id_norma": "9001", "ementa": "x " + segredo + " y"}
+        with DiretorioExecucao(self.raiz, "exec-escapado", agora=AGORA, arquivos_corpus=["normas.jsonl"],
+                               segredos_exatos=[segredo]) as dirx:
+            dirx.escrever("normas.jsonl", (json.dumps(registro, ensure_ascii=False) + "\n").encode("utf-8"))
+            self.assertEqual(list(dirx.varrer_credenciais()), ["normas.jsonl"])
+
+    def test_padrao_generico_em_saida_do_sistema_aborta(self):
+        with DiretorioExecucao(self.raiz, "exec-sistema", agora=AGORA, arquivos_corpus=["normas.jsonl"]) as dirx:
+            dirx.escrever("relacoes_normativas.jsonl", b'{"nota": "senha: ABC12345"}\n')
+            reprovados = dirx.varrer_credenciais()
+        self.assertEqual(reprovados, {"relacoes_normativas.jsonl": ["atribuicao_de_credencial"]})
+
+    def test_linha_de_corpus_que_nao_e_json_e_varrida_como_saida_do_sistema(self):
+        with DiretorioExecucao(self.raiz, "exec-nao-json", agora=AGORA, arquivos_corpus=["normas.jsonl"]) as dirx:
+            dirx.escrever("normas.jsonl", b"nao e json senha: ABC12345\n")
+            reprovados = dirx.varrer_credenciais()
+        self.assertEqual(list(reprovados), ["normas.jsonl"])
+        self.assertIn("linha 1", reprovados["normas.jsonl"][0])
+
+    def test_falha_com_valor_sensivel_na_mensagem_grava_manifesto_redigido(self):
+        segredo = "senha-sintetica-de-teste-123"
+        with self.assertRaises(RuntimeError):
+            with DiretorioExecucao(self.raiz, "exec-falha-redigida", agora=AGORA, segredos_exatos=[segredo]):
+                raise RuntimeError(f"falhou ao usar {segredo}")
+        manifesto = (self.raiz / SUBDIR / "exec-falha-redigida" / "manifest.json").read_text(encoding="utf-8")
+        self.assertNotIn(segredo, manifesto)
+        self.assertIn("[REDIGIDO]", manifesto)
 
     def test_redacao_nao_deixa_passar_senha(self):
         texto = redigir("falhou em neo4j://usuario:senha-muito-secreta@host:7687 e token: abc1234567")

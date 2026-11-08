@@ -359,7 +359,12 @@ def serializar_jsonl(registros: Sequence[Mapping[str, Any]]) -> bytes:
 
 
 def checar_tipos_declarados(registros: "RegistrosRetrato") -> list[str]:
-    """Problemas de tipo segundo regras.md §10. `null` só é aceito onde o contrato e §6 permitem."""
+    """Tipo de cada valor presente, segundo regras.md §10. Um `null` não é julgado aqui.
+
+    A aceitação de nulo em ementa, full_text, orgao, data e numero é decisão de contrato pendente
+    (revisão M4 e M5, para o planejador). Por isso os nulos são só contados em
+    contagens.nulos_por_campo do manifesto, sem falhar a verificação.
+    """
     problemas: list[str] = []
 
     def exige_texto_ou_nulo(valor: Any, rotulo: str) -> None:
@@ -584,8 +589,22 @@ def verificar_arquivos_gravados(conteudos: Mapping[str, bytes], arquivos: Mappin
     return [Verificacao("C3", "hash_dos_arquivos", "ok", f"{len(arquivos)} arquivo(s) conferidos por sha256 e contagem de registros")]
 
 
+def contar_nulos(registros: "RegistrosRetrato") -> dict[str, int]:
+    """Quantos valores nulos há por campo. Registrado para ratificação, não julgado (M4 e M5)."""
+    campos = ("tipo", "orgao", "ementa", "full_text", "data", "numero", "ano")
+    contagem = {campo: 0 for campo in campos}
+    contagem["chunks.texto"] = 0
+    for norma in registros.normas:
+        for campo in campos:
+            if norma[campo] is None:
+                contagem[campo] += 1
+        contagem["chunks.texto"] += sum(1 for c in norma["chunks"] if c["texto"] is None)
+    return contagem
+
+
 def contagens_para_manifesto(registros: RegistrosRetrato) -> dict[str, Any]:
     return {
+        "nulos_por_campo": contar_nulos(registros),
         "nos_norma": len(registros.normas),
         "chunks_vinculados": sum(len(n["chunks"]) for n in registros.normas),
         "rotulos": dict(sorted(registros.rotulos.items())),

@@ -33,7 +33,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
-from src.normative_cluster.segredos import PADROES_CREDENCIAL, padroes_encontrados, redigir
+from src.normative_cluster.segredos import (
+    PADROES_CREDENCIAL,
+    achados_saida_sistema,
+    redigir,
+    varrer_jsonl_corpus,
+)
 
 SUBDIR_ESTUDO = "normative-cluster-comparison"
 VAR_RAIZ = "LEGIAG_ESTUDO_HOME"
@@ -161,10 +166,22 @@ def _garantir_cadeia(caminho: Path) -> None:
 class DiretorioExecucao:
     """Context manager: reserva o destino, escreve num temporário e publica por renomeação atômica."""
 
-    def __init__(self, raiz: Path, exec_id: str, *, agora: datetime | None = None) -> None:
+    def __init__(
+        self,
+        raiz: Path,
+        exec_id: str,
+        *,
+        agora: datetime | None = None,
+        arquivos_corpus: Sequence[str] = (),
+        segredos_exatos: Sequence[str] = (),
+    ) -> None:
+        """`arquivos_corpus`: arquivos cujo texto é dado da fonte (escopo corpus, ver segredos.py).
+        `segredos_exatos`: valores sensíveis conhecidos pelo chamador; nunca são impressos nem gravados."""
         self.raiz = Path(raiz)
         self.exec_id = exec_id
         self.destino = preparar_destino(self.raiz, exec_id)
+        self.arquivos_corpus = tuple(arquivos_corpus)
+        self.segredos_exatos = tuple(v for v in segredos_exatos if v)
         self._agora = agora or datetime.now(timezone.utc)
         self._tmp: Path | None = None
         self._publicado = False
@@ -216,37 +233,60 @@ class DiretorioExecucao:
         self._exigir_aberto()
         return sorted(p.name for p in self._tmp.iterdir() if p.is_file())
 
-    def relatorio_varredura(self, nomes: Sequence[str] | None = None) -> dict[str, Any]:
-        """Registro da varredura: executada, padrões usados, arquivos varridos e achados por nome.
+    def relatorio_varredura(self) -> dict[str, Any]:
+        """Registro da varredura por arquivo: escopo, padrões, achados e contagens por campo.
 
-        Nunca inclui o conteúdo casado. `nomes` limita os arquivos; por padrão, todos do temporário.
+        Nunca inclui o trecho casado nem o valor sensível. Um arquivo de corpus traz abortos por campo
+        e contagens genéricas por campo; um arquivo de sistema traz achados por nome.
         """
         self._exigir_aberto()
-        alvos = sorted(nomes) if nomes is not None else self.nomes()
-        achados: dict[str, list[str]] = {}
-        for nome in alvos:
+        arquivos: dict[str, Any] = {}
+        for nome in self.nomes():
             texto = (self._tmp / nome).read_bytes().decode("utf-8", errors="replace")
-            encontrados = padroes_encontrados(texto)
-            if encontrados:
-                achados[nome] = encontrados
+            if nome in self.arquivos_corpus:
+                varredura = varrer_jsonl_corpus(texto, self.segredos_exatos)
+                arquivos[nome] = {
+                    "escopo": "corpus",
+                    "campos_varridos": varredura["campos_varridos"],
+                    "abortos": varredura["abortos"],
+                    "contagens_por_campo": varredura["contagens_por_campo"],
+                }
+            else:
+                arquivos[nome] = {"escopo": "sistema", "achados": achados_saida_sistema(texto, self.segredos_exatos)}
         return {
             "executada": True,
             "padroes_verificados": [nome for nome, _padrao in PADROES_CREDENCIAL],
-            "arquivos_varridos": alvos,
-            "achados": achados,
+            "verificacao_exata": (
+                "executada" if self.segredos_exatos
+                else "nao_executada, valor de LEGIAG_LEITURA_SENHA nao informado"
+            ),
+            "arquivos": arquivos,
         }
 
+    @staticmethod
+    def reprovados(relatorio: Mapping[str, Any]) -> dict[str, list[str]]:
+        """Arquivo -> motivos que reprovam a publicação. Sistema: nomes. Corpus: campo:nome."""
+        resultado: dict[str, list[str]] = {}
+        for nome, entrada in relatorio["arquivos"].items():
+            if entrada["escopo"] == "sistema":
+                motivos = list(entrada["achados"])
+            else:
+                motivos = [f"{campo}:{n}" for campo, nomes in entrada["abortos"].items() for n in nomes]
+            if motivos:
+                resultado[nome] = motivos
+        return resultado
+
     def varrer_credenciais(self) -> dict[str, list[str]]:
-        """Nome de arquivo -> padrões encontrados (nunca o conteúdo). Vazio quando está limpo."""
-        return self.relatorio_varredura()["achados"]
+        """Motivos que reprovam a publicação, por arquivo. Vazio quando a saída pode ser publicada."""
+        return self.reprovados(self.relatorio_varredura())
 
     def concluir(self, manifesto: Mapping[str, Any]) -> Path:
-        """Grava o manifesto de conclusão, varre credenciais e publica. Sem achados, publica."""
+        """Grava o manifesto de conclusão, varre de novo e publica somente se nada reprovar."""
         self._exigir_aberto()
         self.escrever(NOME_MANIFESTO, serializar_json(dict(manifesto)), substituir=True)
-        achados = self.varrer_credenciais()
-        if achados:
-            detalhe = "; ".join(f"{n}: {', '.join(p)}" for n, p in sorted(achados.items()))
+        reprovados = self.varrer_credenciais()
+        if reprovados:
+            detalhe = "; ".join(f"{n}: {', '.join(m)}" for n, m in sorted(reprovados.items()))
             raise SegredoNaSaida(
                 f"credencial encontrada nas saídas ({detalhe}); nada foi publicado. "
                 f"Inspecione o temporário {self._tmp} e remova a origem do segredo."
@@ -273,7 +313,7 @@ class DiretorioExecucao:
             # saiu sem concluir: registra como falha, sem fingir sucesso
             motivo, mensagem = "saida_nao_concluida", "o bloco terminou sem concluir a execução"
         else:
-            motivo, mensagem = type(valor).__name__, redigir(str(valor))[:300]
+            motivo, mensagem = type(valor).__name__, redigir(str(valor), self.segredos_exatos)[:300]
         manifesto = {
             "schema_version": "1",
             "estado": "falhou",

@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Sequence
 
 from src.normative_cluster import versoes as _versoes
 from src.normative_cluster.acesso import (
@@ -135,6 +135,7 @@ def exportar_retrato(
     *,
     agora: datetime | None = None,
     versoes: dict[str, Any] | None = None,
+    segredos_exatos: Sequence[str] = (),
 ) -> Path:
     """Exporta o retrato para `<raiz>/normative-cluster-comparison/<exec_id>/` e devolve o diretório publicado.
 
@@ -146,7 +147,13 @@ def exportar_retrato(
     versoes_efetivas = versoes if versoes is not None else _versoes.coletar_versoes()
     verificacoes_parciais: list[Verificacao] = []
 
-    with DiretorioExecucao(Path(raiz), exec_id, agora=agora) as dirx:
+    with DiretorioExecucao(
+        Path(raiz),
+        exec_id,
+        agora=agora,
+        arquivos_corpus=(ARQUIVO_NORMAS,),  # texto da fonte: escopo corpus (decisão A, B2)
+        segredos_exatos=tuple(segredos_exatos),  # valor configurado pelo chamador; não é lido aqui
+    ) as dirx:
         try:
             bruto = acesso.transacao_unica(_coletar)
             registros = montar_registros(bruto)
@@ -188,7 +195,7 @@ def exportar_retrato(
                 raise RetratoInconsistente(verificacoes)
 
             # Varredura dos arquivos de dados, registrada no manifesto (spec: 'executada e registrada').
-            varredura = dirx.relatorio_varredura(list(ARQUIVOS_DADOS))
+            varredura = dirx.relatorio_varredura()  # arquivos de dados; o manifesto ainda não existe
             dirx.detalhes_falha["varredura_credenciais"] = varredura
             manifesto = _montar_manifesto(
                 acesso=acesso,

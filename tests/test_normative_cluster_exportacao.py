@@ -24,7 +24,7 @@ from src.normative_cluster.contrato import (
     verificar_arquivos_gravados,
     verificar_registros,
 )
-from src.normative_cluster.diretorio import ExecucaoExistente
+from src.normative_cluster.diretorio import ExecucaoExistente, SegredoNaSaida
 from src.normative_cluster.exportacao import _coletar, exportar_retrato
 from src.normative_cluster.retrato_sintetico import gerar_grafo_sintetico
 from tests.normative_cluster_fakes import (
@@ -298,11 +298,71 @@ class RegistroDaVarreduraETiposTest(ExportacaoBaseTest):
         destino = self.exportar(FakeDriver(self.grafo))
         varredura = _manifesto(destino)["varredura_credenciais"]
         self.assertTrue(varredura["executada"])
-        self.assertEqual(varredura["arquivos_varridos"], ["normas.jsonl", "relacoes_normativas.jsonl", "relacoes_tema.jsonl"])
-        self.assertIn("atribuicao_de_senha_ou_segredo", varredura["padroes_verificados"])
+        self.assertEqual(sorted(varredura["arquivos"]), ["normas.jsonl", "relacoes_normativas.jsonl", "relacoes_tema.jsonl"])
+        self.assertEqual(varredura["arquivos"]["normas.jsonl"]["escopo"], "corpus")
+        self.assertEqual(varredura["arquivos"]["relacoes_normativas.jsonl"]["escopo"], "sistema")
+        self.assertIn("atribuicao_de_credencial", varredura["padroes_verificados"])
         self.assertIn("uri_com_credencial", varredura["padroes_verificados"])
-        self.assertEqual(varredura["achados"], {})
+        self.assertEqual(varredura["verificacao_exata"], "nao_executada, valor de LEGIAG_LEITURA_SENHA nao informado")
         self.assertIn("manifesto", varredura["escopo_final"])
+
+    def test_texto_legitimo_com_senha_dois_pontos_publica_e_fica_contado_no_manifesto(self):
+        norma = dict(self.grafo.normas[0], full_text="O candidato recebera a senha: ABC12345 no balcao.")
+        destino = self.exportar(FakeDriver(grafo_com(self.grafo, normas=(norma,) + self.grafo.normas[1:])))
+        manifesto = _manifesto(destino)
+        self.assertEqual(manifesto["estado"], "concluido")
+        entrada = manifesto["varredura_credenciais"]["arquivos"]["normas.jsonl"]
+        self.assertEqual(entrada["abortos"], {})
+        self.assertEqual(entrada["contagens_por_campo"]["full_text"], {"atribuicao_de_credencial": 1})
+
+    def test_valor_exato_da_senha_no_corpus_aborta_e_nao_e_gravado(self):
+        from tests.normative_cluster_fakes import ambiente_leitura_de_teste
+
+        segredo = ambiente_leitura_de_teste()["LEGIAG_LEITURA_SENHA"]
+        norma = dict(self.grafo.normas[0], ementa=f"ementa com {segredo}")
+        with self.assertRaises(SegredoNaSaida) as contexto:
+            exportar_retrato(
+                _acesso(FakeDriver(grafo_com(self.grafo, normas=(norma,) + self.grafo.normas[1:]))),
+                self.raiz, "vazou", agora=AGORA, versoes=VERSOES_FIXAS, segredos_exatos=(segredo,),
+            )
+        self.assertNotIn(segredo, str(contexto.exception))
+        self.assertIn("ementa:valor_exato_do_segredo_configurado", str(contexto.exception))
+        self.assertFalse((self.pasta_exec("vazou") / "normas.jsonl").exists())
+        for arquivo in self.pasta_exec("vazou").iterdir():
+            self.assertNotIn(segredo, arquivo.read_text(encoding="utf-8"), arquivo.name)
+
+    def test_uri_com_credencial_no_corpus_aborta(self):
+        norma = dict(self.grafo.normas[0], full_text="ver neo4j://legia_leitura:abc123xyz@host:7687")
+        with self.assertRaises(SegredoNaSaida) as contexto:
+            self.exportar(FakeDriver(grafo_com(self.grafo, normas=(norma,) + self.grafo.normas[1:])), "uri")
+        self.assertIn("full_text:uri_com_credencial", str(contexto.exception))
+        self.assertNotIn("abc123xyz", str(contexto.exception))
+
+    def test_padrao_generico_em_saida_do_sistema_aborta_na_exportacao(self):
+        relacao = dict(self.grafo.relacoes_normativas[0], propriedades={"weight": 1.0, "nota": "senha: ABC12345"})
+        with self.assertRaises(SegredoNaSaida) as contexto:
+            self.exportar(FakeDriver(grafo_com(self.grafo, relacoes_normativas=(relacao,))), "sistema")
+        self.assertIn("relacoes_normativas.jsonl: atribuicao_de_credencial", str(contexto.exception))
+
+    def test_valor_exato_informado_fica_registrado_como_executado_sem_ecoar_o_valor(self):
+        from tests.normative_cluster_fakes import ambiente_leitura_de_teste
+
+        segredo = ambiente_leitura_de_teste()["LEGIAG_LEITURA_SENHA"]
+        destino = exportar_retrato(_acesso(FakeDriver(self.grafo)), self.raiz, "com-segredo", agora=AGORA,
+                                   versoes=VERSOES_FIXAS, segredos_exatos=(segredo,))
+        varredura = _manifesto(destino)["varredura_credenciais"]
+        self.assertEqual(varredura["verificacao_exata"], "executada")
+        for arquivo in destino.iterdir():
+            self.assertNotIn(segredo, arquivo.read_text(encoding="utf-8"), arquivo.name)
+
+    def test_nulos_sao_contados_no_manifesto_para_ratificacao_sem_falhar_a_exportacao(self):
+        """M4: nulo não é julgado pela verificação de tipo; é contado para o planejador decidir (M4 e M5)."""
+        norma = dict(self.grafo.normas[0], full_text=None)
+        destino = self.exportar(FakeDriver(grafo_com(self.grafo, normas=(norma,) + self.grafo.normas[1:])))
+        manifesto = _manifesto(destino)
+        self.assertEqual(manifesto["estado"], "concluido")
+        self.assertEqual(manifesto["contagens"]["nulos_por_campo"]["full_text"], 1)
+        self.assertEqual(manifesto["contagens"]["nulos_por_campo"]["numero"], 2)
 
     def test_manifesto_declara_modo_solicitado_e_nao_confirmado_pelo_servidor(self):
         acesso = _manifesto(self.exportar(FakeDriver(self.grafo)))["acesso"]
