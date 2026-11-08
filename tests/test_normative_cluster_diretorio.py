@@ -127,6 +127,29 @@ class ConfinamentoTest(DiretorioBaseTest):
         with self.assertRaises(CaminhoNaoConfinado):
             DiretorioExecucao(self.raiz, "exec-y", agora=AGORA)
 
+    def test_exec_id_com_quebra_de_linha_e_recusado(self):
+        """L2: `$` aceita quebra final com match; a validação usa fullmatch."""
+        for exec_id in ("abc\n", "exec-1\n", "ok\nx"):
+            with self.subTest(exec_id=repr(exec_id)), self.assertRaises(CaminhoNaoConfinado):
+                DiretorioExecucao(self.raiz, exec_id, agora=AGORA)
+
+    def test_nome_de_arquivo_com_quebra_de_linha_e_recusado(self):
+        with DiretorioExecucao(self.raiz, "exec-nome", agora=AGORA) as dirx:
+            with self.assertRaises(CaminhoNaoConfinado):
+                dirx.escrever("ok.txt\n", b"x")
+            dirx.concluir({"estado": "concluido"})
+
+    def test_symlink_criado_entre_init_e_enter_e_recusado(self):
+        """M7: o destino é revalidado em __enter__, e nada é criado fora da raiz."""
+        externo = self.base / "fora-m7"
+        externo.mkdir()
+        self.raiz.mkdir(parents=True)
+        dirx = DiretorioExecucao(self.raiz, "exec-m7", agora=AGORA)
+        os.symlink(externo, self.raiz / SUBDIR)
+        with self.assertRaises(CaminhoNaoConfinado):
+            dirx.__enter__()
+        self.assertEqual(list(externo.iterdir()), [])
+
     def test_caminho_fora_da_raiz_e_exec_id_invalido_sao_recusados(self):
         for exec_id in ("../fora", "a/b", "..", ".oculto", "", "x" * 80, "com espaco"):
             with self.subTest(exec_id=exec_id), self.assertRaises(CaminhoNaoConfinado):
@@ -179,7 +202,7 @@ class CsvTest(DiretorioBaseTest):
     def test_csv_gravado_e_lido_de_volta_com_escape_conferido(self):
         conteudo = escrever_csv_bytes(
             ["id", "trecho", "valor"],
-            [["9001", "=cmd|' /C calc'!A0", 3], ["9002", "texto comum", -0.5], ["9003", "@evil", None]],
+            [["9001", "=cmd|' /C calc'!A0", 3], ["9002", "texto comum", -0.5], ["9003", "@evil", None], ["9004", "+soma", "x"]],
         )
         with DiretorioExecucao(self.raiz, "exec-csv", agora=AGORA) as dirx:
             dirx.escrever("relatorio.csv", conteudo)
@@ -190,6 +213,7 @@ class CsvTest(DiretorioBaseTest):
         self.assertEqual(linhas[1], ["9001", "'=cmd|' /C calc'!A0", "3"])
         self.assertEqual(linhas[2], ["9002", "texto comum", "'-0.5"])
         self.assertEqual(linhas[3], ["9003", "'@evil", ""])
+        self.assertEqual(linhas[4], ["9004", "'+soma", "x"])
 
 
 class VarreduraDeCredenciaisTest(DiretorioBaseTest):
@@ -228,6 +252,18 @@ class VarreduraDeCredenciaisTest(DiretorioBaseTest):
         with DiretorioExecucao(self.raiz, "exec-varre-limpa", agora=AGORA) as limpa:
             limpa.escrever("limpo.txt", b'{"uri": "neo4j://sintetico.invalid:7687"}\n')
             self.assertEqual(limpa.varrer_credenciais(), {})
+
+    def test_relatorio_de_varredura_registra_arquivo_e_padrao_sem_conteudo(self):
+        """B1 em nível de arquivo: o relatório lista arquivo e padrão, nunca o trecho casado."""
+        with DiretorioExecucao(self.raiz, "exec-rel", agora=AGORA) as dirx:
+            dirx.escrever("suspeito.txt", b"URI: neo4j://legia_leitura:abc123xyz@host:7687\n")
+            dirx.escrever("limpo.txt", b"texto sem credencial\n")
+            relatorio = dirx.relatorio_varredura(["limpo.txt", "suspeito.txt"])
+        self.assertTrue(relatorio["executada"])
+        self.assertEqual(relatorio["arquivos_varridos"], ["limpo.txt", "suspeito.txt"])
+        self.assertEqual(list(relatorio["achados"]), ["suspeito.txt"])
+        self.assertIn("uri_com_credencial", relatorio["achados"]["suspeito.txt"])
+        self.assertNotIn("abc123xyz", repr(relatorio))
 
     def test_redacao_nao_deixa_passar_senha(self):
         texto = redigir("falhou em neo4j://usuario:senha-muito-secreta@host:7687 e token: abc1234567")

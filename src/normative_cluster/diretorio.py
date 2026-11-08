@@ -9,8 +9,9 @@ Garantias:
 - escrita num temporário irmão e renomeação atômica ao final. A renomeação substitui apenas a
   reserva vazia, e nunca um diretório com conteúdo;
 - permissões 0700 em diretórios e 0600 em arquivos, aplicadas explicitamente com chmod;
-- confinamento: raiz absoluta e sem symlink, exec-id sem separador nem `..`, symlink em qualquer
-  trecho do caminho recusado;
+- confinamento: raiz absoluta e sem symlink, exec-id sem separador nem `..`; symlink na própria
+  raiz, no subdiretório `normative-cluster-comparison` e no destino é recusado. Ancestrais acima da
+  raiz não são verificados: são responsabilidade do operador;
 - varredura de credenciais antes de publicar: se algo for encontrado, nada é publicado;
 - escape de CSV contra injeção de fórmula.
 
@@ -32,7 +33,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
-from src.normative_cluster.segredos import padroes_encontrados, redigir
+from src.normative_cluster.segredos import PADROES_CREDENCIAL, padroes_encontrados, redigir
 
 SUBDIR_ESTUDO = "normative-cluster-comparison"
 VAR_RAIZ = "LEGIAG_ESTUDO_HOME"
@@ -40,8 +41,8 @@ RAIZ_PADRAO = "~/legia-graphrag-estudos"
 MODO_DIRETORIO = 0o700
 MODO_ARQUIVO = 0o600
 NOME_MANIFESTO = "manifest.json"
-REGEX_EXEC_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
-REGEX_NOME_ARQUIVO = re.compile(r"^[a-z0-9][a-z0-9._-]{0,80}$")
+REGEX_EXEC_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
+REGEX_NOME_ARQUIVO = re.compile(r"[a-z0-9][a-z0-9._-]{0,80}")
 PREFIXOS_FORMULA = ("=", "+", "-", "@", "\t", "\r")
 
 
@@ -131,7 +132,7 @@ def preparar_destino(raiz: Path, exec_id: str) -> Path:
     """Valida raiz e exec-id e devolve o destino, sem criar nada."""
     if not os.path.isabs(str(raiz)):
         raise CaminhoNaoConfinado("a raiz configurada deve ser um caminho absoluto")
-    if not REGEX_EXEC_ID.match(exec_id) or ".." in exec_id:
+    if not REGEX_EXEC_ID.fullmatch(exec_id) or ".." in exec_id:
         raise CaminhoNaoConfinado(f"exec-id inválido: {exec_id!r}")
     subdir = raiz / SUBDIR_ESTUDO
     destino = subdir / exec_id
@@ -178,6 +179,8 @@ class DiretorioExecucao:
         return self._tmp
 
     def __enter__(self) -> "DiretorioExecucao":
+        # revalida: symlink criado entre __init__ e __enter__ precisa ser recusado (review M7)
+        self.destino = preparar_destino(self.raiz, self.exec_id)
         _checar_cobertura_git(self.destino)
         _garantir_cadeia(self.destino.parent)
         if os.path.lexists(self.destino):
@@ -192,7 +195,7 @@ class DiretorioExecucao:
     def escrever(self, nome: str, dados: bytes, *, substituir: bool = False) -> str:
         """Grava arquivo com 0600 no temporário e devolve o sha256. `substituir` só vale para o manifesto."""
         self._exigir_aberto()
-        if not REGEX_NOME_ARQUIVO.match(nome):
+        if not REGEX_NOME_ARQUIVO.fullmatch(nome):
             raise CaminhoNaoConfinado(f"nome de arquivo inválido: {nome!r}")
         caminho = self._tmp / nome
         if substituir and caminho.exists():
@@ -213,15 +216,29 @@ class DiretorioExecucao:
         self._exigir_aberto()
         return sorted(p.name for p in self._tmp.iterdir() if p.is_file())
 
-    def varrer_credenciais(self) -> dict[str, list[str]]:
-        """Nome de arquivo -> padrões encontrados (nunca o conteúdo). Vazio quando está limpo."""
+    def relatorio_varredura(self, nomes: Sequence[str] | None = None) -> dict[str, Any]:
+        """Registro da varredura: executada, padrões usados, arquivos varridos e achados por nome.
+
+        Nunca inclui o conteúdo casado. `nomes` limita os arquivos; por padrão, todos do temporário.
+        """
+        self._exigir_aberto()
+        alvos = sorted(nomes) if nomes is not None else self.nomes()
         achados: dict[str, list[str]] = {}
-        for nome in self.nomes():
+        for nome in alvos:
             texto = (self._tmp / nome).read_bytes().decode("utf-8", errors="replace")
             encontrados = padroes_encontrados(texto)
             if encontrados:
                 achados[nome] = encontrados
-        return achados
+        return {
+            "executada": True,
+            "padroes_verificados": [nome for nome, _padrao in PADROES_CREDENCIAL],
+            "arquivos_varridos": alvos,
+            "achados": achados,
+        }
+
+    def varrer_credenciais(self) -> dict[str, list[str]]:
+        """Nome de arquivo -> padrões encontrados (nunca o conteúdo). Vazio quando está limpo."""
+        return self.relatorio_varredura()["achados"]
 
     def concluir(self, manifesto: Mapping[str, Any]) -> Path:
         """Grava o manifesto de conclusão, varre credenciais e publica. Sem achados, publica."""
