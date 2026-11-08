@@ -361,9 +361,10 @@ def serializar_jsonl(registros: Sequence[Mapping[str, Any]]) -> bytes:
 def checar_tipos_declarados(registros: "RegistrosRetrato") -> list[str]:
     """Tipo de cada valor presente, segundo regras.md §10. Um `null` não é julgado aqui.
 
-    A aceitação de nulo em ementa, full_text, orgao, data e numero é decisão de contrato pendente
-    (revisão M4 e M5, para o planejador). Por isso os nulos são só contados em
-    contagens.nulos_por_campo do manifesto, sem falhar a verificação.
+    A aceitação de nulo em tipo, ementa, full_text, orgao, data e numero é decisão de contrato pendente
+    (revisão M4, F1 e M5, para o planejador). Por isso os nulos são só contados em
+    contagens.nulos_por_campo do manifesto, sem falhar a verificação. Valor presente de tipo errado
+    continua reprovando (C12).
     """
     problemas: list[str] = []
 
@@ -375,8 +376,9 @@ def checar_tipos_declarados(registros: "RegistrosRetrato") -> list[str]:
         ident = norma["id_norma"]
         if not isinstance(ident, str):
             problemas.append(f"id_norma de tipo {type(ident).__name__}")
-        if not isinstance(norma["tipo"], str):
-            problemas.append(f"{ident}: tipo deve ser string, veio {type(norma['tipo']).__name__}")
+        # tipo nulo é aceito e contado em contagens.nulos_por_campo, como ementa nula (F1, ratificação pendente)
+        if norma["tipo"] is not None and not isinstance(norma["tipo"], str):
+            problemas.append(f"{ident}: tipo deve ser string ou nulo, veio {type(norma['tipo']).__name__}")
         for campo in ("orgao", "ementa", "full_text", "data", "numero"):
             exige_texto_ou_nulo(norma[campo], f"{ident}: {campo}")
         if norma["ano"] is not None and (not isinstance(norma["ano"], int) or isinstance(norma["ano"], bool)):

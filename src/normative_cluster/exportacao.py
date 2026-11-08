@@ -209,10 +209,13 @@ def exportar_retrato(
             )
             dirx.concluir(manifesto)
         except BaseException:
-            dirx.detalhes_falha = {
-                "verificacoes": [v.como_dict() for v in verificacoes_parciais],
-                "consultas_executadas": sorted(set(acesso.consultas_executadas)),
-                "ambiente": acesso.ambiente,
-            }
+            # update, e não atribuição: a varredura registrada antes de concluir não pode ser perdida (F4)
+            dirx.detalhes_falha.update(
+                {
+                    "verificacoes": [v.como_dict() for v in verificacoes_parciais],
+                    "consultas_executadas": sorted(set(acesso.consultas_executadas)),
+                    "ambiente": acesso.ambiente,
+                }
+            )
             raise
     return dirx.destino

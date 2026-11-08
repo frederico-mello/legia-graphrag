@@ -9,6 +9,7 @@ import hashlib
 import json
 import tempfile
 import unittest
+from unittest import mock
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -364,6 +365,63 @@ class RegistroDaVarreduraETiposTest(ExportacaoBaseTest):
         self.assertEqual(manifesto["contagens"]["nulos_por_campo"]["full_text"], 1)
         self.assertEqual(manifesto["contagens"]["nulos_por_campo"]["numero"], 2)
 
+    def test_tipo_nulo_publica_e_e_contado_sem_abortar_a_extracao(self):
+        """F1: nulo em tipo é aceito e contado, como ementa nula (ratificação pendente do planejador)."""
+        norma = dict(self.grafo.normas[0], tipo=None)
+        destino = self.exportar(FakeDriver(grafo_com(self.grafo, normas=(norma,) + self.grafo.normas[1:])), "f1")
+        manifesto = _manifesto(destino)
+        self.assertEqual(manifesto["estado"], "concluido")
+        self.assertEqual(manifesto["contagens"]["nulos_por_campo"]["tipo"], 1)
+        self.assertIsNone(_linhas(destino, "normas.jsonl")[0]["tipo"])
+
+    def test_valor_exato_sem_forma_de_padrao_em_relacao_aborta_a_exportacao_sem_ecoar(self):
+        """F2 no nível da exportação: o valor exato aborta mesmo sem forma de padrão genérico."""
+        valor = "zq7-ALFA-9931"
+        relacao = dict(self.grafo.relacoes_normativas[0], propriedades={"weight": 1.0, "nota": valor})
+        with self.assertRaises(SegredoNaSaida) as contexto:
+            exportar_retrato(
+                _acesso(FakeDriver(grafo_com(self.grafo, relacoes_normativas=(relacao,)))),
+                self.raiz, "f2-exp", agora=AGORA, versoes=VERSOES_FIXAS, segredos_exatos=(valor,),
+            )
+        mensagem = str(contexto.exception)
+        self.assertIn("relacoes_normativas.jsonl: valor_exato_do_segredo_configurado", mensagem)
+        self.assertNotIn(valor, mensagem)
+        self.assertEqual(list(self.pasta_exec("f2-exp").iterdir()), [])
+
+    def test_falha_depois_da_varredura_publica_manifesto_de_falha_com_o_relatorio(self):
+        """F4: a varredura registrada antes de concluir não se perde no manifesto de falha publicado."""
+        with mock.patch("src.normative_cluster.exportacao._montar_manifesto", side_effect=RuntimeError("falha simulada")):
+            with self.assertRaises(RuntimeError):
+                self.exportar(FakeDriver(self.grafo), "f4-publicado")
+        manifesto = _manifesto(self.pasta_exec("f4-publicado"))
+        self.assertEqual(manifesto["estado"], "falhou")
+        self.assertEqual(manifesto["motivo"], "RuntimeError")
+        detalhes = manifesto["detalhes"]
+        self.assertTrue(detalhes["varredura_credenciais"]["executada"])
+        self.assertIn("normas.jsonl", detalhes["varredura_credenciais"]["arquivos"])
+        self.assertIn("verificacoes", detalhes)
+
+    def test_aborto_por_segredo_depois_da_varredura_mantem_relatorio_no_temporario(self):
+        """F4 e F5: no aborto por segredo nada é publicado; o temporário guarda o manifesto de falha e o relatório."""
+        from tests.normative_cluster_fakes import ambiente_leitura_de_teste
+
+        segredo = ambiente_leitura_de_teste()["LEGIAG_LEITURA_SENHA"]
+        norma = dict(self.grafo.normas[0], ementa=f"ementa com {segredo}")
+        with self.assertRaises(SegredoNaSaida):
+            exportar_retrato(
+                _acesso(FakeDriver(grafo_com(self.grafo, normas=(norma,) + self.grafo.normas[1:]))),
+                self.raiz, "f4-temp", agora=AGORA, versoes=VERSOES_FIXAS, segredos_exatos=(segredo,),
+            )
+        temporarios = [p for p in (self.raiz / "normative-cluster-comparison").iterdir() if p.name.startswith(".tmp-f4-temp-")]
+        self.assertEqual(len(temporarios), 1)
+        manifesto_texto = (temporarios[0] / "manifest.json").read_text(encoding="utf-8")
+        manifesto = json.loads(manifesto_texto)
+        self.assertEqual(manifesto["estado"], "falhou")
+        abortos = manifesto["detalhes"]["varredura_credenciais"]["arquivos"]["normas.jsonl"]["abortos"]
+        self.assertEqual(abortos, {"ementa": ["valor_exato_do_segredo_configurado"]})
+        self.assertNotIn(segredo, manifesto_texto)
+        self.assertEqual(list(self.pasta_exec("f4-temp").iterdir()), [])
+
     def test_manifesto_declara_modo_solicitado_e_nao_confirmado_pelo_servidor(self):
         acesso = _manifesto(self.exportar(FakeDriver(self.grafo)))["acesso"]
         self.assertEqual(acesso["modo_solicitado_ao_driver"], "READ")
@@ -419,6 +477,27 @@ class RegistroDaVarreduraETiposTest(ExportacaoBaseTest):
             modos_de_sessao=["READ"], consultas_executadas=["usuario_corrente"], modo_leitura="READ")}
         self.assertFalse(verif["C12"].ok)
         self.assertIn("ementa", verif["C12"].detalhe)
+
+    def test_c12_aceita_tipo_nulo_e_reprova_tipo_presente_de_tipo_errado(self):
+        import dataclasses
+
+        from src.normative_cluster.contrato import montar_registros as _m
+        from src.normative_cluster.acesso import AcessoLeitura as _A
+
+        acessado = _A(FakeDriver(self.grafo), "estudo_sintetico", host="h", ambiente="sintetico")
+        registros = _m(acessado.transacao_unica(_coletar))
+
+        def c12(norma):
+            verif = {v.id: v for v in verificar_registros(
+                dataclasses.replace(registros, normas=[norma] + registros.normas[1:]),
+                usuario=[{"user": "legia_leitura", "roles": ["reader", "PUBLIC"]}],
+                modos_de_sessao=["READ"], consultas_executadas=["usuario_corrente"], modo_leitura="READ")}
+            return verif["C12"]
+
+        self.assertTrue(c12(dict(registros.normas[0], tipo=None)).ok)
+        reprovado = c12(dict(registros.normas[0], tipo=5))
+        self.assertFalse(reprovado.ok)
+        self.assertIn("tipo", reprovado.detalhe)
 
     def test_c12_aceita_nulos_que_o_contrato_permite(self):
         import dataclasses
