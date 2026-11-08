@@ -23,7 +23,7 @@ from src.normative_cluster.diretorio import (
     escrever_csv_bytes,
     raiz_configurada,
 )
-from src.normative_cluster.segredos import padroes_encontrados, redigir
+from src.normative_cluster.segredos import NOME_VALOR_EXATO, achados_saida_sistema, padroes_encontrados, redigir
 
 AGORA = datetime(2026, 11, 8, 12, 0, 0, tzinfo=timezone.utc)
 REPO = Path(__file__).resolve().parents[1]
@@ -350,6 +350,40 @@ class VarreduraDeCredenciaisTest(DiretorioBaseTest):
         manifesto = (self.raiz / SUBDIR / "exec-falha-redigida" / "manifest.json").read_text(encoding="utf-8")
         self.assertNotIn(segredo, manifesto)
         self.assertIn("[REDIGIDO]", manifesto)
+
+    def test_valor_exato_sem_forma_de_padrao_e_achado_do_sistema(self):
+        """F2: sem forma de padrão genérico, o valor exato ainda é achado. Mutar o append quebra este teste."""
+        valor = "zq7-ALFA-9931"
+        self.assertEqual(padroes_encontrados(f"x {valor} y"), [])
+        self.assertEqual(achados_saida_sistema(f"x {valor} y", [valor]), [NOME_VALOR_EXATO])
+        self.assertEqual(achados_saida_sistema("texto sem o valor", [valor]), [])
+
+    def test_valor_exato_sem_padrao_aborta_em_arquivo_de_sistema_sem_ecoar(self):
+        valor = "zq7-ALFA-9931"
+        with self.assertRaises(SegredoNaSaida) as contexto:
+            with DiretorioExecucao(self.raiz, "exec-f2-sist", agora=AGORA, segredos_exatos=[valor]) as dirx:
+                dirx.escrever("relacoes_normativas.jsonl", f'{{"nota": "{valor}"}}\n'.encode("utf-8"))
+                dirx.concluir({"estado": "concluido"})
+        mensagem = str(contexto.exception)
+        self.assertIn(f"relacoes_normativas.jsonl: {NOME_VALOR_EXATO}", mensagem)
+        self.assertIn("nada foi publicado", mensagem)
+        self.assertNotIn(valor, mensagem)
+        self.assertEqual(list((self.raiz / SUBDIR / "exec-f2-sist").iterdir()), [])
+
+    def test_valor_exato_so_no_manifesto_via_concluir_aborta_e_nao_publica(self):
+        valor = "zq7-ALFA-9931"
+        with self.assertRaises(SegredoNaSaida) as contexto:
+            with DiretorioExecucao(self.raiz, "exec-f2-man", agora=AGORA, segredos_exatos=[valor]) as dirx:
+                dirx.escrever("dados.jsonl", b'{"ok": 1}\n')
+                dirx.concluir({"estado": "concluido", "nota": f"valor {valor}"})
+        mensagem = str(contexto.exception)
+        self.assertIn(f"manifest.json: {NOME_VALOR_EXATO}", mensagem)
+        self.assertIn("nada foi publicado", mensagem)
+        self.assertNotIn(valor, mensagem)
+        pasta = self.raiz / SUBDIR / "exec-f2-man"
+        self.assertEqual(list(pasta.iterdir()), [])  # reserva vazia: nada publicado
+        temporario = next(p for p in (self.raiz / SUBDIR).iterdir() if p.name.startswith(".tmp-exec-f2-man-"))
+        self.assertNotIn(valor, (temporario / "manifest.json").read_text(encoding="utf-8"))
 
     def test_redacao_nao_deixa_passar_senha(self):
         texto = redigir("falhou em neo4j://usuario:senha-muito-secreta@host:7687 e token: abc1234567")

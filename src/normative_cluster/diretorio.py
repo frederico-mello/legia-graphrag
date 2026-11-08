@@ -185,6 +185,7 @@ class DiretorioExecucao:
         self._agora = agora or datetime.now(timezone.utc)
         self._tmp: Path | None = None
         self._publicado = False
+        self._reprovado = False  # credencial achada em concluir: nada publica (vale também no __exit__)
         self.detalhes_falha: dict[str, Any] = {}
 
     @property
@@ -286,6 +287,7 @@ class DiretorioExecucao:
         self.escrever(NOME_MANIFESTO, serializar_json(dict(manifesto)), substituir=True)
         reprovados = self.varrer_credenciais()
         if reprovados:
+            self._reprovado = True
             detalhe = "; ".join(f"{n}: {', '.join(m)}" for n, m in sorted(reprovados.items()))
             raise SegredoNaSaida(
                 f"credencial encontrada nas saídas ({detalhe}); nada foi publicado. "
@@ -324,7 +326,9 @@ class DiretorioExecucao:
             "arquivos_parciais": self.nomes(),
         }
         self.escrever(NOME_MANIFESTO, serializar_json(manifesto), substituir=True)
-        if self.varrer_credenciais():
-            return False  # não publica com segredo; o erro original segue
+        # Não publica quando a varredura reprovou (inclusive em concluir, cujo manifesto já foi substituído
+        # pelo de falha, sem valor): a mensagem de SegredoNaSaida diz 'nada foi publicado' e precisa ser verdade.
+        if self._reprovado or self.varrer_credenciais():
+            return False
         self._publicar()
         return False
