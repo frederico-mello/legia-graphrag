@@ -12,6 +12,7 @@ O fluxo SHALL executar sorteio, vetorização e comparação empírica somente c
 #### Scenario: Regras não congeladas
 - **WHEN** uma execução tentou sortear, vetorizar ou comparar com regras ainda em rascunho, ou com parâmetros escolhidos depois de observar resultado
 - **THEN** o fluxo recusa a execução e registra o bloqueio, sem produzir resultado empírico
+- **AND** o mesmo bloqueio vale quando o léxico de busca não está congelado, porque o léxico é congelado antes do sorteio, e não junto com o documento de regras
 
 #### Scenario: Regras congeladas
 - **WHEN** uma execução inicia com o documento de regras, o léxico e os parâmetros já congelados
@@ -66,10 +67,12 @@ O fluxo SHALL contabilizar a identidade, a qualidade observável dos textos e os
 - **WHEN** encontra identidade duplicada, inválida ou ambígua, texto ausente ou inutilizável, ou diferenças entre campos e versões
 - **THEN** registra cada condição por norma e o motivo da inclusão ou exclusão, preservando múltiplos motivos
 - **AND** distingue texto completo, ementa e origem conhecida ou desconhecida do conteúdo, sem tratar campo preenchido como prova de qualidade
+- **AND** registra a condição de texto igual à ementa como motivo de exclusão e publica a contagem aplicável ao universo de normas de identificador numérico, e não o total do grafo
 
 #### Scenario: Origem da identidade
 - **WHEN** deriva a identidade de uma norma
 - **THEN** usa o cabeçalho do chunk inicial por posição, e não a ordem de retorno do extrator de citações, e a regra é registrada
+- **AND** a gramática do cabeçalho, com janela, forma, regra do ano, exemplos e contraexemplos, está declarada nas regras, de modo que cabeçalho reconhecível e cabeçalho incompleto tenham significados distintos e testáveis
 
 #### Scenario: Referência não resolvida
 - **WHEN** uma referência tem candidatos indistinguíveis por tipo, número, ano ou órgão disponível, aponta para fora do corpus, ou não tem ano
@@ -94,7 +97,16 @@ O fluxo SHALL distinguir vínculos normativos documentados de associações tem�
 #### Scenario: Relação documentada
 - **WHEN** há evidência rastreável de alteração ou revogação entre normas com direção e destino resolvidos
 - **THEN** a saída registra origem, destino, tipo, trecho ou localizador, fonte, método, versão, regra de resolução, revisão e decisão de uso
-- **AND** preserva o alcance da operação sem converter alteração ou revogação parcial em revogação integral
+- **AND** preserva o alcance da operação, no campo `alcance`, com valor do conjunto fechado `integral`, `parcial`, `dispositivo_especifico` ou `nao_determinado`, sem converter alteração ou revogação parcial em revogação integral
+
+#### Scenario: Elegibilidade por evidência recuperável
+- **WHEN** uma relação existente entre normas tem tipo elegível e destino resolvido, mas o texto da norma de origem não contém trecho recuperável que sustente a operação, a direção e o destino
+- **THEN** a relação fica fora das arestas elegíveis, com o motivo registrado, e não entra por confiança no nome da aresta ou no rótulo do tipo
+- **AND** a contagem de arestas elegíveis usada pelo limiar de viabilidade conta apenas as arestas cujas duas extremidades estão no universo de corpus
+
+#### Scenario: Destino fora do universo ou não canônico
+- **WHEN** o destino resolvido tem identificador não canônico, ou não pertence ao universo de corpus
+- **THEN** a relação é registrada como não elegível, com o motivo, e não entra na contagem de arestas do limiar
 
 #### Scenario: Tipos elegíveis e filtro por rótulo do alvo
 - **WHEN** o fluxo seleciona as arestas do grafo normativo
@@ -133,6 +145,7 @@ O estudo SHALL produzir quadros e registros reproduzíveis para auditoria humana
 #### Scenario: Léxico e correspondência
 - **WHEN** a busca de candidatos é executada
 - **THEN** usa o léxico versionado e congelado, aplica-o campo a campo sem concatenar campos, e corresponde pares por identificadores não ordenados de forma ordenada, com divergência de tipo registrada em coluna própria
+- **AND** o léxico declara as formas de cada verbo, sem geração automática de flexão, o mapa verbo para tipo sugerido, e o casamento por fronteira de palavra sobre o texto normalizado
 
 #### Scenario: Indicadores de auditoria
 - **WHEN** existe referência manual suficiente e aplicável
@@ -145,6 +158,7 @@ O fluxo SHALL declarar o universo de cada análise, aplicar os métodos textual 
 #### Scenario: Declaração do universo
 - **WHEN** o fluxo inicia a análise
 - **THEN** registra a lista ordenada de identificadores do universo do corpus, a lista do universo de comparação, os denominadores de cada etapa e a cobertura percentual entre os dois
+- **AND** a contagem de arestas elegíveis registrada é a do grafo induzido, com as duas extremidades dentro do universo de corpus, e a aresta com extremidade fora do universo é registrada com o motivo
 
 #### Scenario: Composição do corpus rotulado como norma
 - **WHEN** o fluxo monta o universo do corpus
@@ -220,6 +234,7 @@ O fluxo SHALL apresentar concordância e descrição dos grupos com evidências 
 #### Scenario: Métrica não informativa
 - **WHEN** uma das partições tem uma única classe, todas as classes são unitárias ou o k efetivo é menor que dois
 - **THEN** classifica a métrica como não informativa com o motivo, em vez de reportar concordância aparente
+- **AND** o estado do resultado principal é inconclusivo, sem métrica parcial reportada como principal e sem troca automática da pergunta
 
 #### Scenario: Interpretação e valor ausente
 - **WHEN** descreve grupos e exemplos de concordância ou divergência
