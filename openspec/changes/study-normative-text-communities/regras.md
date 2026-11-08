@@ -4,6 +4,17 @@ Documento versionado que fixa os critérios operacionais do fluxo antes de qualq
 
 Status: versão 1 congelada em 08/11/2026, com as decisões D1 a D5 e D7 confirmadas pela pessoa pesquisadora. A opção de D6 está escolhida, mas o provisionamento da credencial de leitura continua pendente do usuário, sem data confirmada, e é pré-condição bloqueante da primeira leitura da base. A tabela em `## 12. Decisões de produto e estado` traz o estado de cada uma.
 
+**Rastro de alterações deste documento.** O congelamento vale para o momento do sorteio e da execução empírica, e nenhum dos dois ocorreu até 08/11/2026. As alterações abaixo foram feitas antes deles, para corrigir erros de medição e registrar fatos verificados no ambiente; nenhuma delas reescreve resultado, porque não existe resultado. O congelamento efetivo só é declarado quando D6, D9, D11 e D12 estiverem resolvidas e o documento receber a versão 2.
+
+| Data | Alteração | Motivo |
+|---|---|---|
+| 08/11/2026 | Regra de prefixo do universo, com a composição medida (D11) | o grafo rotula 26.485 nós como `Norma`, mas só 8.764 são normas; sem a regra, a cobertura e o denominador da comparação ficam sem sentido |
+| 08/11/2026 | Corrigida a contagem de isolamento no subgrafo normativo | o valor 26.325 e a consulta que o justificava estavam errados; a decomposição correta fecha em `26.485 = 159 + 16 + 26.310` |
+| 08/11/2026 | Registrados `tipo` e `id_norma` como o que de fato são, e a precedência do cabeçalho sobre `data` | `tipo` vale a literal `"Norma"` em todas as nós e `id_norma` é identificador opaco; os ids "1" a "5" não têm data mas têm ano no cabeçalho |
+| 08/11/2026 | Registrado o comportamento real das bibliotecas do ambiente | networkx 3.6.1 lança `ZeroDivisionError` em modularidade sem arestas; scikit-learn 1.8.0 devolve ARI e NMI perfeitos em partições constantes; o driver 6.1.0 aceita `default_access_mode` só na sessão |
+| 08/11/2026 | D8 resolvida, com as versões efetivas | o manifesto precisa das versões do ambiente real |
+| 08/11/2026 | Criada D12 (escopo da leitura na revisão) e dimensionada a carga de D9 | a carga medida e a concentração do texto na cauda mudam a decisão de capacidade |
+
 ## 1. Identidade do documento
 
 - Versão do documento: `regras-v1`, com hash sha256 do arquivo registrado no manifesto de cada execução.
