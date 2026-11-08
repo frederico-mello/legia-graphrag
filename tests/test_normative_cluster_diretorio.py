@@ -223,6 +223,26 @@ class VarreduraDeCredenciaisTest(DiretorioBaseTest):
         self.assertIn("atribuicao_de_senha_ou_segredo", padroes_encontrados("LEGIAG_LEITURA_SENHA=abc123xyz"))
         self.assertIn("senha_literal_em_cypher", padroes_encontrados("CREATE USER x SET PLAINTEXT PASSWORD 'abc123xyz'"))
 
+    def test_padrao_de_atribuicao_pega_variavel_de_ambiente_e_nao_palavra_que_so_contem_a_chave(self):
+        """Positivos: nome de variável com prefixo `_`. Negativos: a palavra-chave dentro de outra palavra."""
+        positivos = [
+            "LEGIAG_LEITURA_SENHA=abc123xyz",
+            "NEO4J_PASSWORD: s3cr3tvalue",
+            '{"senha": "abc123xyz"}',
+            "senha=abc123xyz",
+        ]
+        for texto in positivos:
+            with self.subTest(texto=texto):
+                self.assertIn("atribuicao_de_senha_ou_segredo", padroes_encontrados(texto))
+        negativos = [
+            "contrassenha: 998877",
+            "Os tokenizadores geram tokens: vários",
+            "a senhas: nenhuma",
+        ]
+        for texto in negativos:
+            with self.subTest(texto=texto):
+                self.assertNotIn("atribuicao_de_senha_ou_segredo", padroes_encontrados(texto))
+
     def test_texto_limpo_passa_sem_achado(self):
         limpo = (
             '{"sha256": "3f2a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0c9d8e7f6a5b4c3d2e1f0a",'

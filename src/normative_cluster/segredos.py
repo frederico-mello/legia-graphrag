@@ -18,7 +18,8 @@ PADROES_CREDENCIAL: tuple[tuple[str, re.Pattern[str]], ...] = (
     (
         "atribuicao_de_senha_ou_segredo",
         re.compile(
-            r"(?i)(?:senha|password|passwd|secret|segredo|api[_-]?key|token)[\"']?\s*[:=]\s*[\"']?[^\s\"',}\]]{4,}"
+            # sem letra ou dígito antes da palavra-chave: pega LEGIAG_LEITURA_SENHA=..., mas não contrassenha: ...
+            r"(?i)(?<![^\W_])(?:senha|password|passwd|secret|segredo|api[_-]?key|token)[\"']?\s*[:=]\s*[\"']?[^\s\"',}\]]{4,}"
         ),
     ),
     # senha literal em Cypher, como em `SET PLAINTEXT PASSWORD 'valor'`
