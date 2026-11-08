@@ -106,6 +106,8 @@ Cada item fora do marco produz um teste que **demonstra a ausência de suporte**
 - Registro de julgamento por item: identificador do item, tipo, decisão (confirmada, duvidosa, não confirmada), direção, destino, alcance, evidência com trecho e localização, avaliador, data e discrepância.
 - Com um avaliador, declarar. Com dois, manter as divergências e não resolvê-las por média.
 - Os quadros têm denominadores próprios. A proporção confirmada do quadro não capturado não é recuperação do corpus.
+- **Populações e carga medidas em 08/11/2026**, para a decisão de capacidade (D9): autorrelações 25 (87.224 caracteres em 25 documentos); relações elegíveis `REVOGA` 104 arestas em 104 documentos de origem, mediana 1.479 caracteres por origem; `ALTERA` 2 arestas em 2 documentos; documentos de `U_corpus` 8.694 utilizáveis, mediana 940 caracteres; pares capturados 114 pares sobre 159 documentos; pares não capturados, dependentes da busca. O plano inicial soma cerca de **147 itens**, ou cerca de **294 julgamentos** com dois avaliadores. O detalhamento e a proposta de escala estão em `design.md`, seção 4.
+- **Escopo da leitura na revisão humana, pendente de decisão (D12)**: a regra deve declarar se o avaliador lê o documento inteiro ou apenas o trecho que sustenta o julgamento. O texto do corpus é fortemente concentrado na cauda: de 8.694 documentos utilizáveis, 976 passam de 5.000 caracteres e concentram 15,9 dos 24,5 milhões de caracteres, e 17 passam de 50.000. A escolha muda o esforço em uma a duas ordens de grandeza e muda o que se pode afirmar depois. Enquanto D12 não for decidida, o quadro de julgamento registra o campo de escopo efetivamente lido, para que o resultado não esconda a escolha.
 
 ## 9. Léxico da busca e regra de correspondência
 
@@ -162,8 +164,9 @@ Diretório do retrato, escrito por execução, com criação exclusiva e sem sob
 | D6 | Credencial de leitura da origem | usuário de banco dedicado somente leitura, com credencial separada da aplicação | pesquisadora e operação | antes da primeira leitura | OPÇÃO ESCOLHIDA em 08/11/2026; PROVISIONAMENTO PENDENTE, sem data confirmada | 1.1, 1.2, 1.3 e o congelamento até 11/11/2026 |
 | D7 | Issue e cronograma no Project nº 35 | criar 4 issues desta change e vinculá-las ao Project nº 35 com Status e Data; a autorização não cobre push nem PR do repositório | pesquisadora | antes do Apply | DECIDIDA em 08/11/2026 | nada no código |
 | D8 | Dependências e versões efetivas | registradas em 08/11/2026: Python 3.12.3, driver neo4j 6.1.0, scikit-learn 1.8.0, networkx 3.6.1, scipy 1.17.1, pandas 3.0.2, numpy 2.4.4, python-dotenv 1.2.2; servidor Neo4j 2026.04.0 enterprise, base `neo4j` | implementação | antes do congelamento | RESOLVIDA em 08/11/2026 | 0.3 |
-| D9 | Disponibilidade de avaliador(es) e tamanho da amostra | dois avaliadores, amostra inicial da seção 8 | pesquisadora | antes do sorteio | EM ABERTO | 2.6 a 2.9 |
+| D9 | Disponibilidade de avaliador(es) e tamanho da amostra | dois avaliadores, amostra inicial da seção 8; carga medida em 08/11/2026: cerca de 147 itens, ou 294 julgamentos com dois avaliadores; quadro documentado em `design.md`, seção 4 | pesquisadora | antes do sorteio | EM ABERTO | 2.6 a 2.9 |
 | D10 | Alinhamento com a professora sobre o recorte | recorte sem classificação e sem regras de associação | pesquisadora | antes da entrega | EM ABERTO | 4.6 |
+| D12 | Escopo da leitura na revisão humana | declarar se o avaliador lê o documento inteiro ou apenas o trecho que sustenta o julgamento, e registrar o escopo efetivamente lido em cada item | pesquisadora | antes do sorteio | EM ABERTO | 2.6 a 2.9 |
 | D11 | Prefixos no universo | entrar no `U_corpus` apenas as normas com `id_norma` numérico, excluindo `not-` (16.716), `pag-` (940) e `grad-` (65); registrar os excluídos na auditoria | pesquisadora | antes do sorteio | DECIDIDA PELA EVIDÊNCIA, CONFIRMAÇÃO PENDENTE | 2.1, 3.1 |
 
 **Rastreabilidade (D7):** as issues da change e os itens correspondentes no Project nº 35 (`legia-graphrag`, frederico-mello) são:
@@ -199,16 +202,22 @@ Todas as contagens abaixo foram medidas por inspeção somente leitura em 08/11/
 | Relações `Norma` para `Norma` | `REVOGA` 134, `ALTERA` 5 | `MATCH (a:Norma)-[r:REVOGA|ALTERA]->(b:Norma)` |
 | Autorrelações | 25 | `WHERE a.id_norma = b.id_norma` |
 | Pares não ordenados distintos | 114 | par ordenado por `id_norma`, com `count(DISTINCT ...)` |
-| Nós em pares não autorrelativos | 159 | união dos extremos dos 114 pares |
+| Nós em pares não autorrelativos | 159 | `UNION` dos extremos dos 114 pares, deduplicada |
+| Nós com apenas autorrelação | 16 | têm autorrelação e nenhuma relação normativa não autorrelativa |
+| Normas isoladas no subgrafo normativo | 26.326 | `26.485 - 159`: sem relação normativa não autorrelativa, em ambas as direções |
+| Normas sem nenhuma relação normativa, autorrelação incluída | 26.310 | `NOT (n)-[:REVOGA|ALTERA]-(:Norma)` |
 | Componentes no subgrafo normativo | 45, todos não unitários, maior com 55 | componentes calculados sobre os 114 pares |
-| Normas sem nenhuma relação normativa | 26.325 | `NOT (n)-[:REVOGA|ALTERA]->(:Norma)` |
+| Normas sem relação normativa de saída | 26.359 | `NOT (n)-[:REVOGA|ALTERA]->(:Norma)`: ausência de **saída** |
+| Normas com relação normativa só recebida | 49 | têm entrada normativa e nenhuma saída normativa |
+| Reconciliação do isolamento | 26.485 = 159 + 16 + 26.310 | soma verificada |
 | Nós com `full_text` preenchido | 26.485 | — |
-| `full_text` igual à `ementa` | 14.815, dos quais 70 entre as normas numéricas | `trim(n.full_text) = trim(n.ementa)` |
+| `full_text` igual à `ementa` | 14.815: 14.589 `not-`, 152 `pag-`, 70 numéricos, 4 `grad-` | `trim(n.full_text) = trim(n.ementa)` |
 | Ids não canônicos com barra | 0 | `n.id_norma CONTAINS '/'` |
 | Ids numéricos de 1 a 3 dígitos com data nula | 5 (`"1"` a `"5"`) | `n.id_norma =~ '^\d{1,3}$'` |
 
 Notas de leitura que evitam erro de interpretação:
 
-- **"Isolado" significa isolado no subgrafo de relações normativas.** Nenhuma `Norma` está isolada no grafo: todas têm `APLICA_A` para `Orgao` e `BELONGS_TO` de `Chunk`. As 26.325 normas sem relação normativa são isoladas **no subgrafo normativo**, e é esse o sentido usado em todo o plano.
-- A soma `26.485 - 26.325 = 160` não fecha em 159 porque as 26.325 vêm do critério "sem nenhuma relação normativa", que inclui as 21 nós que só aparecem em autorrelação; o total de nós ligados por pares não autorrelativos é 159. A auditoria do retrato regenera as duas medidas e confere a reconciliação.
+- **"Isolado" significa isolado no subgrafo de relações normativas.** Nenhuma `Norma` está isolada no grafo: todas têm `APLICA_A` para `Orgao` e `BELONGS_TO` de `Chunk`. As 26.326 normas isoladas no subgrafo normativo são isoladas **nesse subgrafo**, e é esse o sentido usado em todo o plano.
+- **A decomposição do isolamento fecha exatamente e o critério é único.** O isolamento é medido em **ambas as direções**, e a decomposição é `26.485 = 159 + 16 + 26.310`: 159 nós têm ao menos uma relação normativa **não autorrelativa**, 16 nós têm **apenas autorrelação** e 26.310 não têm relação normativa nenhuma. O critério adotado de isolamento é "sem relação normativa não autorrelativa, em qualquer direção", que dá 26.326 (`26.485 - 159`); se a autorrelação também for contada como vínculo, o número é 26.310. As três parcelas e a soma são regeneradas no retrato congelado, e a auditoria exige que a soma feche.
+- **Erro corrigido em 08/11/2026**: uma versão anterior deste documento registrava 26.325 normas sem relação normativa e atribuía a procedência à consulta `NOT (n)-[:REVOGA|ALTERA]->(:Norma)`. Os dois números estavam errados. A consulta citada mede apenas ausência de aresta de **saída** e retorna 26.359, porque 49 nós têm relação normativa somente **recebida**. O valor 26.325 vinha de uma união mal deduplicada, que contava 160 nós em vez de 159. O número 26.326 do `design.md` era o correto e passa a ser o critério declarado aqui.
 - Os extremos com prefixo `not-` e `pag-` existem em duas relações normativas e são registrados como não elegíveis.

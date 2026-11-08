@@ -151,6 +151,16 @@ O fluxo SHALL declarar o universo de cada análise, aplicar os métodos textual 
 - **THEN** inclui apenas as normas com identificador numérico, exclui e conta separadamente os nós com prefixo de notícia, página e graduação, e usa o total de normas como denominador da cobertura
 - **AND** registra a composição por prefixo na auditoria, com o total de nós rotulados como norma no grafo
 
+#### Scenario: Contagem de isolamento no subgrafo normativo
+- **WHEN** o fluxo conta as normas isoladas no subgrafo de relações normativas
+- **THEN** mede em ambas as direções e registra as três parcelas separadamente: normas com relação normativa não autorrelativa, normas com apenas autorrelação e normas sem nenhuma relação normativa
+- **AND** a auditoria exige que a soma das parcelas seja igual ao total de nós com rótulo de norma, e registra o valor de cada parcela e o total no manifesto
+
+#### Scenario: Escopo da leitura registrado na revisão humana
+- **WHEN** um avaliador registra o julgamento de um item
+- **THEN** o registro inclui o escopo efetivamente lido, distinguindo documento inteiro de trecho
+- **AND** o quadro de julgamento mantém essa informação mesmo sem decisão registrada sobre o escopo, para que o resultado não esconda a escolha feita na revisão
+
 #### Scenario: Construção e exclusões
 - **WHEN** o subgrafo induzido pelas normas de identidade válida e texto utilizável é construído
 - **THEN** registra todos os nós e isolados antes de excluir isolados da comparação principal
