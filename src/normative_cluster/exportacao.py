@@ -43,6 +43,7 @@ from src.normative_cluster.parametros import PARAMETROS_DO_ESTUDO
 LIMITACOES_FIXAS = [
     "a conferência de rejeição de escrita contra o servidor é [DI] e não roda nesta exportação",
     "a semântica do modo de leitura no servidor é hipótese (design.md §1); o privilégio de banco é a outra camada",
+    "o modo de sessão registrado é o solicitado ao driver; esta exportação não o confirma no servidor",
     "numero e ano ficam pendentes para a auditoria (tarefa 2.1)",
 ]
 
@@ -77,6 +78,7 @@ def _montar_manifesto(
     versoes: dict[str, Any],
     arquivos: dict[str, dict[str, Any]],
     verificacoes: list[Verificacao],
+    varredura: dict[str, Any],
 ) -> dict[str, Any]:
     perfil = verificar_perfil(bruto.usuario)
     versao = registros.versao_servidor or {}
@@ -100,7 +102,8 @@ def _montar_manifesto(
             },
         },
         "acesso": {
-            "modo_sessao": MODO_LEITURA,
+            "modo_solicitado_ao_driver": MODO_LEITURA,
+            "confirmado_pelo_servidor": False,  # o modo é o pedido ao driver; o servidor não o confirma aqui (review M2)
             "sessoes": len(acesso.modos_de_sessao),
             "transacoes_de_leitura": acesso.transacoes_de_leitura,
             "consultas_executadas": sorted(set(acesso.consultas_executadas)),
@@ -117,6 +120,10 @@ def _montar_manifesto(
         },
         "ids_nao_canonicos": registros.ids_nao_canonicos,
         "verificacoes": [v.como_dict() for v in verificacoes],
+        "varredura_credenciais": {
+            **varredura,
+            "escopo_final": "o manifesto é varrido em concluir, antes da publicação; só publica se estiver limpo",
+        },
         "limitacoes": list(LIMITACOES_FIXAS),
     }
 
@@ -180,6 +187,9 @@ def exportar_retrato(
             if any(not v.ok for v in verificacao_arquivos):
                 raise RetratoInconsistente(verificacoes)
 
+            # Varredura dos arquivos de dados, registrada no manifesto (spec: 'executada e registrada').
+            varredura = dirx.relatorio_varredura(list(ARQUIVOS_DADOS))
+            dirx.detalhes_falha["varredura_credenciais"] = varredura
             manifesto = _montar_manifesto(
                 acesso=acesso,
                 bruto=bruto,
@@ -188,6 +198,7 @@ def exportar_retrato(
                 versoes=versoes_efetivas,
                 arquivos=arquivos,
                 verificacoes=verificacoes,
+                varredura=varredura,
             )
             dirx.concluir(manifesto)
         except BaseException:

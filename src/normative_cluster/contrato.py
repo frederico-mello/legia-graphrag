@@ -179,6 +179,7 @@ def isolamento_no_subgrafo_normativo(ids_normas: Iterable[str], relacoes_normati
         "com_relacao_nao_autorrelativa": len(com_relacao_nao_auto & todos),
         "apenas_autorrelacao": len(apenas_auto & todos),
         "sem_relacao_normativa": len(sem_relacao),
+        "extremos_fora_do_conjunto": len(com_qualquer_relacao - todos),
         "total": len(todos),
         "criterio": "isolado no subgrafo = sem relação normativa não autorrelativa, em qualquer direção (regras.md §15)",
     }
@@ -193,7 +194,7 @@ def montar_registros(bruto: BrutoRetrato) -> RegistrosRetrato:
         normas.append(
             {
                 "id_norma": id_norma,
-                "tipo": tipo if tipo is None else str(tipo),
+                "tipo": tipo,  # tipo bruto: a checagem C12 nomeia valor de tipo errado
                 "numero": None,
                 "ano": None,
                 "orgao": linha.get("orgao"),
@@ -357,6 +358,37 @@ def serializar_jsonl(registros: Sequence[Mapping[str, Any]]) -> bytes:
     return ("\n".join(linhas) + ("\n" if linhas else "")).encode("utf-8")
 
 
+def checar_tipos_declarados(registros: "RegistrosRetrato") -> list[str]:
+    """Problemas de tipo segundo regras.md §10. `null` só é aceito onde o contrato e §6 permitem."""
+    problemas: list[str] = []
+
+    def exige_texto_ou_nulo(valor: Any, rotulo: str) -> None:
+        if valor is not None and not isinstance(valor, str):
+            problemas.append(f"{rotulo} deve ser string ou nulo, veio {type(valor).__name__}")
+
+    for norma in registros.normas:
+        ident = norma["id_norma"]
+        if not isinstance(ident, str):
+            problemas.append(f"id_norma de tipo {type(ident).__name__}")
+        if not isinstance(norma["tipo"], str):
+            problemas.append(f"{ident}: tipo deve ser string, veio {type(norma['tipo']).__name__}")
+        for campo in ("orgao", "ementa", "full_text", "data", "numero"):
+            exige_texto_ou_nulo(norma[campo], f"{ident}: {campo}")
+        if norma["ano"] is not None and (not isinstance(norma["ano"], int) or isinstance(norma["ano"], bool)):
+            problemas.append(f"{ident}: ano deve ser inteiro ou nulo")
+        for chunk in norma["chunks"]:
+            if not isinstance(chunk["chunk_id"], str):
+                problemas.append(f"{ident}: chunk_id deve ser string")
+            exige_texto_ou_nulo(chunk["texto"], f"{ident}: texto de chunk")
+            if not isinstance(chunk["split"], int) or isinstance(chunk["split"], bool):
+                problemas.append(f"{ident}: split deve ser inteiro")
+    for relacao in registros.relacoes_normativas + registros.relacoes_tema:
+        for campo in ("id_origem", "tipo"):
+            if not isinstance(relacao[campo], str):
+                problemas.append(f"relação {campo} deve ser string")
+    return problemas
+
+
 def verificar_registros(
     registros: RegistrosRetrato,
     *,
@@ -459,7 +491,12 @@ def verificar_registros(
         )
     else:
         verificacoes.append(
-            Verificacao("C7", "escrita_inalcancavel", "ok", f"{len(modos_de_sessao)} sessão(ões) em modo {modo_leitura}; consultas dentro da lista fechada")
+            Verificacao(
+                "C7",
+                "escrita_inalcancavel",
+                "ok",
+                f"{len(modos_de_sessao)} sessão(ões) solicitadas em modo {modo_leitura} (o servidor não confirma); consultas dentro da lista fechada",
+            )
         )
 
     # C8: snapshot coerente dentro da transação (prefixos = contagem de Norma = extraídos)
@@ -490,11 +527,26 @@ def verificar_registros(
     else:
         verificacoes.append(Verificacao("C9", "ordem_dos_chunks", "falhou", "chunks fora da ordem declarada"))
 
+    # C12: tipos declarados em regras.md §10 (checagem com falha nomeada, review M4)
+    problemas_tipo = checar_tipos_declarados(registros)
+    if problemas_tipo:
+        verificacoes.append(Verificacao("C12", "tipos_declarados", "falhou", "; ".join(problemas_tipo[:5])))
+    else:
+        verificacoes.append(Verificacao("C12", "tipos_declarados", "ok", "campos de normas, chunks e relações com o tipo declarado"))
+
     # C11: decomposição do isolamento fecha no total de normas (regras.md §15: 159 + 16 + 26.310 = 26.485)
     iso = isolamento_no_subgrafo_normativo(ids, registros.relacoes_normativas)
     soma = iso["com_relacao_nao_autorrelativa"] + iso["apenas_autorrelacao"] + iso["sem_relacao_normativa"]
+    problemas_c11 = []
     if soma != iso["total"]:
-        verificacoes.append(Verificacao("C11", "isolamento_subgrafo_normativo", "falhou", f"parcelas somam {soma}, total {iso['total']}"))
+        problemas_c11.append(f"parcelas somam {soma}, total {iso['total']}")
+    contagem_rotulo = registros.rotulos.get(ROTULO_NORMA)
+    if contagem_rotulo != iso["total"]:
+        problemas_c11.append(f"contagem independente de Norma={contagem_rotulo}, extraídos={iso['total']}")
+    if iso["extremos_fora_do_conjunto"]:
+        problemas_c11.append(f"{iso['extremos_fora_do_conjunto']} extremo(s) de relação fora do conjunto de normas")
+    if problemas_c11:
+        verificacoes.append(Verificacao("C11", "isolamento_subgrafo_normativo", "falhou", "; ".join(problemas_c11)))
     else:
         verificacoes.append(
             Verificacao(
@@ -540,6 +592,11 @@ def contagens_para_manifesto(registros: RegistrosRetrato) -> dict[str, Any]:
         "prefixos": dict(sorted(registros.prefixos.items())),
         "relacoes_normativas_por_tipo": _contar_por_tipo(registros.relacoes_normativas),
         "relacoes_tema_por_tipo": _contar_por_tipo(registros.relacoes_tema),
+        # regras §10 deixa Conceito, Artigo e Orgao no inventário; o filtro de relacoes_tema é decisão
+        # do planejador (review M6). Aqui só se registra a distribuição por rótulo de destino.
+        "relacoes_tema_por_rotulo_destino": dict(
+            sorted(Counter("|".join(sorted(r["rotulos_destino"])) for r in registros.relacoes_tema).items())
+        ),
         "inventario_relacoes": registros.inventario,
         "isolamento_subgrafo_normativo": isolamento_no_subgrafo_normativo(
             [n["id_norma"] for n in registros.normas], registros.relacoes_normativas

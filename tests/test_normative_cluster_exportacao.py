@@ -80,7 +80,7 @@ class ExportacaoSucessoTest(ExportacaoBaseTest):
         self.assertEqual(manifesto["origem"]["host"], "sintetico.invalid:7687")
         self.assertNotIn("neo4j://", json.dumps(manifesto))
         ids = [v["id"] for v in manifesto["verificacoes"]]
-        self.assertEqual(sorted(ids), sorted(["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10", "C11"]))
+        self.assertEqual(sorted(ids), sorted(["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10", "C11", "C12"]))
         self.assertTrue(all(v["resultado"] == "ok" for v in manifesto["verificacoes"]))
 
     def test_contagens_e_arquivos_batem_com_o_grafo(self):
@@ -288,6 +288,92 @@ class VerificacoesUnitariasTest(unittest.TestCase):
         self.assertFalse(verificar_arquivos_gravados({"normas.jsonl": conteudo + b"x"}, arquivos)[0].ok)
         self.assertFalse(verificar_arquivos_gravados({"normas.jsonl": b'{"a":1}\n{"b":2}\n'}, arquivos)[0].ok)
         self.assertFalse(verificar_arquivos_gravados({}, arquivos)[0].ok)
+
+
+
+class RegistroDaVarreduraETiposTest(ExportacaoBaseTest):
+    """Correções da revisão: B1 (varredura no manifesto), M2 (modo solicitado), M1 (C11), M4 (C12), M6."""
+
+    def test_manifesto_registra_a_varredura_executada_com_arquivos_e_padroes(self):
+        destino = self.exportar(FakeDriver(self.grafo))
+        varredura = _manifesto(destino)["varredura_credenciais"]
+        self.assertTrue(varredura["executada"])
+        self.assertEqual(varredura["arquivos_varridos"], ["normas.jsonl", "relacoes_normativas.jsonl", "relacoes_tema.jsonl"])
+        self.assertIn("atribuicao_de_senha_ou_segredo", varredura["padroes_verificados"])
+        self.assertIn("uri_com_credencial", varredura["padroes_verificados"])
+        self.assertEqual(varredura["achados"], {})
+        self.assertIn("manifesto", varredura["escopo_final"])
+
+    def test_manifesto_declara_modo_solicitado_e_nao_confirmado_pelo_servidor(self):
+        acesso = _manifesto(self.exportar(FakeDriver(self.grafo)))["acesso"]
+        self.assertEqual(acesso["modo_solicitado_ao_driver"], "READ")
+        self.assertFalse(acesso["confirmado_pelo_servidor"])
+        self.assertNotIn("modo_sessao", acesso)
+
+    def test_manifesto_tem_contagem_de_relacoes_tema_por_rotulo_de_destino(self):
+        contagens = _manifesto(self.exportar(FakeDriver(self.grafo)))["contagens"]
+        self.assertEqual(contagens["relacoes_tema_por_rotulo_destino"], {})
+
+    def test_c11_falha_quando_a_contagem_independente_nao_bate(self):
+        import dataclasses
+
+        from src.normative_cluster.contrato import montar_registros as _m
+        from src.normative_cluster.acesso import AcessoLeitura as _A
+
+        acessado = _A(FakeDriver(self.grafo), "estudo_sintetico", host="h", ambiente="sintetico")
+        registros = _m(acessado.transacao_unica(_coletar))
+        registros_errados = dataclasses.replace(registros, rotulos={"Norma": 3, "Chunk": 4})
+        verif = {v.id: v for v in verificar_registros(
+            registros_errados, usuario=[{"user": "legia_leitura", "roles": ["reader", "PUBLIC"]}],
+            modos_de_sessao=["READ"], consultas_executadas=["usuario_corrente"], modo_leitura="READ")}
+        self.assertFalse(verif["C11"].ok)
+        self.assertIn("contagem independente", verif["C11"].detalhe)
+
+    def test_c11_falha_com_extremo_de_relacao_fora_do_conjunto_de_normas(self):
+        import dataclasses
+
+        from src.normative_cluster.contrato import montar_registros as _m
+        from src.normative_cluster.acesso import AcessoLeitura as _A
+
+        acessado = _A(FakeDriver(self.grafo), "estudo_sintetico", host="h", ambiente="sintetico")
+        registros = _m(acessado.transacao_unica(_coletar))
+        rel = dict(registros.relacoes_normativas[0], id_destino="9999")
+        verif = {v.id: v for v in verificar_registros(
+            dataclasses.replace(registros, relacoes_normativas=[rel]), usuario=[{"user": "legia_leitura", "roles": ["reader", "PUBLIC"]}],
+            modos_de_sessao=["READ"], consultas_executadas=["usuario_corrente"], modo_leitura="READ")}
+        self.assertFalse(verif["C11"].ok)
+        self.assertIn("fora do conjunto", verif["C11"].detalhe)
+
+    def test_c12_nomeia_tipo_errado_em_campo_de_norma(self):
+        import dataclasses
+
+        from src.normative_cluster.contrato import montar_registros as _m
+        from src.normative_cluster.acesso import AcessoLeitura as _A
+
+        acessado = _A(FakeDriver(self.grafo), "estudo_sintetico", host="h", ambiente="sintetico")
+        registros = _m(acessado.transacao_unica(_coletar))
+        norma_errada = dict(registros.normas[0], ementa=12345)
+        verif = {v.id: v for v in verificar_registros(
+            dataclasses.replace(registros, normas=[norma_errada] + registros.normas[1:]),
+            usuario=[{"user": "legia_leitura", "roles": ["reader", "PUBLIC"]}],
+            modos_de_sessao=["READ"], consultas_executadas=["usuario_corrente"], modo_leitura="READ")}
+        self.assertFalse(verif["C12"].ok)
+        self.assertIn("ementa", verif["C12"].detalhe)
+
+    def test_c12_aceita_nulos_que_o_contrato_permite(self):
+        import dataclasses
+
+        from src.normative_cluster.contrato import montar_registros as _m
+        from src.normative_cluster.acesso import AcessoLeitura as _A
+
+        acessado = _A(FakeDriver(self.grafo), "estudo_sintetico", host="h", ambiente="sintetico")
+        registros = _m(acessado.transacao_unica(_coletar))
+        norma = dict(registros.normas[0], full_text=None, ementa=None, orgao=None, numero=None, ano=None)
+        verif = {v.id: v for v in verificar_registros(
+            dataclasses.replace(registros, normas=[norma] + registros.normas[1:]),
+            usuario=[{"user": "legia_leitura", "roles": ["reader", "PUBLIC"]}],
+            modos_de_sessao=["READ"], consultas_executadas=["usuario_corrente"], modo_leitura="READ")}
+        self.assertTrue(verif["C12"].ok, verif["C12"].detalhe)
 
 
 class IsolamentoNoSubgrafoTest(unittest.TestCase):
