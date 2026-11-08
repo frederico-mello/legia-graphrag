@@ -41,6 +41,18 @@ FONTE_RELACAO = "grafo_existente"
 _REGEX_IDX_CHUNK = r"-chunk-(\d{4,})"
 _REGEX_SPLIT_TEXTO = re.compile(r"-?\d+")
 
+# Identificadores e chaves de tipo das linhas brutas (regras.md §10 declara `id_norma`, `id_origem`,
+# `id_destino` e `tipo` de relação como string). `str(None)` viraria o texto 'None' e seria publicado;
+# por isso a ausência ou o nulo desses campos é recusado antes de qualquer conversão, na checagem C12.
+CAMPOS_IDENTIFICADORES_BRUTOS = (
+    ("normas", ("id_norma",)),
+    ("chunks", ("id_norma", "chunk_id")),
+    ("next_chunk", ("origem", "destino")),
+    ("relacoes_normativas", ("id_origem", "id_destino", "tipo")),
+    ("relacoes_tema", ("id_origem", "id_destino_no", "tipo")),
+    ("inventario", ("tipo", "origem", "destino")),
+)
+
 
 @dataclass(frozen=True)
 class Verificacao:
@@ -185,8 +197,32 @@ def isolamento_no_subgrafo_normativo(ids_normas: Iterable[str], relacoes_normati
     }
 
 
+def _identificadores_nulos(bruto: BrutoRetrato) -> list[str]:
+    """Posição de cada identificador ou tipo ausente ou nulo nas linhas brutas, antes de qualquer conversão."""
+    achados = []
+    for atributo, campos in CAMPOS_IDENTIFICADORES_BRUTOS:
+        for posicao, linha in enumerate(getattr(bruto, atributo)):
+            for campo in campos:
+                if linha.get(campo) is None:
+                    achados.append(f"{atributo}[{posicao}].{campo}")
+    return achados
+
+
 def montar_registros(bruto: BrutoRetrato) -> RegistrosRetrato:
-    """Transforma as linhas brutas nos registros do retrato. Lança RetratoInconsistente se `split` for inválido."""
+    """Transforma as linhas brutas nos registros do retrato. Lança RetratoInconsistente se `split` for inválido
+    ou se algum identificador for nulo (C12), que nunca é convertido em texto."""
+    nulos = _identificadores_nulos(bruto)
+    if nulos:
+        raise RetratoInconsistente(
+            [
+                Verificacao(
+                    "C12",
+                    "tipos_declarados",
+                    "falhou",
+                    "identificador ou tipo nulo recusado antes da conversão para texto: " + ", ".join(nulos[:5]),
+                )
+            ]
+        )
     normas = []
     for linha in sorted(bruto.normas, key=lambda r: str(r["id_norma"])):
         id_norma = str(linha["id_norma"])

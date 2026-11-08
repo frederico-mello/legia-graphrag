@@ -5,6 +5,7 @@ Usa retrato sintético e driver falso. A extração real depende da credencial d
 
 from __future__ import annotations
 
+import dataclasses
 import hashlib
 import json
 import tempfile
@@ -557,6 +558,67 @@ class IsolamentoNoSubgrafoTest(unittest.TestCase):
 
     def grafo_base(self):
         return gerar_grafo_sintetico(42)
+
+
+
+class IdentificadorNuloTest(ExportacaoBaseTest):
+    """Correção N1 da revisão do lote 1: identificador nulo é recusado com C12, nunca vira 'None' publicado."""
+
+    def _bruto(self, grafo):
+        return AcessoLeitura(FakeDriver(grafo), "estudo_sintetico", host="h", ambiente="sintetico").transacao_unica(_coletar)
+
+    def test_montar_recusa_id_norma_nulo_com_c12_e_nao_produz_registros(self):
+        norma = dict(self.grafo.normas[0], id_norma=None)
+        with self.assertRaises(RetratoInconsistente) as contexto:
+            montar_registros(self._bruto(grafo_com(self.grafo, normas=(norma,) + self.grafo.normas[1:])))
+        self.assertEqual(_ids_falhas(contexto.exception), {"C12"})
+        self.assertIn("normas[0].id_norma", str(contexto.exception))
+
+    def test_chunk_com_id_norma_nulo_e_nomeado_como_c12_e_nao_como_orfao_c4(self):
+        chunk_nulo = {"chunk_id": "9001-chunk-0009", "id_norma": None, "split": 9, "texto": "x"}
+        with self.assertRaises(RetratoInconsistente) as contexto:
+            montar_registros(self._bruto(grafo_com(self.grafo, chunks=(chunk_nulo,) + self.grafo.chunks)))
+        self.assertEqual(_ids_falhas(contexto.exception), {"C12"})
+        self.assertIn("chunks[0].id_norma", str(contexto.exception))
+
+    def test_relacao_com_campo_de_identidade_ou_tipo_nulo_e_recusada_em_c12(self):
+        relacao_base = self.grafo.relacoes_normativas[0]
+        for campo in ("id_origem", "id_destino", "tipo"):
+            with self.subTest(campo=campo):
+                relacao = dict(relacao_base, **{campo: None})
+                # o bruto é alterado só nesta relação: o driver falso não ordena inventário com tipo nulo
+                bruto = dataclasses.replace(self._bruto(self.grafo), relacoes_normativas=[relacao])
+                with self.assertRaises(RetratoInconsistente) as contexto:
+                    montar_registros(bruto)
+                self.assertEqual(_ids_falhas(contexto.exception), {"C12"})
+                self.assertIn(f"relacoes_normativas[0].{campo}", str(contexto.exception))
+
+    def test_nulo_em_next_chunk_e_em_relacao_tematica_e_recusado_sem_gerar_none(self):
+        with self.assertRaises(RetratoInconsistente) as contexto:
+            montar_registros(self._bruto(grafo_com(self.grafo, next_chunk=((None, "9001-chunk-0001"),))))
+        self.assertEqual(_ids_falhas(contexto.exception), {"C12"})
+        tema = {"id_origem": "9001", "tipo": "REGULAMENTA", "id_destino_no": None, "rotulos_destino": ["Tema"], "propriedades": {}}
+        with self.assertRaises(RetratoInconsistente) as contexto:
+            montar_registros(self._bruto(grafo_com(self.grafo, relacoes_tema=(tema,))))
+        self.assertIn("relacoes_tema[0].id_destino_no", str(contexto.exception))
+
+    def test_exportacao_com_id_nulo_nao_publica_retrato_e_grava_falhou(self):
+        norma = dict(self.grafo.normas[0], id_norma=None)
+        exec_id = "n1-norma-nula"
+        with self.assertRaises(RetratoInconsistente) as contexto:
+            self.exportar(FakeDriver(grafo_com(self.grafo, normas=(norma,) + self.grafo.normas[1:])), exec_id)
+        self.assertEqual(_ids_falhas(contexto.exception), {"C12"})
+        manifesto = _manifesto(self.pasta_exec(exec_id))
+        self.assertEqual(manifesto["estado"], "falhou")
+        self.assertEqual(manifesto["motivo"], "RetratoInconsistente")
+        self.assertFalse((self.pasta_exec(exec_id) / "normas.jsonl").exists())
+        self.assertFalse((self.pasta_exec(exec_id) / "relacoes_normativas.jsonl").exists())
+
+    def test_ids_validos_continuam_convertidos_para_texto_como_antes(self):
+        """Regressão: a guarda não muda identificadores presentes, que seguem como texto no retrato."""
+        registros = montar_registros(self._bruto(self.grafo))
+        self.assertEqual([n["id_norma"] for n in registros.normas], ["9001", "9002"])
+        self.assertEqual(registros.relacoes_normativas[0]["id_origem"], "9002")
 
 
 if __name__ == "__main__":

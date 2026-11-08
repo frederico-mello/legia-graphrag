@@ -110,7 +110,9 @@ class FakeDriver:
     def _normas_visiveis(self) -> list[dict]:
         return [n for n in self.grafo.normas if n["id_norma"] not in self.omitir_normas]
 
-    def _prefixo(self, id_norma: str) -> str:
+    def _prefixo(self, id_norma: str | None) -> str:
+        if id_norma is None:  # id nulo só existe em cenários de teste; o prefixo é desconhecido
+            return "outro"
         if re.fullmatch(r"[0-9]+", id_norma):
             return "numerico"
         for prefixo in ("not", "pag", "grad"):
