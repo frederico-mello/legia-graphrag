@@ -52,16 +52,16 @@ Status: **v1** (08/11/2026), com as decisões D1 a D5, D7, D9 e D11 confirmadas 
   2. **Origem e destino são nós do retrato com rótulo `Norma` e `id_norma` numérico**, isto é, candidatos a norma. Extremo com prefixo `not-`, `pag-` ou `grad-` não é norma: a aresta é registrada como não elegível, com o motivo.
   3. **Destino resolvido de modo único**: a referência extraída do texto resolve para uma chave canônica (seção 4) que corresponde a **exatamente um** nó do retrato. Colisão de chave, identificador não canônico no formato `X/AAAA` e ausência de ano deixam a referência não resolvida, e a aresta fica fora, registrada como pendente. O fallback por número cru é vetado (seção 4).
   4. **Evidência textual recuperável na norma de origem**: o texto da norma de origem (campo `full_text` ou, na falta dele, os chunks ordenados, seção 6) contém um trecho que sustenta a operação, a direção e o destino resolvido, com campo de origem e posição registrados. **Sem evidência recuperável, a aresta não é elegível**, mesmo que tipo e destino resolvam.
-  5. **Não é autorrelação**, tratada na linha seguinte.
+  5. **Não é autorrelação**, tratada mais abaixo, nesta seção.
   6. **Alcance registrado** (seção 5), com o valor `nao_determinado` quando o texto não o determina.
-- **A origem da evidência é o texto da norma de origem**, e não o nome da aresta, o rótulo do tipo ou o confiança herdado do grafo: uma aresta herdada cujo texto de origem não sustenta a relação é reclassificada como pendente e registrada com o motivo. Essa exigência é metodológica e pode reduzir o conjunto elegível a zero; nesse caso vale a regra de estado inconclusivo da seção 7, e o resultado não é improvisado com aresta substituta.
+- **A origem da evidência é o texto da norma de origem**, e não o nome da aresta, o rótulo do tipo ou a confiança herdada do grafo: uma aresta herdada cujo texto de origem não sustenta a relação é reclassificada como pendente e registrada com o motivo. Essa exigência é metodológica e pode reduzir o conjunto elegível a zero; nesse caso vale a regra de estado inconclusivo da seção 7, e o resultado não é improvisado com aresta substituta.
 - Não elegíveis no primeiro marco, com motivo:
   - `REGULAMENTA`: no esquema vigente (`docs/graph-schema.md:32` e `:142`, `src/semantic/regulamenta.py:15-25`) é relação Norma-Tema criada por ocorrência textual. Não existe extrator Norma-Norma de regulamentação, portanto não há aresta normativa de regulamentação a eleger. Declarar regulamentação como tipo prioritário sem extrator é inconsistente; fica fora do marco até existir especificação de extração.
   - `SUPERSEEDS`: substituição sem operação verificável. O padrão "dispõe sobre" (`src/enrich/patterns.py:77-79`) não prova relação normativa.
   - `RELATED_TO`, `APLICA_A`: sem semântica normativa definida.
   - Norma-Tema por ocorrência textual, similaridade ou órgão: associação temática, nunca vínculo normativo.
 - **Autorrelação**: sempre auditada em sua totalidade e sempre **excluída** do grafo do estudo. Autorrelação não relaciona duas normas distintas e distorce modularidade, Louvain e ARI. O resultado da inspeção é registrado e a contagem é reportada; não entra como aresta.
-- O filtro de elegibilidade considera **tipo, rótulo do alvo e evidência**: só entra o relate cujo alvo tem rótulo `Norma` e cuja norma de origem sustenta a relação (critérios 1 a 6 acima). Assim, Norma-Tema nunca entra no arquivo de relações normativas.
+- O filtro de elegibilidade considera **tipo, rótulo do alvo e evidência**: só entra o relacionamento cujo alvo tem rótulo `Norma` e cuja norma de origem sustenta a relação (critérios 1 a 6 acima). Assim, Norma-Tema nunca entra no arquivo de relações normativas.
 - Inventário completo de tipos (contagem por tipo no retrato) é gravado antes do sorteio, incluindo os tipos não elegíveis, para que os estratos e denominadores sejam auditáveis.
 
 ## 4. Identidade e resolução de referências
