@@ -195,6 +195,7 @@ O fluxo SHALL apresentar concordância e descrição dos grupos com evidências 
 - **WHEN** as duas partições são avaliáveis e abrangem os mesmos identificadores
 - **THEN** salva ARI, NMI com a variante declarada, tabela de contingência, rótulos e tamanhos, com o número de grupos de cada partição reportado junto ao NMI
 - **AND** identifica silhouette como avaliação textual, modularidade como propriedade do grafo e NMI como não ajustada ao acaso
+- **AND** declara, quando o número de comunidades exceder o k máximo testado, que a concordância baixa é esperada por construção e não é achado substantivo, reportando o número de comunidades, o número de componentes e o k efetivo
 
 #### Scenario: Métrica não informativa
 - **WHEN** uma das partições tem uma única classe, todas as classes são unitárias ou o k efetivo é menor que dois

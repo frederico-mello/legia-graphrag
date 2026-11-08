@@ -2,7 +2,7 @@
 
 Documento versionado que fixa os critérios operacionais do fluxo antes de qualquer sorteio, vetorização ou execução empírica. Complementa `design.md` e `specs/normative-cluster-comparison/spec.md`: onde houver conflito, este documento prevalece, porque contém os critérios testáveis.
 
-Status: rascunho para decisão da pesquisadora. As decisões marcadas como PENDENTE em `## 12. Decisões pendentes` precisam de confirmação antes do congelamento.
+Status: versão 1 congelada em 08/11/2026, com as decisões D1 a D5 e D7 confirmadas pela pessoa pesquisadora. A opção de D6 está escolhida, mas o provisionamento da credencial de leitura continua pendente do usuário, sem data confirmada, e é pré-condição bloqueante da primeira leitura da base. A tabela em `## 12. Decisões de produto e estado` traz o estado de cada uma.
 
 ## 1. Identidade do documento
 
@@ -91,6 +91,7 @@ Cada item fora do marco produz um teste que **demonstra a ausência de suporte**
 - **ARI e NMI** são calculados somente quando as duas partições têm pelo menos 2 rótulos distintos e nenhuma delas é toda unitária. Caso contrário o resultado é **não informativo**, com o motivo registrado. Partições constantes (uma classe) produzem ARI e NMI artificialmente perfeitos e são classificadas como degeneradas antes do cálculo.
 - O **número de grupos** de cada partição é reportado junto ao NMI, porque o NMI infla com muitas classes unitárias.
 - **Coincidência com componentes**: registrada como coincidência, com o número de comunidades e o número de componentes reportados lado a lado. Quando o número de comunidades iguala o número de componentes não unitários, a coincidência é marcada como **trivial por construção** e não é tratada como rejeição automática nem como concordância substantiva.
+- **Causa de granularidade declarada**: quando o número de comunidades do grafo for maior que o `k` máximo testado no lado textual, a concordância baixa entre as partições é esperada por construção, porque a granularidade estrutural não é comparável com a granularidade textual. O relatório declara essa causa junto de ARI e NMI, para que a leitura "baixa concordância" não seja tomada como achado substantivo. O limite de `k` e o número de comunidades entram no relatório como grandezas, e não só como métricas.
 - **Estado inconclusivo**: quando `|U_cmp| < 30` ou arestas elegíveis `< 10` ou o caso degenerado se aplica, o fluxo registra diagnóstico, não produz métrica principal e sinaliza que a decisão é humana. O design e a spec usam a mesma regra: registrar e interromper o resultado principal, sem sucesso parcial e sem troca automática da pergunta.
 - `weight=None` é passado explicitamente também ao cálculo de modularidade, para que communities e modularidade usem o mesmo grafo.
 
@@ -145,20 +146,33 @@ Diretório do retrato, escrito por execução, com criação exclusiva e sem sob
 - **CSV**: células iniciadas por `=`, `+`, `-` ou `@` recebem prefixo de escape, para evitar injeção de fórmula em planilha.
 - **Compatibilidade com o estudo anterior**: as saídas não colidem com `data/eval/communities.csv` nem com `data/eval/` de forma geral (`openspec/specs/graph-analysis/spec.md:62`).
 
-## 12. Decisões pendentes
+## 12. Decisões de produto e estado
 
-| ID | Decisão | Recomendação do Vitruvio | Dono | Prazo | Quem fica bloqueado |
-|---|---|---|---|---|---|
-| D1 | Universo da comparação e redação da pergunta | `U_cmp` como universo de comparação, `U_corpus` como exploratório, cobertura reportada (seção 2) | pesquisadora | antes do sorteio | 2.6, 2.7, 3.x |
-| D2 | Tipos elegíveis | `ALTERA` e `REVOGA`; regulamentação fora do marco (seção 3) | pesquisadora | antes do sorteio | 2.2, 2.7, 3.x |
-| D3 | Representação textual | `full_text`, fallback em chunks, parâmetros fixos da seção 6 | pesquisadora | antes do sorteio | 3.3, 3.4 |
-| D4 | Escopo do marco mínimo | Corrigir (a) a (f); dispositivo, alcance, destino externo e órgão fora (seção 5) | pesquisadora | antes da implementação | 2.3, 2.4 |
-| D5 | Limiares de viabilidade e degenerescência | `|U_cmp| >= 30`, arestas `>= 10`, predicados da seção 7 | pesquisadora | antes da implementação | 3.4 a 3.6 |
-| D6 | Credencial de leitura da origem | usuário de banco dedicado somente leitura, com credencial separada da aplicação | pesquisadora e operação | antes da primeira leitura | 1.1, 1.2 |
-| D7 | Issue e cronograma no Project nº 35 | criar issues desta change e vinculá-las ao Project nº 35, ou registrar que não haverá cronograma no Project | pesquisadora | antes do Apply | nada no código |
-| D8 | Dependências e versões efetivas | registrar as versões do ambiente do projeto no manifesto (seção 10) | implementação | antes do congelamento | 0.3, 4.3 |
-| D9 | Disponibilidade de avaliador(es) e tamanho da amostra | dois avaliadores, amostra inicial da seção 8 | pesquisadora | antes do sorteio | 2.6 a 2.9 |
-| D10 | Alinhamento com a professora sobre o recorte | recorte sem classificação e sem regras de associação | pesquisadora | antes da entrega | 4.6 |
+| ID | Decisão | Valor decidido | Dono | Prazo | Estado | Quem fica bloqueado |
+|---|---|---|---|---|---|---|
+| D1 | Universo da comparação e redação da pergunta | `U_cmp` como universo de comparação, `U_corpus` como exploratório, cobertura reportada (seção 2) | pesquisadora | antes do sorteio | DECIDIDA em 08/11/2026 | 2.6, 2.7, 3.x |
+| D2 | Tipos elegíveis | `ALTERA` e `REVOGA`; regulamentação fora do marco (seção 3) | pesquisadora | antes do sorteio | DECIDIDA em 08/11/2026 | 2.2, 2.7, 3.x |
+| D3 | Representação textual | `full_text`, fallback em chunks, parâmetros fixos da seção 6 | pesquisadora | antes do sorteio | DECIDIDA em 08/11/2026 | 3.3, 3.4 |
+| D4 | Escopo do marco mínimo | Corrigir (a) a (f); dispositivo, alcance, destino externo e órgão fora (seção 5) | pesquisadora | antes da implementação | DECIDIDA em 08/11/2026 | 2.3, 2.4 |
+| D5 | Limiares de viabilidade e degenerescência | `|U_cmp| >= 30`, arestas `>= 10`, predicados da seção 7 | pesquisadora | antes da implementação | DECIDIDA em 08/11/2026 | 3.4 a 3.6 |
+| D6 | Credencial de leitura da origem | usuário de banco dedicado somente leitura, com credencial separada da aplicação | pesquisadora e operação | antes da primeira leitura | OPÇÃO ESCOLHIDA em 08/11/2026; PROVISIONAMENTO PENDENTE, sem data confirmada | 1.1, 1.2, 1.3 e o congelamento até 11/11/2026 |
+| D7 | Issue e cronograma no Project nº 35 | criar 4 issues desta change e vinculá-las ao Project nº 35 com Status e Data; a autorização não cobre push nem PR do repositório | pesquisadora | antes do Apply | DECIDIDA em 08/11/2026 | nada no código |
+| D8 | Dependências e versões efetivas | registrar as versões do ambiente do projeto no manifesto (seção 10) | implementação | antes do congelamento | EM ABERTO | 0.3, 4.3 |
+| D9 | Disponibilidade de avaliador(es) e tamanho da amostra | dois avaliadores, amostra inicial da seção 8 | pesquisadora | antes do sorteio | EM ABERTO | 2.6 a 2.9 |
+| D10 | Alinhamento com a professora sobre o recorte | recorte sem classificação e sem regras de associação | pesquisadora | antes da entrega | EM ABERTO | 4.6 |
+
+**Rastreabilidade (D7):** as issues da change e os itens correspondentes no Project nº 35 (`legia-graphrag`, frederico-mello) são:
+
+| Issue | Escopo | Item no Project nº 35 | Status | Data |
+|---|---|---|---|---|
+| #452 | Portão de decisões e credencial de leitura | item 297802674 | Em Andamento | 2026-11-11 |
+| #453 | Acesso somente leitura e retrato congelado | item 297802688 | A Fazer | 2026-11-11 |
+| #454 | Auditoria de dados, relações e revisão humana | item 297802612 | A Fazer | 2026-11-11 |
+| #455 | Agrupamento textual, comunidades, comparação e validação | item 297802716 | A Fazer | 2026-11-17 |
+
+As datas são as datas-alvo do plano de estudo, não compromissos. A criação das issues não cobre push nem PR do repositório.
+
+**Pre-condição bloqueante da leitura (D6):** o provisionamento do usuário de banco somente leitura é responsabilidade da pessoa pesquisadora, está pendente e sem data confirmada. Sem ele, a primeira leitura da base não acontece e ficam bloqueados o retrato, a auditoria, a revisão humana e o congelamento até 11/11/2026. Nenhuma etapa do fluxo afrouxa o controle de leitura para cumprir data; a alternativa registrada é trabalhar sobre retrato já existente ou exportado por outra via, se a pessoa pesquisadora autorizar.
 
 ## 13. Fora do primeiro marco
 

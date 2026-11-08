@@ -4,7 +4,7 @@ Cada tarefa indica o que fica entregue e o teste que a prova. As decisões de pr
 
 ## 0. Portão de decisões e preparo
 
-- [ ] 0.1 Confirmar com a pessoa pesquisadora as decisões D1 a D7 (universo e pergunta, tipos elegíveis, representação textual, escopo do marco mínimo, limiares, credencial de leitura, cronograma no Project nº 35) e registrar a resposta no documento de regras, com data e responsável. Sem as respostas, registrar cada decisão como pendente e seguir apenas o que não depende delas; não escolher por conta própria.
+- [ ] 0.1 Registrar no documento de regras as decisões D1 a D5 e D7, confirmadas pela pessoa pesquisadora em 08/11/2026, com data e responsável. Obter o provisionamento da credencial de leitura de D6, pendente do usuário e sem data confirmada, que bloqueia a primeira leitura da base, o retrato, a auditoria, a revisão humana e o congelamento até 11/11/2026. Não registrar D6 como resolvida e não escolher por conta própria.
 - [ ] 0.2 Congelar `regras.md` como versão 1: registrar o hash sha256, o hash do léxico de busca e o hash da lista de stopwords efetiva no manifesto de toda execução. Teste: rodar a validação de hash falha quando qualquer arquivo divergir do valor congelado.
 - [ ] 0.3 Verificar as versões efetivas de Python, numpy, scipy, scikit-learn, networkx e pandas no ambiente do projeto e do fluxo, e registrá-las. Teste: o comando de versões não importa `src.enrich` e falha de forma legível quando uma dependência falta.
 - [ ] 0.4 Criar o gerador do retrato sintético mínimo, com duas normas e uma relação, usado pelos testes de integração. Teste: o gerador é determinístico, com semente fixa, e produz retrato que passa em todas as verificações de consistência.
@@ -36,9 +36,9 @@ Cada tarefa indica o que fica entregue e o teste que a prova. As decisões de pr
 - [ ] 3.2 Construir o grafo induzido elegível com todos os nós e isolados antes da exclusão, preservando registros originais. Testar A→B e B→A como uma aresta simples, descarte de autorrelação e recálculo após exclusões.
 - [ ] 3.3 Vetorizar com os parâmetros fixados em `regras.md`, seção 6, e excluir linha de vetor zero de ambas as partições com motivo. Testar entrada reordenada, vocabulário vazio, texto igual à ementa, k efetivo menor que o pedido e nova situação de isolamento.
 - [ ] 3.4 Selecionar k por silhouette cosseno na amostra fixa, com candidatos, falhas e k efetivo registrados, e desempate pelo menor k. Testar candidatos inválidos, limiar de viabilidade e ausência de dependência de ARI, NMI ou número de comunidades.
-- [ ] 3.5 Detectar comunidades com parâmetros fixos e calcular grau, componentes, isolados, tamanhos, modularidade, coincidência com componentes e número de grupos de cada partição. Testar grafo sem arestas com modularidade igual a `None`, partições degeneradas, coincidência trivial por construção e coincidência não tratada como rejeição automática.
+- [ ] 3.5 Detectar comunidades com parâmetros fixos e calcular grau, componentes, isolados, tamanhos, modularidade, coincidência com componentes e número de grupos de cada partição. Testar grafo sem arestas com modularidade igual a `None`, partições degeneradas, coincidência trivial por construção e coincidência não tratada como rejeição automática. Registrar o número de comunidades, o número de componentes e o k efetivo, e declarar a causa de granularidade quando o número de comunidades exceder o k máximo testado.
 - [ ] 3.6 Calcular ARI e NMI aritmético por identificadores, contingência e rótulos, classificando como não informativo quando uma partição é constante ou toda unitária. Testar rótulos renomeados com ARI e NMI iguais a 1, exemplo cruzado com ARI igual a -0,5 e NMI igual a 0, e rejeição de conjuntos de identificadores diferentes.
-- [ ] 3.7 Gerar caracterização e casos rastreáveis com termos, anos quando disponíveis e vínculos/evidências, separando hipótese de conferência. Testar resultados baixos, campos indisponíveis e ausência de explicações inventadas.
+- [ ] 3.7 Gerar caracterização e casos rastreáveis com termos, anos quando disponíveis e vínculos/evidências, separando hipótese de conferência. Testar resultados baixos, campos indisponíveis e ausência de explicações inventadas. Verificar que o relatório declara a causa de granularidade antes de qualquer leitura das métricas.
 
 ## 4. Integração e execução condicionada
 
@@ -53,4 +53,4 @@ Cada tarefa indica o que fica entregue e o teste que a prova. As decisões de pr
 ## Workflow follow-up
 
 - Revisão independente do plano e execução pelo responsável pelo fluxo; registrar findings, validação e riscos sem presumir aprovação de publicação.
-- Relatório de decisões pendentes: as decisões D1 a D7 e a disponibilidade de avaliador permanecem visíveis nos artefatos até que a pessoa pesquisadora responda.
+- Relatório de decisões pendentes: permanecem visíveis nos artefatos o provisionamento da credencial de leitura (D6, sem data confirmada), a disponibilidade de avaliador(es) e o tamanho da amostra (D9), o alinhamento com a professora sobre o recorte (D10) e as versões efetivas das dependências (D8). As decisões D1 a D5 e D7 estão decididas em 08/11/2026.
