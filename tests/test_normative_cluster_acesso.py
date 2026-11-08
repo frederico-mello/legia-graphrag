@@ -7,6 +7,7 @@ configuração; nenhum abre conexão. A rejeição de escrita contra o servidor 
 from __future__ import annotations
 
 import ast
+import hashlib
 import importlib.util
 import re
 import unittest
@@ -147,6 +148,30 @@ class AcessoLeituraTest(unittest.TestCase):
             "constraints", "versao_servidor",  # adições declaradas em acesso.py
         }
         self.assertEqual(set(CONSULTAS), esperadas)
+
+    def test_textos_das_consultas_estao_fixados_por_sha256(self):
+        """Qualquer alteração de texto de consulta aparece aqui. Atualize o hash somente após revisão."""
+        fixados = {
+            "bancos": "83d907857a8f8eb4cc99d4d3a827154e631e0d7b4467bf1b0ea496458ca56d71",
+            "constraints": "091f38b113f0ee36742d6cfefad085918e4f9dfcd4edfd21b593b8aaee77ebdc",
+            "contar_normas_por_prefixo": "3ebd6c4d8f66ed2f90b4c8f527402398dab1ea44ed49587d2729d0f38427c7af",
+            "contar_nos_por_rotulo": "78aa1081c0ab2110eaa7adb070da9b1dcdd34cfb600913c8de752abdecb7ccaf",
+            "extrair_chunks": "e5a341dc7422d983e41bcb450e3553a947e7dc47734f77f98a25a50cda12a594",
+            "extrair_next_chunk": "9977f258f690b86ed51d9ec2f1220cd87c1ca259486d7734b82dfcd20d197828",
+            "extrair_normas": "56295c342a93d8e93b11acec704872c926f5e80af25a8547232e1d3a6f221f70",
+            "extrair_relacoes_normativas": "34ccbf690061c04e44bebbf0fb80d4f9fc91374eb65da97461e83849e851004d",
+            "extrair_relacoes_tema": "1f89f598b321ba8cb767dfaaba97c5b3708237251ecf63bba8d31b1681fb028d",
+            "inventario_relacoes": "6c6a962f05947d533784cacd1a06d33826202c5f3cc754016b4e313bb3369449",
+            "privilegios_papel_leitor": "c9e5d672abadf03277398eeace488601f29be6d4e38d4146fe4c4c54a9fc8888",
+            "usuario_corrente": "d102ff7a51ad9482a7442cc5e317790c9a14999ebd522e925fa19249c02e23ca",
+            "versao_servidor": "68cab5379e41ba7e0ff6cd321140ee3b8e6859ddb341473049cd78da6127cad8",
+        }
+        atuais = {nome: hashlib.sha256(texto.encode("utf-8")).hexdigest() for nome, texto in CONSULTAS.items()}
+        self.assertEqual(atuais, fixados)
+
+    def test_lista_fechada_e_imutavel(self):
+        with self.assertRaises(TypeError):
+            CONSULTAS["apagar_tudo"] = "MATCH (n) DELETE n"  # type: ignore[index]
 
     def test_sessao_crua_e_run_direto_so_existem_no_modulo_de_acesso(self):
         for arquivo in PACOTE.glob("*.py"):

@@ -17,6 +17,7 @@ roda aqui.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from types import MappingProxyType
 from typing import Any, Callable, Mapping, TypeVar
 from urllib.parse import urlsplit
 
@@ -39,7 +40,7 @@ VARIAVEIS_LEITURA = {
 # Adições em relação à lista de design.md §1, para a tarefa 1.3 e para a verificação C1
 # de regras.md §10: `constraints` (constraint UNIQUE confirmada por leitura) e
 # `versao_servidor` (campo versao_servidor do manifesto). Ambas são somente leitura.
-CONSULTAS: dict[str, str] = {
+_CONSULTAS_BRUTAS: dict[str, str] = {
     "usuario_corrente": "SHOW CURRENT USER YIELD user, roles RETURN user, roles",
     "bancos": "SHOW DATABASES YIELD name, type, currentStatus RETURN name, type, currentStatus",
     "privilegios_papel_leitor": "SHOW ROLE reader PRIVILEGES AS COMMANDS",
@@ -87,7 +88,7 @@ CONSULTAS: dict[str, str] = {
     ),
 }
 
-_NOME_POR_CONSULTA = {texto: nome for nome, texto in CONSULTAS.items()}
+CONSULTAS: Mapping[str, str] = MappingProxyType(_CONSULTAS_BRUTAS)  # imutável (review L7)
 
 
 class ErroAcesso(Exception):

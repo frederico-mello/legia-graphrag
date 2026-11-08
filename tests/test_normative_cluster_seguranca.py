@@ -68,6 +68,9 @@ def _literais_de_codigo(caminho: Path) -> list[str]:
 
 
 class SemRedeTest(unittest.TestCase):
+    """L6: com FakeDriver não há socket real a bloquear; esta prova cobre o código próprio do fluxo.
+    A conversa com o Neo4j real acontece apenas na extração [D6], que não roda aqui."""
+
     def test_execucao_completa_conclui_com_rede_bloqueada(self):
         def bloqueado(*_a, **_k):
             raise AssertionError("chamada de rede durante o fluxo normativo")
@@ -86,6 +89,26 @@ class PacoteSemDependenciaDeRedeTest(unittest.TestCase):
         for arquivo in PACOTE.glob("*.py"):
             proibidos = sorted(n for n in _modulos_importados(arquivo) if _proibido(n))
             self.assertEqual(proibidos, [], f"{arquivo.name} importa {proibidos}")
+
+    def test_imports_de_src_e_relativos_nao_escapam_da_checagem(self):
+        """L4: `from src import enrich`, imports relativos e strings 'src.*' em código também são verificados."""
+        for arquivo in PACOTE.glob("*.py"):
+            arvore = ast.parse(arquivo.read_text(encoding="utf-8"))
+            for no in ast.walk(arvore):
+                if isinstance(no, ast.ImportFrom):
+                    self.assertEqual(no.level, 0, f"{arquivo.name}: import relativo não é usado no pacote")
+                    if no.module == "src":
+                        for a in no.names:
+                            self.assertEqual(a.name, "normative_cluster", f"{arquivo.name}: from src import {a.name}")
+                    elif no.module and no.module.startswith("src.") and not no.module.startswith("src.normative_cluster"):
+                        self.fail(f"{arquivo.name} importa {no.module}")
+                elif isinstance(no, ast.Import):
+                    for a in no.names:
+                        if a.name.startswith("src.") and not a.name.startswith("src.normative_cluster"):
+                            self.fail(f"{arquivo.name} importa {a.name}")
+            for literal in _literais_de_codigo(arquivo):
+                if literal.startswith("src.") or literal == "src":
+                    self.assertTrue(literal.startswith("src.normative_cluster"), f"{arquivo.name}: literal {literal!r}")
 
     def test_pacote_nao_importa_legado_nem_dotenv(self):
         for arquivo in PACOTE.glob("*.py"):
@@ -135,8 +158,12 @@ class SaidasSemSegredoTest(unittest.TestCase):
         self.assertEqual(manifesto["parametros"]["grafo"]["louvain_seed"], 42)
         self.assertEqual(manifesto["parametros"]["agrupamento"]["silhouette_amostra_max"], 2000)
 
-    def test_raiz_padrao_nao_expoe_caminho_de_credencial(self):
-        self.assertNotIn("senha", str(raiz_configurada({})).lower())
+    def test_raiz_padrao_e_legia_graphrag_estudos_no_home(self):
+        """L5: o padrão é fixado e a variável LEGIAG_ESTUDO_HOME o substitui."""
+        import os
+
+        self.assertEqual(raiz_configurada({}), Path(os.path.expanduser("~/legia-graphrag-estudos")))
+        self.assertEqual(raiz_configurada({"LEGIAG_ESTUDO_HOME": "/dados/estudos"}), Path("/dados/estudos"))
 
 
 if __name__ == "__main__":
