@@ -1,0 +1,273 @@
+"""Diretório de execução seguro (tarefa 1.4; regras.md §11; design.md §7).
+
+Garantias:
+- diretório padrão fora da árvore versionada: `${LEGIAG_ESTUDO_HOME:-~/legia-graphrag-estudos}/
+  normative-cluster-comparison/<exec-id>/`. Se a raiz estiver dentro de um repositório git, a
+  saída precisa ser ignorada por `git check-ignore`, senão é recusada;
+- criação exclusiva: o diretório final é reservado com mkdir antes de qualquer leitura; se já
+  existe, a execução é recusada sem tocar em nada;
+- escrita num temporário irmão e renomeação atômica ao final. A renomeação substitui apenas a
+  reserva vazia, e nunca um diretório com conteúdo;
+- permissões 0700 em diretórios e 0600 em arquivos, aplicadas explicitamente com chmod;
+- confinamento: raiz absoluta e sem symlink, exec-id sem separador nem `..`, symlink em qualquer
+  trecho do caminho recusado;
+- varredura de credenciais antes de publicar: se algo for encontrado, nada é publicado;
+- escape de CSV contra injeção de fórmula.
+
+Não reutiliza `src/utils/sanitize.resolve_safe_path`, que é para entrada não confiável.
+Falha interrompida após a reserva grava manifesto com estado `falhou` (sem limpeza automática).
+"""
+
+from __future__ import annotations
+
+import csv
+import hashlib
+import io
+import json
+import os
+import re
+import subprocess
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Mapping, Sequence
+
+from src.normative_cluster.segredos import padroes_encontrados, redigir
+
+SUBDIR_ESTUDO = "normative-cluster-comparison"
+VAR_RAIZ = "LEGIAG_ESTUDO_HOME"
+RAIZ_PADRAO = "~/legia-graphrag-estudos"
+MODO_DIRETORIO = 0o700
+MODO_ARQUIVO = 0o600
+NOME_MANIFESTO = "manifest.json"
+REGEX_EXEC_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
+REGEX_NOME_ARQUIVO = re.compile(r"^[a-z0-9][a-z0-9._-]{0,80}$")
+PREFIXOS_FORMULA = ("=", "+", "-", "@", "\t", "\r")
+
+
+class ErroDiretorioEstudo(Exception):
+    """Base dos erros do diretório de execução."""
+
+
+class ExecucaoExistente(ErroDiretorioEstudo):
+    """O diretório da execução já existe. Nada é sobrescrito."""
+
+
+class CaminhoNaoConfinado(ErroDiretorioEstudo):
+    """Raiz relativa, exec-id inválido, symlink no caminho ou caminho fora da raiz."""
+
+
+class SaidaNaoIgnorada(ErroDiretorioEstudo):
+    """Raiz dentro de repositório git sem cobertura por `git check-ignore`."""
+
+
+class SegredoNaSaida(ErroDiretorioEstudo):
+    """A varredura encontrou credencial. A saída não é publicada; o temporário fica para inspeção."""
+
+
+def escapar_celula(valor: Any) -> str:
+    """Prefixa com apóstrofo célula que começa com caractere de fórmula (literal: também números negativos)."""
+    if valor is None:
+        return ""
+    texto = valor if isinstance(valor, str) else str(valor)
+    if texto.startswith(PREFIXOS_FORMULA):
+        return "'" + texto
+    return texto
+
+
+def escrever_csv_bytes(cabecalho: Sequence[str], linhas: Sequence[Sequence[Any]]) -> bytes:
+    buffer = io.StringIO()
+    escritor = csv.writer(buffer, lineterminator="\n")
+    escritor.writerow([escapar_celula(c) for c in cabecalho])
+    for linha in linhas:
+        escritor.writerow([escapar_celula(c) for c in linha])
+    return buffer.getvalue().encode("utf-8")
+
+
+def serializar_json(objeto: Any) -> bytes:
+    return (json.dumps(objeto, ensure_ascii=False, indent=2, sort_keys=True) + "\n").encode("utf-8")
+
+
+def sha256_bytes(dados: bytes) -> str:
+    return hashlib.sha256(dados).hexdigest()
+
+
+def raiz_configurada(ambiente: Mapping[str, str]) -> Path:
+    """Raiz a partir de LEGIAG_ESTUDO_HOME, ou o padrão. Recebe o mapeamento, não lê o ambiente sozinha."""
+    valor = ambiente.get(VAR_RAIZ)
+    caminho = Path(valor) if valor else Path(os.path.expanduser(RAIZ_PADRAO))
+    return caminho
+
+
+def _repositorio_envolvente(caminho: Path) -> Path | None:
+    for pai in [caminho, *caminho.parents]:
+        if (pai / ".git").exists():
+            return pai
+    return None
+
+
+def _checar_cobertura_git(destino: Path) -> None:
+    """Se o destino estiver dentro de um repositório, exige que `git check-ignore` o cubra."""
+    base = Path(os.path.realpath(destino.parent))
+    repositorio = _repositorio_envolvente(base)
+    if repositorio is None:
+        return
+    relativo = Path(os.path.realpath(destino)).relative_to(Path(os.path.realpath(repositorio)))
+    resultado = subprocess.run(
+        ["git", "-C", str(repositorio), "check-ignore", "-q", "--", str(relativo)],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    if resultado.returncode != 0:
+        raise SaidaNaoIgnorada(
+            f"a saída {relativo} está dentro do repositório {repositorio} e não é coberta por git check-ignore; "
+            "use a raiz padrão fora do repositório ou inclua a raiz no .gitignore"
+        )
+
+
+def preparar_destino(raiz: Path, exec_id: str) -> Path:
+    """Valida raiz e exec-id e devolve o destino, sem criar nada."""
+    if not os.path.isabs(str(raiz)):
+        raise CaminhoNaoConfinado("a raiz configurada deve ser um caminho absoluto")
+    if not REGEX_EXEC_ID.match(exec_id) or ".." in exec_id:
+        raise CaminhoNaoConfinado(f"exec-id inválido: {exec_id!r}")
+    subdir = raiz / SUBDIR_ESTUDO
+    destino = subdir / exec_id
+    for trecho in (raiz, subdir, destino):
+        if os.path.islink(trecho):
+            raise CaminhoNaoConfinado(f"symlink recusado no caminho da execução: {trecho}")
+    if not Path(os.path.realpath(destino)).is_relative_to(Path(os.path.realpath(raiz))):
+        raise CaminhoNaoConfinado("o destino da execução está fora da raiz configurada")
+    return destino
+
+
+def _garantir_cadeia(caminho: Path) -> None:
+    """Cria, com 0700, os diretórios faltantes até `caminho`. Diretórios existentes não são alterados."""
+    faltantes: list[Path] = []
+    atual = caminho
+    while not os.path.lexists(atual):
+        faltantes.append(atual)
+        atual = atual.parent
+    if not atual.is_dir():
+        raise CaminhoNaoConfinado(f"{atual} existe e não é diretório")
+    for diretorio in reversed(faltantes):
+        os.mkdir(diretorio, MODO_DIRETORIO)
+        os.chmod(diretorio, MODO_DIRETORIO)
+
+
+class DiretorioExecucao:
+    """Context manager: reserva o destino, escreve num temporário e publica por renomeação atômica."""
+
+    def __init__(self, raiz: Path, exec_id: str, *, agora: datetime | None = None) -> None:
+        self.raiz = Path(raiz)
+        self.exec_id = exec_id
+        self.destino = preparar_destino(self.raiz, exec_id)
+        self._agora = agora or datetime.now(timezone.utc)
+        self._tmp: Path | None = None
+        self._publicado = False
+        self.detalhes_falha: dict[str, Any] = {}
+
+    @property
+    def publicado(self) -> bool:
+        return self._publicado
+
+    @property
+    def temporario(self) -> Path | None:
+        return self._tmp
+
+    def __enter__(self) -> "DiretorioExecucao":
+        _checar_cobertura_git(self.destino)
+        _garantir_cadeia(self.destino.parent)
+        if os.path.lexists(self.destino):
+            raise ExecucaoExistente(f"o diretório da execução já existe: {self.destino}. Nada foi sobrescrito.")
+        os.mkdir(self.destino, MODO_DIRETORIO)  # reserva exclusiva
+        os.chmod(self.destino, MODO_DIRETORIO)
+        self._tmp = self.destino.parent / f".tmp-{self.exec_id}-{uuid.uuid4().hex[:12]}"
+        os.mkdir(self._tmp, MODO_DIRETORIO)
+        os.chmod(self._tmp, MODO_DIRETORIO)
+        return self
+
+    def escrever(self, nome: str, dados: bytes, *, substituir: bool = False) -> str:
+        """Grava arquivo com 0600 no temporário e devolve o sha256. `substituir` só vale para o manifesto."""
+        self._exigir_aberto()
+        if not REGEX_NOME_ARQUIVO.match(nome):
+            raise CaminhoNaoConfinado(f"nome de arquivo inválido: {nome!r}")
+        caminho = self._tmp / nome
+        if substituir and caminho.exists():
+            caminho.unlink()  # arquivo do próprio temporário, de tentativa anterior
+        descritor = os.open(caminho, os.O_WRONLY | os.O_CREAT | os.O_EXCL, MODO_ARQUIVO)
+        try:
+            with os.fdopen(descritor, "wb") as arquivo:
+                arquivo.write(dados)
+        finally:
+            os.chmod(caminho, MODO_ARQUIVO)
+        return sha256_bytes(dados)
+
+    def ler(self, nome: str) -> bytes:
+        self._exigir_aberto()
+        return (self._tmp / nome).read_bytes()
+
+    def nomes(self) -> list[str]:
+        self._exigir_aberto()
+        return sorted(p.name for p in self._tmp.iterdir() if p.is_file())
+
+    def varrer_credenciais(self) -> dict[str, list[str]]:
+        """Nome de arquivo -> padrões encontrados (nunca o conteúdo). Vazio quando está limpo."""
+        achados: dict[str, list[str]] = {}
+        for nome in self.nomes():
+            texto = (self._tmp / nome).read_bytes().decode("utf-8", errors="replace")
+            encontrados = padroes_encontrados(texto)
+            if encontrados:
+                achados[nome] = encontrados
+        return achados
+
+    def concluir(self, manifesto: Mapping[str, Any]) -> Path:
+        """Grava o manifesto de conclusão, varre credenciais e publica. Sem achados, publica."""
+        self._exigir_aberto()
+        self.escrever(NOME_MANIFESTO, serializar_json(dict(manifesto)), substituir=True)
+        achados = self.varrer_credenciais()
+        if achados:
+            detalhe = "; ".join(f"{n}: {', '.join(p)}" for n, p in sorted(achados.items()))
+            raise SegredoNaSaida(
+                f"credencial encontrada nas saídas ({detalhe}); nada foi publicado. "
+                f"Inspecione o temporário {self._tmp} e remova a origem do segredo."
+            )
+        return self._publicar()
+
+    def _publicar(self) -> Path:
+        try:
+            os.rename(self._tmp, self.destino)  # substitui apenas a reserva vazia
+        except OSError as exc:
+            raise ExecucaoExistente(f"não foi possível publicar a execução em {self.destino}: {exc}") from exc
+        self._publicado = True
+        self._tmp = None
+        return self.destino
+
+    def _exigir_aberto(self) -> None:
+        if self._tmp is None:
+            raise ErroDiretorioEstudo("o diretório da execução não está aberto para escrita")
+
+    def __exit__(self, tipo, valor, tb) -> bool:
+        if self._publicado or self._tmp is None:
+            return False
+        if valor is None:
+            # saiu sem concluir: registra como falha, sem fingir sucesso
+            motivo, mensagem = "saida_nao_concluida", "o bloco terminou sem concluir a execução"
+        else:
+            motivo, mensagem = type(valor).__name__, redigir(str(valor))[:300]
+        manifesto = {
+            "schema_version": "1",
+            "estado": "falhou",
+            "data_utc": self._agora.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "motivo": motivo,
+            "mensagem": mensagem,
+            "detalhes": self.detalhes_falha,
+            "arquivos_parciais": self.nomes(),
+        }
+        self.escrever(NOME_MANIFESTO, serializar_json(manifesto), substituir=True)
+        if self.varrer_credenciais():
+            return False  # não publica com segredo; o erro original segue
+        self._publicar()
+        return False
