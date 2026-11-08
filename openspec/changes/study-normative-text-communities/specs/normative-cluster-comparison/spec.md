@@ -100,6 +100,10 @@ O fluxo SHALL distinguir vínculos normativos documentados de associações tem�
 - **WHEN** o fluxo seleciona as arestas do grafo normativo
 - **THEN** aplica a lista de tipos elegíveis registrada nas regras e exige rótulo de alvo Norma, e o inventário de contagem por tipo, incluindo os tipos não elegíveis, é gravado antes do sorteio
 
+#### Scenario: Extremo que não é norma
+- **WHEN** uma relação normativa tem origem ou destino com identificador de prefixo de notícia ou página
+- **THEN** a relação é registrada como não elegível, com o motivo, e o caso aparece na auditoria
+
 #### Scenario: Autorrelação
 - **WHEN** uma autorrelação é identificada
 - **THEN** ela é submetida à inspeção integral, é excluída do grafo do estudo e a contagem e o resultado da inspeção são registrados
@@ -142,6 +146,11 @@ O fluxo SHALL declarar o universo de cada análise, aplicar os métodos textual 
 - **WHEN** o fluxo inicia a análise
 - **THEN** registra a lista ordenada de identificadores do universo do corpus, a lista do universo de comparação, os denominadores de cada etapa e a cobertura percentual entre os dois
 
+#### Scenario: Composição do corpus rotulado como norma
+- **WHEN** o fluxo monta o universo do corpus
+- **THEN** inclui apenas as normas com identificador numérico, exclui e conta separadamente os nós com prefixo de notícia, página e graduação, e usa o total de normas como denominador da cobertura
+- **AND** registra a composição por prefixo na auditoria, com o total de nós rotulados como norma no grafo
+
 #### Scenario: Construção e exclusões
 - **WHEN** o subgrafo induzido pelas normas de identidade válida e texto utilizável é construído
 - **THEN** registra todos os nós e isolados antes de excluir isolados da comparação principal
@@ -182,6 +191,7 @@ O fluxo SHALL calcular comunidades e estatísticas do grafo elegível, declarand
 #### Scenario: Grafo sem arestas ou partição degenerada
 - **WHEN** o grafo não tem arestas, a população fica abaixo do limiar de viabilidade ou uma partição é degenerada
 - **THEN** registra o estado inconclusivo com o motivo específico, sem tratar o número devolvido pela biblioteca como concordância substantiva e sem converter modularidade indefinida em zero
+- **AND** protege o caso sem arestas antes de calcular modularidade, de modo que a biblioteca não seja chamada em grafo degenerado e a modularidade seja registrada como ausente
 - **AND** não troca automaticamente a pergunta por análise de pares e não produz saída de sucesso parcial
 
 #### Scenario: População insuficiente

@@ -12,10 +12,12 @@ Status: versão 1 congelada em 08/11/2026, com as decisões D1 a D5 e D7 confirm
 
 ## 2. Universo e pergunta
 
-- **Universo bruto (`U_corpus`)**: todas as normas do retrato com identidade válida (seção 4) e texto utilizável (seção 6), independentemente de terem ou não relação.
+- **O que conta como norma**: o grafo rotula 26.485 nós como `Norma`, mas a composição é medida e não é homogênea: 8.764 com `id_norma` numérico, 16.716 com prefixo `not-` (notícias), 940 com prefixo `pag-` (páginas) e 65 com prefixo `grad-` (graduação). Notícias e páginas não são normas e seu texto não é normativo, portanto **entram no `U_corpus` apenas os nós com `id_norma` numérico**, com os demais registrados na auditoria e nas contagens. A exclusão segue o comportamento já adotado em `src/enrich/norms.py:106` e `src/graph_analysis/corpus_stats.py:108`, que divergem entre si e por isso precisam de uma regra única.
+- **Universo bruto (`U_corpus`)**: as normas do retrato com identidade válida (seção 4) e texto utilizável (seção 6), independentemente de terem ou não relação.
 - **Universo de comparação (`U_cmp`)**: subconjunto de `U_corpus` com ao menos uma aresta elegível (seção 3) depois da auditoria.
 - ARI, NMI, tabela de contingência, modularidade e a comparação textual são calculados **somente** sobre `U_cmp`. Agrupamento textual sobre `U_corpus` é opcional, rotulado como exploratório, sem ARI, sem NMI e sem número de comunidades.
-- Toda saída declara `|U_corpus|`, `|U_cmp|`, `arestas elegíveis` e a **cobertura** `|U_cmp| / |U_corpus|` em porcentagem, junto de ARI e NMI.
+- Toda saída declara `|U_corpus|`, `|U_cmp|`, `arestas elegíveis` e a **cobertura** `|U_cmp| / |U_corpus|` em porcentagem, junto de ARI e NMI. O denominador é o de **normas** (8.764 antes da auditoria de texto e identidade), e não o de nós rotulados `Norma` (26.485), para que a cobertura não esconda a composição do corpus.
+- **Prefixo dos extremos**: as duas relações normativas cujo extremo tem prefixo `not-` ou `pag-` são registradas na auditoria e tratadas como não elegíveis, porque não relacionam duas normas.
 - Pergunta declarada, na forma exata usada em relatório e apresentação: "Entre as normas auditadas da UNESP ligadas por relações normativas elegíveis, até que ponto o agrupamento textual de seus textos coincide com as comunidades formadas por essas relações?".
 - Limiar de viabilidade: `|U_cmp| < 30` ou arestas elegíveis `< 10` produz estado **inconclusivo**: sem ARI, sem NMI, sem comparação entre partições. O diagnóstico é registrado e a decisão humana é solicitada. O fluxo não troca a pergunta e não reporta métrica parcial como principal.
 
@@ -33,7 +35,8 @@ Status: versão 1 congelada em 08/11/2026, com as decisões D1 a D5 e D7 confirm
 
 ## 4. Identidade e resolução de referências
 
-- **Identidade da norma alvo**: extraída do **cabeçalho do chunk 0** (`split = 0`), por posição no texto, e não pela ordem dos padrões de `parse_citations`. O cabeçalho é o trecho que nomeia a própria norma no início do texto.
+- **Identidade da norma alvo**: extraída do **cabeçalho do chunk 0** (`split = 0`), por posição no texto, e não pela ordem dos padrões de `parse_citations`. O cabeçalho é o trecho que nomeia a própria norma no início do texto. A existência do chunk 0 está confirmada para as 26.485 nós pelo rótulo `Chunk`, e o campo `split` é inteiro no dado vivo, de modo que a seleção do cabeçalho usa `split = 0` como inteiro.
+- **Propriedades do nó e o que elas não são**: o nó `Norma` tem `id_norma`, `tipo`, `data`, `orgao`, `id_documento`, `created_at`, `ementa`, `full_text` e `ementa_embedding`. O campo `tipo` vale a literal `"Norma"` em todas as 26.485 nós, ou seja, **não é o tipo jurídico** (Lei, Decreto, Resolução, Portaria). O `id_norma` é um identificador numérico opaco, não o número da norma, e a data vem de `data`. Portanto tipo e número da norma são extraídos **do cabeçalho**, e `data` é usada como ano quando o cabeçalho não o trouxer de forma parseável.
 - Se o cabeçalho não for reconhecível, a identidade é ausente: a norma é excluída de `U_corpus` e o motivo é registrado na auditoria.
 - **Chave canônica**: tripla `(tipo normalizado, número normalizado, ano de 4 dígitos)`.
   - Tipo normalizado por lista fechada: `lei`, `lei_complementar`, `decreto`, `deliberacao`, `resolucao`, `portaria`, `instrucao_normativa`.
@@ -41,7 +44,7 @@ Status: versão 1 congelada em 08/11/2026, com as decisões D1 a D5 e D7 confirm
   - Ano: ausente na referência significa **não resolvida**. Nunca converter ano ausente em 2000.
 - **Órgão** é registrado quando disponível, mas não participa da chave: a documentação descreve o campo como UNESP e variantes (`docs/graph-schema.md:55`), que não discriminam.
 - **Colisão de chave**: se duas ou mais normas compartilham a mesma chave canônica, todas ficam como candidatas ambíguas, sem resolução, e nenhuma aresta é criada. Não se resolve "mantendo a primeira identidade" (`src/enrich/norms.py:123-130`).
-- **Fallback canônico vetado**: número cru aceito como identificador (`src/enrich/norms.py:186-188`) não é usado no fluxo novo. "Lei 74" sem ano não liga a um nó de id `74`.
+- **Fallback canônico vetado**: número cru aceito como identificador (`src/enrich/norms.py:186-188`) não é usado no fluxo novo. "Lei 74" sem ano não liga a um nó de id `74`. O risco é concreto: existem nós com `id_norma` "1", "2", "3", "4" e "5" e **data nula**, e são exatamente alvos possíveis de um fallback por número cru.
 - **Identificadores não canônicos**: o formato `X/AAAA` aparece em `docs/graph-schema.md:52` e foi tratado como fantasma em `data/eval/graph_integrity.md`, com registro de nós fantasma em `data/eval/graph_state_post_restore.md:26`. Ids nesse formato não resolvem referência e são registrados na auditoria como padrão não canônico.
 - **Extrator de referência**: o fluxo novo usa `parse_citations` (`src/evaluation/metrics.py`) para obter a chave canônica, porque é a única rotina testada com tipos canônicos, e **corrige** os defeitos da seção 5 no fluxo derivado. Reuso de código não implica correção: os defeitos (a) a (f) da seção 5 são exatamente os casos que o extrator erra.
 - A concatenação de ementa, `full_text` e chunks usada em `src/enrich/norms.py:273` não é reutilizada: a origem de cada menção se perderia. A aplicação de regex é **campo a campo**, e a proveniência registra o campo e a posição.
@@ -86,9 +89,9 @@ Cada item fora do marco produz um teste que **demonstra a ausência de suporte**
 
 ## 7. Casos degenerados, limiares e validade das métricas
 
-- **Grafo sem arestas** (`m = 0`): modularidade é `None` (ausente não vira zero, `src/graph_analysis/communities.py:127` e `:134` chamam sem `weight`); comunidades marcadas como não avaliáveis; sem ARI e sem NMI.
+- **Grafo sem arestas** (`m = 0`): modularidade é `None` (ausente não vira zero). No ambiente do projeto, `networkx` 3.6.1 **lança `ZeroDivisionError`** ao calcular modularidade de um grafo sem arestas, e não devolve 0; a implementação precisa proteger `m == 0` **antes** de chamar a biblioteca, e registrar `None`. `src/graph_analysis/communities.py:127` e `:134` chamam Louvain e modularidade sem `weight`, o que usa o atributo `weight` quando presente; o fluxo novo passa `weight=None` explicitamente nas duas chamadas, para que comunidades e modularidade usem o mesmo grafo sem peso.
 - **Partição degenerada**: (i) uma única comunidade; (ii) todas as comunidades unitárias; (iii) k efetivo menor que 2 no lado textual.
-- **ARI e NMI** são calculados somente quando as duas partições têm pelo menos 2 rótulos distintos e nenhuma delas é toda unitária. Caso contrário o resultado é **não informativo**, com o motivo registrado. Partições constantes (uma classe) produzem ARI e NMI artificialmente perfeitos e são classificadas como degeneradas antes do cálculo.
+- **ARI e NMI** são calculados somente quando as duas partições têm pelo menos 2 rótulos distintos e nenhuma delas é toda unitária. Caso contrário o resultado é **não informativo**, com o motivo registrado. Partições constantes (uma classe) produzem ARI e NMI artificialmente perfeitos: confirmado no ambiente do projeto, com `scikit-learn` 1.8.0, o par constante sai com ARI = 1,0 e NMI = 1,0. Por isso a classificação de degenerada acontece **antes** do cálculo, e não depois de olhar o valor. No mesmo ambiente, singletons contra duas classes balanceadas saem com ARI = 0,0 e NMI = 0,46, o que confirma a inflação do NMI com classes unitárias e a necessidade de reportar o número de grupos de cada partição.
 - O **número de grupos** de cada partição é reportado junto ao NMI, porque o NMI infla com muitas classes unitárias.
 - **Coincidência com componentes**: registrada como coincidência, com o número de comunidades e o número de componentes reportados lado a lado. Quando o número de comunidades iguala o número de componentes não unitários, a coincidência é marcada como **trivial por construção** e não é tratada como rejeição automática nem como concordância substantiva.
 - **Causa de granularidade declarada**: quando o número de comunidades do grafo for maior que o `k` máximo testado no lado textual, a concordância baixa entre as partições é esperada por construção, porque a granularidade estrutural não é comparável com a granularidade textual. O relatório declara essa causa junto de ARI e NMI, para que a leitura "baixa concordância" não seja tomada como achado substantivo. O limite de `k` e o número de comunidades entram no relatório como grandezas, e não só como métricas.
@@ -125,6 +128,7 @@ Diretório do retrato, escrito por execução, com criação exclusiva e sem sob
 - `normas.jsonl`: `id_norma`, `tipo`, `numero`, `ano`, `orgao`, `ementa`, `full_text`, `chunks` com `split`, `ordem` e `texto`, `origem` de cada campo.
 - `relacoes_normativas.jsonl`: `id_origem`, `id_destino`, `tipo`, atributos preservados (`weight`), `origem` (grafo existente), sem evidência, porque o grafo atual não a carrega.
 - `relacoes_tema.jsonl`: todo Norma-Tema e toda associação temática, em arquivo separado, para que a exclusão seja verificável por construção.
+- **Escopo de nós e relações**: o retrato inclui os nós com rótulo `Norma` **que não são `Chunk`** (os 256.607 nós `Chunk` têm rótulo próprio e não são normas), e as relações cuja origem e destino são `Norma`. `BELONGS_TO` liga `Chunk` a `Norma` e, por isso, não é relação normativa: entra no inventário de tipos, não no arquivo de relações normativas. `MENTIONS` (para `Conceito`), `DISCUTE_SOBRE` e `REGULAMENTA` (para `Tema`), `HAS_ARTIGO` (para `Artigo`) e `APLICA_A` (para `Orgao`) ficam no inventário, fora do grafo normativo.
 - **Checks de consistência** (todos obrigatórios, com resultado no manifesto):
   1. identificadores únicos de norma e **constraint UNIQUE confirmada por leitura** (`src/enrich/constraints.py:18`), sem presumir que exista;
   2. contagens de nós e de relações por tipo, conferidas contra o manifesto;
@@ -134,7 +138,7 @@ Diretório do retrato, escrito por execução, com criação exclusiva e sem sob
   6. ids no formato não canônico `X/AAAA` listados como tal;
   7. ausência de escrita na origem: o acesso usa sessão e transação em modo de leitura e um driver falso nos testes registra o modo de cada sessão.
 - **Consistência da origem**: o retrato é extraído em transação de leitura única, para que a extração veja um estado coerente. Se a transação única não for viável na instância configurada, o extração para e registra a limitação, sem aceitar retrato inconsistente como congelado.
-- **Ordem dos chunks**: por `split` e, dentro do mesmo `split`, pela ordem de inserção. `NEXT_CHUNK` (`src/graph_ops_safety.py:29`) é registrado como fonte de ordenação secundária e não substitui a ordem do campo.
+- **Ordem dos chunks**: por `split` e, dentro do mesmo `split`, pela ordem de inserção. `NEXT_CHUNK` (`src/graph_ops_safety.py:29`) é registrado como fonte de ordenação secundária e não substitui a ordem do campo. No dado vivo, `split` é inteiro; a seleção do cabeçalho usa `split = 0` inteiro, e o retrato registra o tipo de cada campo, para não repetir a ambiguidade entre `0` e `'0'` de `src/enrich/norms.py:88`.
 
 ## 11. Saídas, diretório e proteções
 
@@ -157,9 +161,10 @@ Diretório do retrato, escrito por execução, com criação exclusiva e sem sob
 | D5 | Limiares de viabilidade e degenerescência | `|U_cmp| >= 30`, arestas `>= 10`, predicados da seção 7 | pesquisadora | antes da implementação | DECIDIDA em 08/11/2026 | 3.4 a 3.6 |
 | D6 | Credencial de leitura da origem | usuário de banco dedicado somente leitura, com credencial separada da aplicação | pesquisadora e operação | antes da primeira leitura | OPÇÃO ESCOLHIDA em 08/11/2026; PROVISIONAMENTO PENDENTE, sem data confirmada | 1.1, 1.2, 1.3 e o congelamento até 11/11/2026 |
 | D7 | Issue e cronograma no Project nº 35 | criar 4 issues desta change e vinculá-las ao Project nº 35 com Status e Data; a autorização não cobre push nem PR do repositório | pesquisadora | antes do Apply | DECIDIDA em 08/11/2026 | nada no código |
-| D8 | Dependências e versões efetivas | registrar as versões do ambiente do projeto no manifesto (seção 10) | implementação | antes do congelamento | EM ABERTO | 0.3, 4.3 |
+| D8 | Dependências e versões efetivas | registradas em 08/11/2026: Python 3.12.3, driver neo4j 6.1.0, scikit-learn 1.8.0, networkx 3.6.1, scipy 1.17.1, pandas 3.0.2, numpy 2.4.4, python-dotenv 1.2.2; servidor Neo4j 2026.04.0 enterprise, base `neo4j` | implementação | antes do congelamento | RESOLVIDA em 08/11/2026 | 0.3 |
 | D9 | Disponibilidade de avaliador(es) e tamanho da amostra | dois avaliadores, amostra inicial da seção 8 | pesquisadora | antes do sorteio | EM ABERTO | 2.6 a 2.9 |
 | D10 | Alinhamento com a professora sobre o recorte | recorte sem classificação e sem regras de associação | pesquisadora | antes da entrega | EM ABERTO | 4.6 |
+| D11 | Prefixos no universo | entrar no `U_corpus` apenas as normas com `id_norma` numérico, excluindo `not-` (16.716), `pag-` (940) e `grad-` (65); registrar os excluídos na auditoria | pesquisadora | antes do sorteio | DECIDIDA PELA EVIDÊNCIA, CONFIRMAÇÃO PENDENTE | 2.1, 3.1 |
 
 **Rastreabilidade (D7):** as issues da change e os itens correspondentes no Project nº 35 (`legia-graphrag`, frederico-mello) são:
 
@@ -184,4 +189,26 @@ Sensibilidades e remissões removíveis, comparação de versões do grafo, perm
 
 ## 15. Procedência das contagens citadas
 
-As contagens de `design.md` vêm de inspeção somente leitura de 08/11/2026 sobre a base local configurada e do snapshot pós-restore `data/eval/graph_state_post_restore.md:18-21`. O relatório pré-rebuild `data/eval/graph_analysis_report.md` traz números diferentes, porque mede outro estado do grafo. As contagens são regeneradas no retrato congelado e a aritmética é conferida ali: `26.485 - 26.326 = 159`, e `5 + 134 - 25 = 114` só vale se não houver pares não ordenados repetidos, o que a auditoria do retrato verifica e registra.
+Todas as contagens abaixo foram medidas por inspeção somente leitura em 08/11/2026, contra a base local `neo4j` (servidor Neo4j 2026.04.0 enterprise), por sessão em modo de leitura, e são coerentes com o snapshot pós-restore `data/eval/graph_state_post_restore.md:18-21`. O relatório pré-rebuild `data/eval/graph_analysis_report.md` traz números diferentes, porque mede outro estado do grafo. As contagens são **regeneradas no retrato congelado** e a aritmética é conferida ali.
+
+| Medida | Valor | Procedimento |
+|---|---|---|
+| Nós com rótulo `Norma` | 26.485 | `MATCH (n:Norma) RETURN count(n)` |
+| Composição por prefixo de `id_norma` | 8.764 numérico, 16.716 `not-`, 940 `pag-`, 65 `grad-` | `CASE WHEN n.id_norma STARTS WITH ...` |
+| Nós `Chunk` | 256.607, rótulo próprio, não são normas | `MATCH (c:Chunk) RETURN labels(c)` |
+| Relações `Norma` para `Norma` | `REVOGA` 134, `ALTERA` 5 | `MATCH (a:Norma)-[r:REVOGA|ALTERA]->(b:Norma)` |
+| Autorrelações | 25 | `WHERE a.id_norma = b.id_norma` |
+| Pares não ordenados distintos | 114 | par ordenado por `id_norma`, com `count(DISTINCT ...)` |
+| Nós em pares não autorrelativos | 159 | união dos extremos dos 114 pares |
+| Componentes no subgrafo normativo | 45, todos não unitários, maior com 55 | componentes calculados sobre os 114 pares |
+| Normas sem nenhuma relação normativa | 26.325 | `NOT (n)-[:REVOGA|ALTERA]->(:Norma)` |
+| Nós com `full_text` preenchido | 26.485 | — |
+| `full_text` igual à `ementa` | 14.815, dos quais 70 entre as normas numéricas | `trim(n.full_text) = trim(n.ementa)` |
+| Ids não canônicos com barra | 0 | `n.id_norma CONTAINS '/'` |
+| Ids numéricos de 1 a 3 dígitos com data nula | 5 (`"1"` a `"5"`) | `n.id_norma =~ '^\d{1,3}$'` |
+
+Notas de leitura que evitam erro de interpretação:
+
+- **"Isolado" significa isolado no subgrafo de relações normativas.** Nenhuma `Norma` está isolada no grafo: todas têm `APLICA_A` para `Orgao` e `BELONGS_TO` de `Chunk`. As 26.325 normas sem relação normativa são isoladas **no subgrafo normativo**, e é esse o sentido usado em todo o plano.
+- A soma `26.485 - 26.325 = 160` não fecha em 159 porque as 26.325 vêm do critério "sem nenhuma relação normativa", que inclui as 21 nós que só aparecem em autorrelação; o total de nós ligados por pares não autorrelativos é 159. A auditoria do retrato regenera as duas medidas e confere a reconciliação.
+- Os extremos com prefixo `not-` e `pag-` existem em duas relações normativas e são registrados como não elegíveis.
