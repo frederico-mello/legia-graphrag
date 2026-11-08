@@ -17,6 +17,7 @@ O fluxo SHALL executar sorteio, vetorização e comparação empírica somente c
 #### Scenario: Regras congeladas
 - **WHEN** uma execução inicia com o documento de regras, o léxico e os parâmetros já congelados
 - **THEN** o manifesto registra a versão, o hash do documento de regras, o hash do léxico e os parâmetros efetivos antes de qualquer resultado
+- **AND** o sorteio e a execução empírica exigem a versão 2 do documento de regras, emitida depois que o escopo da leitura na revisão humana estiver decidido, e recusam a versão anterior
 
 ### Requirement: Acesso à origem somente leitura
 O fluxo SHALL acessar a base de origem exclusivamente por leitura, com usuário de banco de privilégio somente leitura e credencial separada da aplicação, sessão e transação em modo de leitura explícito, lista fechada de consultas de leitura, e registro de host e nome do banco sem URI com credencial.
@@ -100,13 +101,19 @@ O fluxo SHALL distinguir vínculos normativos documentados de associações tem�
 - **AND** preserva o alcance da operação, no campo `alcance`, com valor do conjunto fechado `integral`, `parcial`, `dispositivo_especifico` ou `nao_determinado`, sem converter alteração ou revogação parcial em revogação integral
 
 #### Scenario: Elegibilidade por evidência recuperável
-- **WHEN** uma relação existente entre normas tem tipo elegível e destino resolvido, mas o texto da norma de origem não contém trecho recuperável que sustente a operação, a direção e o destino
+- **WHEN** uma relação existente entre normas tem tipo elegível e destino resolvido, mas o texto da norma de origem não contém janela de evidência que sustente a operação, a direção e o destino
 - **THEN** a relação fica fora das arestas elegíveis, com o motivo registrado, e não entra por confiança no nome da aresta ou no rótulo do tipo
+- **AND** o reconhecimento da evidência segue a regra determinística das regras: janela de sentença, forma de operação com tipo sugerido igual ao da aresta, direção por voz ativa e pelas formas passivas declaradas, e par de identificadores montado por essa direção
 - **AND** a contagem de arestas elegíveis usada pelo limiar de viabilidade conta apenas as arestas cujas duas extremidades estão no universo de corpus
 
-#### Scenario: Destino fora do universo ou não canônico
-- **WHEN** o destino resolvido tem identificador não canônico, ou não pertence ao universo de corpus
-- **THEN** a relação é registrada como não elegível, com o motivo, e não entra na contagem de arestas do limiar
+#### Scenario: Destino não resolvido ou não canônico
+- **WHEN** o destino tem identificador não canônico, ou a referência não resolve para uma chave canônica única
+- **THEN** a relação é registrada como **não elegível**, com o motivo, e não entra no grafo do estudo
+
+#### Scenario: Destino resolvido fora do universo de corpus
+- **WHEN** o destino resolve de modo único, mas o nó de destino foi excluído do universo de corpus por identidade ou por texto
+- **THEN** a relação é **elegível pelos critérios**, e fica fora do grafo induzido e da contagem de arestas do limiar, com o motivo registrado
+- **AND** o registro guarda a distinção entre "não elegível" e "elegível fora do grafo induzido"
 
 #### Scenario: Tipos elegíveis e filtro por rótulo do alvo
 - **WHEN** o fluxo seleciona as arestas do grafo normativo
