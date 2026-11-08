@@ -6,6 +6,32 @@ Permitir uma comparação reproduzível e auditável entre agrupamentos textuais
 
 ## ADDED Requirements
 
+### Requirement: Regras operacionais congeladas antes do sorteio
+O fluxo SHALL executar sorteio, vetorização e comparação empírica somente com as regras operacionais versionadas já congeladas e registradas, e SHALL registrar no manifesto a versão e o hash do documento de regras e do léxico de busca.
+
+#### Scenario: Regras não congeladas
+- **WHEN** uma execução tentou sortear, vetorizar ou comparar com regras ainda em rascunho, ou com parâmetros escolhidos depois de observar resultado
+- **THEN** o fluxo recusa a execução e registra o bloqueio, sem produzir resultado empírico
+
+#### Scenario: Regras congeladas
+- **WHEN** uma execução inicia com o documento de regras, o léxico e os parâmetros já congelados
+- **THEN** o manifesto registra a versão, o hash do documento de regras, o hash do léxico e os parâmetros efetivos antes de qualquer resultado
+
+### Requirement: Acesso à origem somente leitura
+O fluxo SHALL acessar a base de origem exclusivamente por leitura, com usuário de banco de privilégio somente leitura e credencial separada da aplicação, sessão e transação em modo de leitura explícito, lista fechada de consultas de leitura, e registro de host e nome do banco sem URI com credencial.
+
+#### Scenario: Caminho de escrita inalcançável
+- **WHEN** o fluxo executa qualquer consulta sobre a origem
+- **THEN** todas as sessões são abertas em modo de leitura, nenhuma consulta de escrita é aceita, e um driver falso de teste registra o modo de cada sessão provando que o caminho de escrita não é alcançável
+
+#### Scenario: Credencial sem privilégio de leitura
+- **WHEN** a credencial configurada não tem privilégio somente leitura ou o modo de leitura não pode ser garantido
+- **THEN** o fluxo para com diagnóstico explícito e não produz retrato, sem afluir para a origem com a credencial da aplicação
+
+#### Scenario: Segredo em saída ou registro
+- **WHEN** o fluxo registra origem, erro ou saída
+- **THEN** nenhuma URI com credencial, senha ou segredo é gravado, e a varredura de credenciais das saídas é executada e registrada
+
 ### Requirement: Entradas e execução rastreáveis
 O fluxo SHALL consumir um retrato identificado de normas e relações e produzir, por execução, saídas sem sobrescrever entradas ou resultados anteriores.
 
@@ -18,6 +44,21 @@ O fluxo SHALL consumir um retrato identificado de normas e relações e produzir
 - **WHEN** a fonte autorizada não está acessível, o retrato está incompleto ou o diretório da execução já existe
 - **THEN** o fluxo para com erro explícito sem substituir dados, gerar resultados empíricos fictícios ou usar outra fonte silenciosamente
 
+#### Scenario: Retrato inconsistente
+- **WHEN** o retrato falha em qualquer verificação de consistência de contrato
+- **THEN** o fluxo recusa o retrato, nomeia a verificação falha e não o trata como congelado
+
+### Requirement: Contrato do retrato e consistência
+O fluxo SHALL produzir o retrato em arquivos versionados de contrato declarado, com manifesto de versão, origem, data, contagens, hashes por arquivo e estado, e SHALL executar todas as verificações de consistência antes de aceitar o retrato.
+
+#### Scenario: Verificações obrigatórias
+- **WHEN** um retrato é gerado
+- **THEN** são verificados identificadores únicos e a constraint de unicidade confirmada por leitura, contagens de nós e de relações por tipo, hash de cada arquivo, existência do alvo de toda relação, ausência de alvo com rótulo diferente de Norma no arquivo de relações normativas e listagem de identificadores fora do formato canônico
+
+#### Scenario: Estado do manifesto
+- **WHEN** a execução do retrato termina
+- **THEN** o manifesto registra o estado como concluído ou falhou, e uma execução interrompida deixa diretório identificável, sem limpeza automática
+
 ### Requirement: Auditoria de identidade e texto
 O fluxo SHALL contabilizar a identidade, a qualidade observável dos textos e os motivos de exclusão com seus denominadores.
 
@@ -26,9 +67,17 @@ O fluxo SHALL contabilizar a identidade, a qualidade observável dos textos e os
 - **THEN** registra cada condição por norma e o motivo da inclusão ou exclusão, preservando múltiplos motivos
 - **AND** distingue texto completo, ementa e origem conhecida ou desconhecida do conteúdo, sem tratar campo preenchido como prova de qualidade
 
+#### Scenario: Origem da identidade
+- **WHEN** deriva a identidade de uma norma
+- **THEN** usa o cabeçalho do chunk inicial por posição, e não a ordem de retorno do extrator de citações, e a regra é registrada
+
 #### Scenario: Referência não resolvida
-- **WHEN** uma referência tem candidatos indistinguíveis por tipo, número, ano ou órgão disponível, ou aponta para fora do corpus
-- **THEN** permanece rastreada como ambígua, não resolvida ou fora do corpus, sem escolher arbitrariamente um destino
+- **WHEN** uma referência tem candidatos indistinguíveis por tipo, número, ano ou órgão disponível, aponta para fora do corpus, ou não tem ano
+- **THEN** permanece rastreada como ambígua, não resolvida ou fora do corpus, sem escolher arbitrariamente um destino e sem converter ano ausente em ano padrão
+
+#### Scenario: Identificadores não canônicos
+- **WHEN** um identificador segue formato não canônico
+- **THEN** ele não resolve referência, é listado na auditoria com esse motivo e não é usado como chave de resolução
 
 ### Requirement: Proveniência e elegibilidade das relações
 O fluxo SHALL distinguir vínculos normativos documentados de associações temáticas e manter a procedência e o estado de revisão de cada registro considerado.
@@ -43,12 +92,28 @@ O fluxo SHALL distinguir vínculos normativos documentados de associações tem�
 - **AND** uma extração automática não é rotulada como conferida por pessoa apenas por ser determinística
 
 #### Scenario: Relação documentada
-- **WHEN** há evidência rastreável de alteração, revogação ou regulamentação entre normas com direção e destino resolvidos
+- **WHEN** há evidência rastreável de alteração ou revogação entre normas com direção e destino resolvidos
 - **THEN** a saída registra origem, destino, tipo, trecho ou localizador, fonte, método, versão, regra de resolução, revisão e decisão de uso
 - **AND** preserva o alcance da operação sem converter alteração ou revogação parcial em revogação integral
 
+#### Scenario: Tipos elegíveis e filtro por rótulo do alvo
+- **WHEN** o fluxo seleciona as arestas do grafo normativo
+- **THEN** aplica a lista de tipos elegíveis registrada nas regras e exige rótulo de alvo Norma, e o inventário de contagem por tipo, incluindo os tipos não elegíveis, é gravado antes do sorteio
+
+#### Scenario: Autorrelação
+- **WHEN** uma autorrelação é identificada
+- **THEN** ela é submetida à inspeção integral, é excluída do grafo do estudo e a contagem e o resultado da inspeção são registrados
+
+#### Scenario: Colisão de chave e fallback canônico
+- **WHEN** duas ou mais normas compartilham a mesma chave canônica, ou uma referência só casa por número cru
+- **THEN** a referência fica como candidata ambígua, sem aresta criada, e o uso de número cru como identificador não ocorre no fluxo
+
 ### Requirement: Auditoria humana independente da extração
 O estudo SHALL produzir quadros e registros reproduzíveis para auditoria humana de relações existentes e para busca de omissões em documentos.
+
+#### Scenario: Gate antes do sorteio
+- **WHEN** o fluxo vai sortear qualquer quadro de auditoria
+- **THEN** exige avaliador confirmado e tamanho final de amostra registrados antes do sorteio, e sem avaliador registrado o sorteio não é executado
 
 #### Scenario: Erros suspeitos e relações existentes
 - **WHEN** um retrato é selecionado para auditoria
@@ -61,13 +126,21 @@ O estudo SHALL produzir quadros e registros reproduzíveis para auditoria humana
 - **AND** candidatos e referências anotadas por pessoa são mantidos separados, com seus respectivos quadros, regras e incertezas
 - **AND** uma busca por palavras não é tratada como gabarito de todas as relações do corpus
 
+#### Scenario: Léxico e correspondência
+- **WHEN** a busca de candidatos é executada
+- **THEN** usa o léxico versionado e congelado, aplica-o campo a campo sem concatenar campos, e corresponde pares por identificadores não ordenados de forma ordenada, com divergência de tipo registrada em coluna própria
+
 #### Scenario: Indicadores de auditoria
 - **WHEN** existe referência manual suficiente e aplicável
-- **THEN** o relatório apresenta numeradores, denominadores, regras e limites para proporção de extrações confirmadas e recuperação das relações anotadas
+- **THEN** o relatório apresenta numeradores, denominadores, regras e limites para proporção de extrações confirmadas e recuperação das relações anotadas, com método de incerteza declarado por quadro e estrato
 - **AND** diferenças de estratos e dependências entre relações são consideradas antes de inferir um valor para outra população
 
 ### Requirement: Universo comum e grafo de análise
-O fluxo SHALL aplicar os métodos textual e estrutural às mesmas normas elegíveis, com rótulos alinhados por identificador estável.
+O fluxo SHALL declarar o universo de cada análise, aplicar os métodos textual e estrutural às mesmas normas elegíveis, com rótulos alinhados por identificador estável, e SHALL reportar a cobertura do universo de comparação sobre o universo do corpus.
+
+#### Scenario: Declaração do universo
+- **WHEN** o fluxo inicia a análise
+- **THEN** registra a lista ordenada de identificadores do universo do corpus, a lista do universo de comparação, os denominadores de cada etapa e a cobertura percentual entre os dois
 
 #### Scenario: Construção e exclusões
 - **WHEN** o subgrafo induzido pelas normas de identidade válida e texto utilizável é construído
@@ -76,44 +149,56 @@ O fluxo SHALL aplicar os métodos textual e estrutural às mesmas normas elegív
 
 #### Scenario: Vetor textual inutilizável
 - **WHEN** uma norma não produz vetor textual utilizável
-- **THEN** ela é excluída de ambas as partições com motivo registrado, o grafo induzido e seus isolados são recalculados e os conjuntos de identificadores das duas partições são idênticos
+- **THEN** ela é excluída de ambas as partições com motivo registrado e o conjunto de identificadores das duas partições é idêntico
 
 #### Scenario: Ordem de entrada alterada
 - **WHEN** as mesmas normas e rótulos são apresentadas em ordem diferente
 - **THEN** o alinhamento para comparação permanece correto por identificador e não pela posição original
 
 ### Requirement: Agrupamento textual reproduzível
-O fluxo SHALL selecionar a quantidade de grupos apenas com critérios textuais previamente registrados, sem usar concordância com comunidades.
+O fluxo SHALL vetorizar com campo, normalização, tokenização, stopwords, n-gramas e pesos fixados nas regras, e SHALL selecionar a quantidade de grupos apenas com critérios textuais previamente registrados, sem usar concordância com comunidades.
+
+#### Scenario: Parâmetros fixos
+- **WHEN** a vetorização é executada
+- **THEN** usa o campo declarado com o fallback declarado, a normalização, a tokenização, a lista de stopwords com hash registrado, a faixa de n-gramas e os pesos das regras congeladas
 
 #### Scenario: Seleção de k
 - **WHEN** há população suficiente para comparar candidatos
-- **THEN** usa TF-IDF esparso e k-means com as configurações registradas, testa k de 2 a 10 menores que a população e compara silhouette cosseno na mesma amostra fixa de até 2.000 normas
-- **AND** escolhe o maior valor válido e o menor k em empate, registrando candidatos, falhas e tamanhos de grupos
+- **THEN** usa TF-IDF esparso e k-means com as configurações registradas, testa k de 2 ao menor entre 10 e a população menos um, e compara silhouette cosseno na mesma amostra fixa de até 2.000 normas do universo de comparação
+- **AND** escolhe o maior valor válido e o menor k em empate, registrando candidatos, falhas, tamanhos de grupos e o k efetivo obtido por candidato
 
 #### Scenario: Nenhum candidato avaliável
 - **WHEN** nenhum k tem silhouette aplicável ou o vocabulário é vazio
 - **THEN** registra o motivo e interrompe o resultado principal para decisão humana, sem escolher k por ARI, NMI ou quantidade de comunidades
 
 ### Requirement: Comunidades e viabilidade descritiva
-O fluxo SHALL calcular comunidades e estatísticas do grafo elegível, declarando casos em que a comparação não é interpretável.
+O fluxo SHALL calcular comunidades e estatísticas do grafo elegível, declarando casos em que a comparação não é interpretável, e SHALL usar a mesma regra de degenerescência para o design e para a spec.
 
 #### Scenario: Fragmentação e comunidades
 - **WHEN** existem arestas elegíveis e população suficiente
 - **THEN** registra nós, arestas, isolados antes da exclusão, distribuição de grau, componentes e tamanhos, maior componente, comunidades e tamanhos, modularidade e proporção em comunidades unitárias
-- **AND** compara a partição comunitária à divisão por componentes e relata coincidência e restrição interpretativa quando ocorrer
+- **AND** compara a partição comunitária à divisão por componentes e relata coincidência, com o número de comunidades e o número de componentes lado a lado, marcando a coincidência como trivial por construção quando os dois números coincidem
 
 #### Scenario: Grafo sem arestas ou partição degenerada
-- **WHEN** o grafo não tem arestas, a população é insuficiente ou uma partição é degenerada
-- **THEN** registra o impedimento ou a limitação específica sem tratar o número devolvido pela biblioteca como concordância substantiva
-- **AND** não troca automaticamente a pergunta por análise de pares
+- **WHEN** o grafo não tem arestas, a população fica abaixo do limiar de viabilidade ou uma partição é degenerada
+- **THEN** registra o estado inconclusivo com o motivo específico, sem tratar o número devolvido pela biblioteca como concordância substantiva e sem converter modularidade indefinida em zero
+- **AND** não troca automaticamente a pergunta por análise de pares e não produz saída de sucesso parcial
+
+#### Scenario: População insuficiente
+- **WHEN** o universo de comparação fica abaixo do limiar de nós ou de arestas elegíveis registrado nas regras
+- **THEN** o fluxo não calcula métricas de comparação, registra o diagnóstico e sinaliza que a decisão é humana
 
 ### Requirement: Métricas e caracterização auditáveis
 O fluxo SHALL apresentar concordância e descrição dos grupos com evidências e limitações, sem afirmar qualidade jurídica nem causalidade a partir das métricas.
 
 #### Scenario: Comparação de partições
 - **WHEN** as duas partições são avaliáveis e abrangem os mesmos identificadores
-- **THEN** salva ARI, NMI com a variante declarada, tabela de contingência, rótulos e tamanhos
+- **THEN** salva ARI, NMI com a variante declarada, tabela de contingência, rótulos e tamanhos, com o número de grupos de cada partição reportado junto ao NMI
 - **AND** identifica silhouette como avaliação textual, modularidade como propriedade do grafo e NMI como não ajustada ao acaso
+
+#### Scenario: Métrica não informativa
+- **WHEN** uma das partições tem uma única classe, todas as classes são unitárias ou o k efetivo é menor que dois
+- **THEN** classifica a métrica como não informativa com o motivo, em vez de reportar concordância aparente
 
 #### Scenario: Interpretação e valor ausente
 - **WHEN** descreve grupos e exemplos de concordância ou divergência
@@ -121,14 +206,23 @@ O fluxo SHALL apresentar concordância e descrição dos grupos com evidências 
 - **AND** reporta métricas baixas ou indisponíveis com suas razões, sem inventar explicações ou substituir ausências por zero
 
 ### Requirement: Produtos e reprodutibilidade
-O fluxo SHALL disponibilizar arquivos suficientes para reexecutar e auditar os resultados do retrato congelado.
+O fluxo SHALL disponibilizar arquivos suficientes para reexecutar e auditar os resultados do retrato congelado, com diretório de execução fora da árvore versionada por padrão, permissões restritivas, criação exclusiva e escrita atômica.
+
+#### Scenario: Diretório e permissões
+- **WHEN** o fluxo cria o diretório de execução
+- **THEN** usa o diretório padrão fora da árvore versionada, cria diretórios com permissão 0700 e arquivos com 0600, recusa diretório existente e recusa caminho fora da raiz configurada ou symlink
+- **AND** quando o diretório fica dentro do repositório, exige cobertura verificada por ignore, com teste que falha quando a saída não estiver ignorada
 
 #### Scenario: Execução completa
 - **WHEN** uma execução termina com dados e partições avaliáveis
 - **THEN** produz configuração, auditoria, procedência e registros manuais, viabilidade, atribuições, contingência, métricas e resumo legível em diretório exclusivo
-- **AND** registra comandos, versões, regras, hashes, data e sementes sem segredos
+- **AND** registra comandos, versões, regras, hashes, data e sementes sem segredos, com o gerador de aleatoriedade e a ordenação declarados
 
 #### Scenario: Repetição e análises opcionais
 - **WHEN** a mesma entrada congelada é reexecutada com ambiente e parâmetros registrados
-- **THEN** permite verificar a equivalência dos resultados e registra limitações das bibliotecas e eventuais diferenças
+- **THEN** permite verificar a equivalência dos resultados por identificadores e rótulos, com tolerância declarada para números, e registra limitações das bibliotecas e eventuais diferenças
 - **AND** identifica análises de sensibilidade separadamente, conserva populações comparáveis e não seleciona resultados mais favoráveis como principais
+
+#### Scenario: CSV com texto
+- **WHEN** o fluxo grava arquivos CSV com trechos de texto
+- **THEN** escapa células iniciadas por caractere de início de fórmula, para impedir injeção de fórmula na leitura por planilha
