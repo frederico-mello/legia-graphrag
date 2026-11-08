@@ -1,0 +1,338 @@
+"""Tarefa 1.3 (parte [S]): exportação do retrato com driver falso, contrato e verificações.
+
+Usa retrato sintético e driver falso. A extração real depende da credencial de leitura [D6].
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import tempfile
+import unittest
+from datetime import datetime, timezone
+from pathlib import Path
+
+from src.normative_cluster.acesso import (
+    AcessoLeitura,
+    FonteIndisponivel,
+    PrivilegioInsuficiente,
+    TransacaoUnicaInviavel,
+)
+from src.normative_cluster.contrato import (
+    RetratoInconsistente,
+    montar_registros,
+    verificar_arquivos_gravados,
+    verificar_registros,
+)
+from src.normative_cluster.diretorio import ExecucaoExistente
+from src.normative_cluster.exportacao import _coletar, exportar_retrato
+from src.normative_cluster.retrato_sintetico import gerar_grafo_sintetico
+from tests.normative_cluster_fakes import (
+    FakeDriver,
+    ServiceUnavailable,
+    TransactionError,
+    grafo_com,
+)
+
+AGORA = datetime(2026, 11, 8, 12, 0, 0, tzinfo=timezone.utc)
+VERSOES_FIXAS = {"dependencias": [{"nome": "numpy", "medida": "2.4.4", "instalada": "2.4.4", "status": "igual"}], "ausentes": []}
+
+
+def _acesso(driver: FakeDriver) -> AcessoLeitura:
+    return AcessoLeitura(driver, "estudo_sintetico", host="sintetico.invalid:7687", ambiente="sintetico")
+
+
+def _manifesto(pasta: Path) -> dict:
+    return json.loads((pasta / "manifest.json").read_text(encoding="utf-8"))
+
+
+def _linhas(pasta: Path, nome: str) -> list[dict]:
+    return [json.loads(linha) for linha in (pasta / nome).read_text(encoding="utf-8").splitlines() if linha]
+
+
+def _ids_falhas(erro: RetratoInconsistente) -> set[str]:
+    return {v.id for v in erro.falhas}
+
+
+class ExportacaoBaseTest(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.raiz = Path(self._tmp.name) / "estudos"
+        self.grafo = gerar_grafo_sintetico(42)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def exportar(self, driver: FakeDriver, exec_id: str = "exec-1") -> Path:
+        return exportar_retrato(_acesso(driver), self.raiz, exec_id, agora=AGORA, versoes=VERSOES_FIXAS)
+
+    def pasta_exec(self, exec_id: str = "exec-1") -> Path:
+        return self.raiz / "normative-cluster-comparison" / exec_id
+
+
+class ExportacaoSucessoTest(ExportacaoBaseTest):
+    def test_sucesso_publica_retrato_concluido_com_verificacoes_ok(self):
+        destino = self.exportar(FakeDriver(self.grafo))
+        self.assertEqual(destino, self.pasta_exec())
+        manifesto = _manifesto(destino)
+        self.assertEqual(manifesto["estado"], "concluido")
+        self.assertEqual(manifesto["ambiente"], "sintetico")
+        self.assertEqual(manifesto["origem"]["host"], "sintetico.invalid:7687")
+        self.assertNotIn("neo4j://", json.dumps(manifesto))
+        ids = [v["id"] for v in manifesto["verificacoes"]]
+        self.assertEqual(sorted(ids), sorted(["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10", "C11"]))
+        self.assertTrue(all(v["resultado"] == "ok" for v in manifesto["verificacoes"]))
+
+    def test_contagens_e_arquivos_batem_com_o_grafo(self):
+        destino = self.exportar(FakeDriver(self.grafo))
+        normas = _linhas(destino, "normas.jsonl")
+        self.assertEqual([n["id_norma"] for n in normas], ["9001", "9002"])
+        self.assertEqual(len(_linhas(destino, "relacoes_normativas.jsonl")), 1)
+        self.assertEqual(_linhas(destino, "relacoes_tema.jsonl"), [])
+        manifesto = _manifesto(destino)
+        self.assertEqual(manifesto["contagens"]["nos_norma"], 2)
+        self.assertEqual(manifesto["contagens"]["chunks_vinculados"], 4)
+        self.assertEqual(manifesto["contagens"]["relacoes_normativas_por_tipo"], {"REVOGA": 1})
+        for nome, esperado in manifesto["arquivos"].items():
+            dados = (destino / nome).read_bytes()
+            self.assertEqual(hashlib.sha256(dados).hexdigest(), esperado["sha256"])
+
+    def test_numero_e_ano_ficam_pendentes_e_nunca_vem_do_campo_data(self):
+        destino = self.exportar(FakeDriver(self.grafo))
+        for norma in _linhas(destino, "normas.jsonl"):
+            self.assertIsNone(norma["numero"])
+            self.assertIsNone(norma["ano"])
+            self.assertEqual(norma["origem"]["ano"], "pendente:auditoria_2.1")
+            self.assertTrue(norma["data"].startswith("2000-"), norma["data"])
+        self.assertEqual(_manifesto(destino)["campos_pendentes"]["normas"], ["numero", "ano"])
+
+    def test_limitacoes_declaradas_no_manifesto(self):
+        destino = self.exportar(FakeDriver(self.grafo))
+        limitacoes = " ".join(_manifesto(destino)["limitacoes"])
+        self.assertIn("[DI]", limitacoes)
+        self.assertIn("hipótese", limitacoes)
+
+    def test_transacao_unica_e_consultas_da_lista_fechada(self):
+        driver = FakeDriver(self.grafo)
+        self.exportar(driver)
+        self.assertEqual(driver.transacoes, 1)
+        self.assertEqual(len(driver.sessoes), 1)
+        self.assertTrue(all(s["default_access_mode"] == "READ" for s in driver.sessoes))
+        from src.normative_cluster.acesso import CONSULTAS
+
+        self.assertTrue(set(driver.consultas) <= set(CONSULTAS))
+
+    def test_versao_do_servidor_vem_da_consulta(self):
+        destino = self.exportar(FakeDriver(self.grafo))
+        servidor = _manifesto(destino)["origem"]["versao_servidor"]
+        self.assertEqual(servidor["versoes"], ["0.0.0-sintetico"])
+        self.assertTrue(servidor["verificada_por_consulta"])
+
+
+class ExportacaoFalhasTest(ExportacaoBaseTest):
+    def _falhou(self, exec_id: str = "exec-1") -> dict:
+        manifesto = _manifesto(self.pasta_exec(exec_id))
+        self.assertEqual(manifesto["estado"], "falhou")
+        return manifesto
+
+    def test_fonte_indisponivel_grava_falhou_e_nao_publica_dados(self):
+        driver = FakeDriver(self.grafo, falha_sessao=ServiceUnavailable("sem rota"))
+        with self.assertRaises(FonteIndisponivel):
+            self.exportar(driver)
+        manifesto = self._falhou()
+        self.assertEqual(manifesto["motivo"], "FonteIndisponivel")
+        self.assertFalse((self.pasta_exec() / "normas.jsonl").exists())
+
+    def test_transacao_unica_inviavel_para_e_registra_limitacao(self):
+        driver = FakeDriver(self.grafo, falha_execute_read=TransactionError("sem snapshot"))
+        with self.assertRaises(TransacaoUnicaInviavel):
+            self.exportar(driver)
+        self.assertEqual(self._falhou()["motivo"], "TransacaoUnicaInviavel")
+
+    def test_snapshot_inconsistente_recusa_e_nomeia_c8(self):
+        driver = FakeDriver(self.grafo, prefixo_extra=1)
+        with self.assertRaises(RetratoInconsistente) as contexto:
+            self.exportar(driver)
+        self.assertIn("C8", _ids_falhas(contexto.exception))
+        manifesto = self._falhou()
+        falhas = [v for v in manifesto["detalhes"]["verificacoes"] if v["resultado"] == "falhou"]
+        self.assertIn("C8", {v["id"] for v in falhas})
+        self.assertFalse((self.pasta_exec() / "normas.jsonl").exists())
+
+    def test_relacao_com_alvo_fora_do_retrato_recusa_e_nomeia_c4(self):
+        driver = FakeDriver(self.grafo, omitir_normas=("9001",))
+        with self.assertRaises(RetratoInconsistente) as contexto:
+            self.exportar(driver)
+        self.assertIn("C4", _ids_falhas(contexto.exception))
+        self.assertEqual(self._falhou()["motivo"], "RetratoInconsistente")
+
+    def test_privilegio_acima_de_leitura_aborta_antes_de_ler_dados(self):
+        driver = FakeDriver(self.grafo, usuario_linhas=[{"user": "legia_leitura", "roles": ["admin", "reader", "PUBLIC"]}])
+        with self.assertRaises(PrivilegioInsuficiente):
+            self.exportar(driver)
+        self.assertEqual(driver.consultas, ["usuario_corrente"])
+        self.assertEqual(self._falhou()["motivo"], "PrivilegioInsuficiente")
+
+    def test_diretorio_existente_nao_e_sobrescrito_nem_consulta_a_origem(self):
+        pasta = self.pasta_exec()
+        pasta.mkdir(parents=True)
+        sentinela = pasta / "sentinela.txt"
+        sentinela.write_text("nao apagar", encoding="utf-8")
+        driver = FakeDriver(self.grafo)
+        with self.assertRaises(ExecucaoExistente):
+            self.exportar(driver)
+        self.assertEqual(sentinela.read_text(encoding="utf-8"), "nao apagar")
+        self.assertEqual(sorted(p.name for p in pasta.iterdir()), ["sentinela.txt"])
+        self.assertEqual(driver.sessoes, [])
+
+    def test_contagem_do_inventario_divergente_recusa_e_nomeia_c2(self):
+        driver = FakeDriver(self.grafo, inventario_extra={("REVOGA", "Norma", "Norma"): 1})
+        with self.assertRaises(RetratoInconsistente) as contexto:
+            self.exportar(driver)
+        self.assertIn("C2", _ids_falhas(contexto.exception))
+
+
+class OrdemDosChunksTest(ExportacaoBaseTest):
+    def test_ordem_por_split_inteiro_com_desempate_pelo_indice_do_id_e_divergencia_sem_reordenar(self):
+        chunks = (
+            {"chunk_id": "9001-chunk-0001", "id_norma": "9001", "split": 0, "texto": "a"},
+            {"chunk_id": "9001-chunk-0000", "id_norma": "9001", "split": "0", "texto": "b"},
+            {"chunk_id": "9001-chunk-0002", "id_norma": "9001", "split": 1, "texto": "c"},
+        ) + tuple(c for c in self.grafo.chunks if c["id_norma"] == "9002")
+        next_chunk = (("9001-chunk-0001", "9001-chunk-0002"), ("9001-chunk-0002", "9001-chunk-0000"), ("9002-chunk-0000", "9002-chunk-0001"))
+        driver = FakeDriver(grafo_com(self.grafo, chunks=chunks, next_chunk=next_chunk))
+        destino = self.exportar(driver)
+
+        norma_9001 = next(n for n in _linhas(destino, "normas.jsonl") if n["id_norma"] == "9001")
+        ordem = [c["chunk_id"] for c in norma_9001["chunks"]]
+        self.assertEqual(ordem, ["9001-chunk-0000", "9001-chunk-0001", "9001-chunk-0002"])
+        self.assertEqual(norma_9001["chunks"][0]["split_bruto"], "0")
+        self.assertEqual(norma_9001["chunks"][0]["tipo_split_bruto"], "str")
+        self.assertEqual(norma_9001["chunks"][0]["split"], 0)
+
+        divergencias = _manifesto(destino)["ordem_chunks"]["divergencias_next_chunk"]
+        motivos = {d["motivo"] for d in divergencias if d.get("norma") == "9001"}
+        self.assertIn("ausente em NEXT_CHUNK", motivos)
+        self.assertIn("NEXT_CHUNK fora da ordem declarada", motivos)
+
+    def test_split_nao_convertivel_recusa_e_nomeia_c9(self):
+        chunks = ({"chunk_id": "9001-chunk-0000", "id_norma": "9001", "split": "x", "texto": "a"},) + tuple(
+            c for c in self.grafo.chunks if c["id_norma"] == "9002"
+        )
+        with self.assertRaises(RetratoInconsistente) as contexto:
+            self.exportar(FakeDriver(grafo_com(self.grafo, chunks=chunks)))
+        self.assertIn("C9", _ids_falhas(contexto.exception))
+
+
+class VerificacoesUnitariasTest(unittest.TestCase):
+    """Cada verificação falha quando o registro está errado, sem precisar de disco."""
+
+    def setUp(self):
+        from src.normative_cluster.acesso import AcessoLeitura as _A
+
+        self.grafo = gerar_grafo_sintetico(42)
+        acessado = _A(FakeDriver(self.grafo), "estudo_sintetico", host="h", ambiente="sintetico")
+        self.bruto = acessado.transacao_unica(_coletar)
+        self.registros = montar_registros(self.bruto)
+        self.usuario = self.bruto.usuario
+        self.modos = ["READ"]
+        self.consultas = ["usuario_corrente"]
+
+    def _verificar(self, registros=None, **kw):
+        base = {"usuario": self.usuario, "modos_de_sessao": self.modos, "consultas_executadas": self.consultas, "modo_leitura": "READ"}
+        base.update(kw)
+        return {v.id: v for v in verificar_registros(registros or self.registros, **base)}
+
+    def test_base_valida_passa_todas(self):
+        self.assertTrue(all(v.ok for v in self._verificar().values()))
+
+    def test_identificador_duplicado_falha_c1(self):
+        import dataclasses
+
+        norma = dict(self.registros.normas[0])
+        registros = dataclasses.replace(self.registros, normas=[norma, dict(norma)] + self.registros.normas[1:])
+        self.assertFalse(self._verificar(registros)["C1"].ok)
+
+    def test_constraint_ausente_falha_c1(self):
+        import dataclasses
+
+        registros = dataclasses.replace(self.registros, constraints=[])
+        self.assertFalse(self._verificar(registros)["C1"].ok)
+
+    def test_relacao_normativa_com_alvo_de_outro_rotulo_falha_c5(self):
+        import dataclasses
+
+        rel = dict(self.registros.relacoes_normativas[0], rotulos_destino=["Tema"])
+        registros = dataclasses.replace(self.registros, relacoes_normativas=[rel])
+        self.assertFalse(self._verificar(registros)["C5"].ok)
+
+    def test_relacao_tematica_com_destino_norma_falha_c5(self):
+        import dataclasses
+
+        rel = {"id_origem": "9002", "tipo": "MENTIONS", "id_destino_no": "x", "rotulos_origem": ["Norma"], "rotulos_destino": ["Norma"], "propriedades": {}, "fonte": "grafo_existente"}
+        registros = dataclasses.replace(self.registros, relacoes_tema=[rel])
+        self.assertFalse(self._verificar(registros)["C5"].ok)
+
+    def test_escrita_ou_consulta_fora_da_lista_falha_c7(self):
+        self.assertFalse(self._verificar(modos_de_sessao=["WRITE"])["C7"].ok)
+        self.assertFalse(self._verificar(consultas_executadas=["apagar_tudo"])["C7"].ok)
+        self.assertFalse(self._verificar(modos_de_sessao=[])["C7"].ok)
+
+    def test_perfil_com_admin_falha_c10(self):
+        self.assertFalse(self._verificar(usuario=[{"user": "legia_leitura", "roles": ["admin", "reader"]}])["C10"].ok)
+
+    def test_hash_e_contagem_conferidas_depois_de_gravar(self):
+        conteudo = b'{"a":1}\n'
+        arquivos = {"normas.jsonl": {"sha256": hashlib.sha256(conteudo).hexdigest(), "bytes": len(conteudo), "registros": 1}}
+        self.assertTrue(verificar_arquivos_gravados({"normas.jsonl": conteudo}, arquivos)[0].ok)
+        self.assertFalse(verificar_arquivos_gravados({"normas.jsonl": conteudo + b"x"}, arquivos)[0].ok)
+        self.assertFalse(verificar_arquivos_gravados({"normas.jsonl": b'{"a":1}\n{"b":2}\n'}, arquivos)[0].ok)
+        self.assertFalse(verificar_arquivos_gravados({}, arquivos)[0].ok)
+
+
+class IsolamentoNoSubgrafoTest(unittest.TestCase):
+    """regras.md §15: as três parcelas fecham no total de normas, medidas nas duas direções."""
+
+    def test_parcelas_com_relacao_autorrelacao_e_sem_relacao(self):
+        from src.normative_cluster.contrato import isolamento_no_subgrafo_normativo as iso
+
+        relacoes = [
+            {"id_origem": "9002", "id_destino": "9001"},
+            {"id_origem": "9003", "id_destino": "9003"},
+        ]
+        resultado = iso(["9001", "9002", "9003", "9004"], relacoes)
+        self.assertEqual(resultado["com_relacao_nao_autorrelativa"], 2)
+        self.assertEqual(resultado["apenas_autorrelacao"], 1)
+        self.assertEqual(resultado["sem_relacao_normativa"], 1)
+        self.assertEqual(resultado["total"], 4)
+        self.assertEqual(
+            resultado["com_relacao_nao_autorrelativa"] + resultado["apenas_autorrelacao"] + resultado["sem_relacao_normativa"],
+            resultado["total"],
+        )
+
+    def test_autorrelacao_junto_de_relacao_real_nao_vira_parcela_propria(self):
+        from src.normative_cluster.contrato import isolamento_no_subgrafo_normativo as iso
+
+        relacoes = [{"id_origem": "9001", "id_destino": "9002"}, {"id_origem": "9001", "id_destino": "9001"}]
+        resultado = iso(["9001", "9002"], relacoes)
+        self.assertEqual((resultado["com_relacao_nao_autorrelativa"], resultado["apenas_autorrelacao"]), (2, 0))
+
+    def test_retrato_com_norma_isolada_passa_c11_e_registra_parcelas(self):
+        grafo = grafo_com(
+            self.grafo_base(),
+            normas=self.grafo_base().normas + ({"id_norma": "9003", "tipo": "Norma", "data": None, "orgao": None, "ementa": "e", "full_text": "t"},),
+        )
+        from src.normative_cluster.acesso import AcessoLeitura as _A
+
+        acessado = _A(FakeDriver(grafo), "estudo_sintetico", host="h", ambiente="sintetico")
+        registros = montar_registros(acessado.transacao_unica(_coletar))
+        verif = {v.id: v for v in verificar_registros(registros, usuario=[{"user": "legia_leitura", "roles": ["reader", "PUBLIC"]}], modos_de_sessao=["READ"], consultas_executadas=["usuario_corrente"], modo_leitura="READ")}
+        self.assertTrue(verif["C11"].ok)
+        self.assertEqual(registros.normas[-1]["id_norma"], "9003")
+
+    def grafo_base(self):
+        return gerar_grafo_sintetico(42)
+
+
+if __name__ == "__main__":
+    unittest.main()

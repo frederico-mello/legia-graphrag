@@ -1,0 +1,200 @@
+"""Exportação do retrato (tarefa 1.3; regras.md §10; design.md §1 e §2).
+
+Fluxo: reserva o diretório da execução (recusa se existir, antes de qualquer consulta); lê tudo
+numa transação de leitura única; monta os registros; roda as checks C1 a C10; grava em
+temporário; relê do disco e confere hashes (C3); grava o manifesto e publica. Qualquer falha
+grava manifesto com estado `falhou` e não publica retrato aceito.
+"""
+
+from __future__ import annotations
+
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from src.normative_cluster import versoes as _versoes
+from src.normative_cluster.acesso import (
+    MODO_LEITURA,
+    PERFIL_LEITURA,
+    AcessoLeitura,
+    LeituraTransacao,
+    verificar_perfil,
+)
+from src.normative_cluster.contrato import (
+    ARQUIVO_NORMAS,
+    ARQUIVO_RELACOES_NORMATIVAS,
+    ARQUIVO_RELACOES_TEMA,
+    ARQUIVOS_DADOS,
+    CAMPOS_PENDENTES_IDENTIDADE,
+    MOTIVO_CAMPOS_PENDENTES,
+    SCHEMA_VERSION,
+    BrutoRetrato,
+    RetratoInconsistente,
+    Verificacao,
+    contagens_para_manifesto,
+    montar_registros,
+    serializar_jsonl,
+    verificar_arquivos_gravados,
+    verificar_registros,
+)
+from src.normative_cluster.diretorio import DiretorioExecucao, sha256_bytes
+from src.normative_cluster.parametros import PARAMETROS_DO_ESTUDO
+
+LIMITACOES_FIXAS = [
+    "a conferência de rejeição de escrita contra o servidor é [DI] e não roda nesta exportação",
+    "a semântica do modo de leitura no servidor é hipótese (design.md §1); o privilégio de banco é a outra camada",
+    "numero e ano ficam pendentes para a auditoria (tarefa 2.1)",
+]
+
+
+def _coletar(tx: LeituraTransacao) -> BrutoRetrato:
+    """Todas as consultas dentro da transação única. Privilégio é conferido antes de ler dados."""
+    usuario = tx.consultar("usuario_corrente")
+    verificar_perfil(usuario)
+    return BrutoRetrato(
+        usuario=usuario,
+        bancos=tx.consultar("bancos"),
+        privilegios=tx.consultar("privilegios_papel_leitor"),
+        constraints=tx.consultar("constraints"),
+        versao=tx.consultar("versao_servidor"),
+        rotulos=tx.consultar("contar_nos_por_rotulo"),
+        prefixos=tx.consultar("contar_normas_por_prefixo"),
+        normas=tx.consultar("extrair_normas"),
+        chunks=tx.consultar("extrair_chunks"),
+        next_chunk=tx.consultar("extrair_next_chunk"),
+        relacoes_normativas=tx.consultar("extrair_relacoes_normativas"),
+        relacoes_tema=tx.consultar("extrair_relacoes_tema"),
+        inventario=tx.consultar("inventario_relacoes"),
+    )
+
+
+def _montar_manifesto(
+    *,
+    acesso: AcessoLeitura,
+    bruto: BrutoRetrato,
+    registros,
+    agora: datetime,
+    versoes: dict[str, Any],
+    arquivos: dict[str, dict[str, Any]],
+    verificacoes: list[Verificacao],
+) -> dict[str, Any]:
+    perfil = verificar_perfil(bruto.usuario)
+    versao = registros.versao_servidor or {}
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "snapshot_id": registros.snapshot_id,
+        "estado": "concluido",
+        "data_utc": agora.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "ambiente": acesso.ambiente,
+        "origem": {
+            "host": acesso.host,
+            "database": acesso.banco,
+            "usuario_leitura": PERFIL_LEITURA,
+            "papeis": perfil["papeis"],
+            "bancos_existentes": registros.bancos,
+            "versao_servidor": {
+                "nome": versao.get("name"),
+                "versoes": versao.get("versions"),
+                "edicao": versao.get("edition"),
+                "verificada_por_consulta": bool(registros.versao_servidor),
+            },
+        },
+        "acesso": {
+            "modo_sessao": MODO_LEITURA,
+            "sessoes": len(acesso.modos_de_sessao),
+            "transacoes_de_leitura": acesso.transacoes_de_leitura,
+            "consultas_executadas": sorted(set(acesso.consultas_executadas)),
+            "privilegios_do_papel_reader": registros.privilegios,
+        },
+        "versoes": versoes,
+        "parametros": PARAMETROS_DO_ESTUDO,
+        "contagens": contagens_para_manifesto(registros),
+        "arquivos": arquivos,
+        "campos_pendentes": {"normas": list(CAMPOS_PENDENTES_IDENTIDADE), "motivo": MOTIVO_CAMPOS_PENDENTES},
+        "ordem_chunks": {
+            "criterio": "split inteiro; empate pelo índice do id {norma_id}-chunk-{idx:04d}; sem esse formato, pelo id",
+            "divergencias_next_chunk": registros.divergencias_next_chunk,
+        },
+        "ids_nao_canonicos": registros.ids_nao_canonicos,
+        "verificacoes": [v.como_dict() for v in verificacoes],
+        "limitacoes": list(LIMITACOES_FIXAS),
+    }
+
+
+def exportar_retrato(
+    acesso: AcessoLeitura,
+    raiz: Path,
+    exec_id: str,
+    *,
+    agora: datetime | None = None,
+    versoes: dict[str, Any] | None = None,
+) -> Path:
+    """Exporta o retrato para `<raiz>/normative-cluster-comparison/<exec_id>/` e devolve o diretório publicado.
+
+    Lança RetratoInconsistente, FonteIndisponivel, TransacaoUnicaInviavel, PrivilegioInsuficiente,
+    ExecucaoExistente ou SegredoNaSaida. Em todos os casos após a reserva, o diretório recebe
+    manifesto `falhou` (quando publicável) e nenhum retrato aceito é publicado.
+    """
+    agora = agora or datetime.now(timezone.utc)
+    versoes_efetivas = versoes if versoes is not None else _versoes.coletar_versoes()
+    verificacoes_parciais: list[Verificacao] = []
+
+    with DiretorioExecucao(Path(raiz), exec_id, agora=agora) as dirx:
+        try:
+            bruto = acesso.transacao_unica(_coletar)
+            registros = montar_registros(bruto)
+            verificacoes = verificar_registros(
+                registros,
+                usuario=bruto.usuario,
+                modos_de_sessao=acesso.modos_de_sessao,
+                consultas_executadas=acesso.consultas_executadas,
+                modo_leitura=MODO_LEITURA,
+            )
+            verificacoes_parciais = list(verificacoes)
+            if any(not v.ok for v in verificacoes):
+                raise RetratoInconsistente(verificacoes)
+
+            conteudos = {
+                ARQUIVO_NORMAS: serializar_jsonl(registros.normas),
+                ARQUIVO_RELACOES_NORMATIVAS: serializar_jsonl(registros.relacoes_normativas),
+                ARQUIVO_RELACOES_TEMA: serializar_jsonl(registros.relacoes_tema),
+            }
+            contagem_registros = {
+                ARQUIVO_NORMAS: len(registros.normas),
+                ARQUIVO_RELACOES_NORMATIVAS: len(registros.relacoes_normativas),
+                ARQUIVO_RELACOES_TEMA: len(registros.relacoes_tema),
+            }
+            arquivos = {}
+            for nome in ARQUIVOS_DADOS:
+                dirx.escrever(nome, conteudos[nome])
+                arquivos[nome] = {
+                    "sha256": sha256_bytes(conteudos[nome]),
+                    "bytes": len(conteudos[nome]),
+                    "registros": contagem_registros[nome],
+                }
+            verificacao_arquivos = verificar_arquivos_gravados(
+                {nome: dirx.ler(nome) for nome in ARQUIVOS_DADOS}, arquivos
+            )
+            verificacoes = verificacoes + verificacao_arquivos
+            verificacoes_parciais = list(verificacoes)
+            if any(not v.ok for v in verificacao_arquivos):
+                raise RetratoInconsistente(verificacoes)
+
+            manifesto = _montar_manifesto(
+                acesso=acesso,
+                bruto=bruto,
+                registros=registros,
+                agora=agora,
+                versoes=versoes_efetivas,
+                arquivos=arquivos,
+                verificacoes=verificacoes,
+            )
+            dirx.concluir(manifesto)
+        except BaseException:
+            dirx.detalhes_falha = {
+                "verificacoes": [v.como_dict() for v in verificacoes_parciais],
+                "consultas_executadas": sorted(set(acesso.consultas_executadas)),
+                "ambiente": acesso.ambiente,
+            }
+            raise
+    return dirx.destino
