@@ -27,6 +27,16 @@ class ComparacaoDeParticoesTest(unittest.TestCase):
         self.assertAlmostEqual(resultado.ari, -0.5)
         self.assertAlmostEqual(resultado.nmi_aritmetico, 0.0)
 
+    def test_nmi_e_aritmetico_em_caso_assimetrico_com_dois_e_quatro_grupos(self):
+        """B1: MI = ln 2, H(textual) = ln 2 e H(comunidades) = 2 ln 2. Aritmético dá 2/3; geométrico 0,707; máximo 0,5; mínimo 1,0."""
+        ids = [f"n{i}" for i in range(8)]
+        textual = dict(zip(ids, [0, 0, 0, 0, 1, 1, 1, 1]))
+        comunidades = dict(zip(ids, [0, 0, 1, 1, 2, 2, 3, 3]))
+        resultado = comparar_particoes(textual, comunidades)
+        self.assertEqual(resultado.estado, ESTADO_OK)
+        self.assertEqual((resultado.grupos_textual, resultado.grupos_comunidades), (2, 4))
+        self.assertAlmostEqual(resultado.nmi_aritmetico, 2 / 3, places=9)
+
     def test_particao_constante_nao_produz_metrica_mesmo_que_a_biblioteca_devolveria_um(self):
         resultado = comparar_particoes({"a": 0, "b": 0, "c": 0}, {"a": 1, "b": 1, "c": 1})
         self.assertIsNone(resultado.ari)
@@ -52,7 +62,18 @@ class ComparacaoDeParticoesTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "conjuntos de identificadores diferentes"):
             comparar_particoes({"a": 0, "b": 1}, {"a": 0, "c": 1})
 
-    def test_alinhamento_e_por_identificador_e_nao_pela_ordem_de_apresentacao(self):
+    def test_alinhamento_e_por_identificador_e_nao_pela_ordem_de_insercao(self):
+        """B2: y chega com a ordem de inserção a, c, b, d. Ler os rótulos pela ordem de inserção daria ARI 1 e NMI 1."""
+        x = {"a": 0, "b": 0, "c": 1, "d": 1}
+        y = {"a": 0, "c": 0, "b": 1, "d": 1}
+        resultado = comparar_particoes(x, y)
+        self.assertEqual(resultado.estado, ESTADO_OK)
+        self.assertAlmostEqual(resultado.ari, -0.5)
+        self.assertAlmostEqual(resultado.nmi_aritmetico, 0.0)
+        pares = {(linha["rotulo_textual"], linha["rotulo_comunidade"]): linha["contagem"] for linha in resultado.contingencia}
+        self.assertEqual(pares, {(0, 0): 1, (0, 1): 1, (1, 0): 1, (1, 1): 1})
+
+    def test_mesma_particao_com_ordem_invertida_ou_rotulos_trocados_mantem_ari_um(self):
         textual = {"a": 0, "b": 0, "c": 1, "d": 1}
         ordem_invertida = {"d": 1, "c": 1, "b": 0, "a": 0}
         self.assertAlmostEqual(comparar_particoes(textual, ordem_invertida).ari, 1.0)
