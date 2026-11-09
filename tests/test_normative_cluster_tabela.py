@@ -248,6 +248,12 @@ class PassivaB2Test(unittest.TestCase):
     def test_revogada_pela_casa(self):
         self.assertEqual(unica("revogada pela Lei 2/2000", "L1").voz, VOZ_PASSIVA)
 
+    def test_participio_com_prefixo_irrevogada_nao_casa_a_passiva_com_voz_ativa_presente(self):
+        """M4 (review do lote 5): sem `\\b` antes do particípio, 'irrevogada pela' casaria 'revogada pela' e a janela
+        viraria voz ambígua. Com `\\b`, a voz é ativa e o par é (L1, L2)."""
+        e = unica("Revoga a Lei 2/2000, irrevogada pela mesma.", "L1")
+        self.assertEqual((e.voz, e.desfecho, e.par), (VOZ_ATIVA, DESFECHO_PAR, ("L1", "L2")))
+
 
 class ColisaoDaReferenciaB2Test(unittest.TestCase):
     """B2 (review do lote 5): referência cuja chave tem mais de um nó não escolhe identidade (`resolver_referencia`,
@@ -378,6 +384,32 @@ class AlcanceDaJanelaTest(unittest.TestCase):
             with self.subTest(texto=texto):
                 for e in entradas(texto, "L1"):
                     self.assertNotIn(e.alcance, ("integral", "parcial"))
+
+
+def par_unico(texto, n_id="L1"):
+    """A única entrada com par da janela, para os oráculos de alcance das limitações."""
+    entradas_par = [e for e in entradas(texto, n_id) if e.par is not None]
+    assert len(entradas_par) == 1, texto
+    return entradas_par[0]
+
+
+class LimitacoesDeclaradasTest(unittest.TestCase):
+    """Limitações registradas no review do lote 5 (sem heurística nova). Os testes fixam o comportamento atual, para
+    que uma mudança futura seja deliberada, e nenhuma saída delas afirma revogação integral."""
+
+    def test_M2_termo_de_dispositivo_de_outra_norma_no_texto_ainda_da_dispositivo_especifico(self):
+        """M2: 'artigo 5 da Constituição' antes de 'revoga a Lei 2/2000' dá dispositivo_especifico, embora o artigo não
+        seja da norma alvo. A regra só vê o termo que precede a referência; não há heurística de outra norma aqui."""
+        e = par_unico("Com base no artigo 5 da Constituição, revoga a Lei 2/2000.")
+        self.assertEqual((e.voz, e.par, e.alcance), (VOZ_ATIVA, ("L1", "L2"), "dispositivo_especifico"))
+
+    def test_M3_forma_longa_com_ano_e_detector_contam_duas_referencias_e_recusa_conservadora(self):
+        """M3: `Resolução nº 9/2024, de 30 de abril de 2024` tem a forma longa do extrator e a menção do detector (g)
+        na mesma ocorrência. A cardinalidade conta as duas, e a tabela recusa com multiplas_referencias, perdendo um par
+        possível. É recusa conservadora conhecida; a regra não muda."""
+        e = unica("Revoga a Resolução nº 9/2024, de 30 de abril de 2024.", "L1")
+        self.assertEqual((e.desfecho, e.motivo, e.par), (DESFECHO_ABSTENCAO, MOTIVO_MULTIPLAS_REFERENCIAS, None))
+        self.assertEqual(sorted(i.origem for i in e.itens), ["mencao", "referencia"])
 
 
 if __name__ == "__main__":

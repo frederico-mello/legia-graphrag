@@ -269,6 +269,17 @@ class AlcanceEDestinoExternoTest(unittest.TestCase):
         self.assertTrue(regs[0]["elegivel"])
         self.assertEqual((regs[0]["evidencia"]["voz"], regs[0]["alcance"]), ("passiva", "dispositivo_especifico"))
 
+    def test_limitacao_m2_termo_de_outra_norma_no_texto_nao_afirma_integral(self):
+        """M2 (lote 5): o registro sai com dispositivo_especifico, a limitação declarada, e nunca com integral."""
+        normas = [
+            norma("1", "LEI Nº 1/2000", "LEI Nº 1/2000. Com base no artigo 5 da Constituição, revoga a Lei 2/2000."),
+            norma("2", "LEI Nº 2/2000", "LEI Nº 2/2000."),
+        ]
+        _, regs = derivar(normas, [relacao("1", "2")])
+        self.assertTrue(regs[0]["elegivel"])
+        self.assertEqual(regs[0]["alcance"], "dispositivo_especifico")
+        self.assertNotEqual(regs[0]["alcance"], "integral")
+
     def test_relacao_sem_dispositivo_e_nao_determinado_e_nunca_integral(self):
         _, regs = derivar(BASE, [relacao("1", "2")])
         self.assertEqual(regs[0]["alcance"], "nao_determinado")
