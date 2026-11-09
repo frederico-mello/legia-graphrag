@@ -17,7 +17,24 @@
         "revoga-se",
         "revogam-se"
       ],
-      "tipo_sugerido": "REVOGA"
+      "tipo_sugerido": "REVOGA",
+      "ativas": [
+        "revoga",
+        "revogam",
+        "revogou",
+        "revogaram",
+        "revogando"
+      ],
+      "participios": [
+        "revogado",
+        "revogada",
+        "revogados",
+        "revogadas"
+      ],
+      "reflexivas": [
+        "revoga-se",
+        "revogam-se"
+      ]
     },
     {
       "lema": "deroga",
@@ -34,7 +51,24 @@
         "deroga-se",
         "derogam-se"
       ],
-      "tipo_sugerido": "REVOGA"
+      "tipo_sugerido": "REVOGA",
+      "ativas": [
+        "deroga",
+        "derogam",
+        "derogou",
+        "derogaram",
+        "derogando"
+      ],
+      "participios": [
+        "derogado",
+        "derogada",
+        "derogados",
+        "derogadas"
+      ],
+      "reflexivas": [
+        "deroga-se",
+        "derogam-se"
+      ]
     },
     {
       "lema": "altera",
@@ -51,7 +85,24 @@
         "altera-se",
         "alteram-se"
       ],
-      "tipo_sugerido": "ALTERA"
+      "tipo_sugerido": "ALTERA",
+      "ativas": [
+        "altera",
+        "alteram",
+        "alterou",
+        "alteraram",
+        "alterando"
+      ],
+      "participios": [
+        "alterado",
+        "alterada",
+        "alterados",
+        "alteradas"
+      ],
+      "reflexivas": [
+        "altera-se",
+        "alteram-se"
+      ]
     },
     {
       "lema": "modifica",
@@ -68,7 +119,24 @@
         "modifica-se",
         "modificam-se"
       ],
-      "tipo_sugerido": "ALTERA"
+      "tipo_sugerido": "ALTERA",
+      "ativas": [
+        "modifica",
+        "modificam",
+        "modificou",
+        "modificaram",
+        "modificando"
+      ],
+      "participios": [
+        "modificado",
+        "modificada",
+        "modificados",
+        "modificadas"
+      ],
+      "reflexivas": [
+        "modifica-se",
+        "modificam-se"
+      ]
     },
     {
       "lema": "substitui",
@@ -85,7 +153,24 @@
         "substitui-se",
         "substituem-se"
       ],
-      "tipo_sugerido": "ALTERA"
+      "tipo_sugerido": "ALTERA",
+      "ativas": [
+        "substitui",
+        "substituem",
+        "substituiu",
+        "substituiram",
+        "substituindo"
+      ],
+      "participios": [
+        "substituido",
+        "substituida",
+        "substituidos",
+        "substituidas"
+      ],
+      "reflexivas": [
+        "substitui-se",
+        "substituem-se"
+      ]
     },
     {
       "lema": "regulamenta",

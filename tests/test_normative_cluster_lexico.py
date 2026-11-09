@@ -46,6 +46,12 @@ def lexico_de_teste(verbos):
     return ler_lexico(json.dumps({"versao": 1, "data": "2026-11-09", "verbos": verbos}).encode("utf-8"))
 
 
+def verbo_com_voz(lema, formas, tipo):
+    """Verbo de tipo não nulo com subdivisão por voz válida: ativa, particípio e reflexiva, nessa ordem."""
+    return {"lema": lema, "formas": list(formas), "tipo_sugerido": tipo,
+            "ativas": [formas[0]], "participios": [formas[1]], "reflexivas": [formas[2]]}
+
+
 class CongelamentoDoLexicoTest(unittest.TestCase):
     def test_arquivo_versionado_bate_com_o_hash_congelado(self):
         digest = hashlib.sha256(ARQUIVO_LEXICO.read_bytes()).hexdigest()
@@ -98,8 +104,41 @@ class ConteudoDoLexicoTest(unittest.TestCase):
     def test_forma_repetida_em_dois_verbos_e_recusada(self):
         with self.assertRaisesRegex(LexicoInvalido, "mais de um lugar"):
             ler_lexico(json.dumps({"versao": 1, "data": "d", "verbos": [
-                {"lema": "a", "formas": ["x"], "tipo_sugerido": "ALTERA"},
-                {"lema": "b", "formas": ["x"], "tipo_sugerido": "REVOGA"}]}).encode())
+                verbo_com_voz("a", ["x", "xa", "xb"], "ALTERA"),
+                verbo_com_voz("b", ["x", "ya", "yb"], "REVOGA")]}).encode())
+
+    def test_lema_de_tipo_nao_nulo_sem_subdivisao_por_voz_e_recusado(self):
+        with self.assertRaisesRegex(LexicoInvalido, "exige ativas, participios e reflexivas"):
+            ler_lexico(json.dumps({"versao": 1, "data": "d", "verbos": [
+                {"lema": "a", "formas": ["x"], "tipo_sugerido": "ALTERA"}]}).encode())
+
+    def test_subdivisao_que_nao_particiona_as_formas_e_recusada(self):
+        with self.assertRaisesRegex(LexicoInvalido, "união das listas de voz"):
+            ler_lexico(json.dumps({"versao": 1, "data": "d", "verbos": [
+                {**verbo_com_voz("a", ["x", "xa", "xb"], "ALTERA"), "formas": ["x", "xa", "xb", "extra"]}]}).encode())
+
+    def test_forma_em_duas_listas_de_voz_e_recusada(self):
+        with self.assertRaisesRegex(LexicoInvalido, "repetida entre ativas"):
+            ler_lexico(json.dumps({"versao": 1, "data": "d", "verbos": [
+                {"lema": "a", "formas": ["x", "xa"], "tipo_sugerido": "ALTERA",
+                 "ativas": ["x", "xa"], "participios": ["xa"], "reflexivas": ["x"]}]}).encode())
+
+    def test_lema_de_tipo_nulo_nao_pode_trazer_subdivisao_por_voz(self):
+        with self.assertRaisesRegex(LexicoInvalido, "chaves devem ser"):
+            ler_lexico(json.dumps({"versao": 1, "data": "d", "verbos": [
+                {"lema": "a", "formas": ["x"], "tipo_sugerido": None, "ativas": ["x"],
+                 "participios": ["y"], "reflexivas": ["z"]}]}).encode())
+
+    def test_todo_lema_de_tipo_nao_nulo_tem_voz_que_particiona_as_formas(self):
+        lexico = carregar_lexico()
+        for verbo in lexico.verbos:
+            if verbo.tipo_sugerido is None:
+                self.assertEqual((verbo.ativas, verbo.participios, verbo.reflexivas), ((), (), ()), verbo.lema)
+                continue
+            unidas = verbo.ativas + verbo.participios + verbo.reflexivas
+            self.assertEqual(sorted(unidas), sorted(verbo.formas), verbo.lema)
+            self.assertEqual(len(set(unidas)), len(unidas), verbo.lema)
+            self.assertTrue(all(forma.endswith("-se") for forma in verbo.reflexivas), verbo.lema)
 
 
 class BuscaPorFormaTest(unittest.TestCase):

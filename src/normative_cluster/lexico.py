@@ -32,8 +32,9 @@ from typing import Iterable, Mapping
 from src.normative_cluster.texto import normalizar_texto
 
 ARQUIVO_LEXICO = Path(__file__).with_name("lexico_busca.json")
-# sha256 de lexico_busca.json, congelado na tarefa 2.5 (lote 3, 09/11/2026).
-LEXICO_SHA256 = "5126295f2f27f9dbb49b729accaa2d495ea6ef27187f8eca6a9540cec3d01f49"
+# sha256 de lexico_busca.json, congelado na tarefa 2.5. Lote 5 (09/11/2026): acrescida a subdivisão por voz
+# (ativas, participios, reflexivas) dos lemas de tipo não nulo, conforme regras.md, seção 9 (item J da 2.5).
+LEXICO_SHA256 = "54941f86ac2de3369cd9cf09ebfc30c3911b930a04c926424d798c6b6560b8c7"
 TIPOS_SUGERIDOS = ("ALTERA", "REVOGA", None)
 
 
@@ -47,9 +48,14 @@ class LexicoInvalido(ValueError):
 
 @dataclass(frozen=True)
 class Verbo:
+    """Verbo do léxico. As três listas de voz só existem nos lemas de tipo não nulo (regras.md, seção 9)."""
+
     lema: str
     formas: tuple[str, ...]
     tipo_sugerido: str | None
+    ativas: tuple[str, ...] = ()
+    participios: tuple[str, ...] = ()
+    reflexivas: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -81,6 +87,39 @@ def sha256_bytes(dados: bytes) -> str:
     return hashlib.sha256(dados).hexdigest()
 
 
+_CHAVES_BASE = frozenset({"lema", "formas", "tipo_sugerido"})
+_CHAVES_VOZ = frozenset({"ativas", "participios", "reflexivas"})
+
+
+def _chaves_validas(item: dict) -> bool:
+    """Lema de tipo não nulo pode trazer a subdivisão por voz; o de tipo nulo traz só as três chaves base."""
+    if set(item) == _CHAVES_BASE:
+        return True
+    return item.get("tipo_sugerido") is not None and set(item) == _CHAVES_BASE | _CHAVES_VOZ
+
+
+def _subdivisao_por_voz(
+    item: dict, lema: str, tipo: str | None, formas: list
+) -> tuple[tuple[str, ...], tuple[str, ...], tuple[str, ...]]:
+    """Valida a subdivisão por voz: listas explícitas, disjuntas, e com soma igual a `formas` (regras.md, seção 9)."""
+    if tipo is None:
+        return (), (), ()
+    if not _CHAVES_VOZ <= set(item):
+        raise LexicoInvalido(f"{lema}: lema de tipo não nulo exige ativas, participios e reflexivas")
+    listas = []
+    for chave in ("ativas", "participios", "reflexivas"):
+        valor = item[chave]
+        if not isinstance(valor, list) or not valor or not all(isinstance(f, str) for f in valor):
+            raise LexicoInvalido(f"{lema}: {chave} deve ser lista de textos não vazia")
+        listas.append(tuple(valor))
+    unidas = [f for lista in listas for f in lista]
+    if len(set(unidas)) != len(unidas):
+        raise LexicoInvalido(f"{lema}: forma repetida entre ativas, participios e reflexivas")
+    if sorted(unidas) != sorted(formas):
+        raise LexicoInvalido(f"{lema}: a união das listas de voz deve ser exatamente formas")
+    return listas[0], listas[1], listas[2]
+
+
 def ler_lexico(dados: bytes, *, sha256_esperado: str | None = None) -> Lexico:
     """Valida hash (quando informado) e estrutura. Qualquer divergência para o fluxo com erro nomeado."""
     digest = sha256_bytes(dados)
@@ -99,7 +138,7 @@ def ler_lexico(dados: bytes, *, sha256_esperado: str | None = None) -> Lexico:
     lemas: set[str] = set()
     formas_globais: set[str] = set()
     for indice, item in enumerate(bruto["verbos"]):
-        if not isinstance(item, dict) or set(item) != {"lema", "formas", "tipo_sugerido"}:
+        if not isinstance(item, dict) or not _chaves_validas(item):
             raise LexicoInvalido(f"verbo {indice}: chaves devem ser lema, formas e tipo_sugerido")
         lema, formas, tipo = item["lema"], item["formas"], item["tipo_sugerido"]
         if not isinstance(lema, str) or not lema or normalizar_texto(lema) != lema:
@@ -119,7 +158,17 @@ def ler_lexico(dados: bytes, *, sha256_esperado: str | None = None) -> Lexico:
             formas_globais.add(forma)
         if len(set(formas)) != len(formas):
             raise LexicoInvalido(f"{lema}: forma repetida dentro do verbo")
-        verbos.append(Verbo(lema=lema, formas=tuple(formas), tipo_sugerido=tipo))
+        ativas, participios, reflexivas = _subdivisao_por_voz(item, lema, tipo, formas)
+        verbos.append(
+            Verbo(
+                lema=lema,
+                formas=tuple(formas),
+                tipo_sugerido=tipo,
+                ativas=ativas,
+                participios=participios,
+                reflexivas=reflexivas,
+            )
+        )
     return Lexico(versao=int(bruto["versao"]), data=str(bruto["data"]), verbos=tuple(verbos), sha256=digest)
 
 
