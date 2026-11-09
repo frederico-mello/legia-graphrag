@@ -291,10 +291,6 @@ class PerdidaPorDelimitadorKTest(unittest.TestCase):
         self.assertEqual(self.k("Altera a Lei 10.261/1968\nLei 2/2000."), 0)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class AlcanceDaJanelaTest(unittest.TestCase):
     """Alcance (regras.md, seção 5), decisão do coordenador no lote 5: `dispositivo_especifico` só por termo de
     dispositivo da lista fechada que precede a referência única; `parcial` e `integral` nunca são atribuídos."""
@@ -352,3 +348,7 @@ class AlcanceDaJanelaTest(unittest.TestCase):
             with self.subTest(texto=texto):
                 for e in entradas(texto, "L1"):
                     self.assertNotIn(e.alcance, ("integral", "parcial"))
+
+
+if __name__ == "__main__":
+    unittest.main()
