@@ -15,9 +15,9 @@ Regras aplicadas:
 - o par capturado é não ordenado e sem tipo; par com tipo sugerido diferente do tipo da aresta conta
   como capturado com divergência.
 
-A construção dos pares a partir das janelas de sentença e dos identificadores resolvidos depende da
-tarefa 2.2, pausada por lacunas abertas em regras.md (janela e identificador designado). Por isso
-`classificar_capturas` recebe os pares já montados, e os testes usam pares sintéticos.
+A montagem dos pares a partir das janelas de sentença e dos identificadores resolvidos é feita em `tabela.py`
+(tarefa 2.2) e `pares.py` (tarefa 2.5). `classificar_capturas` continua recebendo os pares já montados, e os testes
+deste módulo usam pares sintéticos; a captura sobre as normas está em `tests/test_normative_cluster_pares.py`.
 """
 
 from __future__ import annotations
