@@ -351,3 +351,48 @@ class LimitacoesDeclaradasDeNTest(unittest.TestCase):
         ):
             with self.subTest(texto=texto):
                 self.assertEqual(residuais(texto), [])
+
+
+class OraculoDeCoordenadasB1Test(unittest.TestCase):
+    """Oráculo de coordenadas (B1, regras.md, seção 5), com a ligadura `ﬁ` (U+FB01) literal, não `fi` ASCII.
+
+    A extração e a comparação de ocorrência usam a cópia normalizada por linha, em que `ﬁ` vira `fi` e o início do token
+    de tipo passa de 20 (original) para 21. Um controle que misturasse os dois inícios produziria uma menção residual
+    indevida; ele é exercitado aqui por reconhecimento injetado com início 20, sem depender de uma forma real.
+    """
+
+    LITERAL = "Revoga as ﬁchas e a Resolução nº 9, de 2000."
+    ORIGEM_INICIO = 20
+    NORMALIZADO_INICIO = 21
+
+    def test_literal_tem_a_ligadura_e_os_comprimentos_declarados(self):
+        self.assertIn("ﬁchas", self.LITERAL)
+        self.assertEqual(len(self.LITERAL), 44)
+        self.assertEqual(len(normalizar_texto(self.LITERAL)), 45)
+
+    def test_inicio_do_token_de_tipo_e_20_no_original_e_21_na_copia_normalizada(self):
+        self.assertEqual(self.LITERAL.index("Resolução"), self.ORIGEM_INICIO)
+        self.assertEqual(normalizar_texto(self.LITERAL).index("resolucao"), self.NORMALIZADO_INICIO)
+
+    def test_par_valido_com_frequencia_zero_cardinalidade_um_e_sem_motivo(self):
+        self.assertEqual(residuais(self.LITERAL), [])
+        (entrada,) = entradas_da_janela(self.LITERAL, tipo="REVOGA")
+        self.assertEqual((entrada.desfecho, entrada.motivo, entrada.par), (DESFECHO_PAR, None, ("L1", "R9")))
+        self.assertEqual(len(entrada.itens), 1)
+
+    def test_controle_de_regressao_detecta_a_mistura_de_inicios(self):
+        extracao = extrair(self.LITERAL)
+        (ref,) = extracao.reconhecidas
+        self.assertEqual(ref.posicao, self.NORMALIZADO_INICIO)
+        misturado = replace(extracao, reconhecidas=(replace(ref, posicao=self.ORIGEM_INICIO),))
+        restantes = formas_longas_sem_ano_da_janela(self.LITERAL, misturado)
+        self.assertEqual([(f.tipo, f.numero, f.posicao) for f in restantes], [("resolucao", "9", self.NORMALIZADO_INICIO)])
+        itens = itens_da_janela(self.LITERAL, INDICE_F1, misturado)
+        self.assertEqual(len(itens), 2)
+        self.assertEqual(decidir_tabela(VOZ_ATIVA, itens, "L1")[1], MOTIVO_MULTIPLAS_REFERENCIAS)
+
+    def test_variante_ascii_elimina_o_deslocamento_e_por_isso_nao_testa_o_defeito(self):
+        # Com `fi` ASCII, o original já tem 45 caracteres e início 21, iguais à cópia normalizada: não há mistura.
+        ascii_ = self.LITERAL.replace("\ufb01", "fi")
+        self.assertEqual((len(ascii_), ascii_.index("Resolução")), (45, self.NORMALIZADO_INICIO))
+        self.assertEqual(normalizar_texto(ascii_).index("resolucao"), ascii_.index("Resolução"))
