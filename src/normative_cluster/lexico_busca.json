@@ -1,0 +1,143 @@
+{
+  "versao": 1,
+  "data": "2026-11-09",
+  "verbos": [
+    {
+      "lema": "revoga",
+      "formas": [
+        "revoga",
+        "revogam",
+        "revogou",
+        "revogaram",
+        "revogando",
+        "revogado",
+        "revogada",
+        "revogados",
+        "revogadas",
+        "revoga-se",
+        "revogam-se"
+      ],
+      "tipo_sugerido": "REVOGA"
+    },
+    {
+      "lema": "deroga",
+      "formas": [
+        "deroga",
+        "derogam",
+        "derogou",
+        "derogaram",
+        "derogando",
+        "derogado",
+        "derogada",
+        "derogados",
+        "derogadas",
+        "deroga-se",
+        "derogam-se"
+      ],
+      "tipo_sugerido": "REVOGA"
+    },
+    {
+      "lema": "altera",
+      "formas": [
+        "altera",
+        "alteram",
+        "alterou",
+        "alteraram",
+        "alterando",
+        "alterado",
+        "alterada",
+        "alterados",
+        "alteradas",
+        "altera-se",
+        "alteram-se"
+      ],
+      "tipo_sugerido": "ALTERA"
+    },
+    {
+      "lema": "modifica",
+      "formas": [
+        "modifica",
+        "modificam",
+        "modificou",
+        "modificaram",
+        "modificando",
+        "modificado",
+        "modificada",
+        "modificados",
+        "modificadas",
+        "modifica-se",
+        "modificam-se"
+      ],
+      "tipo_sugerido": "ALTERA"
+    },
+    {
+      "lema": "substitui",
+      "formas": [
+        "substitui",
+        "substituem",
+        "substituiu",
+        "substituiram",
+        "substituindo",
+        "substituido",
+        "substituida",
+        "substituidos",
+        "substituidas",
+        "substitui-se",
+        "substituem-se"
+      ],
+      "tipo_sugerido": "ALTERA"
+    },
+    {
+      "lema": "regulamenta",
+      "formas": [
+        "regulamenta",
+        "regulamentam",
+        "regulamentou",
+        "regulamentaram",
+        "regulamentando",
+        "regulamentado",
+        "regulamentada",
+        "regulamentados",
+        "regulamentadas",
+        "regulamenta-se",
+        "regulamentam-se"
+      ],
+      "tipo_sugerido": null
+    },
+    {
+      "lema": "acresce",
+      "formas": [
+        "acresce",
+        "acrescem",
+        "acrescenta",
+        "acrescentam",
+        "acrescentou",
+        "acrescentaram",
+        "acrescentado",
+        "acrescentada",
+        "acrescentados",
+        "acrescentadas",
+        "acresce-se",
+        "acrescenta-se"
+      ],
+      "tipo_sugerido": null
+    },
+    {
+      "lema": "extingue",
+      "formas": [
+        "extingue",
+        "extinguem",
+        "extinguiu",
+        "extinguiram",
+        "extinguindo",
+        "extinto",
+        "extinta",
+        "extintos",
+        "extintas",
+        "extingue-se",
+        "extinguem-se"
+      ],
+      "tipo_sugerido": null
+    }
+  ]
+}
