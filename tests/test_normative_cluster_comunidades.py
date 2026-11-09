@@ -121,6 +121,38 @@ class DetectarComunidadesTest(unittest.TestCase):
         self.assertIn(MOTIVO_K_EFETIVO, resultado.motivo)
 
 
+
+class FronteirasDeComunidadesTest(unittest.TestCase):
+    def test_causa_de_granularidade_so_quando_as_comunidades_superam_o_k_maximo(self):
+        # N6: fronteira estrita. Igual ao k máximo não é causa; uma a mais é.
+        grafo = construir_grafo_induzido(UNIVERSO, cliques(*DOIS_GRUPOS))
+        igual = detectar_comunidades(grafo, k_efetivo=3, k_maximo_testado=2)
+        self.assertEqual(igual.n_comunidades, 2)
+        self.assertIsNone(igual.causa_granularidade)
+        acima = detectar_comunidades(grafo, k_efetivo=3, k_maximo_testado=1)
+        self.assertIsNotNone(acima.causa_granularidade)
+
+    def test_numeros_iguais_com_conjuntos_diferentes_sao_trivial_mas_nao_coincidem(self):
+        # N6 (regras.md §7): a trivialidade segue a igualdade dos números; a coincidência segue a igualdade dos
+        # conjuntos, e as duas são reportadas à parte. O Louvain real não cruza componentes; por isso a partição
+        # é simulada, com duas comunidades e dois componentes não unitários, e os conjuntos diferentes.
+        grafo = construir_grafo_induzido(UNIVERSO, cliques(*DOIS_GRUPOS))
+        cruzada = [{"a1", "a2", "b1"}, {"a3", "a4", "b2", "b3", "b4", "b5"}]
+        with mock.patch.object(modulo.nxc, "louvain_communities", return_value=cruzada):
+            resultado = detectar_comunidades(grafo, k_efetivo=3, k_maximo_testado=10)
+        self.assertEqual(resultado.n_comunidades, 2)
+        self.assertEqual(resultado.n_componentes_nao_unitarios, 2)
+        self.assertIs(resultado.coincidencia_trivial_por_construcao, True)
+        self.assertIs(resultado.coincidencia_com_componentes, False)
+
+    def test_coincidencia_falsa_com_numeros_diferentes_nao_e_trivial(self):
+        grafo = construir_grafo_induzido(UNIVERSO, cliques(*DOIS_GRUPOS))
+        tres = [{"a1", "a2"}, {"a3", "a4"}, {"b1", "b2", "b3", "b4", "b5"}]
+        with mock.patch.object(modulo.nxc, "louvain_communities", return_value=tres):
+            resultado = detectar_comunidades(grafo, k_efetivo=3, k_maximo_testado=10)
+        self.assertIs(resultado.coincidencia_trivial_por_construcao, False)
+        self.assertIs(resultado.coincidencia_com_componentes, False)
+
 class ParticaoDegeneradaTest(unittest.TestCase):
     def test_partição_com_uma_unica_comunidade_e_degenerada(self):
         self.assertEqual(classificar_particao({"a": 0, "b": 0, "c": 0}), [MOTIVO_UMA_COMUNIDADE])
