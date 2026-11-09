@@ -334,6 +334,37 @@ class ChunkZeroEFechamentoTest(unittest.TestCase):
         self.assertEqual(resultado.u_corpus, ())
 
 
+class TotalDeEntradaDaAuditoriaTest(unittest.TestCase):
+    """R3 do lote 3: o total de entrada (`len(normas)`, auditoria.py:220) é o número de normas recebidas, e não o de registros.
+
+    O teste anterior comparava a soma por prefixo com `len(resultado.registros)`, que é a própria contagem. Aqui o
+    total vem da entrada, e a composição, a verificação e o U_corpus mais os excluídos precisam fechar com ele.
+    """
+
+    def test_composicao_e_verificacoes_fecham_com_o_total_recebido_na_entrada(self):
+        normas = [
+            norma("9001", "LEI Nº 1, DE 1990"),
+            norma("9002", "LEI Nº 10.261"),
+            norma("not-7", "LEI Nº 7, DE 1990"),
+            norma("5/2010", "INSTRUÇÃO NORMATIVA Nº 5/2010"),
+            norma("pag-3", "LEI Nº 3, DE 1990"),
+        ]
+        total_entrada = len(normas)
+        resultado = auditar_normas(normas)
+        self.assertEqual(sum(resultado.composicao_prefixo.values()), total_entrada)
+        self.assertEqual(len(resultado.registros), total_entrada)
+        excluidos = sum(1 for registro in resultado.registros if registro["motivos_exclusao"])
+        self.assertEqual(len(resultado.u_corpus) + excluidos, total_entrada)
+        self.assertEqual(resultado.verificacoes, {
+            "prefixos_fecham_com_total": True,
+            "u_corpus_mais_excluidos_fecha_com_total": True,
+        })
+
+    def test_fechamento_falha_quando_o_total_de_entrada_nao_bate_com_a_composicao(self):
+        resultado = auditar_normas([norma("9001", "LEI Nº 1, DE 1990"), norma("9002", "LEI Nº 2, DE 1990")])
+        self.assertFalse(verificar_fechamento(3, resultado.composicao_prefixo, len(resultado.u_corpus), 0)["prefixos_fecham_com_total"])
+
+
 class VerificacaoDeFechamentoTest(unittest.TestCase):
     """N5 (regras.md §15, :141): a soma precisa fechar com o total da entrada, não com a própria contagem."""
 
