@@ -178,7 +178,11 @@ def carregar_lexico(caminho: Path = ARQUIVO_LEXICO) -> Lexico:
 
 
 def buscar_formas(campos: Mapping[str, str], lexico: Lexico) -> tuple[Ocorrencia, ...]:
-    """Ocorrências de formas do léxico, aplicadas a cada campo separadamente (regras.md §9)."""
+    """Ocorrências de formas do léxico, aplicadas a cada campo separadamente (regras.md §9).
+
+    `inicio` e `fim` indexam o texto **normalizado** do campo (N11, lote 5): não são evidência nem posição no original.
+    A evidência de par é recortada da janela original (`janelas.py`), e a posição dela é do campo original.
+    """
     pares = sorted(
         ((forma, verbo) for verbo in lexico.verbos for forma in verbo.formas),
         key=lambda par: (-len(par[0]), par[0]),

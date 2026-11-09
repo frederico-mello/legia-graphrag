@@ -145,6 +145,14 @@ class BuscaPorFormaTest(unittest.TestCase):
     def setUp(self):
         self.lexico = carregar_lexico()
 
+    def test_offsets_do_lexico_indexam_o_texto_normalizado_e_nao_o_original(self):
+        """N11: a posição do léxico é da cópia normalizada. Com acento e espaço repetido, ela não é a do original."""
+        original = "REVOGAÇÃO   da Lei;  revoga a Lei 2/2000."
+        ocorrencia = [o for o in buscar_formas({"ementa": original}, self.lexico) if o.forma == "revoga"][0]
+        normalizado = normalizar_texto(original)
+        self.assertEqual(normalizado[ocorrencia.inicio:ocorrencia.fim], "revoga")
+        self.assertNotEqual(original[ocorrencia.inicio:ocorrencia.fim], "revoga")
+
     def test_forma_declarada_casa_e_registra_campo_posicao_e_tipo(self):
         ocorrencias = buscar_formas({"ementa": "Altera o artigo 2"}, self.lexico)
         self.assertEqual(len(ocorrencias), 1)
