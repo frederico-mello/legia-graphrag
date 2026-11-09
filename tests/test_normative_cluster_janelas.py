@@ -65,6 +65,17 @@ class SegmentacaoNV1Test(unittest.TestCase):
         self.assertEqual(textos(";"), [";"])
         self.assertEqual(len(janelas_do_campo(Campo("full_text", "Revoga a Lei 2/2000;"))), 1)
 
+    def test_ponto_com_digito_nao_ascii_dos_dois_lados_e_delimitador(self):
+        """M5 (review do lote 5): só dígitos ASCII impedem o corte (regras.md, seção 3). Os árabe-índicos U+0661 e U+0662
+        têm isdigit() verdadeiro, mas não são dígitos ASCII; o ponto entre eles, ou entre ASCII e não ASCII, corta."""
+        casos = (
+            ("Revoga a Lei \u0661.\u0662" + "34/2000.", ["Revoga a Lei \u0661.", "\u066234/2000."]),
+            ("Revoga a Lei 1.\u0662" + "34/2000.", ["Revoga a Lei 1.", "\u066234/2000."]),
+        )
+        for texto, esperado in casos:
+            with self.subTest(texto=texto):
+                self.assertEqual(textos(texto), esperado)
+
     def test_an_ponto_e_delimitador_geral_mas_nao_e_corte_de_forma_partida(self):
         janelas = janelas_do_campo(Campo("full_text", "Revoga a Lei an. 10.261/1968"))
         self.assertEqual([j.texto for j in janelas], ["Revoga a Lei an.", " 10.261/1968"])
