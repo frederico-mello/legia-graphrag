@@ -254,8 +254,8 @@ class AnoNaoCruzaQuebraDeLinhaTest(unittest.TestCase):
 
 
 class AnoDeOutraNormaTest(unittest.TestCase):
-    # Na Lei e na Lei Complementar, o `de AAAA` procurado depois do número não atravessa a menção de outra norma.
-    # Nas formas longas de Resolução, Portaria e Deliberação não há essa parada (B3, ver o teste abaixo).
+    # Na Lei, na Lei Complementar e nas formas longas, o `de AAAA` procurado depois do número não é atribuído quando
+    # outra norma está no intervalo: a referência sai sem ano (regras.md §3 e §4). Ver B3, B5 e B6.
 
     def test_ano_de_decreto_nao_completa_lei(self):
         referencias = extrair("Revoga a Lei 2 e altera o Decreto 9 de 2000.").referencias
@@ -265,18 +265,34 @@ class AnoDeOutraNormaTest(unittest.TestCase):
         referencias = extrair("Lei Complementar 123 e Portaria 7 de 2023").referencias
         self.assertEqual([(r.tipo, r.numero, r.ano) for r in referencias], [("lei_complementar", "123", None)])
 
-    def test_ano_de_outra_norma_nao_apaga_resolucao_portaria_nem_deliberacao(self):
-        # B3 (revisão do lote 4): a parada em outra norma vale só para Lei e Lei Complementar. Nas formas longas de
-        # Resolução, Portaria e Deliberação a menção permanece, e o ano compartilhado vem do legado: limitação herdada,
-        # declarada na nota de 2.3. Os três casos dão duas referências, como o legado e a 6976f94.
-        for texto in (
-            "Revoga a Deliberação nº 3 e a Resolução nº 9, de 2000.",
-            "Revoga a Resolução nº 9 e a Portaria nº 7 de 2000.",
-            "Revoga a Resolução nº 9, da Lei 3, de 2000",
-        ):
+    def test_ano_de_outra_norma_nao_completa_resolucao_portaria_nem_deliberacao(self):
+        # B3 (revisão do lote 4): a menção não some quando outra norma está no intervalo, e os três casos dão duas
+        # referências, como o legado. Divergência de ano (ciclo 3, B5): nos três, o legado dá à primeira menção o
+        # `de 2000` de outra norma. O derivado a deixa sem ano, porque a abstenção é o desfecho de regras.md §3 e §4.
+        # Por isso estes são os únicos subtestes de igualdade ao legado ajustados nesta correção.
+        casos = (
+            (
+                "Revoga a Deliberação nº 3 e a Resolução nº 9, de 2000.",
+                {("deliberacao", "3", None), ("resolucao", "9", 2000)},
+                {("deliberacao", "3", 2000), ("resolucao", "9", 2000)},
+            ),
+            (
+                "Revoga a Resolução nº 9 e a Portaria nº 7 de 2000.",
+                {("resolucao", "9", None), ("portaria", "7", 2000)},
+                {("resolucao", "9", 2000), ("portaria", "7", 2000)},
+            ),
+            (
+                "Revoga a Resolução nº 9, da Lei 3, de 2000",
+                {("resolucao", "9", None), ("lei", "3", 2000)},
+                {("resolucao", "9", 2000), ("lei", "3", 2000)},
+            ),
+        )
+        for texto, esperado, legado in casos:
             with self.subTest(texto=texto):
-                self.assertEqual(len(extrair(texto).referencias), 2)
-                self.assertEqual(chaves_derivadas(texto), chaves_legado(texto))
+                referencias = extrair(texto).referencias
+                self.assertEqual(len(referencias), 2)
+                self.assertEqual({(r.tipo, r.numero, r.ano) for r in referencias}, esperado)
+                self.assertEqual(chaves_legado(texto), legado)
 
     def test_cada_marcador_de_outra_norma_impede_o_ano_da_lei(self):
         # L4 (revisão do lote 4): cada marcador de _OUTRA_NORMA precisa parar o `de AAAA` que a Lei procura.
@@ -286,6 +302,43 @@ class AnoDeOutraNormaTest(unittest.TestCase):
                 self.assertEqual(
                     [(r.tipo, r.numero, r.ano) for r in referencias if r.tipo == "lei"], [("lei", "2", None)]
                 )
+
+    def test_ano_de_decreto_nao_completa_resolucao(self):
+        # B5 (revisão do lote 4, ciclo 2): o `de 2000` é do Decreto 9. A Resolução nº 9 não tem ano nesta frase.
+        for texto in (
+            "Revoga a Resolução nº 9 e altera o Decreto 9 de 2000.",
+            "Revoga a Resolução nº 9 e altera o Decreto 9 de 1999.",
+        ):
+            with self.subTest(texto=texto):
+                referencias = extrair(texto).referencias
+                self.assertEqual([(r.tipo, r.numero, r.ano) for r in referencias], [("resolucao", "9", None)])
+                self.assertEqual([r.chave() for r in referencias], [None])
+
+    def test_repeticao_do_mesmo_tipo_nao_consome_a_mencao_seguinte(self):
+        # B6 (revisão do lote 4, ciclo 2): as duas Resoluções contam. A primeira não herda o ano da segunda.
+        referencias = extrair("Revoga a Resolução nº 9 e a Resolução nº 10, de 2000.").referencias
+        self.assertEqual([(r.numero, r.ano) for r in referencias], [("9", None), ("10", 2000)])
+
+    def test_enumeracao_do_mesmo_tipo_conta_cada_numero(self):
+        # B6: cada Portaria da enumeração é uma menção. Só a última recebe o `de 2000`.
+        referencias = extrair("Revoga a Portaria nº 1, a Portaria nº 2 e a Portaria nº 3, de 2000.").referencias
+        self.assertEqual([(r.numero, r.ano) for r in referencias], [("1", None), ("2", None), ("3", 2000)])
+
+    def test_cada_marcador_de_outra_norma_impede_o_ano_da_resolucao(self):
+        # Mesmo critério do teste de L4 para a Lei, agora na forma longa de Resolução.
+        mencoes = ("Lei 3", "Decreto 9", "Res 9", "Portaria 7", "Deliberação nº 9", "Delib 9", "Instrução Normativa 9")
+        for mencao in mencoes:
+            with self.subTest(mencao=mencao):
+                referencias = extrair(f"Revoga a Resolução nº 9 e a {mencao}, de 2000.").referencias
+                self.assertEqual([(r.numero, r.ano) for r in referencias if r.tipo == "resolucao"], [("9", None)])
+
+    def test_ano_proprio_da_resolucao_continua_resolvido(self):
+        # Controle: sem outra norma no intervalo, o `de AAAA` é o da Resolução, como no legado.
+        textos = ("Revoga a Resolução nº 9, de 2000.", "Revoga a Resolução nº 9, que dispõe sobre X, de 2000.")
+        for texto in textos:
+            with self.subTest(texto=texto):
+                self.assertEqual([(r.numero, r.ano) for r in extrair(texto).referencias], [("9", 2000)])
+                self.assertEqual(chaves_legado(texto), {("resolucao", "9", 2000)})
 
 
 class NumeroComPontoTest(unittest.TestCase):

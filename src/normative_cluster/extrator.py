@@ -34,18 +34,22 @@ from src.normative_cluster.texto import normalizar_texto
 
 # Número: milhar com um único separador (`10.261`) ou dígitos. O lookahead recusa casar parte de `1.234.567`.
 _NUMERO = r"(\d{1,3}\.\d{3}|\d+)(?!\.?\d)"
-# Ano de dois ou quatro dígitos depois da barra; ano de quatro dígitos depois de `de`, como no cabeçalho.
+# Ano de dois ou quatro dígitos depois da barra. Nas formas longas, o `de AAAA` é lido em `_LONGA_ANO`.
 _ANO = r"(\d{2,4})(?!\d)"
-_ANO4 = r"(\d{4})(?!\d)"
 
 # Menção de outra norma. Na Lei e na Lei Complementar, o intervalo entre o número e o `de AAAA` (`_ENTRE_LEI`) não
 # a atravessa, para não atribuir a uma norma o ano de outra (regras.md §3: menções distintas não se completam).
-# Nas formas longas de Resolução, Portaria e Deliberação a parada não vale: parar em outra norma apagava a menção
-# (revisão do lote 4, B3). O ano delas pode então vir de outra norma, limitação herdada do legado, declarada na
-# nota de 2.3. Nenhum intervalo atravessa quebra de linha, como o `.` do legado: `[^\n]` no lugar de `.`.
+# Nas formas longas de Resolução, Portaria e Deliberação, o intervalo é examinado por lookahead (`_LONGA_ANO`): a
+# menção casa só até o número, e a seguinte não é consumida (revisão do lote 4, B6). Se o intervalo tem outra norma,
+# a referência sai sem ano, e não recebe o `de AAAA` dela (B5; regras.md §3 e §4: abster, não atribuir).
+# Nenhum intervalo atravessa quebra de linha, como o `.` do legado: `[^\n]` no lugar de `.`.
 _OUTRA_NORMA = r"\b(?:lei|decreto|portaria|resolucao|res|deliberacao|delib|instrucao)\b"
+_OUTRA_NORMA_RE = re.compile(_OUTRA_NORMA)
 _ENTRE_LEI = r"(?:(?!" + _OUTRA_NORMA + r")[^\n]){1,40}?"
 _ENTRE_LONGA = r"[^\n]{1,40}?"
+# Formas longas: o número casa sozinho, e o intervalo até `de AAAA` fica no lookahead (`tail` é o trecho, `entre` o
+# intervalo, `ano` o ano). Sem `de AAAA` no intervalo, não há referência, como no legado.
+_LONGA_ANO = r"(?=(?P<tail>(?P<entre>" + _ENTRE_LONGA + r")de\s+(?P<ano>\d{4})(?!\d)))"
 
 # Lei e Lei Complementar: um padrão por ocorrência, com ano opcional (correção (c)).
 _LEI = re.compile(
@@ -54,7 +58,7 @@ _LEI = re.compile(
     r"(?:\s*/\s*(?P<ano_barra>\d{2,4})(?!\d)|" + _ENTRE_LEI + r"\bde\s+(?P<ano_de>\d{4})(?!\d))?"
 )
 
-# Demais tipos: formato curto e formato longo de `parse_citations`, sem `lei`, que tem o padrão acima.
+# Demais tipos, formato curto de `parse_citations`, sem `lei` (que tem o padrão acima). Formato longo: `_LONGOS`.
 # Grupo 1 = número, grupo 2 = ano. Os padrões rodam sobre texto já normalizado (sem acentos, em minúsculas).
 _CURTOS = (
     ("resolucao", r"res(?:olu[c]ao)?\.?\s*unesp\s*" + _NUMERO + r"\s*/\s*" + _ANO),
@@ -66,16 +70,16 @@ _CURTOS = (
     ("decreto", r"decreto(?:\s*lei)?\.?\s*" + _NUMERO + r"\s*/\s*" + _ANO),
 )
 _LONGOS = (
-    ("resolucao", r"res(?:olu[c]ao)?\s*(?:unesp\s*)?n[ºo.]?\s*" + _NUMERO + _ENTRE_LONGA + r"de\s+" + _ANO4),
+    ("resolucao", r"res(?:olu[c]ao)?\s*(?:unesp\s*)?n[ºo.]?\s*" + _NUMERO + _LONGA_ANO),
     (
         "portaria",
-        r"por(?:taria)?(?:\s+normativa|\s+capes)?\s*(?:unesp\s*)?n[ºo.]?\s*"
-        + _NUMERO + _ENTRE_LONGA + r"de\s+" + _ANO4,
+        r"por(?:taria)?(?:\s+normativa|\s+capes)?\s*(?:unesp\s*)?n[ºo.]?\s*" + _NUMERO + _LONGA_ANO,
     ),
-    ("deliberacao", r"delib(?:eracao)?\s*(?:unesp\s*)?n[ºo.]?\s*" + _NUMERO + _ENTRE_LONGA + r"de\s+" + _ANO4),
+    ("deliberacao", r"delib(?:eracao)?\s*(?:unesp\s*)?n[ºo.]?\s*" + _NUMERO + _LONGA_ANO),
 )
 
-_PADROES = tuple((tipo, re.compile(padrao)) for tipo, padrao in _CURTOS + _LONGOS)
+_PADROES = tuple((tipo, re.compile(padrao)) for tipo, padrao in _CURTOS)
+_PADROES_LONGOS = tuple((tipo, re.compile(padrao)) for tipo, padrao in _LONGOS)
 
 # Formas não suportadas (regras.md §5): contam e nunca resolvem nem criam referência. Esta tarefa implementa
 # os detectores de (l) e (m), que o texto de 2.3 exige; os de (g) a (k) são da tarefa 2.4.
@@ -137,6 +141,8 @@ def extrair(texto: str | None) -> Extracao:
     achados = [_de_lei(m) for m in _LEI.finditer(normalizado)]
     for tipo, padrao in _PADROES:
         achados.extend(_de_padrao(tipo, m) for m in padrao.finditer(normalizado))
+    for tipo, padrao in _PADROES_LONGOS:
+        achados.extend(_de_longa(tipo, m) for m in padrao.finditer(normalizado))
     achados.sort(key=lambda ref: ref.posicao)
     distintas: dict[tuple[str, str, int | None], Referencia] = {}
     for ref in achados:
@@ -170,6 +176,19 @@ def _de_lei(m: re.Match[str]) -> Referencia:
 
 def _de_padrao(tipo: str, m: re.Match[str]) -> Referencia:
     return _montar(tipo, m.group(1), m.group(2), m)
+
+
+def _de_longa(tipo: str, m: re.Match[str]) -> Referencia:
+    """Forma longa. Com outra norma no intervalo, a referência sai sem ano (B5): o `de AAAA` não é desta menção.
+
+    A forma inclui o intervalo e o `de AAAA` só quando o ano é atribuído, como no legado.
+    """
+    numero = numero_canonico(m.group(1))
+    if _OUTRA_NORMA_RE.search(m.group("entre")):
+        return Referencia(tipo=tipo, numero=numero, ano=None, forma=m.group(0), posicao=m.start())
+    return Referencia(
+        tipo=tipo, numero=numero, ano=_ano(m.group("ano")), forma=m.group(0) + m.group("tail"), posicao=m.start()
+    )
 
 
 def _montar(tipo: str, numero_bruto: str, ano_bruto: str | None, m: re.Match[str]) -> Referencia:
