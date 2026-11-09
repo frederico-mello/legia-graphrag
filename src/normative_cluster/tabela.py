@@ -67,8 +67,9 @@ TERMOS_DISPOSITIVO = (
     "alinea", "alineas", "item", "itens", "dispositivo", "dispositivos",
 )
 _TERMO_DISPOSITIVO = re.compile(r"\b(?:" + "|".join(TERMOS_DISPOSITIVO) + r")\b|§")
-# Autorreferência ao texto da própria norma: o termo de dispositivo não é da norma alvo quando isso aparece entre ele
-# e a referência (por exemplo, "artigo 3 desta Lei e a Lei 2/2000").
+# Autorreferência ao texto da própria norma (`desta`, `deste`, `dessa`, `desse`) entre o termo de dispositivo e a
+# referência. Na voz ativa, a norma do texto é a origem: o termo nomeia dispositivo dela, não da alvo, e não conta
+# (por exemplo, "artigo 3 desta Lei e a Lei 2/2000"). Na voz passiva, a norma do texto é a alvo, e conta (M1, lote 5).
 _AUTORREFERENCIA = re.compile(r"\b(?:desta|deste|dessa|desse)\b")
 
 RESOLUCAO_RESOLVIDA = "resolvida"
@@ -93,11 +94,14 @@ class Item:
         return self.resolucao == RESOLUCAO_RESOLVIDA
 
 
-def alcance_da_janela(texto: str, forma_referencia: str) -> str:
+def alcance_da_janela(texto: str, forma_referencia: str, voz: str) -> str:
     """Alcance declarado pela janela de evidência para a referência única (regras.md, seções 3 e 5).
 
-    `dispositivo_especifico` quando um termo de `TERMOS_DISPOSITIVO` precede a referência na janela, sem autorreferência
-    entre eles. Nos demais casos, `nao_determinado`. `integral` e `parcial` nunca são devolvidos aqui.
+    `dispositivo_especifico` quando um termo de `TERMOS_DISPOSITIVO` precede a referência na janela. Nos demais casos,
+    `nao_determinado`. `integral` e `parcial` nunca são devolvidos aqui.
+    Autorreferência entre o termo e a referência (decisão do coordenador, lote 5) depende da voz: na ativa, a norma do
+    texto é a origem e a autorreferência impede o alcance; na passiva, a norma do texto é a alvo e a autorreferência
+    não impede. Voz diferente de passiva não tem o benefício, então a autorreferência impede o alcance.
     A janela é a original (`janelas.py`): uma abreviatura como `art.` já a cortou antes, e não há exceção para ela.
     """
     normalizado = normalizar_texto(texto)
@@ -110,7 +114,7 @@ def alcance_da_janela(texto: str, forma_referencia: str) -> str:
         ultimo = ultimo_termo
     if ultimo is None:
         return ALCANCE_NAO_DETERMINADO
-    if _AUTORREFERENCIA.search(normalizado[ultimo.end():posicao]):
+    if voz != VOZ_PASSIVA and _AUTORREFERENCIA.search(normalizado[ultimo.end():posicao]):
         return ALCANCE_NAO_DETERMINADO
     return ALCANCE_DISPOSITIVO
 
@@ -270,7 +274,7 @@ def avaliar_campo(
             alcance = ALCANCE_NAO_DETERMINADO
             if par is not None:
                 # Só a referência única de uma janela que produz par pode dar alcance (regras.md, seção 5).
-                alcance = alcance_da_janela(janela.texto, itens[0].forma)
+                alcance = alcance_da_janela(janela.texto, itens[0].forma, voz or "")
             entradas.append(
                 Entrada(
                     campo=campo.nome,

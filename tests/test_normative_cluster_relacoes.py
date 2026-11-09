@@ -258,6 +258,17 @@ class AlcanceEDestinoExternoTest(unittest.TestCase):
         self.assertIsNone(regs[0]["evidencia"])
         self.assertEqual(regs[0]["alcance"], "nao_determinado")
 
+    def test_autorreferencia_na_voz_passiva_chega_ao_registro_como_dispositivo_especifico(self):
+        """M1 (lote 5): o texto da Lei 1 diz que o artigo 5 'desta Lei' fica revogado pela Lei 2. A aresta é 2 -> 1,
+        a janela é passiva e o alcance registrado é dispositivo_especifico, sem afirmar integral."""
+        normas = [
+            norma("1", "LEI Nº 1/2000", "LEI Nº 1/2000. O artigo 5 desta Lei fica revogado pela Lei 2/2000."),
+            norma("2", "LEI Nº 2/2000", "LEI Nº 2/2000."),
+        ]
+        _, regs = derivar(normas, [relacao("2", "1")])
+        self.assertTrue(regs[0]["elegivel"])
+        self.assertEqual((regs[0]["evidencia"]["voz"], regs[0]["alcance"]), ("passiva", "dispositivo_especifico"))
+
     def test_relacao_sem_dispositivo_e_nao_determinado_e_nunca_integral(self):
         _, regs = derivar(BASE, [relacao("1", "2")])
         self.assertEqual(regs[0]["alcance"], "nao_determinado")

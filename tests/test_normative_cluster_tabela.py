@@ -311,10 +311,24 @@ class AlcanceDaJanelaTest(unittest.TestCase):
     """Alcance (regras.md, seção 5), decisão do coordenador no lote 5: `dispositivo_especifico` só por termo de
     dispositivo da lista fechada que precede a referência única; `parcial` e `integral` nunca são atribuídos."""
 
-    def alcance(self, texto, n_id="L1"):
+    def entrada_com_par(self, texto, n_id="L1"):
         entradas_par = [e for e in entradas(texto, n_id) if e.par is not None]
         self.assertEqual(len(entradas_par), 1, texto)
-        return entradas_par[0].alcance
+        return entradas_par[0]
+
+    def alcance(self, texto, n_id="L1"):
+        return self.entrada_com_par(texto, n_id).alcance
+
+    def test_autorreferencia_na_voz_passiva_conta_como_dispositivo_da_norma_alvo(self):
+        """M1 (review do lote 5, decisão do coordenador): em voz passiva a norma do texto é a alvo, então 'desta Lei'
+        nomeia dispositivo dela e o alcance é dispositivo_especifico."""
+        e = self.entrada_com_par("O artigo 5 desta Lei fica revogado pela Lei 2/2000.")
+        self.assertEqual((e.voz, e.par, e.alcance), (VOZ_PASSIVA, ("L2", "L1"), "dispositivo_especifico"))
+
+    def test_autorreferencia_na_voz_ativa_nao_conta_como_dispositivo_da_norma_alvo(self):
+        """M1: na voz ativa a norma do texto é a origem; 'desta Lei' nomeia dispositivo dela, não da alvo."""
+        e = self.entrada_com_par("O artigo 5 desta Lei revoga a Lei 2/2000.")
+        self.assertEqual((e.voz, e.par, e.alcance), (VOZ_ATIVA, ("L1", "L2"), "nao_determinado"))
 
     def test_cada_termo_da_lista_fechada_gera_dispositivo_especifico(self):
         from src.normative_cluster.tabela import TERMOS_DISPOSITIVO
