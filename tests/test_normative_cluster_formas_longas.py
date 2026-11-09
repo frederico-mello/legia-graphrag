@@ -325,3 +325,29 @@ class ReconhecimentoSemAnoInjetadoTest(unittest.TestCase):
         sem_injecao = replace(self.extracao, reconhecidas=(self.extracao.reconhecidas[1],))
         restantes = formas_longas_sem_ano_da_janela(self.texto, sem_injecao)
         self.assertEqual([(f.tipo, f.numero) for f in restantes], [("resolucao", "9")])
+
+
+class LimitacoesDeclaradasDeNTest(unittest.TestCase):
+    """Limitações da seção 5 (N1 e lacunas): documentadas por teste, sem expansão nem recusa nova."""
+
+    def test_n1_enumeracao_nao_expande_2_e_3_nem_cria_recusa(self):
+        texto = "Revoga a Portaria nº 1, 2 e 3, de 2000."
+        refs = extrair(texto).referencias
+        self.assertEqual([(r.tipo, r.numero, r.ano) for r in refs], [("portaria", "1", 2000)])
+        self.assertEqual(residuais(texto), [])
+
+    def test_deliberacao_com_barra_fica_fora_do_extrator_e_de_n(self):
+        texto = "Revoga a Deliberação nº 12/2023."
+        self.assertEqual(extrair(texto).referencias, ())
+        self.assertEqual(residuais(texto), [])
+
+    def test_abreviaturas_sem_ano_qualificativos_orgao_e_plural_ficam_fora_de_n(self):
+        for texto in (
+            "Revoga a Res. 9.",
+            "Revoga a Port. 50.",
+            "Revoga a Resolução Conjunta nº 9.",
+            "Revoga a Resolução UNESP nº 9.",
+            "Revoga as Resoluções nº 9 e 10.",
+        ):
+            with self.subTest(texto=texto):
+                self.assertEqual(residuais(texto), [])
