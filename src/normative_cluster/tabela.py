@@ -1,0 +1,271 @@
+"""Voz, cardinalidade e tabela de decisão de regras.md, seção 3 (tarefa 2.2), e contagem K (item K da 2.2).
+
+Ordem de aplicação, fixa (regras.md, seção 3):
+1. recusa `forma_partida` (B1), antes da tabela, para toda entrada `(janela, tipo)` de janela marcada;
+2. voz, pela precedência: reflexiva (não coberta) > ativa e passiva (ambígua) > passiva > ativa > particípio (não
+   coberta). Só formas do tipo examinado contam;
+3. cardinalidade: referências distintas da janela, resolvidas ou não, mais menções dos detectores (F7(A)),
+   deduplicadas pela chave bruta. O papel fixado pela voz diz qual norma é o `N` do texto;
+4. o motivo é o da primeira linha da tabela que casa; a linha padrão `fora_da_tabela` cobre o que sobrar.
+
+Nenhuma escolha usa ordem de retorno, proximidade, primeira ocorrência, identidade do documento ou destino da aresta.
+Os oráculos de cada linha estão nos testes (`tests/test_normative_cluster_tabela.py`).
+
+Posições: as entradas carregam os índices originais da janela (`janelas.py`). Índices da cópia normalizada
+pertencem ao léxico e aos detectores e não são exportados como evidência (N11).
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from functools import lru_cache
+from typing import Mapping
+
+from src.normative_cluster.detectores import mencoes_no_campo
+from src.normative_cluster.extrator import Referencia, extrair
+from src.normative_cluster.janelas import Campo, Janela, janelas_do_campo, texto_com_delimitadores_trocados
+from src.normative_cluster.lexico import Lexico, Ocorrencia, buscar_formas
+from src.normative_cluster.texto import normalizar_texto
+
+TIPOS_OPERACAO = ("REVOGA", "ALTERA")
+
+VOZ_ATIVA = "ativa"
+VOZ_PASSIVA = "passiva"
+VOZ_AMBIGUA = "ambigua"
+VOZ_NAO_COBERTA = "nao_coberta"
+
+# Auxiliares da lista fechada do padrão passivo (regras.md, seção 9). `e` cobre `é` normalizado.
+AUXILIARES_PASSIVA = ("fica", "foi", "e", "sera", "seram", "seria", "seriam")
+
+DESFECHO_PAR = "par"
+DESFECHO_ABSTENCAO = "abstencao"
+DESFECHO_RECUSA = "recusa"
+
+MOTIVO_FORMA_PARTIDA = "forma_partida"
+MOTIVO_SEM_REFERENCIA = "sem_referencia"
+MOTIVO_AUTORRELACAO = "autorrelacao"
+MOTIVO_REFERENCIA_NAO_RESOLVIDA = "referencia_nao_resolvida"
+MOTIVO_MULTIPLAS_REFERENCIAS = "multiplas_referencias"
+MOTIVO_VOZ_AMBIGUA = "voz_ambigua"
+MOTIVO_VOZ_NAO_COBERTA = "voz_nao_coberta"
+MOTIVO_FORA_DA_TABELA = "fora_da_tabela"
+
+RESOLUCAO_RESOLVIDA = "resolvida"
+RESOLUCAO_SEM_ANO = "sem_ano"
+RESOLUCAO_FORA_DO_CORPUS = "fora_do_corpus"
+RESOLUCAO_COLISAO = "colisao"
+RESOLUCAO_MENCAO = "mencao_nao_resolvida"
+
+
+@dataclass(frozen=True)
+class Item:
+    """Item da cardinalidade da janela: uma referência distinta, resolvida ou não, ou uma menção de detector."""
+
+    origem: str  # "referencia" ou "mencao" (F7(A))
+    chave: tuple
+    forma: str
+    resolucao: str
+    id_destino: str | None
+
+    @property
+    def resolvida(self) -> bool:
+        return self.resolucao == RESOLUCAO_RESOLVIDA
+
+
+@dataclass(frozen=True)
+class Entrada:
+    """Avaliação de uma entrada `(janela, tipo)` com forma candidata. `par` é direcionado: (origem, destino)."""
+
+    campo: str
+    janela: int
+    inicio: int
+    fim: int
+    trecho: str
+    tipo: str
+    formas: tuple[str, ...]
+    voz: str
+    itens: tuple[Item, ...]
+    desfecho: str
+    motivo: str | None
+    par: tuple[str, str] | None
+
+
+@dataclass(frozen=True)
+class ResultadoCampo:
+    campo: str
+    janelas: tuple[Janela, ...]
+    entradas: tuple[Entrada, ...]
+    forma_partida: dict[str, int]
+    perdida_por_delimitador: dict[str, int]
+
+
+def resolver_referencia(referencia: Referencia, indice: Mapping[tuple, tuple[str, ...]]) -> tuple[str, str | None]:
+    """Resolve a chave canônica contra o índice de identidade. Só um nó único resolve (regras.md, seção 3, critério 3)."""
+    chave = referencia.chave()
+    if chave is None:
+        return RESOLUCAO_SEM_ANO, None
+    ids = indice.get(chave, ())
+    if not ids:
+        return RESOLUCAO_FORA_DO_CORPUS, None
+    if len(ids) > 1:
+        return RESOLUCAO_COLISAO, None
+    return RESOLUCAO_RESOLVIDA, ids[0]
+
+
+def chaves_da_janela(texto: str) -> set[tuple]:
+    """Chaves brutas das referências e menções do texto, sem resolução. Base da contagem K e da cardinalidade."""
+    chaves = {("referencia", r.tipo, r.numero, r.ano) for r in extrair(texto).referencias}
+    chaves |= {("mencao", m.contador, m.forma) for m in mencoes_no_campo(texto)}
+    return chaves
+
+
+def itens_da_janela(texto: str, indice: Mapping[tuple, tuple[str, ...]]) -> tuple[Item, ...]:
+    """Cardinalidade da janela (F7(A)): referências distintas e menções de detector, deduplicadas pela chave."""
+    itens: dict[tuple, Item] = {}
+    for referencia in sorted(extrair(texto).referencias, key=lambda r: r.posicao):
+        resolucao, id_destino = resolver_referencia(referencia, indice)
+        chave = ("referencia", referencia.tipo, referencia.numero, referencia.ano)
+        itens.setdefault(
+            chave,
+            Item("referencia", chave, referencia.forma, resolucao, id_destino),
+        )
+    for mencao in mencoes_no_campo(texto):
+        chave = ("mencao", mencao.contador, mencao.forma)
+        itens.setdefault(chave, Item("mencao", chave, mencao.forma, RESOLUCAO_MENCAO, None))
+    return tuple(itens.values())
+
+
+@lru_cache(maxsize=None)
+def _vozes_do_tipo(lexico: Lexico, tipo: str) -> tuple[frozenset[str], frozenset[str], frozenset[str], re.Pattern]:
+    """Listas de voz do tipo, e o padrão passivo sobre os particípios dele (regras.md, seção 9)."""
+    ativas: set[str] = set()
+    participios: set[str] = set()
+    reflexivas: set[str] = set()
+    for verbo in lexico.verbos:
+        if verbo.tipo_sugerido == tipo:
+            ativas |= set(verbo.ativas)
+            participios |= set(verbo.participios)
+            reflexivas |= set(verbo.reflexivas)
+    alternativas = "|".join(re.escape(p) for p in sorted(participios, key=len, reverse=True))
+    padrao = re.compile(
+        r"(?:(?:" + "|".join(AUXILIARES_PASSIVA) + r")\s+)?\b(?:" + alternativas + r")\s+(?:por|pela|pelo)\b"
+    )
+    return frozenset(ativas), frozenset(participios), frozenset(reflexivas), padrao
+
+
+def classificar_voz(texto: str, formas_do_tipo: list[Ocorrencia], tipo: str, lexico: Lexico) -> str | None:
+    """Voz da janela para o tipo examinado, pela precedência fixa de regras.md, seção 3. None sem forma candidata."""
+    if not formas_do_tipo:
+        return None
+    ativas, participios, reflexivas, padrao_passivo = _vozes_do_tipo(lexico, tipo)
+    formas = {ocorrencia.forma for ocorrencia in formas_do_tipo}
+    tem_reflexiva = bool(formas & reflexivas)
+    tem_ativa = bool(formas & ativas)
+    tem_participio = bool(formas & participios)
+    tem_passiva = padrao_passivo.search(normalizar_texto(texto)) is not None
+    if tem_reflexiva:
+        return VOZ_NAO_COBERTA
+    if tem_ativa and tem_passiva:
+        return VOZ_AMBIGUA
+    if tem_passiva:
+        return VOZ_PASSIVA
+    if tem_ativa:
+        return VOZ_ATIVA
+    if tem_participio:
+        return VOZ_NAO_COBERTA
+    return None
+
+
+def decidir_tabela(voz: str, itens: tuple[Item, ...], n_id: str) -> tuple[str, str | None, tuple[str, str] | None]:
+    """Linha da tabela de decisão (regras.md, seção 3) para a voz e a cardinalidade. Devolve (desfecho, motivo, par).
+
+    `n_id` é a norma do texto da janela. Em voz ativa o par é (N, C); em voz passiva, (C, N).
+    """
+    if voz == VOZ_AMBIGUA:
+        return DESFECHO_ABSTENCAO, MOTIVO_VOZ_AMBIGUA, None
+    if voz == VOZ_NAO_COBERTA:
+        return DESFECHO_ABSTENCAO, MOTIVO_VOZ_NAO_COBERTA, None
+    if voz not in (VOZ_ATIVA, VOZ_PASSIVA):
+        return DESFECHO_ABSTENCAO, MOTIVO_FORA_DA_TABELA, None
+    if not itens:
+        return DESFECHO_ABSTENCAO, MOTIVO_SEM_REFERENCIA, None
+    if len(itens) >= 2:
+        return DESFECHO_ABSTENCAO, MOTIVO_MULTIPLAS_REFERENCIAS, None
+    item = itens[0]
+    if not item.resolvida:
+        return DESFECHO_ABSTENCAO, MOTIVO_REFERENCIA_NAO_RESOLVIDA, None
+    if item.id_destino == n_id:
+        return DESFECHO_ABSTENCAO, MOTIVO_AUTORRELACAO, None
+    par = (n_id, item.id_destino) if voz == VOZ_ATIVA else (item.id_destino, n_id)
+    return DESFECHO_PAR, None, par
+
+
+def avaliar_campo(
+    n_id: str, campo: Campo, indice: Mapping[tuple, tuple[str, ...]], lexico: Lexico
+) -> ResultadoCampo:
+    """Avalia um campo original: janelas, entradas `(janela, tipo)` com forma candidata, e as contagens do campo."""
+    janelas = janelas_do_campo(campo)
+    entradas: list[Entrada] = []
+    for janela in janelas:
+        ocorrencias = buscar_formas({campo.nome: janela.texto}, lexico)
+        if not ocorrencias:
+            continue
+        itens_da_janela_cache = None
+        for tipo in TIPOS_OPERACAO:
+            formas_do_tipo = [o for o in ocorrencias if o.tipo_sugerido == tipo]
+            if not formas_do_tipo:
+                continue
+            voz = classificar_voz(janela.texto, formas_do_tipo, tipo, lexico)
+            if itens_da_janela_cache is None:
+                itens_da_janela_cache = itens_da_janela(janela.texto, indice)
+            itens = itens_da_janela_cache
+            if janela.forma_partida:
+                desfecho, motivo, par = DESFECHO_RECUSA, MOTIVO_FORMA_PARTIDA, None
+            else:
+                desfecho, motivo, par = decidir_tabela(voz, itens, n_id)
+            entradas.append(
+                Entrada(
+                    campo=campo.nome,
+                    janela=janela.indice,
+                    inicio=janela.inicio,
+                    fim=janela.fim,
+                    trecho=janela.texto,
+                    tipo=tipo,
+                    formas=tuple(sorted({o.forma for o in formas_do_tipo})),
+                    voz=voz or "",
+                    itens=itens,
+                    desfecho=desfecho,
+                    motivo=motivo,
+                    par=par,
+                )
+            )
+    forma_partida = {tipo: 0 for tipo in TIPOS_OPERACAO}
+    for entrada in entradas:
+        if entrada.motivo == MOTIVO_FORMA_PARTIDA:
+            forma_partida[entrada.tipo] += 1
+    perdida = {tipo: perdida_por_delimitador(campo, janelas, tipo, lexico) for tipo in TIPOS_OPERACAO}
+    return ResultadoCampo(
+        campo=campo.nome,
+        janelas=janelas,
+        entradas=tuple(entradas),
+        forma_partida=forma_partida,
+        perdida_por_delimitador=perdida,
+    )
+
+
+def perdida_por_delimitador(campo: Campo, janelas: tuple[Janela, ...], tipo: str, lexico: Lexico) -> int:
+    """Contador K (regras.md, seção 3): referências perdidas por delimitador, por campo e por tipo.
+
+    (i) troca os delimitadores por espaço; (ii) trata o campo como janela única, se ele tem forma do tipo;
+    (iii) subtrai as referências das janelas originais com forma do mesmo tipo; (iv) conta o restante. Calculado antes
+    da recusa `forma_partida` e da tabela, e nunca usado como critério de aceitação.
+    """
+    trocado = texto_com_delimitadores_trocados(campo.texto)
+    if not any(o.tipo_sugerido == tipo for o in buscar_formas({campo.nome: trocado}, lexico)):
+        return 0
+    subtraidas: set[tuple] = set()
+    for janela in janelas:
+        if any(o.tipo_sugerido == tipo for o in buscar_formas({campo.nome: janela.texto}, lexico)):
+            subtraidas |= chaves_da_janela(janela.texto)
+    return len(chaves_da_janela(trocado) - subtraidas)

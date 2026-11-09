@@ -20,7 +20,8 @@ do legado. A posição de cada referência é a dessa cópia por linha. Os detec
 `normalizar_texto` do campo inteiro (regras.md §5), e a posição da menção é a dessa cópia. A janela de evidência usa
 índices originais (regras.md §3): a tarefa 2.2 recorta o campo original antes de chamar `extrair`.
 
-Este módulo extrai e conta. Não monta janela, cardinalidade nem par (tarefa 2.2) e não resolve referência.
+Este módulo extrai. Os detectores de formas não suportadas (itens (g) a (m), tarefa 2.4) estão em `detectores.py`,
+e a janela, a cardinalidade e o par são da tarefa 2.2. Não resolve referência.
 Dependências: biblioteca padrão e módulos do próprio pacote.
 """
 
@@ -29,6 +30,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from src.normative_cluster.detectores import MencaoNaoSuportada, mencoes_no_campo
 from src.normative_cluster.identidade import chave_canonica, numero_canonico
 from src.normative_cluster.texto import normalizar_texto
 
@@ -81,17 +83,6 @@ _LONGOS = (
 _PADROES = tuple((tipo, re.compile(padrao)) for tipo, padrao in _CURTOS)
 _PADROES_LONGOS = tuple((tipo, re.compile(padrao)) for tipo, padrao in _LONGOS)
 
-# Formas não suportadas (regras.md §5): contam e nunca resolvem nem criam referência. Esta tarefa implementa
-# os detectores de (l) e (m), que o texto de 2.3 exige; os de (g) a (k) são da tarefa 2.4.
-_DETECTORES = (
-    ("mencao_lei_dois_separadores", re.compile(r"\blei\s+(?:no\s+)?\d+\.\d+\.\d+(?:\s*/\s*\d{2,4})?\b")),
-    (
-        "mencao_instrucao_normativa",
-        re.compile(r"\binstrucao normativa\s+(?:n(?:\.o|o|[.°])?\s+)?\d+(?:\s*/\s*\d{2,4})?\b"),
-    ),
-)
-
-
 @dataclass(frozen=True)
 class Referencia:
     """Referência extraída de um campo. `ano` é None quando o texto não traz ano: não tem chave e não resolve."""
@@ -105,15 +96,6 @@ class Referencia:
     def chave(self) -> tuple[str, str, int] | None:
         """Tripla canônica `(tipo, número, ano)` da identidade, ou None sem ano (regras.md §4)."""
         return chave_canonica(self.tipo, self.numero, self.ano)
-
-
-@dataclass(frozen=True)
-class MencaoNaoSuportada:
-    """Ocorrência de forma não suportada: o contador que a conta, a forma normalizada e a posição."""
-
-    contador: str
-    forma: str
-    posicao: int
 
 
 @dataclass(frozen=True)
@@ -148,17 +130,9 @@ def extrair(texto: str | None) -> Extracao:
     for ref in achados:
         distintas.setdefault((ref.tipo, ref.numero, ref.ano), ref)
     # Detectores sobre normalizar_texto do campo inteiro (regras.md §5): a quebra de linha vira espaço. Por linha,
-    # `Instrução\nNormativa` não casava o espaço literal de (m) (revisão do lote 4, B4).
-    campo = normalizar_texto(texto)
-    mencoes = sorted(
-        (
-            MencaoNaoSuportada(contador, m.group(0), m.start())
-            for contador, padrao in _DETECTORES
-            for m in padrao.finditer(campo)
-        ),
-        key=lambda mencao: mencao.posicao,
-    )
-    return Extracao(tuple(distintas.values()), tuple(mencoes))
+    # `Instrução\nNormativa` não casava o espaço literal de (m) (revisão do lote 4, B4). Lote 5: os detectores
+    # vivem em `detectores.py`, com os itens (g) a (m) da tarefa 2.4.
+    return Extracao(tuple(distintas.values()), mencoes_no_campo(texto))
 
 
 def _ano(bruto: str) -> int:
