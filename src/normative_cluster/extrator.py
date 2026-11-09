@@ -14,8 +14,11 @@ Correções aplicadas na cópia (regras.md §5, lista fechada):
 
 As correções (b), (d) e (e) são de identidade, colisão e fallback, e ficam em `identidade.py` e `auditoria.py`.
 
-Os padrões rodam sobre o texto de `normalizar_texto` (minúsculas, sem acentos, espaços colapsados). A posição
-registrada é a da cópia normalizada, como pede regras.md §4, porque a normalização altera comprimentos.
+Os padrões rodam sobre o texto normalizado **por linha**: `normalizar_texto` em cada linha, com as quebras
+(CRLF, LF e CR, regras.md §3) preservadas como quebra de linha. Assim `de AAAA` não cruza quebra de linha, como o `.`
+do legado. A posição registrada é a da cópia normalizada que `extrair` usa, como pede
+regras.md §5 para os detectores. A janela de evidência usa índices originais (regras.md §3): a tarefa 2.2 recorta
+o campo original antes de chamar `extrair`.
 
 Este módulo extrai e conta. Não monta janela, cardinalidade nem par (tarefa 2.2) e não resolve referência.
 Dependências: biblioteca padrão e módulos do próprio pacote.
@@ -35,12 +38,17 @@ _NUMERO = r"(\d{1,3}\.\d{3}|\d+)(?!\.?\d)"
 _ANO = r"(\d{2,4})(?!\d)"
 _ANO4 = r"(\d{4})(?!\d)"
 
-# Lei e Lei Complementar: um padrão por ocorrência, com ano opcional (correção (c)). O `de AAAA` é procurado
-# até 40 caracteres e sem atravessar outra ocorrência de `lei`, para não atribuir a um o ano do outro.
+# Menção de outra norma. O intervalo entre o número e o `de AAAA` (`_ENTRE`) não a atravessa, para não atribuir
+# a uma norma o ano de outra (regras.md §3: menções distintas não se completam). Também não atravessa quebra de
+# linha, como o `.` do legado: `[^\n]` no lugar de `.`.
+_OUTRA_NORMA = r"\b(?:lei|decreto|portaria|resolucao|res|deliberacao|delib|instrucao)\b"
+_ENTRE = r"(?:(?!" + _OUTRA_NORMA + r")[^\n]){1,40}?"
+
+# Lei e Lei Complementar: um padrão por ocorrência, com ano opcional (correção (c)).
 _LEI = re.compile(
     r"\blei(?P<complementar>\s*complementar)?\s*(?:n?[ºo.]?\s*)?"
     r"(?P<numero>\d{1,3}\.\d{3}|\d+)(?!\.?\d)"
-    r"(?:\s*/\s*(?P<ano_barra>\d{2,4})(?!\d)|(?:(?!\blei\b).){1,40}?\bde\s+(?P<ano_de>\d{4})(?!\d))?"
+    r"(?:\s*/\s*(?P<ano_barra>\d{2,4})(?!\d)|" + _ENTRE + r"\bde\s+(?P<ano_de>\d{4})(?!\d))?"
 )
 
 # Demais tipos: formato curto e formato longo de `parse_citations`, sem `lei`, que tem o padrão acima.
@@ -55,12 +63,12 @@ _CURTOS = (
     ("decreto", r"decreto(?:\s*lei)?\.?\s*" + _NUMERO + r"\s*/\s*" + _ANO),
 )
 _LONGOS = (
-    ("resolucao", r"res(?:olu[c]ao)?\s*(?:unesp\s*)?n[ºo.]?\s*" + _NUMERO + r".{1,40}?de\s+" + _ANO4),
+    ("resolucao", r"res(?:olu[c]ao)?\s*(?:unesp\s*)?n[ºo.]?\s*" + _NUMERO + _ENTRE + r"de\s+" + _ANO4),
     (
         "portaria",
-        r"por(?:taria)?(?:\s+normativa|\s+capes)?\s*(?:unesp\s*)?n[ºo.]?\s*" + _NUMERO + r".{1,40}?de\s+" + _ANO4,
+        r"por(?:taria)?(?:\s+normativa|\s+capes)?\s*(?:unesp\s*)?n[ºo.]?\s*" + _NUMERO + _ENTRE + r"de\s+" + _ANO4,
     ),
-    ("deliberacao", r"delib(?:eracao)?\s*(?:unesp\s*)?n[ºo.]?\s*" + _NUMERO + r".{1,40}?de\s+" + _ANO4),
+    ("deliberacao", r"delib(?:eracao)?\s*(?:unesp\s*)?n[ºo.]?\s*" + _NUMERO + _ENTRE + r"de\s+" + _ANO4),
 )
 
 _PADROES = tuple((tipo, re.compile(padrao)) for tipo, padrao in _CURTOS + _LONGOS)
@@ -106,11 +114,22 @@ class Extracao:
     mencoes_nao_suportadas: tuple[MencaoNaoSuportada, ...]
 
 
+_QUEBRA = re.compile(r"\r\n|\r|\n")
+
+
+def _normalizar_por_linha(texto: str) -> str:
+    """`normalizar_texto` em cada linha, com as quebras (CRLF, LF e CR) preservadas (regras.md §3).
+
+    Com a normalização do campo inteiro, a quebra virava espaço, e o `de AAAA` cruzava linhas (o legado não cruza).
+    """
+    return "\n".join(normalizar_texto(linha) for linha in _QUEBRA.split(texto))
+
+
 def extrair(texto: str | None) -> Extracao:
     """Referências distintas por `(tipo, número, ano)`, na ordem do texto, e as menções não suportadas."""
     if not isinstance(texto, str) or not texto.strip():
         return Extracao((), ())
-    normalizado = normalizar_texto(texto)
+    normalizado = _normalizar_por_linha(texto)
     achados = [_de_lei(m) for m in _LEI.finditer(normalizado)]
     for tipo, padrao in _PADROES:
         achados.extend(_de_padrao(tipo, m) for m in padrao.finditer(normalizado))

@@ -201,6 +201,112 @@ class FormasNaoSuportadasTest(unittest.TestCase):
                 self.assertEqual(parse_citations_legado(texto), [])
 
 
+class AnoNaoCruzaQuebraDeLinhaTest(unittest.TestCase):
+    # O `.` do legado não atravessa quebra de linha, e a cópia não a colapsa em espaço.
+    # Ano ausente continua ausente: o ano de outra linha não completa a referência.
+
+    def test_ano_de_outra_linha_nao_completa_lei(self):
+        for texto in (
+            "Lei 2\nPublicada em 5 de março de 2000",
+            "Lei 2\r\nPublicada em 5 de março de 2000",
+            "Lei 2\rPublicada em 5 de março de 2000",
+        ):
+            with self.subTest(texto=texto):
+                referencias = extrair(texto).referencias
+                self.assertEqual([(r.tipo, r.numero, r.ano) for r in referencias], [("lei", "2", None)])
+                self.assertEqual([r.chave() for r in referencias], [None])
+
+    def test_legado_nao_resolve_lei_com_quebra_antes_do_ano(self):
+        self.assertEqual(chaves_legado("Lei 2\nPublicada em 5 de março de 2000"), set())
+
+    def test_legado_cruza_retorno_de_carro_isolado_e_derivado_nao(self):
+        # Divergência declarada: `\r` isolado é quebra (regras.md §3). O legado o atravessa e dá 2000.
+        self.assertEqual(chaves_legado("Lei 2\rPublicada em 5 de março de 2000"), {("lei", "2", 2000)})
+        self.assertEqual([r.chave() for r in extrair("Lei 2\rPublicada em 5 de março de 2000").referencias], [None])
+
+    def test_resolucao_com_quebra_antes_do_de_nao_recebe_ano(self):
+        self.assertEqual(chaves_legado("Resolução nº 9\nde 2000"), set())
+        self.assertEqual(extrair("Resolução nº 9\nde 2000").referencias, ())
+
+    def test_lei_complementar_sem_ano_nao_recebe_ano_de_outra_linha(self):
+        # Legado: (lei_complementar, 123, 2000) por ano ausente (defeito (c)). Derivado: sem ano, nunca 2023.
+        self.assertEqual(chaves_legado("Lei Complementar 123\ntexto de 2023"), {("lei_complementar", "123", 2000)})
+        referencias = extrair("Lei Complementar 123\ntexto de 2023").referencias
+        self.assertEqual([(r.tipo, r.numero, r.ano) for r in referencias], [("lei_complementar", "123", None)])
+
+    def test_quebra_entre_de_e_o_ano_segue_o_legado(self):
+        # Premissa: quebra dentro de `de AAAA` (texto corrido partido) segue o legado; a quebra antes do `de` não.
+        self.assertEqual(chaves_legado("Lei 2 de\n2000"), {("lei", "2", 2000)})
+        self.assertEqual(chaves_derivadas("Lei 2 de\n2000"), {("lei", "2", 2000)})
+
+    def test_mesma_linha_continua_resolvendo_o_ano(self):
+        self.assertEqual(chaves_derivadas("Lei 2 publicada em 5 de março de 2000"), {("lei", "2", 2000)})
+
+
+class AnoDeOutraNormaTest(unittest.TestCase):
+    # O `de AAAA` procurado depois de um número não atravessa a menção de outra norma.
+
+    def test_ano_de_decreto_nao_completa_lei(self):
+        referencias = extrair("Revoga a Lei 2 e altera o Decreto 9 de 2000.").referencias
+        self.assertEqual([(r.tipo, r.numero, r.ano) for r in referencias], [("lei", "2", None)])
+
+    def test_ano_de_outra_norma_nao_completa_lei_complementar(self):
+        referencias = extrair("Lei Complementar 123 e Portaria 7 de 2023").referencias
+        self.assertEqual([(r.tipo, r.numero, r.ano) for r in referencias], [("lei_complementar", "123", None)])
+
+    def test_ano_de_portaria_nao_completa_resolucao(self):
+        # A Resolução 9 não recebe 2000 da Portaria 7 (legado e derivado davam 2000 para as duas).
+        referencias = extrair("Resolução nº 9 e Portaria nº 7 de 2000.").referencias
+        self.assertEqual([(r.tipo, r.numero, r.ano) for r in referencias], [("portaria", "7", 2000)])
+
+
+class NumeroComPontoTest(unittest.TestCase):
+    # Divergências declaradas do número com ponto (formas curtas e pontos que não são milhar).
+
+    def test_dois_separadores_em_forma_longa_nao_viram_chave(self):
+        # Oráculo (l) de regras.md §5: o número aceita um separador de milhar. Em forma longa, `1.234.567` não vira
+        # chave; o legado devolve `(resolucao, 1, 2000)`, que é o defeito que esta regra evita.
+        self.assertEqual(extrair("Resolução nº 1.234.567, de 2000").referencias, ())
+        self.assertEqual(chaves_legado("Resolução nº 1.234.567, de 2000"), {("resolucao", "1", 2000)})
+
+    def test_milhar_nas_formas_curtas_converge_com_a_chave_canonica(self):
+        # Legado: [] (não casa o ponto). Derivado: a regra de milhar de (a), como nas formas longas.
+        for texto, tipo in (
+            ("Res 1.234/2024", "resolucao"),
+            ("Portaria 1.234/2024", "portaria"),
+            ("Deliberação 1.234/2024", "deliberacao"),
+        ):
+            with self.subTest(texto=texto):
+                self.assertEqual(chaves_legado(texto), set())
+                self.assertEqual(chaves_derivadas(texto), {(tipo, "1234", 2024)})
+
+    def test_ponto_que_nao_e_milhar_nao_vira_chave(self):
+        # Legado: chave com ponto (`63.68`, `12.34`), o defeito (a). Derivado: não extrai e não cria chave.
+        self.assertEqual(chaves_legado("Decreto 63.68/1990"), {("decreto", "63.68", 1990)})
+        self.assertEqual(extrair("Decreto 63.68/1990").referencias, ())
+        self.assertEqual(chaves_legado("Lei 12.34/2000"), {("lei", "12.34", 2000)})
+        self.assertEqual(extrair("Lei 12.34/2000").referencias, ())
+
+
+class OrdemEAnoDeDoisDigitosTest(unittest.TestCase):
+    # Ordem do texto entre tipos diferentes e ano de dois dígitos (janela do legado).
+
+    def test_referencias_saem_na_ordem_do_texto_entre_tipos_diferentes(self):
+        # Sem a ordenação por posição, a Lei (avaliada antes) sairia primeiro.
+        referencias = extrair("Portaria 50/2024 e Lei 2/2000").referencias
+        self.assertEqual([r.tipo for r in referencias], ["portaria", "lei"])
+
+    def test_ano_de_dois_digitos_usa_a_janela_do_legado(self):
+        for texto, chave in (
+            ("Res 9/24", ("resolucao", "9", 2024)),
+            ("Lei 5/99", ("lei", "5", 1999)),
+            ("Lei 1/90", ("lei", "1", 1990)),
+        ):
+            with self.subTest(texto=texto):
+                self.assertEqual(chaves_derivadas(texto), {chave})
+                self.assertEqual(chaves_legado(texto), {chave})
+
+
 class IsolamentoDaCopiaTest(unittest.TestCase):
     def test_importar_o_extrator_nao_carrega_modulo_fora_da_biblioteca_padrao(self):
         codigo = (
