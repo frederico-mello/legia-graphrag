@@ -1,8 +1,9 @@
 """Tarefa 2.4 (F1), detector residual (n) de formas longas numeradas sem ano (regras.md, seção 5).
 
-Parte deste arquivo: o detector e o filtro por ocorrência, na contagem por campo (`mencao_forma_longa_sem_ano`).
-Os controles de cardinalidade (F7(A)), de captura e o Oráculo de coordenadas (B1) são acrescidos nas partes seguintes.
-Os oráculos são os literais da seção 5; as fixtures são sintéticas e não usam Neo4j nem rede.
+Cobre o detector residual (n) (`mencao_forma_longa_sem_ano`): o padrão e o filtro por ocorrência, a contagem por campo,
+a cardinalidade F7(A) e K na janela, a limitação N1, o Oráculo de coordenadas B1 com a ligadura U+FB01, a captura de pares
+e a fixture de reconhecimento sem ano. Os oráculos são os literais da seção 5 de `regras.md`; as fixtures são sintéticas
+e o léxico é o congelado (sem regeneração). Não usa Neo4j, rede nem `.env`.
 """
 
 from __future__ import annotations
