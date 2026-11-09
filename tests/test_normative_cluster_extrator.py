@@ -17,6 +17,7 @@ from src.evaluation.metrics import parse_citations as parse_citations_legado
 from src.normative_cluster.auditoria import auditar_normas
 from src.normative_cluster.extrator import extrair
 from src.normative_cluster.identidade import STATUS_COMPLETO, ler_cabecalho
+from src.normative_cluster.texto import normalizar_texto
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -85,6 +86,15 @@ class NumeroComESemSeparadorTest(unittest.TestCase):
 
     def test_numero_com_dois_separadores_nao_chega_a_chave(self):
         self.assertEqual(extrair("Lei 1.234.567/2000").referencias, ())
+
+    def test_lei_n_sem_simbolo_extrai_o_mesmo_numero_que_o_legado(self):
+        # L5 (revisão do lote 4): `Lei n 10.261/1968`, sem º, o ou ponto. O legado mantém o ponto (defeito (a)).
+        texto = "Lei n 10.261/1968"
+        self.assertEqual(chaves_derivadas(texto), {("lei", "10261", 1968)})
+        self.assertEqual(
+            {(tipo, numero.replace(".", ""), ano) for tipo, numero, ano in chaves_legado(texto)},
+            chaves_derivadas(texto),
+        )
 
 
 class AnoAusenteTest(unittest.TestCase):
@@ -244,7 +254,8 @@ class AnoNaoCruzaQuebraDeLinhaTest(unittest.TestCase):
 
 
 class AnoDeOutraNormaTest(unittest.TestCase):
-    # O `de AAAA` procurado depois de um número não atravessa a menção de outra norma.
+    # Na Lei e na Lei Complementar, o `de AAAA` procurado depois do número não atravessa a menção de outra norma.
+    # Nas formas longas de Resolução, Portaria e Deliberação não há essa parada (B3, ver o teste abaixo).
 
     def test_ano_de_decreto_nao_completa_lei(self):
         referencias = extrair("Revoga a Lei 2 e altera o Decreto 9 de 2000.").referencias
@@ -254,10 +265,27 @@ class AnoDeOutraNormaTest(unittest.TestCase):
         referencias = extrair("Lei Complementar 123 e Portaria 7 de 2023").referencias
         self.assertEqual([(r.tipo, r.numero, r.ano) for r in referencias], [("lei_complementar", "123", None)])
 
-    def test_ano_de_portaria_nao_completa_resolucao(self):
-        # A Resolução 9 não recebe 2000 da Portaria 7 (legado e derivado davam 2000 para as duas).
-        referencias = extrair("Resolução nº 9 e Portaria nº 7 de 2000.").referencias
-        self.assertEqual([(r.tipo, r.numero, r.ano) for r in referencias], [("portaria", "7", 2000)])
+    def test_ano_de_outra_norma_nao_apaga_resolucao_portaria_nem_deliberacao(self):
+        # B3 (revisão do lote 4): a parada em outra norma vale só para Lei e Lei Complementar. Nas formas longas de
+        # Resolução, Portaria e Deliberação a menção permanece, e o ano compartilhado vem do legado: limitação herdada,
+        # declarada na nota de 2.3. Os três casos dão duas referências, como o legado e a 6976f94.
+        for texto in (
+            "Revoga a Deliberação nº 3 e a Resolução nº 9, de 2000.",
+            "Revoga a Resolução nº 9 e a Portaria nº 7 de 2000.",
+            "Revoga a Resolução nº 9, da Lei 3, de 2000",
+        ):
+            with self.subTest(texto=texto):
+                self.assertEqual(len(extrair(texto).referencias), 2)
+                self.assertEqual(chaves_derivadas(texto), chaves_legado(texto))
+
+    def test_cada_marcador_de_outra_norma_impede_o_ano_da_lei(self):
+        # L4 (revisão do lote 4): cada marcador de _OUTRA_NORMA precisa parar o `de AAAA` que a Lei procura.
+        for mencao in ("Resolução nº 9", "Res 9", "Deliberação nº 9", "Delib 9", "Instrução Normativa 9"):
+            with self.subTest(mencao=mencao):
+                referencias = extrair(f"Revoga a Lei 2 e a {mencao}, de 2000.").referencias
+                self.assertEqual(
+                    [(r.tipo, r.numero, r.ano) for r in referencias if r.tipo == "lei"], [("lei", "2", None)]
+                )
 
 
 class NumeroComPontoTest(unittest.TestCase):
@@ -305,6 +333,35 @@ class OrdemEAnoDeDoisDigitosTest(unittest.TestCase):
             with self.subTest(texto=texto):
                 self.assertEqual(chaves_derivadas(texto), {chave})
                 self.assertEqual(chaves_legado(texto), {chave})
+
+
+class DetectoresNoTextoNormalizadoDoCampoTest(unittest.TestCase):
+    # B4 (revisão do lote 4): os detectores rodam sobre normalizar_texto do campo (regras.md §5), e não linha a linha.
+    # Uma quebra entre as palavras da forma não pode tirar a menção da contagem.
+
+    def test_instrucao_normativa_partida_por_quebra_de_linha_e_contada(self):
+        for texto in (
+            "Revoga a Instrução\nNormativa 5/2010.",
+            "Revoga a Instrução\r\nNormativa 5/2010.",
+            "Revoga a Instrução Normativa\n5/2010.",
+        ):
+            with self.subTest(texto=texto):
+                mencoes = extrair(texto).mencoes_nao_suportadas
+                self.assertEqual(
+                    [(m.contador, m.forma) for m in mencoes],
+                    [("mencao_instrucao_normativa", "instrucao normativa 5/2010")],
+                )
+
+    def test_posicao_da_mencao_indexa_o_texto_normalizado_do_campo(self):
+        texto = "Revoga a Instrução\nNormativa 5/2010."
+        mencao = extrair(texto).mencoes_nao_suportadas[0]
+        self.assertEqual(normalizar_texto(texto)[mencao.posicao : mencao.posicao + len(mencao.forma)], mencao.forma)
+
+    def test_lei_com_dois_separadores_partida_por_quebra_continua_contada(self):
+        mencoes = extrair("Revoga a Lei\n1.234.567/2000.").mencoes_nao_suportadas
+        self.assertEqual(
+            [(m.contador, m.forma) for m in mencoes], [("mencao_lei_dois_separadores", "lei 1.234.567/2000")]
+        )
 
 
 class IsolamentoDaCopiaTest(unittest.TestCase):

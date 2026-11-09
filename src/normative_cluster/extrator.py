@@ -14,11 +14,11 @@ Correções aplicadas na cópia (regras.md §5, lista fechada):
 
 As correções (b), (d) e (e) são de identidade, colisão e fallback, e ficam em `identidade.py` e `auditoria.py`.
 
-Os padrões rodam sobre o texto normalizado **por linha**: `normalizar_texto` em cada linha, com as quebras
+As referências rodam sobre o texto normalizado **por linha**: `normalizar_texto` em cada linha, com as quebras
 (CRLF, LF e CR, regras.md §3) preservadas como quebra de linha. Assim `de AAAA` não cruza quebra de linha, como o `.`
-do legado. A posição registrada é a da cópia normalizada que `extrair` usa, como pede
-regras.md §5 para os detectores. A janela de evidência usa índices originais (regras.md §3): a tarefa 2.2 recorta
-o campo original antes de chamar `extrair`.
+do legado. A posição de cada referência é a dessa cópia por linha. Os detectores de menção rodam sobre
+`normalizar_texto` do campo inteiro (regras.md §5), e a posição da menção é a dessa cópia. A janela de evidência usa
+índices originais (regras.md §3): a tarefa 2.2 recorta o campo original antes de chamar `extrair`.
 
 Este módulo extrai e conta. Não monta janela, cardinalidade nem par (tarefa 2.2) e não resolve referência.
 Dependências: biblioteca padrão e módulos do próprio pacote.
@@ -38,17 +38,20 @@ _NUMERO = r"(\d{1,3}\.\d{3}|\d+)(?!\.?\d)"
 _ANO = r"(\d{2,4})(?!\d)"
 _ANO4 = r"(\d{4})(?!\d)"
 
-# Menção de outra norma. O intervalo entre o número e o `de AAAA` (`_ENTRE`) não a atravessa, para não atribuir
-# a uma norma o ano de outra (regras.md §3: menções distintas não se completam). Também não atravessa quebra de
-# linha, como o `.` do legado: `[^\n]` no lugar de `.`.
+# Menção de outra norma. Na Lei e na Lei Complementar, o intervalo entre o número e o `de AAAA` (`_ENTRE_LEI`) não
+# a atravessa, para não atribuir a uma norma o ano de outra (regras.md §3: menções distintas não se completam).
+# Nas formas longas de Resolução, Portaria e Deliberação a parada não vale: parar em outra norma apagava a menção
+# (revisão do lote 4, B3). O ano delas pode então vir de outra norma, limitação herdada do legado, declarada na
+# nota de 2.3. Nenhum intervalo atravessa quebra de linha, como o `.` do legado: `[^\n]` no lugar de `.`.
 _OUTRA_NORMA = r"\b(?:lei|decreto|portaria|resolucao|res|deliberacao|delib|instrucao)\b"
-_ENTRE = r"(?:(?!" + _OUTRA_NORMA + r")[^\n]){1,40}?"
+_ENTRE_LEI = r"(?:(?!" + _OUTRA_NORMA + r")[^\n]){1,40}?"
+_ENTRE_LONGA = r"[^\n]{1,40}?"
 
 # Lei e Lei Complementar: um padrão por ocorrência, com ano opcional (correção (c)).
 _LEI = re.compile(
     r"\blei(?P<complementar>\s*complementar)?\s*(?:n?[ºo.]?\s*)?"
     r"(?P<numero>\d{1,3}\.\d{3}|\d+)(?!\.?\d)"
-    r"(?:\s*/\s*(?P<ano_barra>\d{2,4})(?!\d)|" + _ENTRE + r"\bde\s+(?P<ano_de>\d{4})(?!\d))?"
+    r"(?:\s*/\s*(?P<ano_barra>\d{2,4})(?!\d)|" + _ENTRE_LEI + r"\bde\s+(?P<ano_de>\d{4})(?!\d))?"
 )
 
 # Demais tipos: formato curto e formato longo de `parse_citations`, sem `lei`, que tem o padrão acima.
@@ -63,12 +66,13 @@ _CURTOS = (
     ("decreto", r"decreto(?:\s*lei)?\.?\s*" + _NUMERO + r"\s*/\s*" + _ANO),
 )
 _LONGOS = (
-    ("resolucao", r"res(?:olu[c]ao)?\s*(?:unesp\s*)?n[ºo.]?\s*" + _NUMERO + _ENTRE + r"de\s+" + _ANO4),
+    ("resolucao", r"res(?:olu[c]ao)?\s*(?:unesp\s*)?n[ºo.]?\s*" + _NUMERO + _ENTRE_LONGA + r"de\s+" + _ANO4),
     (
         "portaria",
-        r"por(?:taria)?(?:\s+normativa|\s+capes)?\s*(?:unesp\s*)?n[ºo.]?\s*" + _NUMERO + _ENTRE + r"de\s+" + _ANO4,
+        r"por(?:taria)?(?:\s+normativa|\s+capes)?\s*(?:unesp\s*)?n[ºo.]?\s*"
+        + _NUMERO + _ENTRE_LONGA + r"de\s+" + _ANO4,
     ),
-    ("deliberacao", r"delib(?:eracao)?\s*(?:unesp\s*)?n[ºo.]?\s*" + _NUMERO + _ENTRE + r"de\s+" + _ANO4),
+    ("deliberacao", r"delib(?:eracao)?\s*(?:unesp\s*)?n[ºo.]?\s*" + _NUMERO + _ENTRE_LONGA + r"de\s+" + _ANO4),
 )
 
 _PADROES = tuple((tipo, re.compile(padrao)) for tipo, padrao in _CURTOS + _LONGOS)
@@ -137,11 +141,14 @@ def extrair(texto: str | None) -> Extracao:
     distintas: dict[tuple[str, str, int | None], Referencia] = {}
     for ref in achados:
         distintas.setdefault((ref.tipo, ref.numero, ref.ano), ref)
+    # Detectores sobre normalizar_texto do campo inteiro (regras.md §5): a quebra de linha vira espaço. Por linha,
+    # `Instrução\nNormativa` não casava o espaço literal de (m) (revisão do lote 4, B4).
+    campo = normalizar_texto(texto)
     mencoes = sorted(
         (
             MencaoNaoSuportada(contador, m.group(0), m.start())
             for contador, padrao in _DETECTORES
-            for m in padrao.finditer(normalizado)
+            for m in padrao.finditer(campo)
         ),
         key=lambda mencao: mencao.posicao,
     )
