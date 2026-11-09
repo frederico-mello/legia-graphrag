@@ -101,9 +101,9 @@ O fluxo SHALL distinguir vínculos normativos documentados de associações tem�
 - **AND** preserva o alcance da operação, no campo `alcance`, com valor do conjunto fechado `integral`, `parcial`, `dispositivo_especifico` ou `nao_determinado`, sem converter alteração ou revogação parcial em revogação integral
 
 #### Scenario: Elegibilidade por evidência recuperável
-- **WHEN** uma relação existente entre normas tem tipo elegível e destino resolvido, mas o texto da norma de origem não contém janela de evidência que sustente a operação, a direção e o destino
+- **WHEN** uma relação existente entre normas tem tipo elegível e destino resolvido, mas não há janela de evidência que sustente a operação, a direção e o destino no texto que a regra declara como papel, que é o texto da origem na voz ativa e o texto do destino na voz passiva
 - **THEN** a relação fica fora das arestas elegíveis, com o motivo registrado, e não entra por confiança no nome da aresta ou no rótulo do tipo
-- **AND** o reconhecimento da evidência segue a regra determinística das regras: janela de sentença, forma de operação com tipo sugerido igual ao da aresta, direção por voz ativa e pelas formas passivas declaradas, e par de identificadores montado por essa direção
+- **AND** o reconhecimento da evidência segue a tabela de decisão das regras: janela de sentença, forma de operação com tipo sugerido igual ao da aresta, voz pela lista e pelo padrão declarados, par de identificadores montado pela direção e recusa por cardinalidade com motivo nomeado
 - **AND** a contagem de arestas elegíveis usada pelo limiar de viabilidade conta apenas as arestas cujas duas extremidades estão no universo de corpus
 
 #### Scenario: Destino não resolvido ou não canônico
