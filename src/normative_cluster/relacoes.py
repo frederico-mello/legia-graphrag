@@ -8,15 +8,16 @@ de elegibilidade (regras.md, seção 3) são avaliados nesta ordem, e o motivo �
 3. o destino resolve de modo único no índice de identidade (colisão, identidade incompleta e não indexado falham);
 4. evidência textual recuperável: a janela que a tabela indica, na voz correta, produz exatamente o par (origem, destino)
    com o tipo da aresta. Em voz ativa a janela é buscada no texto da origem; em voz passiva, no texto do destino;
-6. alcance registrado, com `nao_determinado` como padrão (seção 5).
+6. alcance registrado (seção 5): `dispositivo_especifico` quando a janela de evidência nomeia dispositivo da norma alvo
+   (`tabela.alcance_da_janela`); `nao_determinado` nos demais casos. `integral` e `parcial` não são atribuídos.
 
 Destino resolvido fora de `U_corpus` é **elegível pelos critérios**, mas fica fora do grafo induzido e da contagem do
 limiar. O registro guarda isso em `situacao_origem`, `situacao_destino` e `motivo_fora_do_grafo`, e não como motivo de
 exclusão, para que a distinção seja auditável.
 
-Premissa registrada (regras.md, seção 5): `alcance` fica em `nao_determinado` nesta rodada. `integral` nunca é atribuído
-automaticamente, porque a regra "revogação do instrumento inteiro" não está declarada; a escolha entre
-`dispositivo_especifico` e `parcial` para menção a dispositivo está pendente de decisão e não é tomada aqui.
+Premissas do coordenador (lote 5, decisão sobre regras.md, seção 5): menção a dispositivo recebe
+`dispositivo_especifico`; `parcial` não tem uso automático; `integral` nunca é automático; os demais casos são
+`nao_determinado`. A lista de termos de dispositivo está em `tabela.TERMOS_DISPOSITIVO`, com teste por termo.
 """
 
 from __future__ import annotations
@@ -29,11 +30,15 @@ from src.normative_cluster.contrato import FONTE_RELACAO
 from src.normative_cluster.identidade import PREFIXOS_NAO_NORMA, chave_canonica, classificar_id
 from src.normative_cluster.janelas import campos_da_norma
 from src.normative_cluster.lexico import Lexico
-from src.normative_cluster.tabela import DESFECHO_PAR, MOTIVO_REFERENCIA_NAO_RESOLVIDA, avaliar_campo
+from src.normative_cluster.tabela import (
+    ALCANCE_NAO_DETERMINADO,
+    DESFECHO_PAR,
+    MOTIVO_REFERENCIA_NAO_RESOLVIDA,
+    avaliar_campo,
+)
 
 TIPOS_ELEGIVEIS = ("ALTERA", "REVOGA")
-ALCANCES = ("integral", "parcial", "dispositivo_especifico", "nao_determinado")
-ALCANCE_PADRAO = "nao_determinado"
+ALCANCE_PADRAO = ALCANCE_NAO_DETERMINADO
 VERSAO_REGRAS = "regras-v1"
 METODO = "tabela_de_decisao_regras_v1"
 REGRA_RESOLUCAO = "cabecalho_chunk0_chave_canonica_indice_unico"
@@ -128,6 +133,7 @@ def _buscar_evidencia(
         n_id, entrada = sustentacoes[0]
         evidencia = {
             "norma_do_texto": n_id,
+            "alcance": entrada.alcance,
             "campo": entrada.campo,
             "inicio": entrada.inicio,
             "fim": entrada.fim,
@@ -183,6 +189,7 @@ def derivar_registros(
                 motivo = motivo_evidencia
             else:
                 registro["evidencia"] = evidencia
+                registro["alcance"] = evidencia["alcance"]
                 registro["elegivel"] = True
                 if origem not in ctx.u_corpus or destino not in ctx.u_corpus:
                     registro["motivo_fora_do_grafo"] = (

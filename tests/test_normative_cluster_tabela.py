@@ -293,3 +293,62 @@ class PerdidaPorDelimitadorKTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AlcanceDaJanelaTest(unittest.TestCase):
+    """Alcance (regras.md, seção 5), decisão do coordenador no lote 5: `dispositivo_especifico` só por termo de
+    dispositivo da lista fechada que precede a referência única; `parcial` e `integral` nunca são atribuídos."""
+
+    def alcance(self, texto, n_id="L1"):
+        entradas_par = [e for e in entradas(texto, n_id) if e.par is not None]
+        self.assertEqual(len(entradas_par), 1, texto)
+        return entradas_par[0].alcance
+
+    def test_cada_termo_da_lista_fechada_gera_dispositivo_especifico(self):
+        from src.normative_cluster.tabela import TERMOS_DISPOSITIVO
+
+        for termo in TERMOS_DISPOSITIVO + ("§",):
+            with self.subTest(termo=termo):
+                self.assertEqual(self.alcance(f"Revoga o {termo} 5 da Lei 2/2000."), "dispositivo_especifico")
+
+    def test_lista_de_termos_e_a_declarada_na_premissa(self):
+        from src.normative_cluster.tabela import TERMOS_DISPOSITIVO
+
+        self.assertEqual(
+            TERMOS_DISPOSITIVO,
+            ("artigo", "artigos", "art", "paragrafo", "paragrafos", "inciso", "incisos",
+             "alinea", "alineas", "item", "itens", "dispositivo", "dispositivos"),
+        )
+
+    def test_paragrafo_com_acento_e_normalizado_para_o_termo(self):
+        self.assertEqual(self.alcance("Revoga o parágrafo 1 da Lei 2/2000."), "dispositivo_especifico")
+
+    def test_sem_termo_de_dispositivo_o_alcance_e_nao_determinado(self):
+        self.assertEqual(self.alcance("Revoga a Lei 2/2000."), "nao_determinado")
+
+    def test_termo_depois_da_referencia_nao_e_dispositivo_da_norma_alvo(self):
+        self.assertEqual(self.alcance("Revoga a Lei 2/2000, artigo 3."), "nao_determinado")
+
+    def test_autorreferencia_entre_o_termo_e_a_referencia_nao_da_alcance(self):
+        self.assertEqual(self.alcance("Revoga o artigo 3 desta Lei e a Lei 2/2000."), "nao_determinado")
+
+    def test_plural_de_dispositivo_gera_dispositivo_especifico(self):
+        self.assertEqual(self.alcance("Revoga os artigos 5 e 6 da Lei 2/2000."), "dispositivo_especifico")
+
+    def test_art_com_ponto_corta_a_janela_e_nao_ganha_par_nem_alcance(self):
+        """Pedido do coordenador (lote 5): `art.` é ponto de abreviatura e corta a janela; sem exceção nova."""
+        texto = "Revoga o art. 5º da Lei 2/2000."
+        self.assertEqual([e for e in entradas(texto, "L1") if e.par is not None], [])
+        janelas_revoga = [e for e in entradas(texto, "L1") if e.motivo == "sem_referencia"]
+        self.assertEqual(len(janelas_revoga), 1)
+        self.assertEqual(janelas_revoga[0].trecho, "Revoga o art.")
+
+    def test_integral_e_parcial_nunca_sao_atribuidos_automaticamente(self):
+        textos = (
+            "Revoga a Lei 2/2000.", "Revoga o artigo 5 da Lei 2/2000.", "Revoga o inciso II da Lei 2/2000.",
+            "Revoga o artigo 3 desta Lei e a Lei 2/2000.", "Fica revogada pela Lei 2/2000.",
+        )
+        for texto in textos:
+            with self.subTest(texto=texto):
+                for e in entradas(texto, "L1"):
+                    self.assertNotIn(e.alcance, ("integral", "parcial"))

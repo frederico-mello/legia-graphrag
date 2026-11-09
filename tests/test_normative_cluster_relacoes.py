@@ -12,9 +12,9 @@ import unittest
 from src.normative_cluster.auditoria import auditar_normas
 from src.normative_cluster.grafo import construir_grafo_induzido
 from src.normative_cluster.lexico import carregar_lexico
+from src.normative_cluster.tabela import ALCANCES
 from src.normative_cluster.relacoes import (
     ALCANCE_PADRAO,
-    ALCANCES,
     SITUACAO_FORA_DO_CORPUS,
     SITUACAO_NO_CORPUS,
     USO_FORA_DO_GRAFO,
@@ -218,7 +218,20 @@ class AlcanceEDestinoExternoTest(unittest.TestCase):
         normas = [norma("1", "LEI Nº 1/2000", "LEI Nº 1/2000. Revoga o artigo 5 da Lei 2/2000."), norma("2", "LEI Nº 2/2000", "LEI Nº 2/2000.")]
         _, regs = derivar(normas, [relacao("1", "2")])
         self.assertTrue(regs[0]["elegivel"])
-        self.assertNotEqual(regs[0]["alcance"], "integral")
+        self.assertEqual(regs[0]["alcance"], "dispositivo_especifico")
+        self.assertEqual(regs[0]["evidencia"]["alcance"], "dispositivo_especifico")
+
+    def test_art_com_ponto_nao_ganha_par_nem_alcance_pelo_caminho_da_janela(self):
+        """Pedido do coordenador (lote 5): 'art.' corta a janela; a aresta não é elegível e o alcance fica padrão."""
+        normas = [norma("1", "LEI Nº 1/2000", "LEI Nº 1/2000. Revoga o art. 5º da Lei 2/2000."), norma("2", "LEI Nº 2/2000", "LEI Nº 2/2000.")]
+        _, regs = derivar(normas, [relacao("1", "2")])
+        self.assertFalse(regs[0]["elegivel"])
+        self.assertIsNone(regs[0]["evidencia"])
+        self.assertEqual(regs[0]["alcance"], "nao_determinado")
+
+    def test_relacao_sem_dispositivo_e_nao_determinado_e_nunca_integral(self):
+        _, regs = derivar(BASE, [relacao("1", "2")])
+        self.assertEqual(regs[0]["alcance"], "nao_determinado")
 
     def test_abreviatura_art_ponto_quebra_a_sentenca_e_nao_sustenta_a_aresta(self):
         normas = [norma("1", "LEI Nº 1/2000", "LEI Nº 1/2000. Revoga o art. 5 da Lei 2/2000."), norma("2", "LEI Nº 2/2000", "LEI Nº 2/2000.")]
