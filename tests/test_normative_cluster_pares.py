@@ -186,5 +186,24 @@ class LimitacaoDeBordaTest(unittest.TestCase):
         self.assertEqual(registros, [])
 
 
+class ColisaoNaCapturaB2Test(unittest.TestCase):
+    """B2 (review do lote 5): na captura, referência em colisão de chave não produz par, nas duas vozes. A guarda de
+    tabela.py (RESOLUCAO_COLISAO) é a única que impede escolher uma das identidades quando não há aresta conhecida."""
+
+    def test_referencia_em_colisao_nao_vira_par_na_voz_ativa_nem_na_passiva(self):
+        corpus = [
+            norma("1", "LEI Nº 1/2000", "LEI Nº 1/2000. Revoga a Lei 2/2000."),
+            norma("2", "LEI Nº 2/2000", "LEI Nº 2/2000 texto."),
+            norma("22", "LEI Nº 2/2000", "LEI Nº 2/2000 outro texto."),
+            norma("3", "LEI Nº 3/2000", "LEI Nº 3/2000. Fica revogada pela Lei 2/2000."),
+        ]
+        _, registros, linhas = busca(corpus, ids=["1", "3"])
+        self.assertEqual(linhas, [])
+        self.assertEqual(
+            sorted((r["norma"], r["voz"], r["motivo"]) for r in registros),
+            [("1", "ativa", "referencia_nao_resolvida"), ("3", "passiva", "referencia_nao_resolvida")],
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

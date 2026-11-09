@@ -23,6 +23,7 @@ from src.normative_cluster.tabela import (
     MOTIVO_SEM_REFERENCIA,
     MOTIVO_VOZ_AMBIGUA,
     MOTIVO_VOZ_NAO_COBERTA,
+    RESOLUCAO_COLISAO,
     VOZ_AMBIGUA,
     VOZ_ATIVA,
     VOZ_NAO_COBERTA,
@@ -40,6 +41,7 @@ INDICE = {
     ("decreto", "9", 2001): ("D9",),
     ("lei", "10261", 1968): ("L10261",),
 }
+INDICE_COLISAO = {**INDICE, ("lei", "2", 2000): ("L2", "L2b")}
 
 
 def entradas(texto, n_id, tipo="REVOGA", indice=INDICE):
@@ -245,6 +247,20 @@ class PassivaB2Test(unittest.TestCase):
 
     def test_revogada_pela_casa(self):
         self.assertEqual(unica("revogada pela Lei 2/2000", "L1").voz, VOZ_PASSIVA)
+
+
+class ColisaoDaReferenciaB2Test(unittest.TestCase):
+    """B2 (review do lote 5): referência cuja chave tem mais de um nó não escolhe identidade (`resolver_referencia`,
+    RESOLUCAO_COLISAO), nas duas vozes. Escolher a primeira identidade é o que regras.md, seção 4, veda."""
+
+    def test_referencia_em_colisao_e_recusada_nas_duas_vozes_sem_par(self):
+        for texto, voz in (("Revoga a Lei 2/2000.", VOZ_ATIVA), ("Fica revogada pela Lei 2/2000.", VOZ_PASSIVA)):
+            with self.subTest(texto=texto):
+                e = unica(texto, "L1", indice=INDICE_COLISAO)
+                self.assertEqual((e.voz, e.desfecho, e.par), (voz, DESFECHO_ABSTENCAO, None))
+                self.assertEqual(e.motivo, MOTIVO_REFERENCIA_NAO_RESOLVIDA)
+                self.assertEqual([i.resolucao for i in e.itens], [RESOLUCAO_COLISAO])
+                self.assertEqual([i.id_destino for i in e.itens], [None])
 
 
 class ArmadilhasDaFormaTest(unittest.TestCase):

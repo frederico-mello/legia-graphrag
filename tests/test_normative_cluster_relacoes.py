@@ -70,6 +70,21 @@ class CriteriosDeElegibilidadeTest(unittest.TestCase):
         self.assertFalse(regs[0]["elegivel"])
         self.assertIn("nenhuma janela produz o par", regs[0]["motivo"])
 
+    def test_filtro_de_tipo_janela_de_outro_verbo_nao_sustenta_a_aresta(self):
+        """B1 (review do lote 5): a evidência tem de ser do tipo da aresta (critério 4). 'Revoga a Lei 2/2000.' não
+        sustenta ALTERA, e 'Altera a Lei 2/2000.' não sustenta REVOGA. O controle com o verbo certo é elegível."""
+        normas = BASE + [norma("4", "LEI Nº 4/2000", "LEI Nº 4/2000. Altera a Lei 2/2000.")]
+        _, regs = derivar(
+            normas,
+            [relacao("1", "2", tipo="ALTERA"), relacao("4", "2", tipo="REVOGA"), relacao("4", "2", tipo="ALTERA")],
+        )
+        for r in regs[:2]:
+            with self.subTest(origem=r["id_origem"], tipo=r["tipo"]):
+                self.assertFalse(r["elegivel"])
+                self.assertIn("nenhuma janela produz o par", r["motivo"])
+        self.assertTrue(regs[2]["elegivel"])
+        self.assertEqual(regs[2]["evidencia"]["tipo_sugerido"], "ALTERA")
+
     def test_aresta_sem_evidencia_textual_fica_fora_mesmo_com_tipo_e_destino_resolvidos(self):
         normas = [norma("1", "LEI Nº 1/2000", "LEI Nº 1/2000. Texto sem operação alguma."), norma("2", "LEI Nº 2/2000", "LEI Nº 2/2000.")]
         _, regs = derivar(normas, [relacao("1", "2")])
@@ -159,6 +174,20 @@ class ColisaoOrgaoEMultiplasReferenciasTest(unittest.TestCase):
         _, regs = derivar(normas, [relacao("1", "2")])
         self.assertFalse(regs[0]["elegivel"])
         self.assertIn("destino não resolvido de modo único: colisão de chave", regs[0]["motivo"])
+
+    def test_voz_passiva_com_referencia_em_colisao_nao_gera_aresta_mesmo_com_destino_unico(self):
+        """B2 (review do lote 5): em voz passiva o destino é a norma do texto, e ela resolve, então o pré-check passa.
+        A referência 'Lei 2/2000' está em colisão e a origem é um dos nós colididos. A guarda da tabela é a que recusa;
+        sem ela, a aresta sairia com a primeira identidade do índice."""
+        normas = [
+            norma("2", "LEI Nº 2/2000", "LEI Nº 2/2000 texto."),
+            norma("22", "LEI Nº 2/2000", "LEI Nº 2/2000 outro texto."),
+            norma("3", "LEI Nº 3/2000", "LEI Nº 3/2000. Fica revogada pela Lei 2/2000."),
+        ]
+        _, regs = derivar(normas, [relacao("2", "3")])
+        self.assertFalse(regs[0]["elegivel"])
+        self.assertIsNone(regs[0]["evidencia"])
+        self.assertIn("referência colisao", regs[0]["motivo"])
 
     def test_orgao_unesp_nao_desambigua_a_colisao_nem_a_chave(self):
         normas = [
