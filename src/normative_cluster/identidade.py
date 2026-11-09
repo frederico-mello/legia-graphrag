@@ -1,13 +1,20 @@
 """Identidade da norma pelo cabeçalho do chunk 0 (tarefa 2.1, parte [S]; regras.md §4).
 
 Gramática declarada, sem interpretação do implementador:
-- janela: a menor entre as 3 primeiras linhas não vazias e os 500 primeiros caracteres do chunk 0;
-- forma: `<TIPO> [ÓRGÃO] [Nº|N°|N.º] <NÚMERO>` na mesma linha, com TIPO da lista fechada da chave
-  canônica, comparado em minúsculas e sem acentos; ÓRGÃO (`unesp` ou `universidade estadual paulista`)
-  é opcional, registrado e fora da chave;
+- janela: o prefixo do chunk 0 que termina na 3ª linha não vazia ou nos 500 primeiros caracteres, o
+  que vier antes; a janela nunca passa de 500 caracteres, mesmo com linhas vazias antes do cabeçalho;
+- forma: `<TIPO> [ÓRGÃO] [Nº|N°|N.º] <NÚMERO>` **no início de uma linha** da janela, depois de espaços,
+  com TIPO da lista fechada da chave canônica, comparado em minúsculas e sem acentos; uma forma no meio
+  de uma citação ("Regulamenta a Lei nº 8.666") não é cabeçalho. ÓRGÃO (`unesp` ou `universidade
+  estadual paulista`) é opcional, registrado e fora da chave;
 - número: dígitos com separador de milhar opcional (`10.261` e `10261` dão `10261`);
 - ano: primeiro número de 4 dígitos depois do número, na mesma linha; em `<N>/<AAAA>`, o ano é `AAAA`;
 - ano ausente: identidade incompleta, nunca convertida em ano padrão.
+
+Premissa registrada (tarefa 2.1): a ancoragem é no início de linha, e não só no início do texto, porque
+o cabeçalho pode vir depois de uma linha de preâmbulo dentro da janela. Prefixos de formatação (marcas
+markdown, numeração) não são tolerados e caem em "não reconhecível"; essa frequência é conferida nas
+contagens sobre a base [D6].
 
 Este módulo não lê o campo `data`: ele é só corroboração e é comparado na auditoria.
 """
@@ -39,9 +46,10 @@ STATUS_COMPLETO = "completo"
 STATUS_ANO_AUSENTE = "incompleto_ano_ausente"
 STATUS_NAO_RECONHECIVEL = "nao_reconhecivel"
 
+# Usada com `match` sobre uma linha já normalizada: a ancoragem é o início da linha.
 # Após normalizar_texto, `Nº`, `N°` e `N.º` viram `no`, `no` ou `n.o`; o `°` é tratado antes.
 _CABECALHO = re.compile(
-    r"\b(?P<tipo>lei complementar|instrucao normativa|lei|decreto|deliberacao|resolucao|portaria)\b"
+    r"(?P<tipo>lei complementar|instrucao normativa|lei|decreto|deliberacao|resolucao|portaria)\b"
     r"(?P<orgao>[ \t]+(?:universidade estadual paulista|unesp)\b)?"
     r"[ \t]*(?:n\.?o\.?[ \t]*)?"
     r"(?P<numero>\d{1,3}(?:\.\d{3})+|\d+)"
@@ -62,11 +70,27 @@ class Cabecalho:
 
 
 def janela_do_cabecalho(texto: str) -> str:
-    """Menor entre as 3 primeiras linhas não vazias e os 500 primeiros caracteres (regras.md §4)."""
-    linhas = [linha for linha in texto.splitlines() if linha.strip()][:JANELA_LINHAS]
-    por_linhas = "\n".join(linhas)
-    por_caracteres = texto[:JANELA_CARACTERES]
-    return por_linhas if len(por_linhas) <= len(por_caracteres) else por_caracteres
+    """Prefixo do texto até o fim da 3ª linha não vazia ou até 500 caracteres, o que vier antes (regras.md §4)."""
+    nao_vazias = 0
+    fim = 0
+    for linha in texto[:JANELA_CARACTERES].splitlines(keepends=True):
+        fim += len(linha)
+        if linha.strip():
+            nao_vazias += 1
+            if nao_vazias == JANELA_LINHAS:
+                break
+    return texto[:fim]
+
+
+def _primeiro_cabecalho(janela: str) -> tuple[re.Match[str], str] | None:
+    """Primeira linha da janela em que a forma casa desde o início. Devolve o casamento e a linha normalizada."""
+    for linha_bruta in janela.splitlines():
+        # `°` não tem decomposição NFKD; trocá-lo por `º` faz a normalização produzir `o`.
+        linha = normalizar_texto(linha_bruta.replace("°", "º"))
+        casamento = _CABECALHO.match(linha)
+        if casamento is not None:
+            return casamento, linha
+    return None
 
 
 def numero_canonico(bruto: str) -> str:
@@ -79,11 +103,10 @@ def ler_cabecalho(texto_chunk0: str | None) -> Cabecalho:
     if not isinstance(texto_chunk0, str) or not texto_chunk0.strip():
         return Cabecalho(STATUS_NAO_RECONHECIVEL, None, None, None, None, None, "")
     janela = janela_do_cabecalho(texto_chunk0)
-    # `°` não tem decomposição NFKD; trocá-lo por `º` faz a normalização produzir `o`.
-    normalizada = "\n".join(normalizar_texto(linha.replace("°", "º")) for linha in janela.splitlines() if linha.strip())
-    casamento = _CABECALHO.search(normalizada)
-    if casamento is None:
+    achado = _primeiro_cabecalho(janela)
+    if achado is None:
         return Cabecalho(STATUS_NAO_RECONHECIVEL, None, None, None, None, None, janela)
+    casamento, linha = achado
 
     tipo = TIPOS_CANONICOS[casamento.group("tipo")]
     numero = numero_canonico(casamento.group("numero"))
@@ -92,10 +115,8 @@ def ler_cabecalho(texto_chunk0: str | None) -> Cabecalho:
     if casamento.group("ano_barra"):
         ano_texto = casamento.group("ano_barra")
     else:
-        fim_da_linha = normalizada.find("\n", casamento.end())
-        resto = normalizada[casamento.end(): fim_da_linha if fim_da_linha != -1 else len(normalizada)]
-        achado = _ANO.search(resto)
-        ano_texto = achado.group(1) if achado else None
+        achado_ano = _ANO.search(linha[casamento.end():])
+        ano_texto = achado_ano.group(1) if achado_ano else None
     trecho = casamento.group(0).strip()
     if ano_texto is None:
         return Cabecalho(STATUS_ANO_AUSENTE, tipo, numero, None, orgao_token, trecho, janela)

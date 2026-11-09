@@ -11,7 +11,7 @@ Regras aplicadas:
   envolvidos como `identidade duplicada` e nenhum fica no universo;
 - cada norma acumula as condições que se aplicam; as que excluem entram em `motivos_exclusao`;
 - `U_corpus` são as normas sem nenhum motivo de exclusão (D11, D13 e identidade válida);
-- as contagens por prefixo precisam fechar com o total, e a verificação é registrada.
+- as contagens por prefixo precisam fechar com o total **da entrada**, e a verificação é registrada.
 
 Premissa registrada: `identidade duplicada` exclui do `U_corpus` mesmo quando o texto é utilizável,
 porque a identidade é ambígua; a norma continua no índice, para que a colisão seja auditável.
@@ -25,7 +25,7 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from typing import Any, Mapping, Sequence
 
-from src.normative_cluster.contrato import normalizar_split
+from src.normative_cluster.contrato import chave_ordem_chunk, normalizar_split
 from src.normative_cluster.identidade import (
     CLASSE_NAO_CANONICO,
     CLASSE_NUMERICO,
@@ -88,6 +88,7 @@ def ano_da_data(valor: Any) -> int | None:
 
 
 def _chunk_zero(norma: Mapping[str, Any]) -> Mapping[str, Any] | None:
+    """Chunk 0 (`split` 0). Havendo mais de um, vale `chave_ordem_chunk`, e não a ordem da lista (N7)."""
     candidatos = []
     for chunk in norma.get("chunks") or []:
         try:
@@ -95,7 +96,18 @@ def _chunk_zero(norma: Mapping[str, Any]) -> Mapping[str, Any] | None:
                 candidatos.append(chunk)
         except (KeyError, ValueError):
             continue
-    return candidatos[0] if candidatos else None
+    if not candidatos:
+        return None
+    return min(candidatos, key=lambda c: chave_ordem_chunk(norma["id_norma"], str(c.get("chunk_id", "")), 0))
+
+
+def verificar_fechamento(total_entrada: int, composicao: Mapping[str, int], u_corpus_n: int, excluidos_n: int) -> dict[str, bool]:
+    """Fechamento das contagens contra o total da entrada (regras.md §15). O total vem de fora dos registros,
+    para que a verificação não compare a soma com a própria contagem (N5)."""
+    return {
+        "prefixos_fecham_com_total": sum(composicao.values()) == total_entrada,
+        "u_corpus_mais_excluidos_fecha_com_total": u_corpus_n + excluidos_n == total_entrada,
+    }
 
 
 def auditar_normas(normas: Sequence[Mapping[str, Any]]) -> ResultadoAuditoria:
@@ -205,16 +217,13 @@ def auditar_normas(normas: Sequence[Mapping[str, Any]]) -> ResultadoAuditoria:
             }
         )
 
-    total = len(registros)
+    total_entrada = len(normas)
     composicao = Counter(r["classe_id"] for r in registros)
     contagens = Counter(c for r in registros for c in r["condicoes"])
     exclusoes = Counter(m for r in registros for m in r["motivos_exclusao"])
     excluidos = sum(1 for r in registros if r["motivos_exclusao"])
     u_corpus = tuple(r["id_norma"] for r in registros if r["no_u_corpus"])
-    verificacoes = {
-        "prefixos_fecham_com_total": sum(composicao.values()) == total,
-        "u_corpus_mais_excluidos_fecha_com_total": len(u_corpus) + excluidos == total,
-    }
+    verificacoes = verificar_fechamento(total_entrada, composicao, len(u_corpus), excluidos)
     indice = {chave: tuple(sorted(ids_chave)) for chave, ids_chave in sorted(indice_brutas.items())}
     return ResultadoAuditoria(
         registros=tuple(registros),

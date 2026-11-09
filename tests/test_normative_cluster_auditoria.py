@@ -24,6 +24,7 @@ from src.normative_cluster.auditoria import (
     MOTIVO_TEXTO_VAZIO,
     ano_da_data,
     auditar_normas,
+    verificar_fechamento,
 )
 from src.normative_cluster.identidade import (
     STATUS_ANO_AUSENTE,
@@ -31,6 +32,7 @@ from src.normative_cluster.identidade import (
     STATUS_NAO_RECONHECIVEL,
     chave_canonica,
     classificar_id,
+    janela_do_cabecalho,
     ler_cabecalho,
 )
 
@@ -134,6 +136,34 @@ class GramaticaDoCabecalhoTest(unittest.TestCase):
         self.assertEqual(ler_cabecalho("LEI N° 10261 DE 1968").numero, "10261")
         self.assertEqual(ler_cabecalho("LEI N.º 7, DE 1990").numero, "7")
 
+
+    def test_citacao_no_meio_da_linha_nao_vira_identidade(self):
+        # B2 (defeito b, regras.md §4): a forma vale só no início da linha, nunca dentro de uma citação.
+        for texto in ("Regulamenta a Lei nº 8.666, de 1993", "Artigo 5º da Lei 10.261, de 1968"):
+            with self.subTest(texto=texto):
+                cab = ler_cabecalho(texto)
+                self.assertEqual((cab.status, cab.tipo, cab.numero, cab.ano), (STATUS_NAO_RECONHECIVEL, None, None, None))
+
+    def test_citacao_numa_linha_posterior_nao_vira_identidade_da_norma_citante(self):
+        cab = ler_cabecalho("Portaria UNESP-5, de 2 de maio de 1990\nDispõe sobre o art. 3 da Lei nº 8.666, de 1993")
+        self.assertEqual(cab.status, STATUS_NAO_RECONHECIVEL)
+        self.assertIsNone(cab.tipo)
+        self.assertIsNone(cab.numero)
+
+    def test_cabecalho_na_linha_seguinte_a_um_preambulo_e_reconhecido(self):
+        cab = ler_cabecalho("Considerando a Lei nº 10.261, de 1968, resolve:\nRESOLUÇÃO Nº 9, DE 1982")
+        self.assertEqual((cab.status, cab.tipo, cab.numero, cab.ano), (STATUS_COMPLETO, "resolucao", "9", 1982))
+
+    def test_token_universidade_estadual_paulista_e_registrado_e_fica_fora_da_chave(self):
+        por_extenso = ler_cabecalho("RESOLUÇÃO UNIVERSIDADE ESTADUAL PAULISTA Nº 9, DE 1982")
+        self.assertEqual(por_extenso.orgao_token, "universidade estadual paulista")
+        self.assertEqual(chave_canonica(por_extenso.tipo, por_extenso.numero, por_extenso.ano), ("resolucao", "9", 1982))
+
+    def test_janela_nunca_passa_de_quinhentos_caracteres(self):
+        # N8: linhas vazias não podem empurrar o cabeçalho para além do limite de caracteres.
+        self.assertEqual(ler_cabecalho("\n" * 600 + "LEI Nº 4, DE 1990").status, STATUS_NAO_RECONHECIVEL)
+        self.assertEqual(ler_cabecalho("\n" * 100 + "LEI Nº 4, DE 1990").status, STATUS_COMPLETO)
+        self.assertLessEqual(len(janela_do_cabecalho("\n" * 600 + "LEI Nº 4, DE 1990")), 500)
 
 class ClassificacaoDeIdTest(unittest.TestCase):
     def test_classes_de_identificador(self):
@@ -276,6 +306,50 @@ class AuditoriaDeNormasTest(unittest.TestCase):
         registro, _ = auditar_uma(ementa=None)
         self.assertIn(CONDICAO_EMENTA_AUSENTE, registro["condicoes"])
 
+
+
+class ChunkZeroEFechamentoTest(unittest.TestCase):
+    def test_dois_chunks_com_split_zero_nao_dependem_da_ordem_de_entrada(self):
+        # N7: o chunk 0 é escolhido por chave_ordem_chunk (índice do id), e não pela ordem da lista.
+        chunk_0 = {"chunk_id": "9001-chunk-0000", "split": 0, "texto": "LEI Nº 1, DE 1990"}
+        chunk_1 = {"chunk_id": "9001-chunk-0001", "split": 0, "texto": "LEI Nº 2, DE 1991"}
+        for chunks in ([chunk_1, chunk_0], [chunk_0, chunk_1]):
+            with self.subTest(ordem=[c["chunk_id"] for c in chunks]):
+                norma_dupla = {"id_norma": "9001", "data": "1990-05-01", "ementa": "e",
+                               "full_text": "texto da norma 9001", "chunks": chunks}
+                registro = auditar_normas([norma_dupla]).registros[0]
+                self.assertEqual((registro["numero"], registro["ano"]), ("1", 1990))
+
+    def test_indice_e_montado_antes_do_filtro_de_texto(self):
+        # N6 (regras.md §4, :105): texto igual à ementa tira a norma do U_corpus, mas ela continua no índice,
+        # e por isso a colisão de identidade continua sendo detectada.
+        resultado = auditar_normas([
+            norma("9001", "LEI Nº 1, DE 1990", full_text="ementa sintetica", ementa="ementa sintetica", corpo=""),
+            norma("9002", "LEI Nº 1, DE 1990", corpo="texto utilizavel"),
+        ])
+        por_id = {r["id_norma"]: r for r in resultado.registros}
+        self.assertIn(MOTIVO_TEXTO_IGUAL_EMENTA, por_id["9001"]["motivos_exclusao"])
+        self.assertEqual(resultado.indice[("lei", "1", 1990)], ("9001", "9002"))
+        self.assertIn(MOTIVO_IDENTIDADE_DUPLICADA, por_id["9002"]["motivos_exclusao"])
+        self.assertEqual(resultado.u_corpus, ())
+
+
+class VerificacaoDeFechamentoTest(unittest.TestCase):
+    """N5 (regras.md §15, :141): a soma precisa fechar com o total da entrada, não com a própria contagem."""
+
+    def test_fecha_quando_as_contagens_batem_com_a_entrada(self):
+        self.assertEqual(verificar_fechamento(3, {"numerico": 2, "not-": 1}, 2, 1), {
+            "prefixos_fecham_com_total": True, "u_corpus_mais_excluidos_fecha_com_total": True})
+
+    def test_nao_fecha_quando_a_composicao_perde_uma_norma(self):
+        resultado = verificar_fechamento(3, {"numerico": 2}, 2, 1)
+        self.assertFalse(resultado["prefixos_fecham_com_total"])
+        self.assertTrue(resultado["u_corpus_mais_excluidos_fecha_com_total"])
+
+    def test_nao_fecha_quando_u_corpus_mais_excluidos_nao_bate_com_a_entrada(self):
+        resultado = verificar_fechamento(3, {"numerico": 3}, 2, 0)
+        self.assertTrue(resultado["prefixos_fecham_com_total"])
+        self.assertFalse(resultado["u_corpus_mais_excluidos_fecha_com_total"])
 
 if __name__ == "__main__":
     unittest.main()
