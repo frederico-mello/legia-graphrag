@@ -450,3 +450,27 @@ class CapturaComCardinalidadeResidualTest(unittest.TestCase):
         quadros = classificar_quadros(linhas, [("L1", "R9", "REVOGA")])
         self.assertEqual((quadros["denominador_capturados"], quadros["denominador_nao_capturados"]), (1, 0))
         self.assertEqual(quadros["capturados"][0]["arestas_sustentadas"], ["REVOGA"])
+
+
+class FormaPartidaPreservadaComFormaLongaTest(unittest.TestCase):
+    """A recusa prévia `forma_partida` (B1) e a segmentação continuam como estavam com (n) presente (2.2, F1)."""
+
+    def test_recusa_forma_partida_permanece_com_mencao_de_forma_longa_no_campo(self):
+        texto = "Altera a Lei 2/2000 e revoga a Resolução n.º 9."
+        resultado = avaliar_campo("L1", Campo("full_text", texto), INDICE_F1, LEXICO)
+        self.assertEqual(resultado.forma_partida, {"REVOGA": 1, "ALTERA": 1})
+        for entrada in (e for e in resultado.entradas if e.tipo == "REVOGA"):
+            self.assertEqual((entrada.motivo, entrada.par), ("forma_partida", None))
+        # A contagem por campo independe da recusa por janela: `Resolução n.º 9` é candidata de (n) no campo inteiro.
+        self.assertEqual(len(residuais(texto)), 1)
+
+
+class FixtureDeReconhecimentoNaCapturaTest(unittest.TestCase):
+    """A fixture sem ano da seção 5 na captura de pares (2.5): a ocorrência reconhecida não gera nova linha."""
+
+    def test_resolucao_sem_ano_seguida_de_completa_nao_forma_par_nem_linha(self):
+        normas = [{"id_norma": "L1", "full_text": "Revoga a Resolução nº 9 e a Resolução nº 10, de 2000.", "chunks": []}]
+        registros = entradas_da_busca(normas, ["L1"], INDICE_F1, LEXICO)
+        (registro,) = [r for r in registros if r["tipo"] == "REVOGA"]
+        self.assertEqual((registro["motivo"], registro["cardinalidade"]), ("multiplas_referencias", 2))
+        self.assertEqual(consolidar_pares(registros), [])
