@@ -34,6 +34,7 @@ from src.normative_cluster.tabela import (
     itens_da_janela,
     VOZ_ATIVA,
 )
+from src.normative_cluster.pares import classificar_quadros, consolidar_pares, entradas_da_busca
 from src.normative_cluster.texto import mapa_posicoes_nao_brancas, normalizar_texto
 
 LEXICO = carregar_lexico()
@@ -396,3 +397,56 @@ class OraculoDeCoordenadasB1Test(unittest.TestCase):
         ascii_ = self.LITERAL.replace("\ufb01", "fi")
         self.assertEqual((len(ascii_), ascii_.index("Resolução")), (45, self.NORMALIZADO_INICIO))
         self.assertEqual(normalizar_texto(ascii_).index("resolucao"), ascii_.index("Resolução"))
+
+
+def capturas(texto_lei_1, extra=None):
+    """Linhas consolidadas de pares para a norma 'L1' com o texto dada, no índice sintético de F1."""
+    normas = [{"id_norma": "L1", "full_text": texto_lei_1, "chunks": []}]
+    if extra:
+        normas.extend(extra)
+    registros = entradas_da_busca(normas, ["L1"] + [n["id_norma"] for n in (extra or [])], INDICE_F1, LEXICO)
+    return registros, consolidar_pares(registros)
+
+
+class CapturaComCardinalidadeResidualTest(unittest.TestCase):
+    """Captura de pares (2.5, F1): a cardinalidade residual de (n) entra na tabela e nos quadros, sem alterá-la."""
+
+    def test_forma_longa_sem_ano_com_lei_nao_entra_em_quadro_para_nenhum_tipo(self):
+        registros, linhas = capturas("Revoga a Resolução nº 9 e altera a Lei 2/2000.")
+        self.assertEqual(linhas, [])
+        self.assertEqual({(r["tipo"], r["motivo"], r["cardinalidade"]) for r in registros},
+                         {("REVOGA", "multiplas_referencias", 2), ("ALTERA", "multiplas_referencias", 2)})
+        self.assertEqual(classificar_quadros(linhas, [("L1", "R9", "REVOGA")])["denominador_capturados"], 0)
+
+    def test_controle_sem_a_mencao_produz_uma_linha_agregada_tipo_multiplo(self):
+        _, linhas = capturas("Revoga e altera a Lei 2/2000.")
+        self.assertEqual(len(linhas), 1)
+        self.assertEqual((linhas[0]["par"], linhas[0]["tipos"], linhas[0]["tipo_multiplo"]),
+                         (["L1", "L2"], ["ALTERA", "REVOGA"], True))
+        quadros = classificar_quadros(linhas, [("L1", "L2", "REVOGA")])
+        self.assertEqual(quadros["capturados"][0]["divergencia"], {"tipos_em_conflito": ["ALTERA", "REVOGA"]})
+
+    def test_forma_longa_completa_repetida_em_outra_janela_conta_o_par_uma_vez(self):
+        _, linhas = capturas("Revoga a Resolução nº 9, de 2000. Revoga a Resolução nº 9, de 2000.")
+        self.assertEqual(len(linhas), 1)
+        self.assertEqual((linhas[0]["par"], linhas[0]["tipos"], len(linhas[0]["janelas"])), (["L1", "R9"], ["REVOGA"], 2))
+
+    def test_ocorrencia_sem_ano_distinta_nao_e_descartada_por_completa_do_mesmo_numero(self):
+        registros, linhas = capturas("Revoga a Resolução nº 9, de 2000 e a Resolução nº 9.")
+        self.assertEqual(linhas, [])
+        (registro,) = [r for r in registros if r["tipo"] == "REVOGA"]
+        self.assertEqual((registro["motivo"], registro["cardinalidade"]), ("multiplas_referencias", 2))
+
+    def test_n1_captura_so_o_par_da_portaria_reconhecida(self):
+        _, linhas = capturas("Revoga a Portaria nº 1, 2 e 3, de 2000.")
+        self.assertEqual([(l["par"], l["tipos"]) for l in linhas], [(["L1", "P1"], ["REVOGA"])])
+
+    def test_b1_captura_o_par_valido_com_a_ligadura(self):
+        _, linhas = capturas("Revoga as \ufb01chas e a Resolução nº 9, de 2000.")
+        self.assertEqual([(l["par"], l["tipos"]) for l in linhas], [(["L1", "R9"], ["REVOGA"])])
+
+    def test_quadros_separam_capturado_e_nao_capturado_sem_contagem_dupla(self):
+        _, linhas = capturas("Revoga a Resolução nº 9, de 2000. Revoga a Resolução nº 9, de 2000.")
+        quadros = classificar_quadros(linhas, [("L1", "R9", "REVOGA")])
+        self.assertEqual((quadros["denominador_capturados"], quadros["denominador_nao_capturados"]), (1, 0))
+        self.assertEqual(quadros["capturados"][0]["arestas_sustentadas"], ["REVOGA"])
