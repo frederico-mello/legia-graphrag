@@ -207,9 +207,11 @@ class CardinalidadeComFormaLongaSemAnoTest(unittest.TestCase):
     """F7(A) com o detector (n) na cardinalidade, sem alterar a tabela (regras.md, seção 3 e seção 5, F1)."""
 
     def test_forma_longa_sem_ano_com_lei_bloqueia_o_par_para_os_dois_tipos(self):
+        texto = "Revoga a Resolução nº 9 e altera a Lei 2/2000."
+        self.assertEqual(len(residuais(texto)), 1)  # frequência residual 1 em (n), declarada na seção 5
         for tipo in ("REVOGA", "ALTERA"):
             with self.subTest(tipo=tipo):
-                (entrada,) = entradas_da_janela("Revoga a Resolução nº 9 e altera a Lei 2/2000.", tipo=tipo)
+                (entrada,) = entradas_da_janela(texto, tipo=tipo)
                 self.assertEqual((entrada.desfecho, entrada.motivo, entrada.par), ("abstencao", MOTIVO_MULTIPLAS_REFERENCIAS, None))
                 self.assertEqual(len(entrada.itens), 2)
 
