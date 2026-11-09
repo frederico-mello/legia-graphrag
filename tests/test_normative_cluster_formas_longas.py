@@ -9,13 +9,50 @@ from __future__ import annotations
 
 import unittest
 
+from dataclasses import replace
+
 from src.normative_cluster.detectores import (
     CONTADOR_FORMA_LONGA_SEM_ANO,
     candidatos_forma_longa,
     remanescentes_forma_longa,
 )
-from src.normative_cluster.extrator import formas_longas_sem_ano_do_campo
+from src.normative_cluster.extrator import (
+    Extracao,
+    Referencia,
+    extrair,
+    formas_longas_sem_ano_da_janela,
+    formas_longas_sem_ano_do_campo,
+)
+from src.normative_cluster.janelas import Campo
+from src.normative_cluster.lexico import carregar_lexico
+from src.normative_cluster.tabela import (
+    DESFECHO_PAR,
+    MOTIVO_MULTIPLAS_REFERENCIAS,
+    MOTIVO_REFERENCIA_NAO_RESOLVIDA,
+    avaliar_campo,
+    decidir_tabela,
+    itens_da_janela,
+    VOZ_ATIVA,
+)
 from src.normative_cluster.texto import mapa_posicoes_nao_brancas, normalizar_texto
+
+LEXICO = carregar_lexico()
+# Índice de identidade sintético: as normas do corpus de teste e as referências completas que resolvem.
+INDICE_F1 = {
+    ("lei", "1", 2000): ("L1",),
+    ("lei", "2", 2000): ("L2",),
+    ("resolucao", "9", 2000): ("R9",),
+    ("resolucao", "10", 2000): ("R10",),
+    ("portaria", "1", 2000): ("P1",),
+    ("portaria", "50", 2000): ("P50",),
+    ("deliberacao", "12", 2000): ("D12",),
+}
+
+
+def entradas_da_janela(texto, n_id="L1", tipo=None):
+    """Entradas da tabela de decisão do campo, por `(janela, tipo)`. `n_id` é a norma do texto (`N`)."""
+    resultado = avaliar_campo(n_id, Campo("full_text", texto), INDICE_F1, LEXICO)
+    return [e for e in resultado.entradas if tipo is None or e.tipo == tipo]
 
 
 def residuais(texto):
@@ -163,3 +200,128 @@ class FiltroPorOcorrenciaTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CardinalidadeComFormaLongaSemAnoTest(unittest.TestCase):
+    """F7(A) com o detector (n) na cardinalidade, sem alterar a tabela (regras.md, seção 3 e seção 5, F1)."""
+
+    def test_forma_longa_sem_ano_com_lei_bloqueia_o_par_para_os_dois_tipos(self):
+        for tipo in ("REVOGA", "ALTERA"):
+            with self.subTest(tipo=tipo):
+                (entrada,) = entradas_da_janela("Revoga a Resolução nº 9 e altera a Lei 2/2000.", tipo=tipo)
+                self.assertEqual((entrada.desfecho, entrada.motivo, entrada.par), ("abstencao", MOTIVO_MULTIPLAS_REFERENCIAS, None))
+                self.assertEqual(len(entrada.itens), 2)
+
+    def test_variantes_de_tipo_sem_ano_tem_frequencia_um_e_cardinalidade_dois(self):
+        for texto in (
+            "Revoga a Resolução 9 e altera a Lei 2/2000.",
+            "Revoga a Portaria no 50 e altera a Lei 2/2000.",
+            "Revoga a Deliberação nº 12 e altera a Lei 2/2000.",
+            "Revoga o Decreto 9 e altera a Lei 2/2000.",
+        ):
+            with self.subTest(texto=texto):
+                self.assertEqual(len(residuais(texto)), 1)
+                for entrada in entradas_da_janela(texto):
+                    self.assertEqual((entrada.motivo, len(entrada.itens)), (MOTIVO_MULTIPLAS_REFERENCIAS, 2))
+
+    def test_controle_sem_a_mencao_produz_linha_agregada_do_par_valido(self):
+        entradas = entradas_da_janela("Revoga e altera a Lei 2/2000.")
+        self.assertEqual({e.tipo for e in entradas}, {"REVOGA", "ALTERA"})
+        for entrada in entradas:
+            with self.subTest(tipo=entrada.tipo):
+                self.assertEqual((entrada.desfecho, entrada.par, len(entrada.itens)), (DESFECHO_PAR, ("L1", "L2"), 1))
+        self.assertEqual(residuais("Revoga e altera a Lei 2/2000."), [])
+
+    def test_controles_completos_de_resolucao_portaria_e_deliberacao_produzem_par_unico(self):
+        for texto, par in (
+            ("Revoga a Resolução nº 9, de 2000.", ("L1", "R9")),
+            ("Revoga a Portaria nº 50, de 2000.", ("L1", "P50")),
+            ("Revoga a Deliberação nº 12, de 2000.", ("L1", "D12")),
+        ):
+            with self.subTest(texto=texto):
+                (entrada,) = entradas_da_janela(texto, tipo="REVOGA")
+                self.assertEqual((entrada.desfecho, entrada.par, len(entrada.itens)), (DESFECHO_PAR, par, 1))
+                self.assertEqual(residuais(texto), [])
+
+    def test_forma_longa_completa_repetida_nao_perde_o_par_por_dupla_contagem(self):
+        texto = "Revoga a Resolução nº 9, de 2000 e a Resolução nº 9, de 2000."
+        (entrada,) = entradas_da_janela(texto, tipo="REVOGA")
+        self.assertEqual((entrada.desfecho, entrada.par, len(entrada.itens)), (DESFECHO_PAR, ("L1", "R9"), 1))
+        self.assertEqual(residuais(texto), [])
+
+    def test_duas_mencoes_sem_ano_de_09_e_9_contam_frequencia_dois_e_cardinalidade_um(self):
+        texto = "Revoga a Resolução nº 09 e a Resolução 9."
+        self.assertEqual(len(residuais(texto)), 2)
+        (entrada,) = entradas_da_janela(texto, tipo="REVOGA")
+        self.assertEqual((entrada.motivo, len(entrada.itens)), (MOTIVO_REFERENCIA_NAO_RESOLVIDA, 1))
+
+    def test_mencao_isolada_sem_ano_permanece_nao_resolvida(self):
+        (entrada,) = entradas_da_janela("Revoga a Resolução nº 9.", tipo="REVOGA")
+        self.assertEqual((entrada.motivo, len(entrada.itens), entrada.itens[0].resolvida), (MOTIVO_REFERENCIA_NAO_RESOLVIDA, 1, False))
+
+    def test_ocorrencia_sem_ano_seguida_de_completa_do_mesmo_numero_mantem_cardinalidade_dois(self):
+        (entrada,) = entradas_da_janela("Revoga a Resolução nº 9, de 2000 e a Resolução nº 9.", tipo="REVOGA")
+        self.assertEqual((entrada.motivo, len(entrada.itens)), (MOTIVO_MULTIPLAS_REFERENCIAS, 2))
+        (entrada,) = entradas_da_janela("Revoga a Resolução nº 9 e a Resolução nº 9, de 2000.", tipo="REVOGA")
+        self.assertEqual((entrada.motivo, len(entrada.itens)), (MOTIVO_MULTIPLAS_REFERENCIAS, 2))
+        self.assertEqual(residuais("Revoga a Resolução nº 9 e a Resolução nº 9, de 2000."), [])
+
+    def test_n1_enumeracao_produz_so_o_par_da_portaria_reconhecida(self):
+        texto = "Revoga a Portaria nº 1, 2 e 3, de 2000."
+        self.assertEqual([(r.tipo, r.numero, r.ano) for r in extrair(texto).referencias], [("portaria", "1", 2000)])
+        self.assertEqual(residuais(texto), [])
+        (entrada,) = entradas_da_janela(texto, tipo="REVOGA")
+        self.assertEqual((entrada.desfecho, entrada.par, len(entrada.itens)), (DESFECHO_PAR, ("L1", "P1"), 1))
+
+    def test_falsos_positivos_nao_alteram_o_par_da_lei(self):
+        for texto in (
+            "Revoga a Lei 2/2000, aplicada aos professores no 5º semestre.",
+            "Revoga a Lei 2/2000 por n 3 votos.",
+        ):
+            with self.subTest(texto=texto):
+                (entrada,) = entradas_da_janela(texto, tipo="REVOGA")
+                self.assertEqual((entrada.par, len(entrada.itens)), (("L1", "L2"), 1))
+
+    def test_quebra_de_linha_entre_numero_e_de_nao_produz_par(self):
+        for quebra in ("\n", "\r\n"):
+            with self.subTest(quebra=repr(quebra)):
+                texto = f"Revoga a Resolução nº 9{quebra}de 2000."
+                self.assertEqual(len(residuais(texto)), 1)
+                for entrada in entradas_da_janela(texto, tipo="REVOGA"):
+                    self.assertIsNone(entrada.par)
+
+    def test_forma_com_barra_nao_entra_pelo_detector_n(self):
+        texto = "Revoga a Resolução nº 9/2024 e altera a Lei 2/2000."
+        self.assertEqual(residuais(texto), [])
+        (entrada,) = entradas_da_janela(texto, tipo="REVOGA")
+        self.assertEqual([i.origem for i in entrada.itens], ["referencia", "mencao"])
+
+
+class ReconhecimentoSemAnoInjetadoTest(unittest.TestCase):
+    """Fixture sintética de reconhecimento sem ano (regras.md, seção 5): o detector não conta a mesma ocorrência."""
+
+    def setUp(self):
+        self.texto = "Revoga a Resolução nº 9 e a Resolução nº 10, de 2000."
+        copia = normalizar_texto(self.texto)
+        self.posicao_9 = copia.find("resolucao no 9")
+        self.posicao_10 = copia.find("resolucao no 10")
+        # Reconhecimento injetado: a primeira ocorrência sem ano, e a segunda completa, ambas como o extrator as devolveria.
+        ref_9 = Referencia("resolucao", "9", None, "resolucao no 9", self.posicao_9)
+        ref_10 = Referencia("resolucao", "10", 2000, "resolucao no 10, de 2000", self.posicao_10)
+        self.extracao = Extracao((ref_9, ref_10), (), (ref_9, ref_10))
+
+    def test_filtro_descarta_as_duas_ocorrencias_reconhecidas(self):
+        self.assertEqual(formas_longas_sem_ano_da_janela(self.texto, self.extracao), ())
+
+    def test_filtro_nao_apaga_a_referencia_sem_ano_da_cardinalidade(self):
+        itens = itens_da_janela(self.texto, INDICE_F1, self.extracao)
+        self.assertEqual(sorted((i.origem, i.chave) for i in itens), [
+            ("referencia", ("referencia", "resolucao", "10", 2000)),
+            ("referencia", ("referencia", "resolucao", "9", None)),
+        ])
+        self.assertEqual(decidir_tabela(VOZ_ATIVA, itens, "L1")[1], MOTIVO_MULTIPLAS_REFERENCIAS)
+
+    def test_sem_a_injecao_a_mesma_ocorrencia_seria_contada_de_novo(self):
+        sem_injecao = replace(self.extracao, reconhecidas=(self.extracao.reconhecidas[1],))
+        restantes = formas_longas_sem_ano_da_janela(self.texto, sem_injecao)
+        self.assertEqual([(f.tipo, f.numero) for f in restantes], [("resolucao", "9")])

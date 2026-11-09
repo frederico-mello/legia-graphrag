@@ -4,8 +4,8 @@ Ordem de aplicação, fixa (regras.md, seção 3):
 1. recusa `forma_partida` (B1), antes da tabela, para toda entrada `(janela, tipo)` de janela marcada;
 2. voz, pela precedência: reflexiva (não coberta) > ativa e passiva (ambígua) > passiva > ativa > particípio (não
    coberta). Só formas do tipo examinado contam;
-3. cardinalidade: referências distintas da janela, resolvidas ou não, mais menções dos detectores (F7(A)),
-   deduplicadas pela chave bruta. O papel fixado pela voz diz qual norma é o `N` do texto;
+3. cardinalidade: referências distintas da janela, resolvidas ou não, mais menções dos detectores (F7(A)) e o
+   detector residual (n) da F1, deduplicadas pela chave bruta. O papel fixado pela voz diz qual norma é o `N` do texto;
 4. o motivo é o da primeira linha da tabela que casa; a linha padrão `fora_da_tabela` cobre o que sobrar.
 
 Nenhuma escolha usa ordem de retorno, proximidade, primeira ocorrência, identidade do documento ou destino da aresta.
@@ -23,7 +23,7 @@ from functools import lru_cache
 from typing import Mapping
 
 from src.normative_cluster.detectores import mencoes_no_campo
-from src.normative_cluster.extrator import Referencia, extrair
+from src.normative_cluster.extrator import Extracao, Referencia, extrair, formas_longas_sem_ano_da_janela
 from src.normative_cluster.janelas import Campo, Janela, janelas_do_campo, texto_com_delimitadores_trocados
 from src.normative_cluster.lexico import Lexico, Ocorrencia, buscar_formas
 from src.normative_cluster.texto import normalizar_texto
@@ -161,16 +161,27 @@ def resolver_referencia(referencia: Referencia, indice: Mapping[tuple, tuple[str
 
 
 def chaves_da_janela(texto: str) -> set[tuple]:
-    """Chaves brutas das referências e menções do texto, sem resolução. Base da contagem K e da cardinalidade."""
-    chaves = {("referencia", r.tipo, r.numero, r.ano) for r in extrair(texto).referencias}
+    """Chaves brutas das referências, menções e formas longas sem ano (n), sem resolução. Base de K e da cardinalidade."""
+    extracao = extrair(texto)
+    chaves = {("referencia", r.tipo, r.numero, r.ano) for r in extracao.referencias}
     chaves |= {("mencao", m.contador, m.forma) for m in mencoes_no_campo(texto)}
+    chaves |= {("referencia", f.tipo, f.numero, None) for f in formas_longas_sem_ano_da_janela(texto, extracao)}
     return chaves
 
 
-def itens_da_janela(texto: str, indice: Mapping[tuple, tuple[str, ...]]) -> tuple[Item, ...]:
-    """Cardinalidade da janela (F7(A)): referências distintas e menções de detector, deduplicadas pela chave."""
+def itens_da_janela(
+    texto: str, indice: Mapping[tuple, tuple[str, ...]], extracao: Extracao | None = None
+) -> tuple[Item, ...]:
+    """Cardinalidade da janela (F7(A) e F1): referências distintas, menções de detector e formas longas sem ano.
+
+    Uma forma longa sem ano (n) entra como `(tipo, número, null)`, não resolvida, com a mesma chave bruta de uma
+    referência sem ano, e repetir a chave não aumenta a cardinalidade. `extracao` só é passada em testes, para injetar
+    reconhecimentos; sem ela, a janela é extraída aqui.
+    """
+    if extracao is None:
+        extracao = extrair(texto)
     itens: dict[tuple, Item] = {}
-    for referencia in sorted(extrair(texto).referencias, key=lambda r: r.posicao):
+    for referencia in sorted(extracao.referencias, key=lambda r: r.posicao):
         resolucao, id_destino = resolver_referencia(referencia, indice)
         chave = ("referencia", referencia.tipo, referencia.numero, referencia.ano)
         itens.setdefault(
@@ -180,6 +191,9 @@ def itens_da_janela(texto: str, indice: Mapping[tuple, tuple[str, ...]]) -> tupl
     for mencao in mencoes_no_campo(texto):
         chave = ("mencao", mencao.contador, mencao.forma)
         itens.setdefault(chave, Item("mencao", chave, mencao.forma, RESOLUCAO_MENCAO, None))
+    for forma in formas_longas_sem_ano_da_janela(texto, extracao):
+        chave = ("referencia", forma.tipo, forma.numero, None)
+        itens.setdefault(chave, Item("mencao", chave, forma.forma, RESOLUCAO_MENCAO, None))
     return tuple(itens.values())
 
 
