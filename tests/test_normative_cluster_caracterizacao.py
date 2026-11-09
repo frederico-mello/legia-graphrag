@@ -199,5 +199,113 @@ class EstadoPrincipalTest(unittest.TestCase):
         self.assertEqual(caso["estado_principal"]["estado"], "inconclusivo")
 
 
+
+class MetricasSoComEstadoOkTest(unittest.TestCase):
+    """B1 (regras.md §7, :45 e :160): ARI e NMI só saem com o resultado principal ok, em cada via."""
+
+    def setUp(self):
+        self.caso, self.grafo, self.v, self.sel, self.com, self.cmp = pipeline()
+
+    def _caracterizar(self, **trocas):
+        campos = dict(
+            u_corpus=36, u_cmp=36, arestas_elegiveis=33, viabilidade=avaliar_viabilidade(36, 33),
+            selecao_k=self.sel, comunidades=self.com, comparacao=self.cmp, vetorizacao=self.v,
+            registros_grafo=self.grafo.registros, anos={},
+        )
+        campos.update(trocas)
+        return caracterizar(**campos)
+
+    def _assert_sem_metricas(self, caso, trecho_do_motivo):
+        self.assertEqual(caso["estado_principal"]["estado"], "inconclusivo")
+        self.assertIsNone(caso["metricas"]["ari"])
+        self.assertIsNone(caso["metricas"]["nmi_aritmetico"])
+        self.assertIn(trecho_do_motivo, caso["metricas"]["motivo_nao_produzida"])
+        self.assertEqual(caso["metricas"]["motivo_nao_produzida"], caso["estado_principal"]["motivo"])
+        texto = renderizar_relatorio(caso)
+        self.assertIn("ARI = indisponível", texto)
+        self.assertNotRegex(texto, r"ARI = -?\d")
+
+    def test_todas_as_etapas_ok_produzem_ari_e_nmi(self):
+        caso = self._caracterizar()
+        self.assertEqual(caso["estado_principal"]["estado"], "ok")
+        self.assertEqual(caso["metricas"]["ari"], self.cmp.ari)
+        self.assertEqual(caso["metricas"]["nmi_aritmetico"], self.cmp.nmi_aritmetico)
+        self.assertIsNone(caso["metricas"]["motivo_nao_produzida"])
+
+    def test_viabilidade_inconclusiva_nao_publica_ari_nem_nmi_mesmo_com_comparacao_ok(self):
+        self.assertEqual(self.cmp.estado, "ok")
+        caso = self._caracterizar(viabilidade=avaliar_viabilidade(10, 33))
+        self._assert_sem_metricas(caso, "abaixo do mínimo")
+
+    def test_selecao_de_k_inconclusiva_nao_publica_ari_nem_nmi(self):
+        sem_candidato = ResultadoSelecaoK("inconclusivo", "nenhum candidato com silhouette aplicável", None, {}, (), None)
+        caso = self._caracterizar(selecao_k=sem_candidato)
+        self._assert_sem_metricas(caso, "nenhum candidato com silhouette aplicável")
+
+    def test_comunidades_inconclusivas_nao_publicam_ari_nem_nmi(self):
+        inconclusivas = detectar_comunidades(self.grafo, k_efetivo=1, k_maximo_testado=10)
+        self.assertEqual(inconclusivas.estado, "inconclusivo")
+        caso = self._caracterizar(comunidades=inconclusivas)
+        self._assert_sem_metricas(caso, "k efetivo menor que 2")
+
+    def test_comparacao_inconclusiva_nao_publica_ari_nem_nmi(self):
+        degenerada = comparar_particoes({i: 0 for i in self.com.particao}, self.com.particao)
+        caso = self._caracterizar(comparacao=degenerada)
+        self._assert_sem_metricas(caso, "uma única classe")
+
+
+
+class KEfetivoEvidenciaERelatorioTest(unittest.TestCase):
+    def test_k_efetivo_e_o_do_candidato_escolhido_e_nao_o_k_pedido(self):
+        # N2: o k pedido (3) virou 2 grupos no lado textual; o relatório declara 2.
+        _, grafo, v, _, com, cmp = pipeline()
+        candidatos = (
+            {"k_pedido": 2, "k_efetivo": 2, "silhouette": 0.1, "falha": None},
+            {"k_pedido": 3, "k_efetivo": 2, "silhouette": 0.9, "falha": None},
+        )
+        escolhido = ResultadoSelecaoK("ok", None, 3, {"a": 0, "b": 1}, candidatos, None)
+        caso = caracterizar(
+            u_corpus=36, u_cmp=36, arestas_elegiveis=33, viabilidade=avaliar_viabilidade(36, 33),
+            selecao_k=escolhido, comunidades=com, comparacao=cmp, vetorizacao=v, registros_grafo=grafo.registros, anos={},
+        )
+        self.assertEqual(caso["granularidade"]["k_efetivo"], 2)
+        self.assertIn("k efetivo = 2", renderizar_relatorio(caso))
+
+    def test_evidencia_presente_chega_ao_caso_e_aparece_legivel_no_relatorio(self):
+        _, grafo, v, sel, com, cmp = pipeline()
+        evidencia = {"campo": "full_text", "trecho": "fica revogada pela Lei nº 2", "localizacao": "posição 12"}
+        registros = [{"aresta": ["1000", "1001"], "tipo": "REVOGA", "evidencia": evidencia}]
+        caso = caracterizar(
+            u_corpus=36, u_cmp=36, arestas_elegiveis=33, viabilidade=avaliar_viabilidade(36, 33),
+            selecao_k=sel, comunidades=com, comparacao=cmp, vetorizacao=v, registros_grafo=registros, anos={},
+        )
+        vinculo = next(vinc for c in caso["casos"] for vinc in c["vinculos"] if c["id_norma"] == "1000")
+        self.assertEqual(vinculo["evidencia"], evidencia)
+        texto = renderizar_relatorio(caso)
+        self.assertIn("evidência: campo: full_text; localizacao: posição 12; trecho: fica revogada pela Lei nº 2", texto)
+        self.assertNotIn("{'", texto)
+
+    def test_relatorio_traz_coincidencia_com_componentes_e_grupos_junto_ao_nmi(self):
+        # N4 (regras.md §7, :157 e :158): os valores vêm do próprio caso, sem número fixado à mão.
+        caso, *_ = pipeline()
+        texto = renderizar_relatorio(caso)
+        g, m = caso["granularidade"], caso["metricas"]
+        self.assertIsNotNone(g["coincidencia_com_componentes"])
+        self.assertIsNotNone(g["coincidencia_trivial_por_construcao"])
+        sim_nao = lambda valor: "sim" if valor else "não"
+        self.assertIn(f"coincidência com componentes: {sim_nao(g['coincidencia_com_componentes'])}", texto)
+        self.assertIn(f"trivial por construção (números de comunidades e de componentes não unitários iguais): "
+                      f"{sim_nao(g['coincidencia_trivial_por_construcao'])}", texto)
+        self.assertIsInstance(m["grupos_textual"], int)
+        self.assertIn(f"(grupos: textual = {m['grupos_textual']}; comunidades = {m['grupos_comunidades']})", texto)
+
+    def test_comunidades_inconclusivas_tornam_o_principal_inconclusivo_com_motivo(self):
+        _, grafo, _, sel, _, cmp = pipeline()
+        inconclusivas = detectar_comunidades(grafo, k_efetivo=1, k_maximo_testado=10)
+        estado, motivo = estado_resultado_principal(avaliar_viabilidade(36, 33), sel, inconclusivas, cmp)
+        self.assertEqual(estado, "inconclusivo")
+        self.assertIn("k efetivo menor que 2", motivo)
+
+
 if __name__ == "__main__":
     unittest.main()
