@@ -1,0 +1,165 @@
+"""Tarefa 2.4 (F1), detector residual (n) de formas longas numeradas sem ano (regras.md, seção 5).
+
+Parte deste arquivo: o detector e o filtro por ocorrência, na contagem por campo (`mencao_forma_longa_sem_ano`).
+Os controles de cardinalidade (F7(A)), de captura e o Oráculo de coordenadas (B1) são acrescidos nas partes seguintes.
+Os oráculos são os literais da seção 5; as fixtures são sintéticas e não usam Neo4j nem rede.
+"""
+
+from __future__ import annotations
+
+import unittest
+
+from src.normative_cluster.detectores import (
+    CONTADOR_FORMA_LONGA_SEM_ANO,
+    candidatos_forma_longa,
+    remanescentes_forma_longa,
+)
+from src.normative_cluster.extrator import formas_longas_sem_ano_do_campo
+from src.normative_cluster.texto import mapa_posicoes_nao_brancas, normalizar_texto
+
+
+def residuais(texto):
+    """Ocorrências residuais de (n) na contagem por campo: `(tipo, número, posição na cópia do campo)`."""
+    return [(f.tipo, f.numero, f.posicao) for f in formas_longas_sem_ano_do_campo(texto)]
+
+
+class CandidatosDoPadraoNTest(unittest.TestCase):
+    """O padrão só casa tipo por extenso, com marcador opcional, sem órgão, sem qualificativo e sem barra."""
+
+    def test_tipos_por_extenso_com_e_sem_marcador_contam_uma_vez_cada(self):
+        for texto in (
+            "Revoga a Resolução 9.",
+            "Revoga a Resolução nº 9.",
+            "Revoga a Resolução n.º 9.",
+            "Revoga a Resolução n° 9.",
+            "Revoga a Portaria no 50.",
+            "Revoga a Deliberação nº 12.",
+            "Revoga o Decreto 9.",
+        ):
+            with self.subTest(texto=texto):
+                self.assertEqual(len(residuais(texto)), 1)
+
+    def test_numero_com_milhar_e_sem_prefixo_consumido(self):
+        candidatos = candidatos_forma_longa(normalizar_texto("Revoga o Decreto nº 63.689, de 1990 e o Decreto 1.234.567."))
+        self.assertEqual([c.numero for c in candidatos], ["63689", "1234567"])
+
+    def test_numero_seguido_de_barra_nao_conta(self):
+        for texto in (
+            "Resolução nº 9/2024", "Portaria nº 50/2024", "Decreto nº 63.689/1990",
+            "Res 9/2024", "Portaria 50/2024", "Decreto 9/2001",
+        ):
+            with self.subTest(texto=texto):
+                self.assertEqual(residuais(texto), [])
+
+    def test_orgao_ou_qualificativo_interposto_nao_casa(self):
+        for texto in ("Resolução UNESP nº 9.", "Resolução Conjunta nº 9.", "Resoluções nº 9."):
+            with self.subTest(texto=texto):
+                self.assertEqual(residuais(texto), [])
+
+    def test_abreviatura_sem_tipo_por_extenso_nao_casa(self):
+        self.assertEqual(residuais("Revoga a Res. 9."), [])
+        self.assertEqual(residuais("Revoga a Port. 50."), [])
+
+    def test_falsos_positivos_professores_e_por_n_nao_contam(self):
+        for texto in (
+            "Lei 2/2000, aplicada aos professores no 5º semestre",
+            "Lei 2/2000 por n 3 votos",
+            "professores no 5º semestre",
+            "por n 3 votos",
+        ):
+            with self.subTest(texto=texto):
+                self.assertEqual(residuais(texto), [])
+
+    def test_contador_do_detector_n_tem_o_nome_declarado(self):
+        self.assertEqual(CONTADOR_FORMA_LONGA_SEM_ANO, "mencao_forma_longa_sem_ano")
+        self.assertEqual(formas_longas_sem_ano_do_campo("Revoga a Resolução nº 9.")[0].contador, CONTADOR_FORMA_LONGA_SEM_ANO)
+
+
+class ContagemPorCampoTest(unittest.TestCase):
+    """Oráculos da seção 5: frequência residual após o filtro por ocorrência, no campo."""
+
+    def test_controles_completos_de_resolucao_portaria_e_deliberacao_tem_frequencia_zero(self):
+        for texto in (
+            "Revoga a Resolução nº 9, de 2000.",
+            "Revoga a Portaria nº 50, de 2000.",
+            "Revoga a Deliberação nº 12, de 2000.",
+        ):
+            with self.subTest(texto=texto):
+                self.assertEqual(residuais(texto), [])
+
+    def test_forma_longa_completa_repetida_mantem_frequencia_zero(self):
+        self.assertEqual(residuais("Revoga a Resolução nº 9, de 2000 e a Resolução nº 9, de 2000."), [])
+
+    def test_duas_mencoes_sem_ano_de_09_e_9_contam_frequencia_dois(self):
+        residuos = residuais("Revoga a Resolução nº 09 e a Resolução 9.")
+        self.assertEqual([(t, n) for t, n, _ in residuos], [("resolucao", "9"), ("resolucao", "9")])
+
+    def test_mencao_isolada_sem_ano_conta_frequencia_um(self):
+        self.assertEqual(residuais("Revoga a Resolução nº 9."), [("resolucao", "9", 9)])
+
+    def test_ocorrencia_sem_ano_depois_de_completa_do_mesmo_numero_nao_e_descartada(self):
+        # A completa é reconhecida pelo extrator e sai; a sem ano é outra ocorrência e permanece.
+        self.assertEqual(residuais("Revoga a Resolução nº 9, de 2000 e a Resolução nº 9."), [("resolucao", "9", 37)])
+
+    def test_ocorrencia_sem_ano_reconhecida_antes_da_completa_sai_pelo_filtro(self):
+        # O extrator reconhece as duas (a primeira sem ano, por B5); nenhuma sobra para (n).
+        self.assertEqual(residuais("Revoga a Resolução nº 9 e a Resolução nº 9, de 2000."), [])
+
+    def test_controles_com_lf_e_crlf_seguem_o_mesmo_desfecho(self):
+        for quebra in ("\n", "\r\n"):
+            with self.subTest(quebra=quebra):
+                texto = f"Observação.{quebra}{quebra}  Resolução nº 9, de 2000.{quebra}Resolução nº 9, de 2000."
+                self.assertEqual(residuais(texto), [])
+
+    def test_resolucao_sem_ano_depois_de_quebra_conta_no_campo_e_nao_tem_referencia(self):
+        for quebra in ("\n", "\r\n"):
+            with self.subTest(quebra=quebra):
+                self.assertEqual(len(residuais(f"Resolução nº 9{quebra}de 2000.")), 1)
+
+    def test_posicao_do_remanescente_e_a_da_copia_do_campo_e_nao_a_da_copia_por_linha(self):
+        texto = "Observação.\r\n\r\n  Resolução nº 9, de 2000.\r\nResolução nº 9."
+        # Cópia do campo: "observacao. resolucao no 9, de 2000. resolucao no 9." (a segunda começa em 37).
+        self.assertEqual(residuais(texto), [("resolucao", "9", 37)])
+
+    def test_frequencia_residual_zero_nas_formas_com_barra_no_campo(self):
+        for texto in ("Resolução nº 9/2024", "Portaria nº 50/2024", "Decreto nº 63.689/1990", "Res 9/2024"):
+            with self.subTest(texto=texto):
+                self.assertEqual(residuais(texto), [])
+
+
+class MapaDePosicoesTest(unittest.TestCase):
+    """Mapa entre a cópia normalizada por linha e a do campo, por caracteres não brancos."""
+
+    def test_mapa_traduz_o_inicio_da_segunda_ocorrencia_entre_linhas(self):
+        from src.normative_cluster.extrator import _normalizar_por_linha
+
+        texto = "Observação.\r\n\r\n  Resolução nº 9, de 2000.\r\nResolução nº 9."
+        por_linha = _normalizar_por_linha(texto)
+        do_campo = normalizar_texto(texto)
+        mapa = mapa_posicoes_nao_brancas(por_linha, do_campo)
+        self.assertEqual(por_linha.index("resolucao", 13), 13)
+        self.assertEqual(por_linha.index("resolucao", 14), 38)
+        self.assertEqual(mapa[38], 37)
+        self.assertEqual(mapa[13], 12)
+
+    def test_cadeias_com_quantidades_diferentes_nao_mapeiam(self):
+        with self.assertRaises(ValueError):
+            mapa_posicoes_nao_brancas("ab cd", "abc")
+
+
+class FiltroPorOcorrenciaTest(unittest.TestCase):
+    """O filtro descarta só a mesma ocorrência: tipo, número normalizado e início iguais."""
+
+    def test_reconhecimento_com_ou_sem_ano_descarta_so_o_mesmo_inicio(self):
+        candidatos = candidatos_forma_longa("resolucao no 9 e resolucao no 9")
+        restantes = remanescentes_forma_longa(candidatos, [("resolucao", "9", 0)])
+        self.assertEqual([c.posicao for c in restantes], [17])
+
+    def test_reconhecimento_de_outro_tipo_ou_numero_nao_descarta(self):
+        candidatos = candidatos_forma_longa("resolucao no 9")
+        self.assertEqual(len(remanescentes_forma_longa(candidatos, [("portaria", "9", 0)])), 1)
+        self.assertEqual(len(remanescentes_forma_longa(candidatos, [("resolucao", "10", 0)])), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

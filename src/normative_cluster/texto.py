@@ -29,6 +29,21 @@ def normalizar_texto(texto: str) -> str:
     return _ESPACOS.sub(" ", sem_acentos).strip()
 
 
+def mapa_posicoes_nao_brancas(copia_linha: str, copia_campo: str) -> dict[int, int]:
+    """Mapa, nos caracteres não brancos, da cópia normalizada por linha para a cópia do campo (regras.md, seção 5).
+
+    As duas cópias vêm do mesmo texto. A normalização por linha mantém as quebras como `\\n` e não une linhas; a do
+    campo transforma cada quebra em espaço. Assim as posições de espaço mudam, mas a quantidade e a ordem dos caracteres
+    não brancos são as mesmas: o k-ésimo caractere não branco de uma cópia corresponde ao k-ésimo da outra. Espaços
+    não entram no mapa.
+    """
+    origem = [i for i, caractere in enumerate(copia_linha) if not caractere.isspace()]
+    destino = [i for i, caractere in enumerate(copia_campo) if not caractere.isspace()]
+    if len(origem) != len(destino):
+        raise ValueError("cópias normalizadas com quantidades diferentes de caracteres não brancos")
+    return dict(zip(origem, destino))
+
+
 def selecionar_texto(norma: Mapping[str, Any]) -> tuple[str | None, str | None]:
     """(texto, origem) da norma. Origem é `full_text` ou `chunks`; `(None, None)` quando não há texto utilizável."""
     full_text = norma.get("full_text")

@@ -17,14 +17,21 @@ texto original, porque a normalização NFKD altera comprimentos. A auditoria ex
 não posição no original (regras.md, seção 5). Quem precisa do trecho original recorta a janela de evidência,
 que usa índices originais (tarefa 2.2).
 
-Este módulo não importa nada além da biblioteca padrão e de `texto.py`.
+Detector residual (n), decisão F1 (regras.md, seção 5): `FormaLongaSemAno` e as funções abaixo contam a forma longa
+numerada sem ano que o extrator não reconheceu. Não resolvem, não criam par e não entram em `DETECTORES`, para não
+alterar os detectores (g) a (m). A comparação com os reconhecimentos do extrator é feita em `extrator.py`, na cópia
+normalizada por linha ou na do campo, conforme o chamador.
+
+Este módulo importa só a biblioteca padrão, `texto.py` e `identidade.numero_canonico` (sem ciclo com o extrator).
 """
 
 from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from typing import Iterable
 
+from src.normative_cluster.identidade import numero_canonico
 from src.normative_cluster.texto import normalizar_texto
 
 CONTADOR_RESOLUCAO = "mencao_resolucao_numerada"
@@ -33,6 +40,7 @@ CONTADOR_DECRETO = "mencao_decreto_numerada"
 CONTADOR_LEI_NUMERACAO = "mencao_lei_numeracao_nao_suportada"
 CONTADOR_LEI_DOIS_SEPARADORES = "mencao_lei_dois_separadores"
 CONTADOR_INSTRUCAO_NORMATIVA = "mencao_instrucao_normativa"
+CONTADOR_FORMA_LONGA_SEM_ANO = "mencao_forma_longa_sem_ano"
 
 # Ordem fixa: a contagem por campo e a lista de menções seguem esta ordem na reprodução do relatório.
 DETECTORES: tuple[tuple[str, re.Pattern[str]], ...] = (
@@ -60,6 +68,58 @@ class MencaoNaoSuportada:
     def chave_bruta(self) -> tuple[str, str]:
         """Chave de deduplicação da menção na cardinalidade (F7(A)): contador e forma normalizada."""
         return (self.contador, self.forma)
+
+
+# Detector residual (n), regras.md, seção 5: tipo por extenso, marcador opcional e número, sem barra depois e
+# sem prefixo de número maior. Roda na cópia normalizada por linha (janela) ou na do campo; não usa `de AAAA`.
+_FORMA_LONGA_SEM_ANO = re.compile(
+    r"\b(?P<tipo>resolucao|portaria|deliberacao|decreto)\b\s+(?:n(?:\.o|o|[.°])?\s+)?"
+    r"(?P<numero>\d+(?:\.\d+)*)\b(?!\.\d)(?!\s*/)"
+)
+
+
+@dataclass(frozen=True)
+class FormaLongaSemAno:
+    """Candidato de (n): tipo, número normalizado pela seção 4, forma e posição na cópia examinada.
+
+    Na cardinalidade, entra como `(tipo, número, null)`, não resolvido (F7(A)).
+    """
+
+    tipo: str
+    numero: str
+    forma: str
+    posicao: int
+    contador: str = CONTADOR_FORMA_LONGA_SEM_ANO
+
+    def chave_bruta(self) -> tuple[str, str, None]:
+        """Chave bruta `(tipo, número, null)` da cardinalidade F7(A)."""
+        return (self.tipo, self.numero, None)
+
+
+def candidatos_forma_longa(copia: str) -> tuple[FormaLongaSemAno, ...]:
+    """Candidatos de (n) na cópia normalizada indicada, sem filtro por ocorrência."""
+    return tuple(
+        FormaLongaSemAno(m.group("tipo"), numero_canonico(m.group("numero")), m.group(0), m.start())
+        for m in _FORMA_LONGA_SEM_ANO.finditer(copia)
+    )
+
+
+def remanescentes_forma_longa(
+    candidatos: tuple[FormaLongaSemAno, ...], reconhecidos: Iterable[tuple[str, str, int]]
+) -> tuple[FormaLongaSemAno, ...]:
+    """Filtro por ocorrência (regras.md, seção 5): descarta o candidato que o extrator já reconheceu.
+
+    É a mesma ocorrência quando o reconhecimento tem o mesmo início do token de tipo, o mesmo tipo e o mesmo número
+    normalizado, com ou sem ano. `reconhecidos` são triplas `(tipo, número, início)` na **mesma** cópia dos
+    candidatos.
+    Reconhecimentos sem ano não apagam outra ocorrência, porque a comparação inclui o início.
+    """
+    ocorridos = {(tipo, numero, inicio) for tipo, numero, inicio in reconhecidos}
+    return tuple(
+        candidato
+        for candidato in candidatos
+        if (candidato.tipo, candidato.numero, candidato.posicao) not in ocorridos
+    )
 
 
 def mencoes_no_campo(texto: str) -> tuple[MencaoNaoSuportada, ...]:

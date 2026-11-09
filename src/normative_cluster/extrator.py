@@ -30,9 +30,15 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from src.normative_cluster.detectores import MencaoNaoSuportada, mencoes_no_campo
+from src.normative_cluster.detectores import (
+    FormaLongaSemAno,
+    MencaoNaoSuportada,
+    candidatos_forma_longa,
+    mencoes_no_campo,
+    remanescentes_forma_longa,
+)
 from src.normative_cluster.identidade import chave_canonica, numero_canonico
-from src.normative_cluster.texto import normalizar_texto
+from src.normative_cluster.texto import mapa_posicoes_nao_brancas, normalizar_texto
 
 # Número: milhar com um único separador (`10.261`) ou dígitos. O lookahead recusa casar parte de `1.234.567`.
 _NUMERO = r"(\d{1,3}\.\d{3}|\d+)(?!\.?\d)"
@@ -100,8 +106,13 @@ class Referencia:
 
 @dataclass(frozen=True)
 class Extracao:
+    """Resultado da extração. `referencias` são as distintas; `reconhecidas` são todos os reconhecimentos, antes da
+    deduplicação, na cópia normalizada por linha (F1, detector (n): a comparação de ocorrência usa esta lista).
+    """
+
     referencias: tuple[Referencia, ...]
     mencoes_nao_suportadas: tuple[MencaoNaoSuportada, ...]
+    reconhecidas: tuple[Referencia, ...] = ()
 
 
 _QUEBRA = re.compile(r"\r\n|\r|\n")
@@ -132,7 +143,37 @@ def extrair(texto: str | None) -> Extracao:
     # Detectores sobre normalizar_texto do campo inteiro (regras.md §5): a quebra de linha vira espaço. Por linha,
     # `Instrução\nNormativa` não casava o espaço literal de (m) (revisão do lote 4, B4). Lote 5: os detectores
     # vivem em `detectores.py`, com os itens (g) a (m) da tarefa 2.4.
-    return Extracao(tuple(distintas.values()), mencoes_no_campo(texto))
+    return Extracao(tuple(distintas.values()), mencoes_no_campo(texto), tuple(achados))
+
+
+def formas_longas_sem_ano_da_janela(
+    texto: str | None, extracao: Extracao | None = None
+) -> tuple[FormaLongaSemAno, ...]:
+    """Detector (n) na cópia normalizada por linha da janela, o sistema de coordenadas da extração (seção 3).
+
+    `extracao` pode ser passada para evitar nova extração; os reconhecimentos e os candidatos ficam na mesma cópia.
+    """
+    if not isinstance(texto, str) or not texto.strip():
+        return ()
+    if extracao is None:
+        extracao = extrair(texto)
+    reconhecidos = [(r.tipo, r.numero, r.posicao) for r in extracao.reconhecidas]
+    return remanescentes_forma_longa(candidatos_forma_longa(_normalizar_por_linha(texto)), reconhecidos)
+
+
+def formas_longas_sem_ano_do_campo(texto: str | None) -> tuple[FormaLongaSemAno, ...]:
+    """Contagem por campo do detector (n): candidatos na cópia normalizada do campo (regras.md, seção 5).
+
+    Os reconhecimentos do extrator estão na cópia por linha; são traduzidos para a cópia do campo pelo mapa de
+    posições antes da comparação de ocorrência. Só os remanescentes contam em `mencao_forma_longa_sem_ano`.
+    """
+    if not isinstance(texto, str) or not texto.strip():
+        return ()
+    por_linha = _normalizar_por_linha(texto)
+    do_campo = normalizar_texto(texto)
+    mapa = mapa_posicoes_nao_brancas(por_linha, do_campo)
+    reconhecidos = [(r.tipo, r.numero, mapa[r.posicao]) for r in extrair(texto).reconhecidas]
+    return remanescentes_forma_longa(candidatos_forma_longa(do_campo), reconhecidos)
 
 
 def _ano(bruto: str) -> int:
