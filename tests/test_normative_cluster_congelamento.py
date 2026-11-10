@@ -23,6 +23,7 @@ from unittest import mock
 from src.normative_cluster import congelamento as cg
 from src.normative_cluster import stopwords
 from src.normative_cluster.acesso import AcessoLeitura
+from src.normative_cluster.lexico import LEXICO_SHA256
 from src.normative_cluster.exportacao import exportar_retrato
 from src.normative_cluster.retrato_sintetico import gerar_grafo_sintetico
 from tests.normative_cluster_fakes import FakeDriver
@@ -141,7 +142,8 @@ _CODIGO_GUARDA_ISOLADA = (
     "import sys\n"
     "sys.path.insert(0, sys.argv[1])\n"
     "from src.normative_cluster import congelamento as cg\n"
-    "print(cg.bloco_congelamento()['regras']['sha256'])\n"
+    "b = cg.bloco_congelamento()\n"
+    "print(b['regras']['sha256'], b['lexico']['sha256'])\n"
 )
 
 
@@ -168,14 +170,19 @@ class IndependenciaDoDocumentoVivoTest(unittest.TestCase):
         self.assertFalse(self.vivo.exists())
         resultado = self._rodar_guarda()
         self.assertEqual(resultado.returncode, 0, resultado.stderr)
-        self.assertEqual(resultado.stdout.strip(), cg.REGRAS_V1_SHA256)
+        self.assertEqual(resultado.stdout.split(), [cg.REGRAS_V1_SHA256, LEXICO_SHA256])
 
-    def test_guarda_passa_com_documento_vivo_editado(self):
+    def test_guarda_e_lexico_passam_com_documento_vivo_com_secao_9_alterada(self):
+        """A tabela do léxico vem da cópia congelada: uma seção 9 editada no documento vivo não muda o resultado."""
         self.vivo.parent.mkdir(parents=True)
-        self.vivo.write_bytes(b"# v2 em preparacao, bytes diferentes\n")
+        vivo = cg.ler_regras_v1().replace(b"`revogou`", b"`revogouX`", 1)
+        self.assertNotEqual(vivo, cg.ler_regras_v1())
+        self.vivo.write_bytes(vivo)
         resultado = self._rodar_guarda()
         self.assertEqual(resultado.returncode, 0, resultado.stderr)
-        self.assertEqual(resultado.stdout.strip(), cg.REGRAS_V1_SHA256)
+        regras_sha, lexico_sha = resultado.stdout.split()
+        self.assertEqual(regras_sha, cg.REGRAS_V1_SHA256)
+        self.assertEqual(lexico_sha, LEXICO_SHA256)
 
     def test_controle_copia_alterada_na_cópia_isolada_recusa(self):
         """Controle: o teste de independência só vale se a cópia realmente for lida pela guarda."""

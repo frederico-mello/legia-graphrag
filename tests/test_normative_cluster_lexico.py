@@ -1,7 +1,7 @@
 """Tarefa 2.5 (parte [S]): léxico de busca congelado, casamento por forma e classificação de pares.
 
-O oráculo da tabela de verbos é o próprio `regras.md`, seção 9, lido aqui: o teste não depende do JSON
-que ele deveria confirmar. Pares e arestas são sintéticos (a montagem por janela de sentença é 2.2).
+O oráculo da tabela de verbos é a seção 9 da **cópia congelada** da v1 (`congelado/regras_v1.md`), lida aqui: o teste
+não depende do JSON que ele deveria confirmar, nem do documento vivo, que o Archive move. Pares e arestas são sintéticos (a montagem por janela de sentença é 2.2).
 """
 
 from __future__ import annotations
@@ -13,6 +13,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from src.normative_cluster.congelamento import CAMINHO_REGRAS_V1
 from src.normative_cluster.lexico import (
     ARQUIVO_LEXICO,
     LEXICO_SHA256,
@@ -26,7 +27,7 @@ from src.normative_cluster.lexico import (
 )
 from src.normative_cluster.texto import normalizar_texto
 
-REGRAS = Path(__file__).resolve().parents[1] / "openspec" / "changes" / "study-normative-text-communities" / "regras.md"
+REGRAS = CAMINHO_REGRAS_V1
 
 
 def tabela_de_regras_secao_9():
