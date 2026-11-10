@@ -28,6 +28,10 @@ O fluxo SHALL executar sorteio, vetorização e comparação empírica somente c
 - **THEN** o fluxo recusa a execução e registra o bloqueio, sem produzir resultado empírico
 - **AND** o mesmo bloqueio vale quando o léxico de busca não está congelado, porque o congelamento do léxico é um elo próprio da cadeia de congelamento de `regras.md` (seção 1), e não acompanha o congelamento do documento de regras
 
+#### Scenario: Vetorização com retrato sintético
+- **WHEN** a vetorização ou a comparação é executada com retrato sintético, em teste de integração
+- **THEN** a saída é fixture de teste, não é resultado do estudo, e não satisfaz a exigência de regras congeladas, que se refere ao fluxo empírico sobre o corpus real
+
 #### Scenario: Regras congeladas
 - **WHEN** uma execução inicia com o documento de regras, o léxico e os parâmetros já congelados
 - **THEN** o manifesto registra a versão, o hash do documento de regras, o hash do léxico e os parâmetros efetivos antes de qualquer resultado
@@ -96,6 +100,7 @@ O fluxo SHALL contabilizar a identidade, a qualidade observável dos textos e os
 #### Scenario: Identificadores não canônicos
 - **WHEN** um identificador segue formato não canônico
 - **THEN** ele não resolve referência, é listado na auditoria com esse motivo e não é usado como chave de resolução
+- **AND** quando esse identificador é o extremo de uma relação, o registro derivado recebe o motivo `extremo_fora_do_universo`, do critério 2 de `regras.md`, seção 3, e o identificador bruto é preservado no registro
 
 ### Requirement: Proveniência e elegibilidade das relações
 O fluxo SHALL distinguir vínculos normativos documentados de associações temáticas e manter a procedência e o estado de revisão de cada registro considerado.
@@ -108,6 +113,7 @@ O fluxo SHALL distinguir vínculos normativos documentados de associações tem�
 - **WHEN** uma relação não oferece evidência recuperável que sustente operação, direção e destino, ou a resolução permanece duvidosa
 - **THEN** o registro fica em fila rastreável, com fonte, método, versão, situação e motivo, fora das arestas elegíveis
 - **AND** uma extração automática não é rotulada como conferida por pessoa apenas por ser determinística
+- **AND** a fila rastreável é o conjunto dos registros derivados que não entram no grafo induzido, com o `motivo` do conjunto fechado de `regras.md`, seção 10, reportado por contagem na auditoria; ela não é um artefato separado
 
 #### Scenario: Relação documentada
 - **WHEN** há evidência rastreável de alteração ou revogação entre normas com direção e destino resolvidos

@@ -173,6 +173,6 @@ A mudança é aditiva e sem migração do Neo4j. Primeiro validar o fluxo com da
 
 Decisões com dono, prazo e bloqueio estão em `regras.md`, seção 12. A que permanece aberta e não depende de execução:
 
-- Confirmar com a professora que o recorte sem classificação e associação é aceito para a entrega. Até lá, não declarar conformidade acadêmica.
+- Confirmar com a professora que o recorte sem classificação e associação é aceito para a entrega. Até lá, não declarar conformidade acadêmica. **D10 não integra a condição de fechamento da 0.1 e não bloqueia a emissão da v2 nem o sorteio**: ela bloqueia somente a 4.6 (`regras.md`, seção 1 e seção 12).
 
 O que saiu desta lista: a **disponibilidade do avaliador está confirmada** (D9, revista em 10/11/2026: um avaliador único, a própria pesquisadora). O **tamanho final da amostra** é recalculado pelo inventário da auditoria antes da seleção, e revisar todas as autorrelações continua obrigatório. O sorteio, em qualquer caso, depende da cadeia de congelamento (`regras.md`, seção 1) concluída, e não só da escala.
