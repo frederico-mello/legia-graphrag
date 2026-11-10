@@ -11,9 +11,11 @@ Divergência em `regras.md` ou nas stopwords recusa a execução com `Congelamen
 
 from __future__ import annotations
 
-import hashlib
 from pathlib import Path
 
+from src.normative_cluster.diretorio import sha256_bytes as _sha256
+from src.normative_cluster.lexico import ARQUIVO_LEXICO
+from src.normative_cluster.lexico_verificacao import bloco_lexico
 from src.normative_cluster.stopwords import conteudo_stopwords_efetivas
 
 RAIZ_REPOSITORIO = Path(__file__).resolve().parents[2]
@@ -27,10 +29,6 @@ COMMIT_CONGELAMENTO_REGRAS = "93dded6"
 
 class CongelamentoDivergente(ValueError):
     """`regras.md` ou as stopwords efetivas não batem com o valor congelado. A execução é recusada."""
-
-
-def _sha256(dados: bytes) -> str:
-    return hashlib.sha256(dados).hexdigest()
 
 
 def ler_regras_v1(caminho: Path = CAMINHO_REGRAS) -> bytes:
@@ -63,16 +61,22 @@ def validar_stopwords_efetivas(conteudo: bytes) -> str:
     return digest
 
 
-def bloco_congelamento(regras_bytes: bytes | None = None, stopwords_bytes: bytes | None = None) -> dict:
+def bloco_congelamento(
+    regras_bytes: bytes | None = None,
+    stopwords_bytes: bytes | None = None,
+    lexico_bytes: bytes | None = None,
+) -> dict:
     """Bloco `congelamento` do manifesto. Valida antes de devolver; qualquer divergência levanta erro.
 
-    `regras_bytes` e `stopwords_bytes` existem para teste. Sem eles, lê-se `regras.md` do repositório e a
-    lista efetiva de `stopwords.py`.
+    Inclui o léxico verificado contra a seção 9 da v1 (etapa (ii), tarefa 2.5). Os três parâmetros existem
+    para teste; sem eles, lê-se `regras.md`, a lista efetiva de `stopwords.py` e `lexico_busca.json`.
     """
     regras = regras_bytes if regras_bytes is not None else ler_regras_v1()
     stop = stopwords_bytes if stopwords_bytes is not None else conteudo_stopwords_efetivas()
+    lexico = lexico_bytes if lexico_bytes is not None else ARQUIVO_LEXICO.read_bytes()
     digest_regras = validar_regras_v1(regras)
     digest_stop = validar_stopwords_efetivas(stop)
+    bloco_lex = bloco_lexico(lexico, regras.decode("utf-8"))
     return {
         "regras": {
             "documento": "regras.md",
@@ -86,4 +90,5 @@ def bloco_congelamento(regras_bytes: bytes | None = None, stopwords_bytes: bytes
             "sha256": digest_stop,
             "validada": True,
         },
+        "lexico": bloco_lex,
     }
