@@ -24,7 +24,6 @@ critério textual, como manda a spec.
 
 from __future__ import annotations
 
-import hashlib
 from dataclasses import dataclass
 from typing import Any, Sequence
 
@@ -33,6 +32,7 @@ from scipy import sparse
 from sklearn.cluster import KMeans
 from sklearn.metrics import silhouette_score
 
+from src.normative_cluster.diretorio import sha256_bytes
 from src.normative_cluster.parametros import PARAMETROS_DO_ESTUDO
 
 _AGRUPAMENTO = PARAMETROS_DO_ESTUDO["agrupamento"]
@@ -117,7 +117,7 @@ def selecionar_k(ids: Sequence[str], matriz: Any, *, arestas_elegiveis: int) -> 
         "tamanho": len(indices_amostra),
         "tamanho_maximo": _AGRUPAMENTO["silhouette_amostra_max"],
         "metodo": "lista de identificadores em ordem lexicográfica; acima do máximo, default_rng(42).choice sem reposição",
-        "sha256_identificadores": hashlib.sha256("\n".join(ids_amostra).encode("utf-8")).hexdigest(),
+        "sha256_identificadores": sha256_bytes("\n".join(ids_amostra).encode("utf-8")),
     }
     X_amostra = X[indices_amostra]
 

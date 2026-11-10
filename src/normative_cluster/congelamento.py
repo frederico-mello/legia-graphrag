@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from src.normative_cluster.diretorio import sha256_bytes as _sha256
+from src.normative_cluster.diretorio import sha256_bytes
 from src.normative_cluster.lexico import ARQUIVO_LEXICO
 from src.normative_cluster.lexico_verificacao import bloco_lexico
 from src.normative_cluster.stopwords import conteudo_stopwords_efetivas
@@ -48,7 +48,7 @@ def ler_regras_v1(caminho: Path | None = None) -> bytes:
 
 def validar_regras_v1(dados: bytes) -> str:
     """Confere o conteúdo da cópia congelada com o hash da v1 e devolve o sha256 calculado."""
-    digest = _sha256(dados)
+    digest = sha256_bytes(dados)
     if digest != REGRAS_V1_SHA256:
         raise CongelamentoDivergente(
             f"cópia congelada da v1 (regras.md) diverge: sha256 {digest} difere de {REGRAS_V1_SHA256} "
@@ -59,7 +59,7 @@ def validar_regras_v1(dados: bytes) -> str:
 
 def validar_stopwords_efetivas(conteudo: bytes) -> str:
     """Confere o arquivo efetivo de stopwords (uma palavra por linha) com o hash congelado."""
-    digest = _sha256(conteudo)
+    digest = sha256_bytes(conteudo)
     if digest != STOPWORDS_EFETIVAS_SHA256:
         raise CongelamentoDivergente(
             f"lista de stopwords efetiva diverge do congelamento: sha256 {digest} difere de "

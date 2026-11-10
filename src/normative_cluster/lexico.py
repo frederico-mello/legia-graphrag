@@ -22,13 +22,13 @@ deste módulo usam pares sintéticos; a captura sobre as normas está em `tests/
 
 from __future__ import annotations
 
-import hashlib
 import json
 import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable, Mapping
 
+from src.normative_cluster.diretorio import sha256_bytes
 from src.normative_cluster.texto import normalizar_texto
 
 ARQUIVO_LEXICO = Path(__file__).with_name("lexico_busca.json")
@@ -81,10 +81,6 @@ class ParBusca:
     origem: str
     destino: str
     tipo_sugerido: str | None
-
-
-def sha256_bytes(dados: bytes) -> str:
-    return hashlib.sha256(dados).hexdigest()
 
 
 _CHAVES_BASE = frozenset({"lema", "formas", "tipo_sugerido"})

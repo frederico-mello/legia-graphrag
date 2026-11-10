@@ -18,7 +18,8 @@ import re
 from dataclasses import dataclass
 from typing import Any
 
-from src.normative_cluster.lexico import ARQUIVO_LEXICO, LEXICO_SHA256, sha256_bytes
+from src.normative_cluster.diretorio import sha256_bytes
+from src.normative_cluster.lexico import ARQUIVO_LEXICO, LEXICO_SHA256
 
 TITULO_SECAO_9 = "## 9. "
 CHAVES_VOZ = ("ativas", "participios", "reflexivas")

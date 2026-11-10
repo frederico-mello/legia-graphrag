@@ -14,7 +14,6 @@ completada pelo campo `data` (regras.md §4).
 
 from __future__ import annotations
 
-import hashlib
 import json
 import re
 from collections import Counter, defaultdict
@@ -23,6 +22,7 @@ from datetime import date, datetime
 from typing import Any, Iterable, Mapping, Sequence
 
 from src.normative_cluster.acesso import CONSULTAS, PrivilegioInsuficiente, verificar_perfil
+from src.normative_cluster.diretorio import sha256_bytes
 
 SCHEMA_VERSION = "1"
 ARQUIVO_NORMAS = "normas.jsonl"
@@ -386,7 +386,7 @@ def calcular_snapshot_id(registros: RegistrosRetrato) -> str:
         "relacoes_normativas": registros.relacoes_normativas,
         "relacoes_tema": registros.relacoes_tema,
     }
-    return "snap-" + hashlib.sha256(canonico(conteudo).encode("utf-8")).hexdigest()[:16]
+    return "snap-" + sha256_bytes(canonico(conteudo).encode("utf-8"))[:16]
 
 
 def serializar_jsonl(registros: Sequence[Mapping[str, Any]]) -> bytes:
@@ -617,7 +617,7 @@ def verificar_arquivos_gravados(conteudos: Mapping[str, bytes], arquivos: Mappin
         if dados is None:
             problemas.append(f"{nome} ausente")
             continue
-        if hashlib.sha256(dados).hexdigest() != esperado["sha256"]:
+        if sha256_bytes(dados) != esperado["sha256"]:
             problemas.append(f"{nome} com sha256 divergente")
         linhas = len([linha for linha in dados.split(b"\n") if linha]) if nome.endswith(".jsonl") else None
         if linhas is not None and linhas != esperado["registros"]:
