@@ -169,8 +169,7 @@ def _comparar_verbo(esperado: VerboEsperado, item: dict, divergencias: list[str]
             f"encontrado {tipo!r}"
         )
     if esperado.tipo is None:
-        ausentes = [chave for chave in CHAVES_VOZ if chave in item]
-        if ausentes:
+        if any(chave in item for chave in CHAVES_VOZ):
             divergencias.append(f"{lema}: lema de tipo nulo não pode trazer subdivisão por voz")
         return
     for chave, esperada in (("ativas", esperado.ativas), ("participios", esperado.participios), ("reflexivas", esperado.reflexivas)):

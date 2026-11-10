@@ -193,13 +193,13 @@ class AcessoLeituraTest(unittest.TestCase):
 
 
 class CredencialDeLeituraTest(unittest.TestCase):
+    """Tarefa 1.2 (parte [S]) e 1.1: credencial separada, sem .env, sem credencial da aplicação."""
+
     def test_nomes_das_variaveis_sao_os_do_plano(self):
         self.assertEqual(
             set(acesso.VARIAVEIS_LEITURA.values()),
             {"NEO4J_LEITURA_URI", "NEO4J_LEITURA_USER", "NEO4J_LEITURA_PASSWORD", "NEO4J_LEITURA_DATABASE"},
         )
-
-    """Tarefa 1.2 (parte [S]) e 1.1: credencial separada, sem .env, sem credencial da aplicação."""
 
     def test_sem_credencial_configurada_recusa_com_diagnostico_sem_valores(self):
         with self.assertRaises(CredencialLeituraAusente) as contexto:
