@@ -7,6 +7,7 @@ junto com os casos de borda do critério (nulo como texto, subdivisão por voz, 
 
 from __future__ import annotations
 
+import hashlib
 import json
 import unittest
 
@@ -156,6 +157,68 @@ class TabelaSecao9FalhaFechadaTest(unittest.TestCase):
         marcado = REGRAS_MD[:inicio] + REGRAS_MD[inicio:].replace("| `REVOGA` |", "| `ESTENDE` |", 1)
         with self.assertRaises(TabelaSecao9Invalida):
             tabela_secao9(marcado)
+
+
+class EstruturaDoArquivoTest(unittest.TestCase):
+    """Controles negativos da estrutura do arquivo (N3): cada checagem de `lexico_verificacao` precisa ser pega por teste."""
+
+    def assertDiverge(self, dados: bytes, trecho: str) -> None:
+        with self.assertRaises(LexicoDivergente) as contexto:
+            verificar_lexico(dados, REGRAS_MD)
+        self.assertTrue(any(trecho in d for d in contexto.exception.divergencias),
+                        f"{trecho!r} não aparece em {contexto.exception.divergencias}")
+
+    def test_topo_que_nao_e_objeto_com_as_tres_chaves_e_recusado(self):
+        for bruto in (b"[]", b"5", b'"texto"', b"null", b'["versao", "data", "verbos"]'):
+            with self.subTest(bruto=bruto):
+                self.assertDiverge(bruto, "o arquivo deve ter exatamente as chaves versao, data e verbos")
+
+    def test_chave_faltando_ou_extra_no_topo_e_recusada(self):
+        def sem_data(d):
+            del d["data"]
+        def com_extra(d):
+            d["extra"] = 1
+        self.assertDiverge(_mutado(sem_data), "o arquivo deve ter exatamente as chaves versao, data e verbos")
+        self.assertDiverge(_mutado(com_extra), "o arquivo deve ter exatamente as chaves versao, data e verbos")
+
+    def test_verbos_que_nao_e_lista_e_recusado(self):
+        self.assertDiverge(_mutado(lambda d: d.update({"verbos": "revoga"})), "verbos deve ser uma lista")
+
+    def test_item_sem_lema_textual_e_recusado(self):
+        def sem_lema(d):
+            d["verbos"][0] = {"formas": ["x"], "tipo_sugerido": None}
+        self.assertDiverge(_mutado(sem_lema), "verbo sem lema textual")
+
+    def test_lema_repetido_e_recusado(self):
+        def repetir(d):
+            d["verbos"].append(dict(_verbo(d, "revoga")))
+        self.assertDiverge(_mutado(repetir), "lema repetido no arquivo: revoga")
+
+    def test_campo_extra_em_lema_de_tipo_nao_nulo_e_recusado(self):
+        def extra(d):
+            _verbo(d, "revoga")["extra"] = 1
+        self.assertDiverge(_mutado(extra), "revoga: campos fora do esperado para o tipo: extra")
+
+    def test_data_nao_textual_e_recusada(self):
+        self.assertDiverge(_mutado(lambda d: d.update({"data": 20261109})), "data deve ser texto")
+
+
+class HashDoArquivoNoBlocoTest(unittest.TestCase):
+    """N2: conteúdo que confere com a seção 9, mas com sha256 diferente de LEXICO_SHA256, não entra no manifesto."""
+
+    def test_conteudo_certo_com_hash_diferente_e_recusado_no_bloco(self):
+        dados = json.dumps(json.loads(BYTES_ATUAIS.decode("utf-8")), separators=(",", ":")).encode("utf-8")
+        self.assertNotEqual(hashlib.sha256(dados).hexdigest(), LEXICO_SHA256)
+        self.assertEqual(verificar_lexico(dados, REGRAS_MD).lemas, 8)
+        with self.assertRaises(LexicoDivergente) as contexto:
+            bloco_lexico(dados, REGRAS_MD)
+        self.assertIn("difere do léxico congelado", str(contexto.exception))
+        self.assertIn(LEXICO_SHA256, str(contexto.exception))
+
+    def test_bloco_do_congelamento_recusa_hash_diferente(self):
+        dados = json.dumps(json.loads(BYTES_ATUAIS.decode("utf-8")), indent=4).encode("utf-8")
+        with self.assertRaises(LexicoDivergente):
+            cg.bloco_congelamento(lexico_bytes=dados)
 
 
 if __name__ == "__main__":

@@ -7,8 +7,8 @@ somente nos lemas de tipo não nulo, a subdivisão por voz (`ativas`, `participi
 listas da seção 9, com soma igual a `formas`; nos lemas de tipo nulo, os três campos estão ausentes. Os campos
 `versao` (inteiro positivo) e `data` são registrados como metadados, sem valor esperado fixado.
 
-A tabela é lida do próprio `regras.md`, que já passou pela validação de hash da v1 (`congelamento.py`), de modo
-que a verificação não depende de uma cópia da tabela escrita no código. Divergência recusa a execução.
+A tabela é lida da **cópia congelada** da v1 (`congelado/regras_v1.md`), que a guarda (`congelamento.py`) valida por
+hash antes de qualquer uso; o documento vivo não é lido. Divergência recusa a execução.
 """
 
 from __future__ import annotations
@@ -210,8 +210,18 @@ def verificar_lexico(dados: bytes, regras_md: str) -> RelatorioLexico:
 
 
 def bloco_lexico(dados: bytes, regras_md: str) -> dict:
-    """Bloco `lexico` do manifesto: o hash do arquivo verificado (etapa (ii)). Divergência levanta erro."""
+    """Bloco `lexico` do manifesto (etapa (ii)): o hash do arquivo verificado passa a ser o congelado.
+
+    Recusa também quando o conteúdo confere, mas o sha256 do arquivo difere de `LEXICO_SHA256` (N2). A substituição
+    não é automática: regenera-se o arquivo a partir da seção 9 da cópia congelada e registra-se a decisão e o novo
+    hash, antes de qualquer sorteio (regras.md, seção 1). Sem esse registro, a recusa vale.
+    """
     relatorio = verificar_lexico(dados, regras_md)
+    if relatorio.sha256 != LEXICO_SHA256:
+        raise LexicoDivergente(
+            [f"sha256 do arquivo {relatorio.sha256} difere do léxico congelado {LEXICO_SHA256}; a substituição exige "
+             "regenerar a partir da seção 9 da cópia congelada e registrar a decisão e o novo hash (regras.md, seção 1)"]
+        )
     return {
         "arquivo": ARQUIVO_LEXICO.name,
         "etapa": "(ii)",
