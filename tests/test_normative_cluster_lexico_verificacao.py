@@ -152,6 +152,22 @@ class TabelaSecao9FalhaFechadaTest(unittest.TestCase):
         with self.assertRaises(TabelaSecao9Invalida):
             tabela_secao9(semsecao)
 
+    def test_soma_das_vozes_diferente_das_formas_falha_fechado(self):
+        """L8-N3: na seção 9, a soma das listas de voz tem de ser igual a `formas` (multiconjunto).
+
+        Dois casos da linha `ativas` de `revoga`: uma forma omitida e uma forma repetida. Nenhum outro controle
+        pega isso antes: as três listas existem, cada forma de voz pertence à tabela e o lema é o mesmo.
+        """
+        trecho = "`revogam`, `revogou`, `revogaram`, `revogando`; `deroga`"
+        omitida = REGRAS_MD.replace(trecho, "`revogam`, `revogou`, `revogaram`; `deroga`", 1)
+        repetida = REGRAS_MD.replace(trecho, "`revogam`, `revogou`, `revogaram`, `revogando`, `revogando`; `deroga`", 1)
+        for nome, marcado in (("forma omitida", omitida), ("forma repetida", repetida)):
+            with self.subTest(caso=nome):
+                self.assertNotEqual(marcado, REGRAS_MD, "a alteração não foi aplicada à seção 9")
+                with self.assertRaises(TabelaSecao9Invalida) as contexto:
+                    tabela_secao9(marcado)
+                self.assertIn("soma das listas de voz", str(contexto.exception))
+
     def test_tipo_desconhecido_na_tabela_falha_fechado(self):
         inicio = REGRAS_MD.index("## 9. ")
         marcado = REGRAS_MD[:inicio] + REGRAS_MD[inicio:].replace("| `REVOGA` |", "| `ESTENDE` |", 1)
