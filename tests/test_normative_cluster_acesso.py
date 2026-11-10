@@ -185,7 +185,13 @@ class AcessoLeituraTest(unittest.TestCase):
                 continue
             self.assertNotRegex(texto, r"\.session\(", f"{arquivo.name} abre sessão fora do módulo de acesso")
             self.assertNotRegex(texto, r"\b(tx|_tx|sessao|session)\.run\(", f"{arquivo.name} executa Cypher fora do módulo de acesso")
-        self.assertNotIn("execute_write", "".join(p.read_text(encoding="utf-8") for p in PACOTE.glob("*.py")))
+        # `execute_write` só existe no driver sintético, e só para recusar escrita (raise). Nenhum outro módulo o usa.
+        for arquivo in PACOTE.glob("*.py"):
+            if arquivo.name == "driver_sintetico.py":
+                continue
+            self.assertNotIn("execute_write", arquivo.read_text(encoding="utf-8"), arquivo.name)
+        recusa = (PACOTE / "driver_sintetico.py").read_text(encoding="utf-8")
+        self.assertIn('raise AssertionError("escrita proibida', recusa)
 
     def test_ambiente_invalido_e_recusado(self):
         with self.assertRaises(ValueError):
