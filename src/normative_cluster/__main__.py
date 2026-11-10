@@ -77,6 +77,8 @@ CODIGO_FONTE = 8
 CODIGO_FONTE_NAO_HABILITADA = 9
 
 _FONTES = ("sintetica", "real")
+# Recusas de congelamento: código 3, antes de qualquer reserva. Usadas por `congelamento` e por `exportar`.
+ERROS_CONGELAMENTO = (cg.CongelamentoDivergente, LexicoDivergente, TabelaSecao9Invalida)
 
 
 def _emitir(texto: str) -> None:
@@ -93,7 +95,7 @@ def _congelamento(argv: Sequence[str]) -> int:
     args = parser.parse_args(list(argv))
     try:
         bloco = cg.bloco_congelamento()
-    except (cg.CongelamentoDivergente, LexicoDivergente, TabelaSecao9Invalida, OSError) as erro:
+    except ERROS_CONGELAMENTO as erro:
         _erro(f"congelamento não confere: {erro}")
         return CODIGO_CONGELAMENTO
     if args.json:
@@ -138,7 +140,7 @@ def _exportar(argv: Sequence[str]) -> int:
     acesso = AcessoLeitura(FakeDriver(grafo), "estudo_sintetico", host="sintetico.invalid:7687", ambiente="sintetico")
     try:
         destino = exportar_retrato(acesso, raiz, args.exec_id, agora=agora)
-    except (cg.CongelamentoDivergente, LexicoDivergente, TabelaSecao9Invalida) as erro:
+    except ERROS_CONGELAMENTO as erro:
         _erro(f"congelamento recusou a execução antes de reservar a saída: {erro}")
         return CODIGO_CONGELAMENTO
     except RetratoInconsistente as erro:

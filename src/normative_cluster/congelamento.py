@@ -24,6 +24,8 @@ from src.normative_cluster.stopwords import conteudo_stopwords_efetivas
 
 # Cópia versionada da v1 (regras.md §1, etapa (i)). Relativa ao módulo: não depende de cwd nem de Git.
 CAMINHO_REGRAS_V1 = Path(__file__).resolve().parent / "congelado" / "regras_v1.md"
+# O mesmo caminho, relativo à raiz do repositório, para o campo `regras.copia` do manifesto (derivado, não repetido).
+COPIA_REGRAS_V1_NO_REPOSITORIO = CAMINHO_REGRAS_V1.relative_to(Path(__file__).resolve().parents[2]).as_posix()
 
 REGRAS_V1_SHA256 = "17ec4a86de28075c033bdb08e59f2cd6f9575e5a8f54b94f202b43c8c5dfe261"
 STOPWORDS_EFETIVAS_SHA256 = "9be1ef71969d341eaf98c20d1addcbd94b1e239e696637501c18ecd052fdbe51"
@@ -100,7 +102,7 @@ def bloco_congelamento(
         "regras": {
             "documento": "regras.md",
             "versao": "v1",
-            "copia": "src/normative_cluster/congelado/regras_v1.md",
+            "copia": COPIA_REGRAS_V1_NO_REPOSITORIO,
             "sha256": digest_regras,
             "congelada_em_commit": COMMIT_CONGELAMENTO_REGRAS,
             "validada": True,
