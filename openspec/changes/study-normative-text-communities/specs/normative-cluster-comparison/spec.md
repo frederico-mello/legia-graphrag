@@ -7,17 +7,31 @@ Permitir uma comparação reproduzível e auditável entre agrupamentos textuais
 ## ADDED Requirements
 
 ### Requirement: Regras operacionais congeladas antes do sorteio
-O fluxo SHALL executar sorteio, vetorização e comparação empírica somente com as regras operacionais versionadas já congeladas e registradas, e SHALL registrar no manifesto a versão e o hash do documento de regras e do léxico de busca.
+O fluxo SHALL executar sorteio, vetorização e comparação empírica somente com as regras operacionais versionadas já congeladas e registradas, e SHALL registrar no manifesto a versão e o hash do documento de regras e do léxico de busca. A validação SHALL consumir cópias congeladas versionadas independentes do documento vivo em `openspec/changes/`, preservando a cópia da v1 quando a v2 for emitida.
+
+#### Scenario: Archive ou edição do documento vivo não altera a referência congelada
+- **WHEN** a cópia da versão congelada em vigor está íntegra e o documento vivo é editado ou movido para `openspec/changes/archive/`
+- **THEN** a guarda e a verificação do léxico leem a cópia congelada em vigor, sem depender do documento vivo nem do caminho do change
+- **AND** essa edição ou movimentação, por si só, não causa recusa de integridade nem autoriza sorteio ou execução empírica com v1
+
+#### Scenario: Cópia congelada ausente ou alterada
+- **WHEN** a cópia congelada não está disponível ou seu hash diverge do congelado
+- **THEN** o fluxo recusa antes de reservar diretório ou produzir saída, explica o motivo e não usa o documento vivo ou arquivado como substituto
+
+#### Scenario: Portão documental reaberto depois da v1
+- **WHEN** a etapa (i) foi concluída e 0.1 está reaberta para reconferência documental sobre os mesmos bytes congelados da v1
+- **THEN** a abertura não invalida a etapa (i), não altera o hash da v1 e não bloqueia a verificação do léxico na etapa (ii)
+- **AND** a emissão da v2 fica bloqueada enquanto 0.1 estiver aberta, exigindo na 0.6 a conferência dos bytes finais preparados para a v2, conforme a cadeia de congelamento de `regras.md`, seção 1
 
 #### Scenario: Regras não congeladas
 - **WHEN** uma execução tentou sortear, vetorizar ou comparar com regras ainda em rascunho, ou com parâmetros escolhidos depois de observar resultado
 - **THEN** o fluxo recusa a execução e registra o bloqueio, sem produzir resultado empírico
-- **AND** o mesmo bloqueio vale quando o léxico de busca não está congelado, porque, na cadeia de congelamento de `regras.md` (seção 1), o léxico é congelado na etapa (ii), depois da versão 1 do documento de regras e antes do sorteio, e não junto com o documento de regras
+- **AND** o mesmo bloqueio vale quando o léxico de busca não está congelado, porque o congelamento do léxico é um elo próprio da cadeia de congelamento de `regras.md` (seção 1), e não acompanha o congelamento do documento de regras
 
 #### Scenario: Regras congeladas
 - **WHEN** uma execução inicia com o documento de regras, o léxico e os parâmetros já congelados
 - **THEN** o manifesto registra a versão, o hash do documento de regras, o hash do léxico e os parâmetros efetivos antes de qualquer resultado
-- **AND** o sorteio e a execução empírica exigem a versão 2 do documento de regras, emitida depois que o escopo da leitura na revisão humana estiver decidido **e** depois que a versão 1 e o léxico de busca estiverem congelados, na cadeia de congelamento de `regras.md` (seção 1), e recusam a versão anterior
+- **AND** o sorteio e a execução empírica exigem a versão 2 do documento de regras, emitida com o escopo da leitura na revisão humana já decidido e com a cadeia de congelamento de `regras.md` (seção 1) concluída, e recusam a versão anterior
 
 ### Requirement: Acesso à origem somente leitura
 O fluxo SHALL acessar a base de origem exclusivamente por leitura, com usuário de banco de privilégio somente leitura e credencial separada da aplicação, sessão e transação em modo de leitura explícito, lista fechada de consultas de leitura, e registro de host e nome do banco sem URI com credencial.
@@ -111,16 +125,22 @@ O fluxo SHALL distinguir vínculos normativos documentados de associações tem�
 - **THEN** a relação é registrada como **não elegível**, com o motivo, e não entra no grafo do estudo
 
 #### Scenario: Destino resolvido fora do universo de corpus
-- **WHEN** o destino resolve de modo único, mas o nó de destino foi excluído do universo de corpus por identidade ou por texto
+- **WHEN** o destino resolve de modo único e os seis critérios de elegibilidade são satisfeitos, mas o nó de destino foi excluído do universo de corpus por texto
 - **THEN** a relação é **elegível pelos critérios**, e fica fora do grafo induzido e da contagem de arestas do limiar, com o motivo registrado
 - **AND** o registro guarda a distinção entre "não elegível" e "elegível fora do grafo induzido"
+- **AND** a exclusão **por identidade** não produz este caso: identidade incompleta, ausente, não canônica ou com colisão impede a resolução única do critério 3, e o registro é **não elegível** com `destino_nao_resolvido`, conforme o índice de identidade de `regras.md`, seção 4
+
+#### Scenario: Origem ou ambas as extremidades fora do universo de corpus
+- **WHEN** a relação satisfaz os seis critérios de elegibilidade, mas a origem ou ambas as extremidades ficam fora do universo de corpus
+- **THEN** o registro mantém `elegivel` verdadeiro e `decisao_de_uso` igual a `elegivel_fora_do_grafo_induzido`, com `motivo` igual a `origem_fora_do_universo_corpus` ou `ambos_fora_do_universo_corpus`, respectivamente
+- **AND** preserva os motivos de exclusão por norma na auditoria e não inclui a relação no grafo induzido nem no limiar; destino excluído por identidade que impeça resolução única é não elegível, não um caso de elegível fora do grafo
 
 #### Scenario: Tipos elegíveis e filtro por rótulo do alvo
 - **WHEN** o fluxo seleciona as arestas do grafo normativo
 - **THEN** aplica a lista de tipos elegíveis registrada nas regras e exige rótulo de alvo Norma, e o inventário de contagem por tipo, incluindo os tipos não elegíveis, é gravado antes do sorteio
 
 #### Scenario: Extremo que não é norma
-- **WHEN** uma relação normativa tem origem ou destino com identificador de prefixo de notícia ou página
+- **WHEN** uma relação normativa tem origem ou destino com identificador de prefixo de notícia (`not-`), página (`pag-`) ou graduação (`grad-`)
 - **THEN** a relação é registrada como não elegível, com o motivo, e o caso aparece na auditoria
 
 #### Scenario: Autorrelação
@@ -137,6 +157,11 @@ O estudo SHALL produzir quadros e registros reproduzíveis para auditoria humana
 #### Scenario: Gate antes do sorteio
 - **WHEN** o fluxo vai sortear qualquer quadro de auditoria
 - **THEN** exige avaliador confirmado e tamanho final de amostra registrados antes do sorteio, e sem avaliador registrado o sorteio não é executado
+
+#### Scenario: Avaliadora única também autora das decisões
+- **WHEN** a própria pessoa pesquisadora, que definiu as decisões e os critérios, julga os itens como avaliadora única
+- **THEN** os registros e o relatório declaram a ausência de separação entre autora do critério e avaliadora, sem apresentar o julgamento como validação por avaliador externo independente
+- **AND** não calculam concordância entre avaliadores inexistentes nem tratam volume, consistência interna ou experiência como eliminação dessa limitação
 
 #### Scenario: Erros suspeitos e relações existentes
 - **WHEN** um retrato é selecionado para auditoria
