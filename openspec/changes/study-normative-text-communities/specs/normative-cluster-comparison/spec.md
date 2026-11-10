@@ -12,12 +12,12 @@ O fluxo SHALL executar sorteio, vetorização e comparação empírica somente c
 #### Scenario: Regras não congeladas
 - **WHEN** uma execução tentou sortear, vetorizar ou comparar com regras ainda em rascunho, ou com parâmetros escolhidos depois de observar resultado
 - **THEN** o fluxo recusa a execução e registra o bloqueio, sem produzir resultado empírico
-- **AND** o mesmo bloqueio vale quando o léxico de busca não está congelado, porque o léxico é congelado antes do sorteio, e não junto com o documento de regras
+- **AND** o mesmo bloqueio vale quando o léxico de busca não está congelado, porque, na cadeia de congelamento de `regras.md` (seção 1), o léxico é congelado na etapa (ii), depois da versão 1 do documento de regras e antes do sorteio, e não junto com o documento de regras
 
 #### Scenario: Regras congeladas
 - **WHEN** uma execução inicia com o documento de regras, o léxico e os parâmetros já congelados
 - **THEN** o manifesto registra a versão, o hash do documento de regras, o hash do léxico e os parâmetros efetivos antes de qualquer resultado
-- **AND** o sorteio e a execução empírica exigem a versão 2 do documento de regras, emitida depois que o escopo da leitura na revisão humana estiver decidido, e recusam a versão anterior
+- **AND** o sorteio e a execução empírica exigem a versão 2 do documento de regras, emitida depois que o escopo da leitura na revisão humana estiver decidido **e** depois que a versão 1 e o léxico de busca estiverem congelados, na cadeia de congelamento de `regras.md` (seção 1), e recusam a versão anterior
 
 ### Requirement: Acesso à origem somente leitura
 O fluxo SHALL acessar a base de origem exclusivamente por leitura, com usuário de banco de privilégio somente leitura e credencial separada da aplicação, sessão e transação em modo de leitura explícito, lista fechada de consultas de leitura, e registro de host e nome do banco sem URI com credencial.
