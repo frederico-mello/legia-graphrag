@@ -128,6 +128,31 @@ def _apagar(caminho: Path) -> None:
     caminho.rmdir()
 
 
+class LexicoAusenteTest(unittest.TestCase):
+    """L8-N2: léxico ausente sai com 3 (congelamento divergente), sem caminho absoluto no diagnóstico e sem saída."""
+
+    def test_congelamento_sem_lexico_retorna_tres_sem_caminho(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch.object(cg, "ARQUIVO_LEXICO", Path(tmp) / "ausente.json"):
+                codigo, saida, erro = _rodar(["congelamento"])
+        self.assertEqual(codigo, cli.CODIGO_CONGELAMENTO)
+        self.assertEqual(saida, "")
+        self.assertIn("léxico de busca", erro)
+        self.assertNotIn(tmp, erro)
+
+    def test_exportar_sem_lexico_retorna_tres_e_nao_grava_nada(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = Path(tmp) / "estudos"
+            with mock.patch.object(cg, "ARQUIVO_LEXICO", Path(tmp) / "ausente.json"):
+                codigo, saida, erro = _rodar(["exportar", "--fonte", "sintetica", "--exec-id", "sem-lexico",
+                                              "--raiz", str(raiz), "--agora", AGORA])
+            self.assertEqual(codigo, cli.CODIGO_CONGELAMENTO)
+            self.assertEqual(saida, "")
+            self.assertIn("antes de reservar a saída", erro)
+            self.assertNotIn(tmp, erro)
+            self.assertFalse(raiz.exists())
+
+
 class MapeamentoDeCodigosTest(unittest.TestCase):
     """Cada exceção classificada tem o código documentado, e falha não classificada não ecoa o conteúdo."""
 

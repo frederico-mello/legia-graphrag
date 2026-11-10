@@ -94,7 +94,7 @@ class DivergenciaFalhaTest(unittest.TestCase):
             caminho = Path(tmp) / "nao_existe.md"
             with self.assertRaises(cg.CongelamentoDivergente) as contexto:
                 cg.ler_regras_v1(caminho)
-        self.assertIn("não encontrada", str(contexto.exception))
+        self.assertIn("ausente ou ilegível", str(contexto.exception))
         self.assertNotIn(tmp, str(contexto.exception))
 
     def test_stopword_trocada_falha(self):
@@ -134,6 +134,20 @@ class DivergenciaFalhaTest(unittest.TestCase):
     def test_bloco_recusa_copia_ausente_no_disco(self):
         with tempfile.TemporaryDirectory() as tmp:
             with mock.patch.object(cg, "CAMINHO_REGRAS_V1", Path(tmp) / "ausente.md"):
+                with self.assertRaises(cg.CongelamentoDivergente):
+                    cg.bloco_congelamento()
+
+    def test_lexico_ausente_falha_sem_caminho_completo(self):
+        """L8-N2: o léxico é lido como a cópia da v1; ausência vira CongelamentoDivergente, sem caminho absoluto."""
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(cg.CongelamentoDivergente) as contexto:
+                cg.ler_lexico(Path(tmp) / "ausente.json")
+        self.assertIn("ausente ou ilegível", str(contexto.exception))
+        self.assertNotIn(tmp, str(contexto.exception))
+
+    def test_bloco_recusa_lexico_ausente_no_disco(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch.object(cg, "ARQUIVO_LEXICO", Path(tmp) / "ausente.json"):
                 with self.assertRaises(cg.CongelamentoDivergente):
                     cg.bloco_congelamento()
 
@@ -234,6 +248,13 @@ class ExportacaoAplicaCongelamentoTest(unittest.TestCase):
                 with self.assertRaises(cg.CongelamentoDivergente):
                     exportar_retrato(self._acesso(), self.raiz, "exec-copia-ausente", agora=AGORA, versoes=VERSOES_FIXAS)
         self.assertFalse((self.raiz / "normative-cluster-comparison" / "exec-copia-ausente").exists())
+
+    def test_lexico_ausente_recusa_antes_da_reserva(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch.object(cg, "ARQUIVO_LEXICO", Path(tmp) / "ausente.json"):
+                with self.assertRaises(cg.CongelamentoDivergente):
+                    exportar_retrato(self._acesso(), self.raiz, "exec-lexico-ausente", agora=AGORA, versoes=VERSOES_FIXAS)
+        self.assertFalse(self.raiz.exists())
 
     def test_stopwords_divergentes_recusam_a_execucao_sem_reservar_diretorio(self):
         lista = stopwords.STOPWORDS_EFETIVAS[:-1]

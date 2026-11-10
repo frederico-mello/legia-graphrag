@@ -35,15 +35,26 @@ class CongelamentoDivergente(ValueError):
     """A cópia congelada da v1 ou as stopwords efetivas não batem com o valor congelado. A execução é recusada."""
 
 
+def _ler_congelado(caminho: Path, rotulo: str) -> bytes:
+    """Lê um arquivo congelado. Ausência ou erro de leitura é recusa fechada, sem caminho completo na mensagem."""
+    try:
+        return caminho.read_bytes()
+    except OSError as erro:
+        motivo = erro.strerror or type(erro).__name__
+        raise CongelamentoDivergente(f"{rotulo} ausente ou ilegível: {motivo}") from erro
+
+
 def ler_regras_v1(caminho: Path | None = None) -> bytes:
     """Lê a cópia congelada da v1. Ausência é recusa fechada: não há substituto no documento vivo nem no archive.
 
     O caminho padrão é resolvido na chamada, e não na definição, para que a cópia possa ser apontada em teste.
     """
-    try:
-        return Path(caminho if caminho is not None else CAMINHO_REGRAS_V1).read_bytes()
-    except OSError as erro:
-        raise CongelamentoDivergente(f"cópia congelada da v1 não encontrada: {erro.strerror}") from erro
+    return _ler_congelado(Path(caminho if caminho is not None else CAMINHO_REGRAS_V1), "cópia congelada da v1 (regras.md)")
+
+
+def ler_lexico(caminho: Path | None = None) -> bytes:
+    """Lê o léxico de busca da etapa (ii). Mesma recusa fechada da cópia: ausência não vira erro não classificado (L8-N2)."""
+    return _ler_congelado(Path(caminho if caminho is not None else ARQUIVO_LEXICO), "léxico de busca (lexico_busca.json)")
 
 
 def validar_regras_v1(dados: bytes) -> str:
@@ -81,7 +92,7 @@ def bloco_congelamento(
     """
     regras = regras_bytes if regras_bytes is not None else ler_regras_v1()
     stop = stopwords_bytes if stopwords_bytes is not None else conteudo_stopwords_efetivas()
-    lexico = lexico_bytes if lexico_bytes is not None else ARQUIVO_LEXICO.read_bytes()
+    lexico = lexico_bytes if lexico_bytes is not None else ler_lexico()
     digest_regras = validar_regras_v1(regras)
     digest_stop = validar_stopwords_efetivas(stop)
     bloco_lex = bloco_lexico(lexico, regras.decode("utf-8"))
