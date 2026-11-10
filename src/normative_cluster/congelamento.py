@@ -1,12 +1,16 @@
 """Congelamento da v1 de `regras.md` e da lista de stopwords efetiva (tarefa 0.2; regras.md §1, etapa (i)).
 
+A guarda valida a **cópia versionada** `congelado/regras_v1.md`, com os bytes exatos de `93dded6`, e não o
+documento vivo em `openspec/changes/`. Assim, editar ou arquivar (Archive) o documento vivo não altera o resultado.
+O caminho é resolvido a partir deste módulo, não do diretório corrente, e nenhuma etapa usa Git em execução.
+
 Fonte única dos valores congelados. Eles ficam guardados aqui, em constantes, e um teste confere cada
-um contra o arquivo e a lista reais. O hash da v1 é o sha256 de `regras.md` integrado no commit 93dded6
-(merge em 6915318, lote 7); o valor é o mesmo que o manifesto de toda execução registra até a v2 existir
-(tarefa 0.6, etapa (iii)). O hash do léxico não é congelado aqui: ele entra na etapa (ii), tarefa 2.5.
+um contra a cópia e a lista reais. O hash da v1 é o sha256 da cópia, igual ao de `93dded6`; o valor é o que
+o manifesto de toda execução registra até a v2 existir (tarefa 0.6, etapa (iii)). O hash do léxico entra na
+etapa (ii), tarefa 2.5b, verificado contra a tabela da seção 9 desta mesma cópia.
 
 Toda execução que grava manifesto chama `bloco_congelamento` antes de reservar o diretório de saída.
-Divergência em `regras.md` ou nas stopwords recusa a execução com `CongelamentoDivergente`, e nada é gravado.
+Divergência na cópia ou nas stopwords recusa a execução com `CongelamentoDivergente`, e nada é gravado.
 """
 
 from __future__ import annotations
@@ -18,8 +22,8 @@ from src.normative_cluster.lexico import ARQUIVO_LEXICO
 from src.normative_cluster.lexico_verificacao import bloco_lexico
 from src.normative_cluster.stopwords import conteudo_stopwords_efetivas
 
-RAIZ_REPOSITORIO = Path(__file__).resolve().parents[2]
-CAMINHO_REGRAS = RAIZ_REPOSITORIO / "openspec" / "changes" / "study-normative-text-communities" / "regras.md"
+# Cópia versionada da v1 (regras.md §1, etapa (i)). Relativa ao módulo: não depende de cwd nem de Git.
+CAMINHO_REGRAS_V1 = Path(__file__).resolve().parent / "congelado" / "regras_v1.md"
 
 REGRAS_V1_SHA256 = "17ec4a86de28075c033bdb08e59f2cd6f9575e5a8f54b94f202b43c8c5dfe261"
 STOPWORDS_EFETIVAS_SHA256 = "9be1ef71969d341eaf98c20d1addcbd94b1e239e696637501c18ecd052fdbe51"
@@ -28,23 +32,26 @@ COMMIT_CONGELAMENTO_REGRAS = "93dded6"
 
 
 class CongelamentoDivergente(ValueError):
-    """`regras.md` ou as stopwords efetivas não batem com o valor congelado. A execução é recusada."""
+    """A cópia congelada da v1 ou as stopwords efetivas não batem com o valor congelado. A execução é recusada."""
 
 
-def ler_regras_v1(caminho: Path = CAMINHO_REGRAS) -> bytes:
-    """Lê `regras.md` do repositório. Ausência do arquivo é recusa, e não passa por padrão."""
+def ler_regras_v1(caminho: Path | None = None) -> bytes:
+    """Lê a cópia congelada da v1. Ausência é recusa fechada: não há substituto no documento vivo nem no archive.
+
+    O caminho padrão é resolvido na chamada, e não na definição, para que a cópia possa ser apontada em teste.
+    """
     try:
-        return Path(caminho).read_bytes()
+        return Path(caminho if caminho is not None else CAMINHO_REGRAS_V1).read_bytes()
     except OSError as erro:
-        raise CongelamentoDivergente(f"regras.md não encontrado para validar a v1 congelada: {erro.strerror}") from erro
+        raise CongelamentoDivergente(f"cópia congelada da v1 não encontrada: {erro.strerror}") from erro
 
 
 def validar_regras_v1(dados: bytes) -> str:
-    """Confere o conteúdo de `regras.md` com o hash da v1 e devolve o sha256 calculado."""
+    """Confere o conteúdo da cópia congelada com o hash da v1 e devolve o sha256 calculado."""
     digest = _sha256(dados)
     if digest != REGRAS_V1_SHA256:
         raise CongelamentoDivergente(
-            f"regras.md diverge da v1 congelada: sha256 {digest} difere de {REGRAS_V1_SHA256} "
+            f"cópia congelada da v1 (regras.md) diverge: sha256 {digest} difere de {REGRAS_V1_SHA256} "
             f"(congelada no commit {COMMIT_CONGELAMENTO_REGRAS}). A execução foi recusada."
         )
     return digest
@@ -68,8 +75,9 @@ def bloco_congelamento(
 ) -> dict:
     """Bloco `congelamento` do manifesto. Valida antes de devolver; qualquer divergência levanta erro.
 
-    Inclui o léxico verificado contra a seção 9 da v1 (etapa (ii), tarefa 2.5). Os três parâmetros existem
-    para teste; sem eles, lê-se `regras.md`, a lista efetiva de `stopwords.py` e `lexico_busca.json`.
+    Inclui o léxico verificado contra a seção 9 da v1 (etapa (ii), tarefa 2.5b). Os três parâmetros existem
+    para teste; sem eles, lê-se a cópia congelada da v1, a lista efetiva de `stopwords.py` e `lexico_busca.json`.
+    A tabela do léxico vem da mesma cópia congelada, nunca do documento vivo.
     """
     regras = regras_bytes if regras_bytes is not None else ler_regras_v1()
     stop = stopwords_bytes if stopwords_bytes is not None else conteudo_stopwords_efetivas()
@@ -81,6 +89,7 @@ def bloco_congelamento(
         "regras": {
             "documento": "regras.md",
             "versao": "v1",
+            "copia": "src/normative_cluster/congelado/regras_v1.md",
             "sha256": digest_regras,
             "congelada_em_commit": COMMIT_CONGELAMENTO_REGRAS,
             "validada": True,

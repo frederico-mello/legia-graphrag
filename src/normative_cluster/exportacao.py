@@ -143,11 +143,11 @@ def exportar_retrato(
 ) -> Path:
     """Exporta o retrato para `<raiz>/normative-cluster-comparison/<exec_id>/` e devolve o diretório publicado.
 
-    Lança CongelamentoDivergente antes de qualquer reserva (regras.md ou stopwords fora da v1, tarefa 0.2),
+    Lança CongelamentoDivergente antes de qualquer reserva (cópia congelada da v1 ou stopwords fora da v1, tarefa 0.2),
     RetratoInconsistente, FonteIndisponivel, TransacaoUnicaInviavel, PrivilegioInsuficiente,
     ExecucaoExistente ou SegredoNaSaida. Em todos os casos após a reserva, o diretório recebe
     manifesto `falhou` (quando publicável) e nenhum retrato aceito é publicado.
-    `regras_bytes` existe para teste; sem ele, lê-se `regras.md` do repositório.
+    `regras_bytes` existe para teste; sem ele, lê-se a cópia congelada da v1 (`congelado/regras_v1.md`).
     """
     agora = agora or datetime.now(timezone.utc)
     versoes_efetivas = versoes if versoes is not None else _versoes.coletar_versoes()

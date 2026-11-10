@@ -1,13 +1,19 @@
-"""Tarefa 0.2, etapa (i) da cadeia de congelamento (regras.md §1): v1 de regras.md e stopwords efetivas.
+"""Tarefa 0.2, etapa (i) da cadeia de congelamento (regras.md §1): cópia congelada da v1 e stopwords efetivas.
 
-Os testes conferem os valores congelados contra o arquivo e a lista reais, provam que a validação falha
-quando `regras.md` ou as stopwords divergem, e provam que a exportação grava o bloco no manifesto e
-recusa a execução antes de reservar o diretório. Usa driver falso e retrato sintético.
+A guarda valida a cópia versionada `src/normative_cluster/congelado/regras_v1.md`, nunca o documento vivo. Os testes
+provam que a cópia preserva byte a byte a v1 (sha256 e id de blob Git calculado em Python, sem Git em execução),
+que divergência da cópia ou das stopwords recusa a execução antes de reservar o diretório, e que editar ou
+arquivar (Archive) o documento vivo não afeta a guarda, em processo isolado sobre uma cópia do pacote.
+Usa driver falso e retrato sintético; não usa rede, Neo4j nem `.env`.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
+import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 from datetime import datetime, timezone
@@ -23,12 +29,29 @@ from tests.normative_cluster_fakes import FakeDriver
 
 AGORA = datetime(2026, 11, 10, 12, 0, 0, tzinfo=timezone.utc)
 VERSOES_FIXAS = {"dependencias": [], "ausentes": []}
+RAIZ = Path(__file__).resolve().parents[1]
+# id do blob Git de `regras.md` em 93dded6 (`git rev-parse 93dded6:openspec/changes/study-normative-text-communities/regras.md`)
+BLOB_GIT_REGRAS_V1 = "f405f6b65886eb56d6a379591eabb19193474470"
+
+
+def _id_blob_git(dados: bytes) -> str:
+    """Id de blob Git, calculado sem Git: sha1 de `blob <tamanho>\\0` seguido do conteúdo."""
+    return hashlib.sha1(b"blob %d\x00" % len(dados) + dados).hexdigest()
 
 
 class ValoresCongeladosTest(unittest.TestCase):
-    def test_regras_v1_do_repositorio_bate_com_o_congelado(self):
+    def test_copia_congelada_bate_com_o_sha256_congelado(self):
         dados = cg.ler_regras_v1()
         self.assertEqual(cg.validar_regras_v1(dados), cg.REGRAS_V1_SHA256)
+
+    def test_copia_preserva_byte_a_byte_a_v1_de_93dded6(self):
+        dados = cg.ler_regras_v1()
+        self.assertEqual(_id_blob_git(dados), BLOB_GIT_REGRAS_V1)
+        self.assertEqual(len(dados), 114472)
+
+    def test_copia_esta_no_caminho_relativo_ao_modulo(self):
+        self.assertEqual(cg.CAMINHO_REGRAS_V1, RAIZ / "src" / "normative_cluster" / "congelado" / "regras_v1.md")
+        self.assertTrue(cg.CAMINHO_REGRAS_V1.is_file())
 
     def test_stopwords_efetivas_batem_com_o_congelado(self):
         conteudo = stopwords.conteudo_stopwords_efetivas()
@@ -43,33 +66,35 @@ class ValoresCongeladosTest(unittest.TestCase):
         self.assertEqual(bloco["regras"]["sha256"], cg.REGRAS_V1_SHA256)
         self.assertEqual(bloco["regras"]["versao"], "v1")
         self.assertEqual(bloco["regras"]["congelada_em_commit"], cg.COMMIT_CONGELAMENTO_REGRAS)
+        self.assertEqual(bloco["regras"]["copia"], "src/normative_cluster/congelado/regras_v1.md")
         self.assertEqual(bloco["stopwords_efetivas"]["sha256"], cg.STOPWORDS_EFETIVAS_SHA256)
         self.assertEqual(bloco["stopwords_efetivas"]["quantidade"], 189)
         self.assertTrue(bloco["regras"]["validada"] and bloco["stopwords_efetivas"]["validada"])
 
 
 class DivergenciaFalhaTest(unittest.TestCase):
-    def test_regras_com_um_caractere_alterado_falha(self):
+    def test_copia_com_um_bit_alterado_falha(self):
         dados = bytearray(cg.ler_regras_v1())
         dados[len(dados) // 2] ^= 0x01
         with self.assertRaises(cg.CongelamentoDivergente) as contexto:
             cg.validar_regras_v1(bytes(dados))
-        self.assertIn("regras.md diverge da v1 congelada", str(contexto.exception))
+        self.assertIn("cópia congelada da v1", str(contexto.exception))
 
-    def test_regras_acrescida_de_uma_linha_falha(self):
+    def test_copia_acrescida_de_uma_linha_falha(self):
         with self.assertRaises(cg.CongelamentoDivergente):
             cg.validar_regras_v1(cg.ler_regras_v1() + b"\n")
 
-    def test_regras_vazia_falha(self):
+    def test_copia_vazia_falha(self):
         with self.assertRaises(cg.CongelamentoDivergente):
             cg.validar_regras_v1(b"")
 
-    def test_regras_ausente_falha_com_mensagem_sem_caminho_completo(self):
+    def test_copia_ausente_falha_com_mensagem_sem_caminho_completo(self):
         with tempfile.TemporaryDirectory() as tmp:
             caminho = Path(tmp) / "nao_existe.md"
             with self.assertRaises(cg.CongelamentoDivergente) as contexto:
                 cg.ler_regras_v1(caminho)
-        self.assertIn("não encontrado", str(contexto.exception))
+        self.assertIn("não encontrada", str(contexto.exception))
+        self.assertNotIn(tmp, str(contexto.exception))
 
     def test_stopword_trocada_falha(self):
         lista = list(stopwords.STOPWORDS_EFETIVAS)
@@ -89,13 +114,76 @@ class DivergenciaFalhaTest(unittest.TestCase):
         with self.assertRaises(cg.CongelamentoDivergente):
             cg.validar_stopwords_efetivas("".join(f"{p}\n" for p in lista).encode("utf-8"))
 
-    def test_bloco_recusa_quando_regras_divergem(self):
+    def test_bloco_recusa_quando_copia_diverge(self):
         with self.assertRaises(cg.CongelamentoDivergente):
             cg.bloco_congelamento(regras_bytes=cg.ler_regras_v1() + b" ")
 
     def test_bloco_recusa_quando_stopwords_divergem(self):
         with self.assertRaises(cg.CongelamentoDivergente):
             cg.bloco_congelamento(stopwords_bytes=b"a\n")
+
+    def test_bloco_recusa_copia_alterada_no_disco(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            copia = Path(tmp) / "regras_v1.md"
+            copia.write_bytes(cg.ler_regras_v1() + b"\n")
+            with mock.patch.object(cg, "CAMINHO_REGRAS_V1", copia):
+                with self.assertRaises(cg.CongelamentoDivergente):
+                    cg.bloco_congelamento()
+
+    def test_bloco_recusa_copia_ausente_no_disco(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch.object(cg, "CAMINHO_REGRAS_V1", Path(tmp) / "ausente.md"):
+                with self.assertRaises(cg.CongelamentoDivergente):
+                    cg.bloco_congelamento()
+
+
+_CODIGO_GUARDA_ISOLADA = (
+    "import sys\n"
+    "sys.path.insert(0, sys.argv[1])\n"
+    "from src.normative_cluster import congelamento as cg\n"
+    "print(cg.bloco_congelamento()['regras']['sha256'])\n"
+)
+
+
+class IndependenciaDoDocumentoVivoTest(unittest.TestCase):
+    """Simula o Archive: a guarda roda em processo isolado sobre uma cópia do pacote, sem o documento vivo."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.copia = Path(self._tmp.name) / "repo"
+        self.copia.mkdir()
+        shutil.copytree(RAIZ / "src", self.copia / "src", ignore=shutil.ignore_patterns("__pycache__"))
+        self.vivo = self.copia / "openspec" / "changes" / "study-normative-text-communities" / "regras.md"
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def _rodar_guarda(self):
+        return subprocess.run(
+            [sys.executable, "-I", "-c", _CODIGO_GUARDA_ISOLADA, str(self.copia)],
+            cwd=self._tmp.name, capture_output=True, text=True, timeout=120,
+        )
+
+    def test_guarda_passa_sem_documento_vivo_arquivado(self):
+        self.assertFalse(self.vivo.exists())
+        resultado = self._rodar_guarda()
+        self.assertEqual(resultado.returncode, 0, resultado.stderr)
+        self.assertEqual(resultado.stdout.strip(), cg.REGRAS_V1_SHA256)
+
+    def test_guarda_passa_com_documento_vivo_editado(self):
+        self.vivo.parent.mkdir(parents=True)
+        self.vivo.write_bytes(b"# v2 em preparacao, bytes diferentes\n")
+        resultado = self._rodar_guarda()
+        self.assertEqual(resultado.returncode, 0, resultado.stderr)
+        self.assertEqual(resultado.stdout.strip(), cg.REGRAS_V1_SHA256)
+
+    def test_controle_copia_alterada_na_cópia_isolada_recusa(self):
+        """Controle: o teste de independência só vale se a cópia realmente for lida pela guarda."""
+        copia_isolada = self.copia / "src" / "normative_cluster" / "congelado" / "regras_v1.md"
+        copia_isolada.write_bytes(copia_isolada.read_bytes() + b"\n")
+        resultado = self._rodar_guarda()
+        self.assertNotEqual(resultado.returncode, 0)
+        self.assertIn("CongelamentoDivergente", resultado.stderr)
 
 
 class ExportacaoAplicaCongelamentoTest(unittest.TestCase):
@@ -123,6 +211,22 @@ class ExportacaoAplicaCongelamentoTest(unittest.TestCase):
                 regras_bytes=cg.ler_regras_v1() + b"\n",
             )
         self.assertFalse((self.raiz / "normative-cluster-comparison" / "exec-regras").exists())
+
+    def test_copia_alterada_no_disco_recusa_antes_da_reserva(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            copia = Path(tmp) / "regras_v1.md"
+            copia.write_bytes(cg.ler_regras_v1() + b"\n")
+            with mock.patch.object(cg, "CAMINHO_REGRAS_V1", copia):
+                with self.assertRaises(cg.CongelamentoDivergente):
+                    exportar_retrato(self._acesso(), self.raiz, "exec-copia-alterada", agora=AGORA, versoes=VERSOES_FIXAS)
+        self.assertFalse((self.raiz / "normative-cluster-comparison" / "exec-copia-alterada").exists())
+
+    def test_copia_ausente_recusa_antes_da_reserva(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch.object(cg, "CAMINHO_REGRAS_V1", Path(tmp) / "ausente.md"):
+                with self.assertRaises(cg.CongelamentoDivergente):
+                    exportar_retrato(self._acesso(), self.raiz, "exec-copia-ausente", agora=AGORA, versoes=VERSOES_FIXAS)
+        self.assertFalse((self.raiz / "normative-cluster-comparison" / "exec-copia-ausente").exists())
 
     def test_stopwords_divergentes_recusam_a_execucao_sem_reservar_diretorio(self):
         lista = stopwords.STOPWORDS_EFETIVAS[:-1]
