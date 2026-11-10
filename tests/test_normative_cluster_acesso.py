@@ -296,5 +296,28 @@ class ModuloDeAcessoEstaticoTest(unittest.TestCase):
         self.assertFalse(any(m.startswith("src.enrich") or m == "dotenv" for m in importados), importados)
 
 
+class EscopoDoRetratoTest(unittest.TestCase):
+    """Tarefa 1.3 (parte [S]), escopo de nós e relações (regras.md, seção 10). Verificação do texto das consultas
+    da lista fechada: a execução real contra a base depende da credencial de leitura (D6) e de instância descartável (DI)."""
+
+    def test_normas_excluem_chunk(self):
+        self.assertIn("MATCH (n:Norma) WHERE NOT n:Chunk", acesso.CONSULTAS["extrair_normas"])
+        self.assertIn("MATCH (n:Norma) WHERE NOT n:Chunk", acesso.CONSULTAS["contar_normas_por_prefixo"])
+
+    def test_relacoes_normativas_exigem_norma_nas_duas_pontas_e_excluem_chunk(self):
+        consulta = acesso.CONSULTAS["extrair_relacoes_normativas"]
+        self.assertIn("MATCH (a:Norma)-[r]->(b:Norma)", consulta)
+        self.assertIn("NOT a:Chunk AND NOT b:Chunk", consulta)
+
+    def test_belongs_to_so_aparece_na_consulta_de_chunks(self):
+        com_belongs = {nome for nome, texto in acesso.CONSULTAS.items() if "BELONGS_TO" in texto}
+        self.assertEqual(com_belongs, {"extrair_chunks"})
+
+    def test_relacoes_de_tema_nao_trazem_belongs_to_nem_chunk(self):
+        consulta = acesso.CONSULTAS["extrair_relacoes_tema"]
+        self.assertNotIn("BELONGS_TO", consulta)
+        self.assertIn("NOT a:Chunk", consulta)
+
+
 if __name__ == "__main__":
     unittest.main()
