@@ -160,6 +160,26 @@ _CODIGO_GUARDA_ISOLADA = (
     "print(b['regras']['sha256'], b['lexico']['sha256'])\n"
 )
 
+# Exportação preparatória sintética em processo isolado: driver e retrato vêm de src, sem tests/ e sem rede.
+_CODIGO_EXPORTACAO_ISOLADA = (
+    "import json, sys\n"
+    "from datetime import datetime, timezone\n"
+    "from pathlib import Path\n"
+    "sys.path.insert(0, sys.argv[1])\n"
+    "from src.normative_cluster.acesso import AcessoLeitura\n"
+    "from src.normative_cluster.driver_sintetico import FakeDriver\n"
+    "from src.normative_cluster.exportacao import exportar_retrato\n"
+    "from src.normative_cluster.retrato_sintetico import gerar_grafo_sintetico\n"
+    "acesso = AcessoLeitura(FakeDriver(gerar_grafo_sintetico(42)), 'estudo_sintetico',\n"
+    "                       host='sintetico.invalid:7687', ambiente='sintetico')\n"
+    "destino = exportar_retrato(acesso, Path(sys.argv[2]), 'exec-isolada',\n"
+    "                          agora=datetime(2026, 11, 10, 12, 0, 0, tzinfo=timezone.utc),\n"
+    "                          versoes={'dependencias': [], 'ausentes': []})\n"
+    "manifesto = json.loads((destino / 'manifest.json').read_text(encoding='utf-8'))\n"
+    "c = manifesto['congelamento']\n"
+    "print(c['regras']['sha256'], c['stopwords_efetivas']['sha256'], c['lexico']['sha256'], manifesto['estado'])\n"
+)
+
 
 class IndependenciaDoDocumentoVivoTest(unittest.TestCase):
     """Simula o Archive: a guarda roda em processo isolado sobre uma cópia do pacote, sem o documento vivo."""
@@ -197,6 +217,31 @@ class IndependenciaDoDocumentoVivoTest(unittest.TestCase):
         regras_sha, lexico_sha = resultado.stdout.split()
         self.assertEqual(regras_sha, cg.REGRAS_V1_SHA256)
         self.assertEqual(lexico_sha, LEXICO_SHA256)
+
+    def _rodar_exportacao(self):
+        return subprocess.run(
+            [sys.executable, "-I", "-c", _CODIGO_EXPORTACAO_ISOLADA, str(self.copia), str(Path(self._tmp.name) / "estudos")],
+            cwd=self._tmp.name, capture_output=True, text=True, timeout=120,
+        )
+
+    def test_exportacao_preparatoria_passa_com_documento_vivo_movido_para_o_archive(self):
+        """Archive simulado pelo movimento: o vivo, já editado, vai para `openspec/changes/archive/<data>-...`.
+
+        A exportação preparatória, com a cópia íntegra, conclui e grava os três hashes congelados, sem alteração.
+        """
+        self.vivo.parent.mkdir(parents=True)
+        self.vivo.write_bytes(cg.ler_regras_v1().replace(b"`revogou`", b"`revogouX`", 1))
+        arquivado = self.copia / "openspec" / "changes" / "archive" / "2026-11-10-study-normative-text-communities" / "regras.md"
+        arquivado.parent.mkdir(parents=True)
+        self.vivo.rename(arquivado)
+        self.assertFalse(self.vivo.exists())
+        self.assertNotEqual(arquivado.read_bytes(), cg.ler_regras_v1())
+        resultado = self._rodar_exportacao()
+        self.assertEqual(resultado.returncode, 0, resultado.stderr)
+        self.assertEqual(
+            resultado.stdout.split(),
+            [cg.REGRAS_V1_SHA256, cg.STOPWORDS_EFETIVAS_SHA256, LEXICO_SHA256, "concluido"],
+        )
 
     def test_controle_copia_alterada_na_cópia_isolada_recusa(self):
         """Controle: o teste de independência só vale se a cópia realmente for lida pela guarda."""
@@ -254,6 +299,20 @@ class ExportacaoAplicaCongelamentoTest(unittest.TestCase):
             with mock.patch.object(cg, "ARQUIVO_LEXICO", Path(tmp) / "ausente.json"):
                 with self.assertRaises(cg.CongelamentoDivergente):
                     exportar_retrato(self._acesso(), self.raiz, "exec-lexico-ausente", agora=AGORA, versoes=VERSOES_FIXAS)
+        self.assertFalse(self.raiz.exists())
+
+    def test_stopwords_trocadas_recusam_antes_da_reserva(self):
+        lista = list(stopwords.STOPWORDS_EFETIVAS)
+        lista[10] = "outra"
+        with mock.patch.object(stopwords, "STOPWORDS_EFETIVAS", tuple(lista)):
+            with self.assertRaises(cg.CongelamentoDivergente):
+                exportar_retrato(self._acesso(), self.raiz, "exec-stop-trocada", agora=AGORA, versoes=VERSOES_FIXAS)
+        self.assertFalse(self.raiz.exists())
+
+    def test_stopwords_reordenadas_recusam_antes_da_reserva(self):
+        with mock.patch.object(stopwords, "STOPWORDS_EFETIVAS", tuple(reversed(stopwords.STOPWORDS_EFETIVAS))):
+            with self.assertRaises(cg.CongelamentoDivergente):
+                exportar_retrato(self._acesso(), self.raiz, "exec-stop-ordem", agora=AGORA, versoes=VERSOES_FIXAS)
         self.assertFalse(self.raiz.exists())
 
     def test_stopwords_divergentes_recusam_a_execucao_sem_reservar_diretorio(self):
