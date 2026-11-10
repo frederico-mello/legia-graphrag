@@ -26,12 +26,12 @@ O fluxo SHALL executar sorteio, vetorização e comparação empírica somente c
 #### Scenario: Regras não congeladas
 - **WHEN** uma execução tentou sortear, vetorizar ou comparar com regras ainda em rascunho, ou com parâmetros escolhidos depois de observar resultado
 - **THEN** o fluxo recusa a execução e registra o bloqueio, sem produzir resultado empírico
-- **AND** o mesmo bloqueio vale quando o léxico de busca não está congelado, porque, na cadeia de congelamento de `regras.md` (seção 1), o léxico é congelado na etapa (ii), depois da versão 1 do documento de regras e antes do sorteio, e não junto com o documento de regras
+- **AND** o mesmo bloqueio vale quando o léxico de busca não está congelado, porque o congelamento do léxico é um elo próprio da cadeia de congelamento de `regras.md` (seção 1), e não acompanha o congelamento do documento de regras
 
 #### Scenario: Regras congeladas
 - **WHEN** uma execução inicia com o documento de regras, o léxico e os parâmetros já congelados
 - **THEN** o manifesto registra a versão, o hash do documento de regras, o hash do léxico e os parâmetros efetivos antes de qualquer resultado
-- **AND** o sorteio e a execução empírica exigem a versão 2 do documento de regras, emitida depois que o escopo da leitura na revisão humana estiver decidido **e** depois que a versão 1 e o léxico de busca estiverem congelados, na cadeia de congelamento de `regras.md` (seção 1), e recusam a versão anterior
+- **AND** o sorteio e a execução empírica exigem a versão 2 do documento de regras, emitida com o escopo da leitura na revisão humana já decidido e com a cadeia de congelamento de `regras.md` (seção 1) concluída, e recusam a versão anterior
 
 ### Requirement: Acesso à origem somente leitura
 O fluxo SHALL acessar a base de origem exclusivamente por leitura, com usuário de banco de privilégio somente leitura e credencial separada da aplicação, sessão e transação em modo de leitura explícito, lista fechada de consultas de leitura, e registro de host e nome do banco sem URI com credencial.
@@ -128,6 +128,7 @@ O fluxo SHALL distinguir vínculos normativos documentados de associações tem�
 - **WHEN** o destino resolve de modo único e os seis critérios de elegibilidade são satisfeitos, mas o nó de destino foi excluído do universo de corpus por texto
 - **THEN** a relação é **elegível pelos critérios**, e fica fora do grafo induzido e da contagem de arestas do limiar, com o motivo registrado
 - **AND** o registro guarda a distinção entre "não elegível" e "elegível fora do grafo induzido"
+- **AND** a exclusão **por identidade** não produz este caso: identidade incompleta, ausente, não canônica ou com colisão impede a resolução única do critério 3, e o registro é **não elegível** com `destino_nao_resolvido`, conforme o índice de identidade de `regras.md`, seção 4
 
 #### Scenario: Origem ou ambas as extremidades fora do universo de corpus
 - **WHEN** a relação satisfaz os seis critérios de elegibilidade, mas a origem ou ambas as extremidades ficam fora do universo de corpus
