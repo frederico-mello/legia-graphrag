@@ -305,7 +305,7 @@ class RegistroDaVarreduraETiposTest(ExportacaoBaseTest):
         self.assertEqual(varredura["arquivos"]["relacoes_normativas.jsonl"]["escopo"], "sistema")
         self.assertIn("atribuicao_de_credencial", varredura["padroes_verificados"])
         self.assertIn("uri_com_credencial", varredura["padroes_verificados"])
-        self.assertEqual(varredura["verificacao_exata"], "nao_executada, valor de LEGIAG_LEITURA_SENHA nao informado")
+        self.assertEqual(varredura["verificacao_exata"], "nao_executada, valor de NEO4J_LEITURA_PASSWORD nao informado")
         self.assertIn("manifesto", varredura["escopo_final"])
 
     def test_texto_legitimo_com_senha_dois_pontos_publica_e_fica_contado_no_manifesto(self):
@@ -320,7 +320,7 @@ class RegistroDaVarreduraETiposTest(ExportacaoBaseTest):
     def test_valor_exato_da_senha_no_corpus_aborta_e_nao_e_gravado(self):
         from tests.normative_cluster_fakes import ambiente_leitura_de_teste
 
-        segredo = ambiente_leitura_de_teste()["LEGIAG_LEITURA_SENHA"]
+        segredo = ambiente_leitura_de_teste()["NEO4J_LEITURA_PASSWORD"]
         norma = dict(self.grafo.normas[0], ementa=f"ementa com {segredo}")
         with self.assertRaises(SegredoNaSaida) as contexto:
             exportar_retrato(
@@ -349,7 +349,7 @@ class RegistroDaVarreduraETiposTest(ExportacaoBaseTest):
     def test_valor_exato_informado_fica_registrado_como_executado_sem_ecoar_o_valor(self):
         from tests.normative_cluster_fakes import ambiente_leitura_de_teste
 
-        segredo = ambiente_leitura_de_teste()["LEGIAG_LEITURA_SENHA"]
+        segredo = ambiente_leitura_de_teste()["NEO4J_LEITURA_PASSWORD"]
         destino = exportar_retrato(_acesso(FakeDriver(self.grafo)), self.raiz, "com-segredo", agora=AGORA,
                                    versoes=VERSOES_FIXAS, segredos_exatos=(segredo,))
         varredura = _manifesto(destino)["varredura_credenciais"]
@@ -406,7 +406,7 @@ class RegistroDaVarreduraETiposTest(ExportacaoBaseTest):
         """F4 e F5: no aborto por segredo nada é publicado; o temporário guarda o manifesto de falha e o relatório."""
         from tests.normative_cluster_fakes import ambiente_leitura_de_teste
 
-        segredo = ambiente_leitura_de_teste()["LEGIAG_LEITURA_SENHA"]
+        segredo = ambiente_leitura_de_teste()["NEO4J_LEITURA_PASSWORD"]
         norma = dict(self.grafo.normas[0], ementa=f"ementa com {segredo}")
         with self.assertRaises(SegredoNaSaida):
             exportar_retrato(

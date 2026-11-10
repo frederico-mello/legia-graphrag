@@ -221,13 +221,13 @@ class VarreduraDeCredenciaisTest(DiretorioBaseTest):
     def test_padrao_de_senha_e_uri_com_credencial_sao_detectados(self):
         self.assertIn("uri_com_credencial", padroes_encontrados("conexao neo4j://legia_leitura:abc123@host:7687"))
         self.assertIn("atribuicao_de_credencial", padroes_encontrados('{"senha": "abc123xyz"}'))
-        self.assertIn("atribuicao_de_credencial", padroes_encontrados("LEGIAG_LEITURA_SENHA=abc123xyz"))
+        self.assertIn("atribuicao_de_credencial", padroes_encontrados("NEO4J_LEITURA_PASSWORD=abc123xyz"))
         self.assertIn("senha_literal_em_cypher", padroes_encontrados("CREATE USER x SET PLAINTEXT PASSWORD 'abc123xyz'"))
 
     def test_padrao_de_atribuicao_pega_variavel_de_ambiente_e_nao_palavra_que_so_contem_a_chave(self):
         """Positivos: nome de variável com prefixo `_`. Negativos: a palavra-chave dentro de outra palavra."""
         positivos = [
-            "LEGIAG_LEITURA_SENHA=abc123xyz",
+            "NEO4J_LEITURA_PASSWORD=abc123xyz",
             "NEO4J_PASSWORD: s3cr3tvalue",
             '{"senha": "abc123xyz"}',
             "senha=abc123xyz",
@@ -281,7 +281,7 @@ class VarreduraDeCredenciaisTest(DiretorioBaseTest):
             dirx.escrever("limpo.txt", b"texto sem credencial\n")
             relatorio = dirx.relatorio_varredura()
         self.assertTrue(relatorio["executada"])
-        self.assertEqual(relatorio["verificacao_exata"], "nao_executada, valor de LEGIAG_LEITURA_SENHA nao informado")
+        self.assertEqual(relatorio["verificacao_exata"], "nao_executada, valor de NEO4J_LEITURA_PASSWORD nao informado")
         self.assertEqual(relatorio["arquivos"]["limpo.txt"], {"escopo": "sistema", "achados": []})
         self.assertIn("uri_com_credencial", relatorio["arquivos"]["suspeito.txt"]["achados"])
         self.assertNotIn("abc123xyz", repr(relatorio))

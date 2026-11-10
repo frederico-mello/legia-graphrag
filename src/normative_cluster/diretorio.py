@@ -259,7 +259,7 @@ class DiretorioExecucao:
             "padroes_verificados": [nome for nome, _padrao in PADROES_CREDENCIAL],
             "verificacao_exata": (
                 "executada" if self.segredos_exatos
-                else "nao_executada, valor de LEGIAG_LEITURA_SENHA nao informado"
+                else "nao_executada, valor de NEO4J_LEITURA_PASSWORD nao informado"
             ),
             "arquivos": arquivos,
         }

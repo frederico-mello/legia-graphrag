@@ -25,7 +25,7 @@ from tests.normative_cluster_fakes import FakeDriver, ambiente_leitura_de_teste
 
 PACOTE = Path(__file__).resolve().parents[1] / "src" / "normative_cluster"
 AGORA = datetime(2026, 11, 8, 12, 0, 0, tzinfo=timezone.utc)
-SENHA_DE_TESTE = ambiente_leitura_de_teste()["LEGIAG_LEITURA_SENHA"]
+SENHA_DE_TESTE = ambiente_leitura_de_teste()["NEO4J_LEITURA_PASSWORD"]
 # Módulos proibidos por nome completo. `urllib.parse` é permitido: é só parse de texto.
 MODULOS_PROIBIDOS = (
     "urllib.request", "urllib.error", "http.client", "http.server", "socket", "socketserver",

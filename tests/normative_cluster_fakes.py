@@ -214,8 +214,8 @@ def grafo_com(grafo: GrafoSintetico, **campos: Any) -> GrafoSintetico:
 def ambiente_leitura_de_teste() -> dict[str, str]:
     """Variáveis de leitura falsas, só para testes. A senha é sintética e não é credencial real."""
     return {
-        "LEGIAG_LEITURA_URI": "neo4j://sintetico.invalid:7687",
-        "LEGIAG_LEITURA_BANCO": "estudo_sintetico",
-        "LEGIAG_LEITURA_USUARIO": "legia_leitura",
-        "LEGIAG_LEITURA_SENHA": "senha-sintetica-de-teste-123",
+        "NEO4J_LEITURA_URI": "neo4j://sintetico.invalid:7687",
+        "NEO4J_LEITURA_DATABASE": "estudo_sintetico",
+        "NEO4J_LEITURA_USER": "legia_leitura",
+        "NEO4J_LEITURA_PASSWORD": "senha-sintetica-de-teste-123",
     }

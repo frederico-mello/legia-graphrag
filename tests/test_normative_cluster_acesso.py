@@ -141,13 +141,14 @@ class AcessoLeituraTest(unittest.TestCase):
             self.assertIsNone(proibidas.search(texto), f"{nome} contém verbo de escrita")
 
     def test_lista_fechada_contem_as_consultas_de_design_e_as_declaradas(self):
-        esperadas = {
+        enumeradas_em_design_s1 = {
             "usuario_corrente", "bancos", "privilegios_papel_leitor", "contar_nos_por_rotulo",
             "contar_normas_por_prefixo", "extrair_normas", "extrair_chunks", "extrair_next_chunk",
-            "extrair_relacoes_normativas", "extrair_relacoes_tema", "inventario_relacoes",
-            "constraints", "versao_servidor",  # adições declaradas em acesso.py
+            "extrair_relacoes_normativas", "inventario_relacoes",
         }
-        self.assertEqual(set(CONSULTAS), esperadas)
+        declaradas_em_acesso = {"constraints", "versao_servidor", "extrair_relacoes_tema"}  # ver comentário em acesso.py
+        self.assertEqual(set(CONSULTAS), enumeradas_em_design_s1 | declaradas_em_acesso)
+        self.assertFalse(enumeradas_em_design_s1 & declaradas_em_acesso)
 
     def test_textos_das_consultas_estao_fixados_por_sha256(self):
         """Qualquer alteração de texto de consulta aparece aqui. Atualize o hash somente após revisão."""
@@ -177,7 +178,10 @@ class AcessoLeituraTest(unittest.TestCase):
         for arquivo in PACOTE.glob("*.py"):
             texto = arquivo.read_text(encoding="utf-8")
             if arquivo.name == "acesso.py":
-                self.assertNotRegex(texto, r"\.session\(\s*\)", "session() sem modo de acesso")
+                chamadas = re.findall(r"\.session\(([^)]*)\)", texto)
+                self.assertTrue(chamadas, "acesso.py deveria abrir a sessão de leitura")
+                for argumentos in chamadas:
+                    self.assertIn("default_access_mode=MODO_LEITURA", argumentos, "session() sem modo de leitura")
                 continue
             self.assertNotRegex(texto, r"\.session\(", f"{arquivo.name} abre sessão fora do módulo de acesso")
             self.assertNotRegex(texto, r"\b(tx|_tx|sessao|session)\.run\(", f"{arquivo.name} executa Cypher fora do módulo de acesso")
@@ -189,6 +193,12 @@ class AcessoLeituraTest(unittest.TestCase):
 
 
 class CredencialDeLeituraTest(unittest.TestCase):
+    def test_nomes_das_variaveis_sao_os_do_plano(self):
+        self.assertEqual(
+            set(acesso.VARIAVEIS_LEITURA.values()),
+            {"NEO4J_LEITURA_URI", "NEO4J_LEITURA_USER", "NEO4J_LEITURA_PASSWORD", "NEO4J_LEITURA_DATABASE"},
+        )
+
     """Tarefa 1.2 (parte [S]) e 1.1: credencial separada, sem .env, sem credencial da aplicação."""
 
     def test_sem_credencial_configurada_recusa_com_diagnostico_sem_valores(self):
@@ -201,13 +211,13 @@ class CredencialDeLeituraTest(unittest.TestCase):
 
     def test_usuario_que_nao_e_o_perfil_de_leitura_e_recusado(self):
         ambiente = ambiente_leitura_de_teste()
-        ambiente["LEGIAG_LEITURA_USUARIO"] = "neo4j"
+        ambiente["NEO4J_LEITURA_USER"] = "neo4j"
         with self.assertRaises(ConfiguracaoLeituraInvalida):
             configuracao_a_partir_do_ambiente(ambiente)
 
     def test_uri_com_credencial_e_recusada(self):
         ambiente = ambiente_leitura_de_teste()
-        ambiente["LEGIAG_LEITURA_URI"] = "neo4j://legia_leitura:outra-senha@sintetico.invalid:7687"
+        ambiente["NEO4J_LEITURA_URI"] = "neo4j://legia_leitura:outra-senha@sintetico.invalid:7687"
         with self.assertRaises(ConfiguracaoLeituraInvalida) as contexto:
             configuracao_a_partir_do_ambiente(ambiente)
         self.assertNotIn("outra-senha", str(contexto.exception))

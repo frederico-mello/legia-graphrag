@@ -28,7 +28,7 @@ PADROES_CREDENCIAL: tuple[tuple[str, re.Pattern[str]], ...] = (
     (NOME_URI, re.compile(r"[A-Za-z][A-Za-z0-9+.\-]*://[^\s/@:]*:[^\s/@]+@")),
     # atribuição de senha ou segredo em texto, JSON ou variável de ambiente.
     # `(?<![^\W_])` não casa palavra-chave dentro de outra palavra (ex.: 'contrassenha: 998877')
-    # e aceita variável com prefixo de underscore (ex.: LEGIAG_LEITURA_SENHA=...).
+    # e aceita variável com prefixo de underscore (ex.: NEO4J_LEITURA_PASSWORD=...).
     (
         "atribuicao_de_credencial",
         re.compile(

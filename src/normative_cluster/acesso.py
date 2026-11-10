@@ -7,7 +7,7 @@ Garantias desta camada (são uma das camadas; o privilégio de banco do perfil `
   6.1.0 a mesma opção no nível do driver é rejeitada com ConfigurationError (tarefa 0.5);
 - toda consulta sai de `CONSULTAS`, uma lista fechada por nome. Não há caminho para Cypher livre;
 - toda leitura roda dentro de `Session.execute_read`, com uma única transação por extração;
-- a credencial vem de variáveis `LEGIAG_LEITURA_*` passadas explicitamente. Este módulo não
+- a credencial vem de variáveis `NEO4J_LEITURA_*` (URI, USER, PASSWORD, DATABASE) passadas explicitamente. Este módulo não
   lê `.env`, não lê `os.environ` por conta própria e não usa a credencial da aplicação.
 
 Os testes usam driver falso. O teste de rejeição de escrita contra o servidor é [DI] e não
@@ -30,16 +30,18 @@ PAPEIS_PERMITIDOS = frozenset({"reader", "PUBLIC"})  # estado verificado em 08/1
 MODO_LEITURA = "READ"  # igual a neo4j.READ_ACCESS; a igualdade é testada com o pacote real
 
 VARIAVEIS_LEITURA = {
-    "uri": "LEGIAG_LEITURA_URI",
-    "banco": "LEGIAG_LEITURA_BANCO",
-    "usuario": "LEGIAG_LEITURA_USUARIO",
-    "senha": "LEGIAG_LEITURA_SENHA",
+    "uri": "NEO4J_LEITURA_URI",
+    "banco": "NEO4J_LEITURA_DATABASE",
+    "usuario": "NEO4J_LEITURA_USER",
+    "senha": "NEO4J_LEITURA_PASSWORD",
 }
 
 # Lista fechada de consultas (design.md §1, com as adições declaradas abaixo).
-# Adições em relação à lista de design.md §1, para a tarefa 1.3 e para a verificação C1
-# de regras.md §10: `constraints` (constraint UNIQUE confirmada por leitura) e
-# `versao_servidor` (campo versao_servidor do manifesto). Ambas são somente leitura.
+# Adições em relação à enumeração de design.md §1, todas somente leitura e exigidas por tarefas posteriores:
+# - `constraints`: constraint UNIQUE confirmada por leitura, para a verificação C1 de regras.md §10 (tarefa 1.3);
+# - `versao_servidor`: campo versao_servidor do manifesto (design.md §1 pede a versão, sem consulta nomeada);
+# - `extrair_relacoes_tema`: relações Norma para não Norma, gravadas em relacoes_tema.jsonl pela exportação (1.3).
+# A enumeração de design.md §1 cobre as demais; `tests/test_normative_cluster_acesso.py` confere as duas listas.
 _CONSULTAS_BRUTAS: dict[str, str] = {
     "usuario_corrente": "SHOW CURRENT USER YIELD user, roles RETURN user, roles",
     "bancos": "SHOW DATABASES YIELD name, type, currentStatus RETURN name, type, currentStatus",
