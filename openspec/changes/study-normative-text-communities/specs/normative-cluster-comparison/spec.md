@@ -7,7 +7,21 @@ Permitir uma comparação reproduzível e auditável entre agrupamentos textuais
 ## ADDED Requirements
 
 ### Requirement: Regras operacionais congeladas antes do sorteio
-O fluxo SHALL executar sorteio, vetorização e comparação empírica somente com as regras operacionais versionadas já congeladas e registradas, e SHALL registrar no manifesto a versão e o hash do documento de regras e do léxico de busca.
+O fluxo SHALL executar sorteio, vetorização e comparação empírica somente com as regras operacionais versionadas já congeladas e registradas, e SHALL registrar no manifesto a versão e o hash do documento de regras e do léxico de busca. A validação SHALL consumir cópias congeladas versionadas independentes do documento vivo em `openspec/changes/`, preservando a cópia da v1 quando a v2 for emitida.
+
+#### Scenario: Archive ou edição do documento vivo não altera a referência congelada
+- **WHEN** a cópia da versão congelada em vigor está íntegra e o documento vivo é editado ou movido para `openspec/changes/archive/`
+- **THEN** a guarda e a verificação do léxico leem a cópia congelada em vigor, sem depender do documento vivo nem do caminho do change
+- **AND** essa edição ou movimentação, por si só, não causa recusa de integridade nem autoriza sorteio ou execução empírica com v1
+
+#### Scenario: Cópia congelada ausente ou alterada
+- **WHEN** a cópia congelada não está disponível ou seu hash diverge do congelado
+- **THEN** o fluxo recusa antes de reservar diretório ou produzir saída, explica o motivo e não usa o documento vivo ou arquivado como substituto
+
+#### Scenario: Portão documental reaberto depois da v1
+- **WHEN** a etapa (i) foi concluída e 0.1 está reaberta para reconferência documental sobre os mesmos bytes congelados da v1
+- **THEN** a abertura não invalida a etapa (i), não altera o hash da v1 e não bloqueia a verificação do léxico na etapa (ii)
+- **AND** a emissão da v2 fica bloqueada enquanto 0.1 estiver aberta, exigindo na 0.6 a conferência dos bytes finais preparados para a v2, conforme a cadeia de congelamento de `regras.md`, seção 1
 
 #### Scenario: Regras não congeladas
 - **WHEN** uma execução tentou sortear, vetorizar ou comparar com regras ainda em rascunho, ou com parâmetros escolhidos depois de observar resultado
