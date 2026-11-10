@@ -20,6 +20,7 @@ from src.normative_cluster.acesso import (
     LeituraTransacao,
     verificar_perfil,
 )
+from src.normative_cluster.congelamento import bloco_congelamento
 from src.normative_cluster.contrato import (
     ARQUIVO_NORMAS,
     ARQUIVO_RELACOES_NORMATIVAS,
@@ -79,6 +80,7 @@ def _montar_manifesto(
     arquivos: dict[str, dict[str, Any]],
     verificacoes: list[Verificacao],
     varredura: dict[str, Any],
+    congelamento: dict[str, Any],
 ) -> dict[str, Any]:
     perfil = verificar_perfil(bruto.usuario)
     versao = registros.versao_servidor or {}
@@ -110,6 +112,7 @@ def _montar_manifesto(
             "privilegios_do_papel_reader": registros.privilegios,
         },
         "versoes": versoes,
+        "congelamento": congelamento,
         "parametros": PARAMETROS_DO_ESTUDO,
         "contagens": contagens_para_manifesto(registros),
         "arquivos": arquivos,
@@ -136,15 +139,19 @@ def exportar_retrato(
     agora: datetime | None = None,
     versoes: dict[str, Any] | None = None,
     segredos_exatos: Sequence[str] = (),
+    regras_bytes: bytes | None = None,
 ) -> Path:
     """Exporta o retrato para `<raiz>/normative-cluster-comparison/<exec_id>/` e devolve o diretório publicado.
 
-    Lança RetratoInconsistente, FonteIndisponivel, TransacaoUnicaInviavel, PrivilegioInsuficiente,
+    Lança CongelamentoDivergente antes de qualquer reserva (regras.md ou stopwords fora da v1, tarefa 0.2),
+    RetratoInconsistente, FonteIndisponivel, TransacaoUnicaInviavel, PrivilegioInsuficiente,
     ExecucaoExistente ou SegredoNaSaida. Em todos os casos após a reserva, o diretório recebe
     manifesto `falhou` (quando publicável) e nenhum retrato aceito é publicado.
+    `regras_bytes` existe para teste; sem ele, lê-se `regras.md` do repositório.
     """
     agora = agora or datetime.now(timezone.utc)
     versoes_efetivas = versoes if versoes is not None else _versoes.coletar_versoes()
+    congelamento = bloco_congelamento(regras_bytes)  # antes da reserva: divergência não grava nada
     verificacoes_parciais: list[Verificacao] = []
 
     with DiretorioExecucao(
@@ -206,6 +213,7 @@ def exportar_retrato(
                 arquivos=arquivos,
                 verificacoes=verificacoes,
                 varredura=varredura,
+                congelamento=congelamento,
             )
             dirx.concluir(manifesto)
         except BaseException:
