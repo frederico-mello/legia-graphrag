@@ -111,16 +111,21 @@ O fluxo SHALL distinguir vínculos normativos documentados de associações tem�
 - **THEN** a relação é registrada como **não elegível**, com o motivo, e não entra no grafo do estudo
 
 #### Scenario: Destino resolvido fora do universo de corpus
-- **WHEN** o destino resolve de modo único, mas o nó de destino foi excluído do universo de corpus por identidade ou por texto
+- **WHEN** o destino resolve de modo único e os seis critérios de elegibilidade são satisfeitos, mas o nó de destino foi excluído do universo de corpus por texto
 - **THEN** a relação é **elegível pelos critérios**, e fica fora do grafo induzido e da contagem de arestas do limiar, com o motivo registrado
 - **AND** o registro guarda a distinção entre "não elegível" e "elegível fora do grafo induzido"
+
+#### Scenario: Origem ou ambas as extremidades fora do universo de corpus
+- **WHEN** a relação satisfaz os seis critérios de elegibilidade, mas a origem ou ambas as extremidades ficam fora do universo de corpus
+- **THEN** o registro mantém `elegivel` verdadeiro e `decisao_de_uso` igual a `elegivel_fora_do_grafo_induzido`, com `motivo` igual a `origem_fora_do_universo_corpus` ou `ambos_fora_do_universo_corpus`, respectivamente
+- **AND** preserva os motivos de exclusão por norma na auditoria e não inclui a relação no grafo induzido nem no limiar; destino excluído por identidade que impeça resolução única é não elegível, não um caso de elegível fora do grafo
 
 #### Scenario: Tipos elegíveis e filtro por rótulo do alvo
 - **WHEN** o fluxo seleciona as arestas do grafo normativo
 - **THEN** aplica a lista de tipos elegíveis registrada nas regras e exige rótulo de alvo Norma, e o inventário de contagem por tipo, incluindo os tipos não elegíveis, é gravado antes do sorteio
 
 #### Scenario: Extremo que não é norma
-- **WHEN** uma relação normativa tem origem ou destino com identificador de prefixo de notícia ou página
+- **WHEN** uma relação normativa tem origem ou destino com identificador de prefixo de notícia (`not-`), página (`pag-`) ou graduação (`grad-`)
 - **THEN** a relação é registrada como não elegível, com o motivo, e o caso aparece na auditoria
 
 #### Scenario: Autorrelação
@@ -137,6 +142,11 @@ O estudo SHALL produzir quadros e registros reproduzíveis para auditoria humana
 #### Scenario: Gate antes do sorteio
 - **WHEN** o fluxo vai sortear qualquer quadro de auditoria
 - **THEN** exige avaliador confirmado e tamanho final de amostra registrados antes do sorteio, e sem avaliador registrado o sorteio não é executado
+
+#### Scenario: Avaliadora única também autora das decisões
+- **WHEN** a própria pessoa pesquisadora, que definiu as decisões e os critérios, julga os itens como avaliadora única
+- **THEN** os registros e o relatório declaram a ausência de separação entre autora do critério e avaliadora, sem apresentar o julgamento como validação por avaliador externo independente
+- **AND** não calculam concordância entre avaliadores inexistentes nem tratam volume, consistência interna ou experiência como eliminação dessa limitação
 
 #### Scenario: Erros suspeitos e relações existentes
 - **WHEN** um retrato é selecionado para auditoria
