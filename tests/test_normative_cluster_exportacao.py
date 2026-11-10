@@ -26,7 +26,9 @@ from src.normative_cluster.contrato import (
     verificar_arquivos_gravados,
     verificar_registros,
 )
+from src.normative_cluster import congelamento as cg
 from src.normative_cluster.diretorio import ExecucaoExistente, SegredoNaSaida
+from src.normative_cluster.lexico import LEXICO_SHA256
 from src.normative_cluster.exportacao import _coletar, exportar_retrato
 from src.normative_cluster.retrato_sintetico import gerar_grafo_sintetico
 from tests.normative_cluster_fakes import (
@@ -144,6 +146,20 @@ class ExportacaoFalhasTest(ExportacaoBaseTest):
         manifesto = self._falhou()
         self.assertEqual(manifesto["motivo"], "FonteIndisponivel")
         self.assertFalse((self.pasta_exec() / "normas.jsonl").exists())
+
+    def test_manifesto_de_falha_carrega_os_hashes_do_congelamento(self):
+        """L8-N1: falha depois da reserva grava no manifesto `falhou` o mesmo bloco de congelamento da execução concluída."""
+        driver = FakeDriver(self.grafo, falha_sessao=ServiceUnavailable("sem rota"))
+        with self.assertRaises(FonteIndisponivel):
+            self.exportar(driver)
+        manifesto = self._falhou()
+        self.assertTrue({"schema_version", "estado", "data_utc", "motivo", "mensagem", "detalhes", "arquivos_parciais"} <= set(manifesto))
+        congelamento = manifesto["detalhes"]["congelamento"]
+        self.assertEqual(congelamento["regras"]["sha256"], cg.REGRAS_V1_SHA256)
+        self.assertEqual(congelamento["stopwords_efetivas"]["sha256"], cg.STOPWORDS_EFETIVAS_SHA256)
+        self.assertEqual(congelamento["lexico"]["sha256"], LEXICO_SHA256)
+        self.exportar(FakeDriver(self.grafo), "exec-2")
+        self.assertEqual(congelamento, _manifesto(self.pasta_exec("exec-2"))["congelamento"])
 
     def test_transacao_unica_inviavel_para_e_registra_limitacao(self):
         driver = FakeDriver(self.grafo, falha_execute_read=TransactionError("sem snapshot"))

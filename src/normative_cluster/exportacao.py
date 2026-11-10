@@ -161,6 +161,8 @@ def exportar_retrato(
         arquivos_corpus=(ARQUIVO_NORMAS,),  # texto da fonte: escopo corpus (decisão A, B2)
         segredos_exatos=tuple(segredos_exatos),  # valor configurado pelo chamador; não é lido aqui
     ) as dirx:
+        # o bloco já calculado vai ao manifesto `falhou` em `detalhes` (como o do concluído), regras.md §1 elo (i)
+        dirx.detalhes_falha["congelamento"] = congelamento
         try:
             bruto = acesso.transacao_unica(_coletar)
             registros = montar_registros(bruto)
