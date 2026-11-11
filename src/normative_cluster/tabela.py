@@ -23,7 +23,13 @@ from functools import lru_cache
 from typing import Mapping
 
 from src.normative_cluster.detectores import mencoes_no_campo
-from src.normative_cluster.extrator import Extracao, Referencia, extrair, formas_longas_sem_ano_da_janela
+from src.normative_cluster.extrator import (
+    Extracao,
+    Referencia,
+    _normalizar_por_linha,  # mesmas coordenadas de Referencia.posicao; evita duplicar a normalização
+    extrair,
+    formas_longas_sem_ano_da_janela,
+)
 from src.normative_cluster.janelas import Campo, Janela, janelas_do_campo, texto_com_delimitadores_trocados
 from src.normative_cluster.lexico import Lexico, Ocorrencia, buscar_formas
 from src.normative_cluster.texto import normalizar_texto
@@ -53,7 +59,7 @@ MOTIVO_FORA_DA_TABELA = "fora_da_tabela"
 
 # Alcance da operação (regras.md, seção 5). `integral` e `parcial` existem no conjunto fechado, mas não são
 # atribuídos automaticamente: `integral` exige regra de revogação do instrumento inteiro, que não está declarada, e
-# `parcial` não tem regra de uso (decisão do coordenador, lote 5). Ver `alcance_da_janela`.
+# `parcial` não tem regra de uso (decisão do coordenador, lote 5). Ver `alcance_da_referencia`.
 ALCANCE_INTEGRAL = "integral"
 ALCANCE_PARCIAL = "parcial"
 ALCANCE_DISPOSITIVO = "dispositivo_especifico"
@@ -94,29 +100,31 @@ class Item:
         return self.resolucao == RESOLUCAO_RESOLVIDA
 
 
-def alcance_da_janela(texto: str, forma_referencia: str, voz: str) -> str:
-    """Alcance declarado pela janela de evidência para a referência única (regras.md, seções 3 e 5).
+def alcance_da_referencia(texto: str, chave: tuple, voz: str) -> str:
+    """Alcance da referência única da janela (regras.md, seções 3 e 5; premissa N4 do Apply da 2.2).
 
-    `dispositivo_especifico` quando um termo de `TERMOS_DISPOSITIVO` precede a referência na janela. Nos demais casos,
-    `nao_determinado`. `integral` e `parcial` nunca são devolvidos aqui.
-    Autorreferência entre o termo e a referência (decisão do coordenador, lote 5) depende da voz: na ativa, a norma do
-    texto é a origem e a autorreferência impede o alcance; na passiva, a norma do texto é a alvo e a autorreferência
-    não impede. Voz diferente de passiva não tem o benefício, então a autorreferência impede o alcance.
-    A janela é a original (`janelas.py`): uma abreviatura como `art.` já a cortou antes, e não há exceção para ela.
+    Cada ocorrência da referência de `chave` na janela é avaliada, e o alcance agregado é `dispositivo_especifico` só
+    quando todas concordam. Uma ocorrência é dispositivo quando um termo de `TERMOS_DISPOSITIVO` a precede, com o trecho
+    anterior começando no início da própria janela. Na voz ativa, a autorreferência (`desta`, `deste`, `dessa`, `desse`)
+    entre o termo e a ocorrência impede o alcance; na voz passiva a norma do texto é a alvo, e a autorreferência não
+    impede. `integral` e `parcial` nunca são devolvidos aqui.
     """
-    normalizado = normalizar_texto(texto)
-    posicao = normalizado.find(normalizar_texto(forma_referencia))
-    if posicao < 0:
+    normalizado = _normalizar_por_linha(texto)
+    posicoes = [r.posicao for r in extrair(texto).referencias if ("referencia", r.tipo, r.numero, r.ano) == chave]
+    if not posicoes:
         return ALCANCE_NAO_DETERMINADO
-    antes = normalizado[:posicao]
+    if all(_ocorrencia_e_dispositivo(normalizado, posicao, voz) for posicao in posicoes):
+        return ALCANCE_DISPOSITIVO
+    return ALCANCE_NAO_DETERMINADO
+
+
+def _ocorrencia_e_dispositivo(normalizado: str, posicao: int, voz: str) -> bool:
     ultimo = None
-    for ultimo_termo in _TERMO_DISPOSITIVO.finditer(antes):
-        ultimo = ultimo_termo
+    for termo in _TERMO_DISPOSITIVO.finditer(normalizado[:posicao]):
+        ultimo = termo
     if ultimo is None:
-        return ALCANCE_NAO_DETERMINADO
-    if voz != VOZ_PASSIVA and _AUTORREFERENCIA.search(normalizado[ultimo.end():posicao]):
-        return ALCANCE_NAO_DETERMINADO
-    return ALCANCE_DISPOSITIVO
+        return False
+    return voz == VOZ_PASSIVA or _AUTORREFERENCIA.search(normalizado[ultimo.end():posicao]) is None
 
 
 @dataclass(frozen=True)
@@ -136,6 +144,7 @@ class Entrada:
     motivo: str | None
     par: tuple[str, str] | None
     alcance: str = ALCANCE_NAO_DETERMINADO
+    norma: str = ""  # norma cujo texto contém a janela (`norma_do_texto` da evidência)
 
 
 @dataclass(frozen=True)
@@ -262,6 +271,30 @@ def decidir_tabela(voz: str, itens: tuple[Item, ...], n_id: str) -> tuple[str, s
     return DESFECHO_PAR, None, par
 
 
+ROTULO_VOZ = {VOZ_ATIVA: "ativa", VOZ_PASSIVA: "passiva", VOZ_AMBIGUA: "ambígua", VOZ_NAO_COBERTA: "não coberta"}
+ROTULO_PAPEL = {VOZ_ATIVA: "origem (O)", VOZ_PASSIVA: "destino (D)", VOZ_AMBIGUA: "nenhum", VOZ_NAO_COBERTA: "nenhum"}
+LINHA_PADRAO = "qualquer | qualquer | qualquer"
+
+
+def rotulo_cardinalidade(itens: tuple[Item, ...], n_id: str) -> str:
+    """Coluna de cardinalidade da tabela de decisão, como texto (regras.md, seção 3)."""
+    if not itens:
+        return "0"
+    if len(itens) >= 2:
+        return "2 ou mais, distintas"
+    item = itens[0]
+    if not item.resolvida:
+        return "1, não resolvida"
+    return "1, resolvida, igual à norma do texto" if item.id_destino == n_id else "1, resolvida, distinta"
+
+
+def linha_da_tabela(voz: str, itens: tuple[Item, ...], n_id: str) -> str:
+    """Linha `voz | cardinalidade | papel` que casa a entrada. Voz fora da tabela cai na linha padrão."""
+    if voz not in ROTULO_VOZ:
+        return LINHA_PADRAO
+    return f"{ROTULO_VOZ[voz]} | {rotulo_cardinalidade(itens, n_id)} | {ROTULO_PAPEL[voz]}"
+
+
 def avaliar_campo(
     n_id: str, campo: Campo, indice: Mapping[tuple, tuple[str, ...]], lexico: Lexico
 ) -> ResultadoCampo:
@@ -288,7 +321,7 @@ def avaliar_campo(
             alcance = ALCANCE_NAO_DETERMINADO
             if par is not None:
                 # Só a referência única de uma janela que produz par pode dar alcance (regras.md, seção 5).
-                alcance = alcance_da_janela(janela.texto, itens[0].forma, voz or "")
+                alcance = alcance_da_referencia(janela.texto, itens[0].chave, voz or "")
             entradas.append(
                 Entrada(
                     campo=campo.nome,
@@ -304,6 +337,7 @@ def avaliar_campo(
                     motivo=motivo,
                     par=par,
                     alcance=alcance,
+                    norma=n_id,
                 )
             )
     forma_partida = {tipo: 0 for tipo in TIPOS_OPERACAO}
