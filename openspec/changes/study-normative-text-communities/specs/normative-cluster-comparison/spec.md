@@ -123,7 +123,12 @@ O fluxo SHALL distinguir vínculos normativos documentados de associações tem�
 - **WHEN** há evidência rastreável de alteração ou revogação entre normas com direção e destino resolvidos
 - **THEN** a saída registra origem, destino, tipo, trecho ou localizador, fonte, método, versão, regra de resolução, revisão e decisão de uso
 - **AND** preserva o alcance da operação, no campo `alcance`, com valor do conjunto fechado `integral`, `parcial`, `dispositivo_especifico` ou `nao_determinado`, sem converter alteração ou revogação parcial em revogação integral
-- **AND** preserva as janelas sustentadoras e os campos de evidência conforme o contrato de `regras.md`, seção 10; a recusa de outra janela não invalida a sustentação nem se torna motivo do registro, como verifica O16
+- **AND** preserva as janelas sustentadoras e seus campos locais de evidência conforme o contrato de `regras.md`, seção 10; a recusa de outra janela não invalida a sustentação nem se torna motivo do registro, e seu desfecho local continua auditável nas entradas por janela da auditoria definidas nessa seção, como verifica O16
+
+#### Scenario: Várias janelas recusadas sem sustentação
+- **WHEN** nenhuma janela sustenta o par e o tipo do registro e há mais de uma entrada recusada
+- **THEN** a seleção da recusa do critério 4, o preenchimento de `linha_tabela` e dos campos singulares de `evidencia` seguem a precedência e o desempate de `regras.md`, seção 10, independentemente da ordem de percurso das entradas
+- **AND** o motivo global do registro continua respeitando os critérios anteriores, sem apagar o diagnóstico local, como em O05
 
 #### Scenario: Elegibilidade por evidência recuperável
 - **WHEN** uma relação existente entre normas tem tipo elegível e destino resolvido, mas não há janela de evidência que sustente a operação, a direção e o destino no texto que a regra declara como papel, que é o texto da origem na voz ativa e o texto do destino na voz passiva
