@@ -12,13 +12,17 @@ import unittest
 from src.normative_cluster.auditoria import auditar_normas
 from src.normative_cluster.grafo import construir_grafo_induzido
 from src.normative_cluster.lexico import carregar_lexico
-from src.normative_cluster.tabela import ALCANCES
+from src.normative_cluster.tabela import ALCANCES, MOTIVO_AUTORRELACAO, MOTIVO_REFERENCIA_NAO_RESOLVIDA
 from src.normative_cluster.relacoes import (
     ALCANCE_PADRAO,
-    SITUACAO_FORA_DO_CORPUS,
-    SITUACAO_NO_CORPUS,
-    USO_FORA_DO_GRAFO,
-    USO_GRAFO,
+    DECISAO_ENTRA,
+    DECISAO_FORA,
+    DECISAO_NAO_ELEGIVEL,
+    MOTIVO_DESTINO,
+    MOTIVO_DESTINO_FORA,
+    MOTIVO_EXTREMO,
+    MOTIVO_SEM_EVIDENCIA,
+    MOTIVO_TIPO,
     derivar_registros,
 )
 
@@ -51,24 +55,24 @@ class CriteriosDeElegibilidadeTest(unittest.TestCase):
         _, regs = derivar(BASE, [relacao("1", "2")])
         r = regs[0]
         self.assertTrue(r["elegivel"])
-        self.assertIsNone(r["motivo"])
-        self.assertEqual(r["evidencia"]["par"], ["1", "2"])
-        self.assertEqual((r["evidencia"]["campo"], r["evidencia"]["voz"]), ("full_text", "ativa"))
+        self.assertNotIn("motivo", r)
+        self.assertEqual(r["evidencia"]["janelas"][0]["par"], ["1", "2"])
+        self.assertEqual((r["evidencia"]["campo"], r["evidencia"]["janelas"][0]["voz"]), ("full_text", "ativa"))
         self.assertEqual(r["evidencia"]["trecho"], BASE[0]["full_text"][r["evidencia"]["inicio"]:r["evidencia"]["fim"]])
-        self.assertEqual(r["decisao_de_uso"], USO_GRAFO)
+        self.assertEqual(r["decisao_de_uso"], DECISAO_ENTRA)
 
     def test_aresta_com_evidencia_passiva_e_buscada_no_texto_do_destino(self):
         # O texto da norma 3 diz "Fica revogada pela Lei 2/2000": a Lei 2 revoga a 3, então a aresta é 2 -> 3.
         _, regs = derivar(BASE, [relacao("2", "3")])
         self.assertTrue(regs[0]["elegivel"])
-        self.assertEqual(regs[0]["evidencia"]["voz"], "passiva")
+        self.assertEqual(regs[0]["evidencia"]["janelas"][0]["voz"], "passiva")
         self.assertEqual(regs[0]["evidencia"]["norma_do_texto"], "3")
-        self.assertEqual(regs[0]["evidencia"]["par"], ["2", "3"])
+        self.assertEqual(regs[0]["evidencia"]["janelas"][0]["par"], ["2", "3"])
 
     def test_passiva_nao_sustenta_a_aresta_na_direcao_invertida(self):
         _, regs = derivar(BASE, [relacao("3", "2")])
         self.assertFalse(regs[0]["elegivel"])
-        self.assertIn("nenhuma janela produz o par", regs[0]["motivo"])
+        self.assertEqual(regs[0]["motivo"], MOTIVO_SEM_EVIDENCIA)
 
     def test_filtro_de_tipo_janela_de_outro_verbo_nao_sustenta_a_aresta(self):
         """B1 (review do lote 5): a evidência tem de ser do tipo da aresta (critério 4). 'Revoga a Lei 2/2000.' não
@@ -78,18 +82,19 @@ class CriteriosDeElegibilidadeTest(unittest.TestCase):
             normas,
             [relacao("1", "2", tipo="ALTERA"), relacao("4", "2", tipo="REVOGA"), relacao("4", "2", tipo="ALTERA")],
         )
-        for r in regs[:2]:
+        por_chave = {(r["id_origem"], r["tipo"]): r for r in regs}
+        for r in (por_chave[("1", "ALTERA")], por_chave[("4", "REVOGA")]):
             with self.subTest(origem=r["id_origem"], tipo=r["tipo"]):
                 self.assertFalse(r["elegivel"])
-                self.assertIn("nenhuma janela produz o par", r["motivo"])
-        self.assertTrue(regs[2]["elegivel"])
-        self.assertEqual(regs[2]["evidencia"]["tipo_sugerido"], "ALTERA")
+                self.assertEqual(r["motivo"], MOTIVO_SEM_EVIDENCIA)
+        self.assertTrue(por_chave[("4", "ALTERA")]["elegivel"])
+        self.assertEqual(por_chave[("4", "ALTERA")]["evidencia"]["janelas"][0]["tipo_sugerido"], "ALTERA")
 
     def test_aresta_sem_evidencia_textual_fica_fora_mesmo_com_tipo_e_destino_resolvidos(self):
         normas = [norma("1", "LEI Nº 1/2000", "LEI Nº 1/2000. Texto sem operação alguma."), norma("2", "LEI Nº 2/2000", "LEI Nº 2/2000.")]
         _, regs = derivar(normas, [relacao("1", "2")])
         self.assertFalse(regs[0]["elegivel"])
-        self.assertIn("evidência textual não recuperável", regs[0]["motivo"])
+        self.assertEqual(regs[0]["motivo"], MOTIVO_SEM_EVIDENCIA)
         self.assertIsNone(regs[0]["evidencia"])
 
     def test_tipos_fora_do_marco_nao_entram_com_motivo_de_tipo(self):
@@ -97,33 +102,33 @@ class CriteriosDeElegibilidadeTest(unittest.TestCase):
             with self.subTest(tipo=tipo):
                 _, regs = derivar(BASE, [relacao("1", "2", tipo=tipo)])
                 self.assertFalse(regs[0]["elegivel"])
-                self.assertIn("tipo fora do marco", regs[0]["motivo"])
+                self.assertEqual(regs[0]["motivo"], MOTIVO_TIPO)
 
     def test_norma_tema_lexica_ou_alvo_que_nao_e_norma_nao_entra(self):
         _, regs = derivar(BASE, [relacao("1", "tema:tributacao"), relacao("1", "2", rotulo_destino="Tema")])
         self.assertFalse(regs[0]["elegivel"])
-        self.assertIn("extremo não é Norma", regs[0]["motivo"])
+        self.assertEqual(regs[0]["motivo"], MOTIVO_EXTREMO)
         self.assertFalse(regs[1]["elegivel"])
-        self.assertIn("alvo com rótulo Tema", regs[1]["motivo"])
+        self.assertEqual(regs[1]["motivo"], MOTIVO_EXTREMO)
 
     def test_autorrelacao_e_auditada_e_excluida_com_motivo(self):
         normas = [norma("1", "LEI Nº 1/2000", "LEI Nº 1/2000. Revoga a Lei 1/2000.")]
         _, regs = derivar(normas, [relacao("1", "1")])
         self.assertFalse(regs[0]["elegivel"])
-        self.assertIn("autorrelação", regs[0]["motivo"])
-        self.assertEqual(regs[0]["decisao_de_uso"], "excluida")
+        self.assertEqual(regs[0]["motivo"], MOTIVO_AUTORRELACAO)
+        self.assertEqual(regs[0]["decisao_de_uso"], DECISAO_NAO_ELEGIVEL)
 
     def test_extremo_com_prefixo_de_nao_norma_nao_entra(self):
         normas = BASE + [norma("not-7", "LEI Nº 7/2000", "LEI Nº 7/2000.")]
         _, regs = derivar(normas, [relacao("not-7", "2")])
         self.assertFalse(regs[0]["elegivel"])
-        self.assertIn("prefixo", regs[0]["motivo"])
+        self.assertEqual(regs[0]["motivo"], MOTIVO_EXTREMO)
 
     def test_identificador_nao_canonico_e_registrado_como_nao_elegivel(self):
         normas = BASE + [norma("5/2010", "LEI Nº 5/2010", "LEI Nº 5/2010. Revoga a Lei 2/2000.")]
         _, regs = derivar(normas, [relacao("5/2010", "2")])
         self.assertFalse(regs[0]["elegivel"])
-        self.assertIn("identificador não canônico: 5/2010", regs[0]["motivo"])
+        self.assertEqual(regs[0]["motivo"], MOTIVO_EXTREMO)
 
 
 class DestinoResolvidoETrianguloDoGrafoTest(unittest.TestCase):
@@ -136,10 +141,8 @@ class DestinoResolvidoETrianguloDoGrafoTest(unittest.TestCase):
         aud, regs = derivar(normas, [relacao("1", "5")])
         r = regs[0]
         self.assertTrue(r["elegivel"])
-        self.assertEqual(r["situacao_destino"], SITUACAO_FORA_DO_CORPUS)
-        self.assertEqual(r["situacao_origem"], SITUACAO_NO_CORPUS)
-        self.assertIn("fora de U_corpus", r["motivo_fora_do_grafo"])
-        self.assertEqual(r["decisao_de_uso"], USO_FORA_DO_GRAFO)
+        self.assertEqual(r["motivo"], MOTIVO_DESTINO_FORA)
+        self.assertEqual(r["decisao_de_uso"], DECISAO_FORA)
         grafo = construir_grafo_induzido(aud.u_corpus, regs)
         self.assertEqual(grafo.contagens["arestas_simples"], 0)
         self.assertEqual(grafo.contagens["extremo_fora_de_u_corpus"], 1)
@@ -160,8 +163,7 @@ class DestinoResolvidoETrianguloDoGrafoTest(unittest.TestCase):
         ]
         _, regs = derivar(normas, [relacao("1", "7")])
         self.assertFalse(regs[0]["elegivel"])
-        self.assertIn("identidade incompleta", regs[0]["motivo"])
-        self.assertIsNone(regs[0]["motivo_fora_do_grafo"])
+        self.assertEqual(regs[0]["motivo"], MOTIVO_DESTINO)
 
 
 class ColisaoOrgaoEMultiplasReferenciasTest(unittest.TestCase):
@@ -173,7 +175,7 @@ class ColisaoOrgaoEMultiplasReferenciasTest(unittest.TestCase):
         ]
         _, regs = derivar(normas, [relacao("1", "2")])
         self.assertFalse(regs[0]["elegivel"])
-        self.assertIn("destino não resolvido de modo único: colisão de chave", regs[0]["motivo"])
+        self.assertEqual(regs[0]["motivo"], MOTIVO_DESTINO)
 
     def test_voz_passiva_com_referencia_em_colisao_nao_gera_aresta_mesmo_com_destino_unico(self):
         """B2 (review do lote 5): em voz passiva o destino é a norma do texto, e ela resolve, então o pré-check passa.
@@ -186,8 +188,8 @@ class ColisaoOrgaoEMultiplasReferenciasTest(unittest.TestCase):
         ]
         _, regs = derivar(normas, [relacao("2", "3")])
         self.assertFalse(regs[0]["elegivel"])
-        self.assertIsNone(regs[0]["evidencia"])
-        self.assertIn("referência colisao", regs[0]["motivo"])
+        self.assertEqual(regs[0]["evidencia"]["janelas"], [])
+        self.assertEqual(regs[0]["motivo"], MOTIVO_REFERENCIA_NAO_RESOLVIDA)
 
     def test_orgao_unesp_nao_desambigua_a_colisao_nem_a_chave(self):
         normas = [
@@ -199,7 +201,7 @@ class ColisaoOrgaoEMultiplasReferenciasTest(unittest.TestCase):
         self.assertEqual(aud.indice[("resolucao", "1", 1990)], ("1", "2"))
         for r in regs:
             self.assertFalse(r["elegivel"])
-            self.assertIn("colisão de chave", r["motivo"])
+            self.assertEqual(r["motivo"], MOTIVO_DESTINO)
         self.assertEqual(aud.registros[0]["orgao_token"], "unesp")
 
     def test_orgao_nao_entra_na_chave_quando_nao_ha_colisao(self):
@@ -209,7 +211,7 @@ class ColisaoOrgaoEMultiplasReferenciasTest(unittest.TestCase):
         ]
         _, regs = derivar(normas, [relacao("3", "1")])
         self.assertTrue(regs[0]["elegivel"])
-        self.assertEqual(regs[0]["evidencia"]["par"], ["3", "1"])
+        self.assertEqual(regs[0]["evidencia"]["janelas"][0]["par"], ["3", "1"])
 
     def test_sem_aresta_quando_a_janela_tem_duas_referencias_distintas(self):
         normas = [
@@ -239,8 +241,8 @@ class AlcanceEDestinoExternoTest(unittest.TestCase):
         normas = [norma("1", "LEI Nº 1/2000", "LEI Nº 1/2000. Revoga a Lei 9/1999."), norma("2", "LEI Nº 2/2000", "LEI Nº 2/2000.")]
         _, regs = derivar(normas, [relacao("1", "2")])
         self.assertFalse(regs[0]["elegivel"])
-        self.assertIn("referencia_nao_resolvida", regs[0]["motivo"])
-        self.assertIn("referência fora_do_corpus", regs[0]["motivo"])
+        self.assertEqual(regs[0]["motivo"], MOTIVO_REFERENCIA_NAO_RESOLVIDA)
+        self.assertEqual(regs[0]["linha_tabela"], "ativa | 1, não resolvida | origem (O)")
 
     def test_revogacao_de_dispositivo_nao_vira_revogacao_integral(self):
         # "art." tem ponto, que é delimitador geral (regras.md, seção 3): usa-se "artigo" para manter a sentença.
@@ -248,14 +250,14 @@ class AlcanceEDestinoExternoTest(unittest.TestCase):
         _, regs = derivar(normas, [relacao("1", "2")])
         self.assertTrue(regs[0]["elegivel"])
         self.assertEqual(regs[0]["alcance"], "dispositivo_especifico")
-        self.assertEqual(regs[0]["evidencia"]["alcance"], "dispositivo_especifico")
+        self.assertNotIn("alcance", regs[0]["evidencia"])  # o alcance agregado fica só no registro (seção 10)
 
     def test_art_com_ponto_nao_ganha_par_nem_alcance_pelo_caminho_da_janela(self):
         """Pedido do coordenador (lote 5): 'art.' corta a janela; a aresta não é elegível e o alcance fica padrão."""
         normas = [norma("1", "LEI Nº 1/2000", "LEI Nº 1/2000. Revoga o art. 5º da Lei 2/2000."), norma("2", "LEI Nº 2/2000", "LEI Nº 2/2000.")]
         _, regs = derivar(normas, [relacao("1", "2")])
         self.assertFalse(regs[0]["elegivel"])
-        self.assertIsNone(regs[0]["evidencia"])
+        self.assertEqual(regs[0]["evidencia"]["janelas"], [])
         self.assertEqual(regs[0]["alcance"], "nao_determinado")
 
     def test_autorreferencia_na_voz_passiva_chega_ao_registro_como_dispositivo_especifico(self):
@@ -267,7 +269,7 @@ class AlcanceEDestinoExternoTest(unittest.TestCase):
         ]
         _, regs = derivar(normas, [relacao("2", "1")])
         self.assertTrue(regs[0]["elegivel"])
-        self.assertEqual((regs[0]["evidencia"]["voz"], regs[0]["alcance"]), ("passiva", "dispositivo_especifico"))
+        self.assertEqual((regs[0]["evidencia"]["janelas"][0]["voz"], regs[0]["alcance"]), ("passiva", "dispositivo_especifico"))
 
     def test_limitacao_m2_termo_de_outra_norma_no_texto_nao_afirma_integral(self):
         """M2 (lote 5): o registro sai com dispositivo_especifico, a limitação declarada, e nunca com integral."""
