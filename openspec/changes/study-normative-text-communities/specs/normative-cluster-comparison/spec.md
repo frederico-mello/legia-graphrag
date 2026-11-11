@@ -126,10 +126,10 @@ O fluxo SHALL distinguir vínculos normativos documentados de associações tem�
 - **WHEN** uma relação existente entre normas tem tipo elegível e destino resolvido, mas não há janela de evidência que sustente a operação, a direção e o destino no texto que a regra declara como papel, que é o texto da origem na voz ativa e o texto do destino na voz passiva
 - **THEN** a relação fica fora das arestas elegíveis, com o motivo registrado, e não entra por confiança no nome da aresta ou no rótulo do tipo
 - **AND** o reconhecimento da evidência segue a tabela de decisão das regras: janela de sentença, forma de operação com tipo sugerido igual ao da aresta, voz pela lista e pelo padrão declarados, par de identificadores montado pela direção e recusa por cardinalidade com motivo nomeado
-- **AND** a contagem de arestas elegíveis usada pelo limiar de viabilidade conta apenas as arestas cujas duas extremidades estão no universo de corpus
+- **AND** a contagem de arestas elegíveis usada pelo limiar de viabilidade conta apenas as **arestas simples** do grafo induzido cujas duas extremidades estão no universo de corpus, de modo que dois registros elegíveis do mesmo par contam como uma aresta
 
 #### Scenario: Destino não resolvido ou não canônico
-- **WHEN** o candidato, isto é, o nó extremo, tem identidade de cabeçalho ausente, incompleta ou não canônica, ou a sua chave canônica é ambígua por colisão
+- **WHEN** o candidato, isto é, o nó de destino, tem identidade de cabeçalho ausente, incompleta ou não canônica, ou a sua chave canônica é ambígua por colisão
 - **THEN** a relação é registrada como **não elegível**, com o motivo `destino_nao_resolvido` do critério 3, e não entra no grafo do estudo
 - **AND** a referência extraída do texto que não resolve, que falta, que tem forma não suportada ou ano ausente é recusada pelo **critério 4**, pela tabela de decisão, com o motivo da linha que casa: `sem_referencia`, `referencia_nao_resolvida` ou `multiplas_referencias`, e nunca por este critério
 - **AND** quando o nó extremo tem `id_norma` não numérico, o caso é do **critério 2**, com o motivo `extremo_fora_do_universo`, e não deste: o registro derivado guarda **um** código, o do primeiro critério não satisfeito
@@ -200,7 +200,7 @@ O fluxo SHALL declarar o universo de cada análise, aplicar os métodos textual 
 #### Scenario: Declaração do universo
 - **WHEN** o fluxo inicia a análise
 - **THEN** registra a lista ordenada de identificadores do universo do corpus, a lista do universo de comparação, os denominadores de cada etapa e a cobertura percentual entre os dois
-- **AND** a contagem de arestas elegíveis registrada é a do grafo induzido, com as duas extremidades dentro do universo de corpus, e a aresta com extremidade fora do universo é registrada com o motivo
+- **AND** a contagem de arestas elegíveis registrada é a das **arestas simples** do grafo induzido, com as duas extremidades dentro do universo de corpus, e a aresta com extremidade fora do universo é registrada com o motivo
 
 #### Scenario: Composição do corpus rotulado como norma
 - **WHEN** o fluxo monta o universo do corpus
