@@ -1,12 +1,9 @@
-"""Registros derivados de relação (tarefa 2.2; regras.md, seções 3, 5 e 10).
-
-Cada relação do grafo de origem gera **um** registro, com `decisao_de_uso` do conjunto fechado
-(`entra_no_grafo_induzido`,
-`elegivel_fora_do_grafo_induzido`, `nao_elegivel`) e, quando a decisão não é a de entrada, `motivo` de um conjunto
-fechado
-de quinze códigos. Os critérios são avaliados na ordem 1, 2, 5, 3 e 4 (seção 10): a falha do critério 1 ou do critério 2
-encerra a avaliação; 5, 3 e 4 são sempre avaliados. A precedência global de motivos (seção 10) ordena
-`motivos_observados`, e `motivo` é o primeiro deles.
+"""Registros derivados de relação (tarefa 2.2; regras.md, seções 3, 5 e 10). Cada relação do grafo de origem gera **um**
+registro, com `decisao_de_uso` do conjunto fechado (`entra_no_grafo_induzido`, `elegivel_fora_do_grafo_induzido`,
+`nao_elegivel`) e, quando a decisão não é a de entrada, `motivo` de um conjunto fechado de quinze códigos. Os
+critérios são avaliados na ordem 1, 2, 5, 3 e 4 (seção 10): a falha do critério 1 ou do critério 2 encerra a
+avaliação; 5, 3 e 4 são sempre avaliados. A precedência global de motivos (seção 10) ordena `motivos_observados`, e
+`motivo` é o primeiro deles.
 
 Premissas declaradas pelo Maestro para o Apply da 2.2 (achados não bloqueantes da prontidão c25):
 - N2: num registro recusado, `linha_tabela` e a janela singular de `evidencia` são as da entrada que produziu o motivo
@@ -47,8 +44,6 @@ from src.normative_cluster.tabela import (
     MOTIVO_VOZ_AMBIGUA,
     MOTIVO_VOZ_NAO_COBERTA,
     VOZ_ATIVA,
-    VOZ_AMBIGUA,
-    VOZ_NAO_COBERTA,
     VOZ_PASSIVA,
     Entrada,
     avaliar_campo,
@@ -99,7 +94,6 @@ POSICOES_CRITERIO_4 = {
     MOTIVO_FORA_DA_TABELA: 12,
 }
 POSICAO_SEM_EVIDENCIA = 13
-POSICAO_FORA_DO_UNIVERSO = 14
 
 
 @dataclass(frozen=True)

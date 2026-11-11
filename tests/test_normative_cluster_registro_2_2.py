@@ -20,7 +20,6 @@ from src.normative_cluster.relacoes import (
     DECISAO_FORA,
     DECISAO_NAO_ELEGIVEL,
     MOTIVOS,
-    MOTIVOS_DE_FORA,
     contagens_da_2_2,
     derivar_registros,
     violacoes_do_contrato,
