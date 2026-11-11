@@ -123,13 +123,14 @@ O fluxo SHALL distinguir vínculos normativos documentados de associações tem�
 - **WHEN** há evidência rastreável de alteração ou revogação entre normas com direção e destino resolvidos
 - **THEN** a saída registra origem, destino, tipo, trecho ou localizador, fonte, método, versão, regra de resolução, revisão e decisão de uso
 - **AND** preserva o alcance da operação, no campo `alcance`, com valor do conjunto fechado `integral`, `parcial`, `dispositivo_especifico` ou `nao_determinado`, sem converter alteração ou revogação parcial em revogação integral
+- **AND** preserva as janelas sustentadoras e os campos de evidência conforme o contrato de `regras.md`, seção 10; a recusa de outra janela não invalida a sustentação nem se torna motivo do registro, como verifica O16
 
 #### Scenario: Elegibilidade por evidência recuperável
 - **WHEN** uma relação existente entre normas tem tipo elegível e destino resolvido, mas não há janela de evidência que sustente a operação, a direção e o destino no texto que a regra declara como papel, que é o texto da origem na voz ativa e o texto do destino na voz passiva
 - **THEN** a relação fica fora das arestas elegíveis, com o motivo registrado, e não entra por confiança no nome da aresta ou no rótulo do tipo
 - **AND** o reconhecimento da evidência segue a tabela de decisão das regras: janela de sentença, forma de operação com tipo sugerido igual ao da aresta, voz pela lista e pelo padrão declarados, par de identificadores montado pela direção e recusa por cardinalidade com motivo nomeado
 - **AND** a contagem de arestas elegíveis usada pelo limiar de viabilidade conta apenas as **arestas simples** do grafo induzido cujas duas extremidades estão no universo de corpus, de modo que dois registros elegíveis do mesmo par contam como uma aresta
-- **AND** a extração de referências não casa tipo de norma **dentro de palavra** e **não** reconhece a forma curta `por` como referência de Portaria, de modo que `Revoga o ato, por 10/12 meses.` não produz referência extraída, não produz par e não entra na contagem de arestas elegíveis; a menção ambígua é apenas contada conforme `regras.md`, seção 5
+- **AND** a extração de referências não casa tipo de norma **dentro de palavra** e **não** reconhece a forma curta `por` como referência de Portaria, de modo que `Revoga o ato, por 10/12 meses.` não produz referência extraída, não produz par e não entra na contagem de arestas elegíveis; a menção ambígua é apenas contada por (p) conforme `regras.md`, seção 5, sem estender a contagem às famílias silenciosas declaradas nessa seção
 
 #### Scenario: Destino não resolvido ou não canônico
 - **WHEN** o candidato, isto é, o nó de destino, tem identidade de cabeçalho ausente, incompleta ou não canônica, ou a sua chave canônica é ambígua por colisão

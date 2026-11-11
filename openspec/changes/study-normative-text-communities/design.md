@@ -24,13 +24,15 @@ As decisões abaixo mudam o sentido da métrica principal e pertencem à pessoa 
 | D2 | Tipos de relação elegíveis | `ALTERA` e `REVOGA`; `REGULAMENTA` fora do marco (só existe Norma-Tema); `SUPERSEEDS`, `RELATED_TO`, `APLICA_A` fora | DECIDIDA em 08/11/2026 |
 | D3 | Representação textual | `full_text` com fallback em chunks, `min_df=1`, `max_df=1.0`, n-gramas (1,2), tokenização de 2+ caracteres, stopwords de `src/enrich/keywords.py` com hash | DECIDIDA em 08/11/2026 |
 | D4 | Escopo do marco mínimo | corrigir normalização de número, auto-identidade, ano ausente, colisão, fallback canônico e Instrução Normativa; dispositivo, alcance, destino externo e órgão fora | DECIDIDA em 08/11/2026 |
-| D5 | Limiares de viabilidade e degenerescência | `\|U_cmp\| >= 30` e **arestas simples do grafo induzido** `>= 10`, com as duas extremidades em `U_corpus`; predicados explícitos de partição degenerada; estado inconclusivo em vez de métrica parcial | DECIDIDA em 08/11/2026 |
+| D5 | Limiares de viabilidade e degenerescência | `\|U_cmp\| >= 30` e arestas elegíveis `>= 10`; predicados explícitos de partição degenerada; estado inconclusivo em vez de métrica parcial | DECIDIDA em 08/11/2026 |
 | D6 | Credencial de leitura da origem | usuário de banco dedicado somente leitura, com credencial separada da aplicação; perfil `legia_leitura` com o papel nativo `reader`, verificado por execução | PROVISIONADA e VERIFICADA em 08/11/2026 |
 | D7 | Issue e cronograma no Project nº 35 | criar 4 issues desta change e vinculá-las ao Project nº 35 com Status e Data; autorização não cobre push nem PR do repositório | DECIDIDA em 08/11/2026 |
 | D9 | Avaliador(es) e tamanho da amostra | **um único avaliador (a própria pessoa pesquisadora)** e o plano inicial da seção 4, com cerca de 147 itens e cerca de 147 julgamentos (um por item); sem concordância entre avaliadores, limitação declarada | DECIDIDA em 08/11/2026 e **REVISTA em 10/11/2026** para avaliador único (não há dois avaliadores disponíveis) |
 | D11 | Prefixos no universo | `U_corpus` com as 8.764 normas de `id_norma` numérico; `not-`, `pag-` e `grad-` excluídos e contados na auditoria | DECIDIDA e CONFIRMADA em 08/11/2026 |
 | D13 | Texto igual à ementa | registrado na auditoria e excluído de `U_corpus` e `U_cmp`; aplicável ao universo: 70 das 8.764 normas numéricas | DECIDIDA e CONFIRMADA em 08/11/2026 |
 | D12 | Escopo da leitura na revisão humana | escopo **híbrido**: o avaliador lê o trecho que sustenta o julgamento e abre o documento quando o trecho não basta; o escopo efetivamente lido é registrado em cada item | DECIDIDA em 10/11/2026 (escopo híbrido) |
+
+A leitura operacional da unidade de D5 e a evidência histórica que a fundamenta estão em `regras.md`, seção 2. A linha D5 conserva a formulação da decisão de 08/11/2026; explicitar sua leitura não registra uma nova confirmação da pessoa pesquisadora.
 
 ## Decisions
 
