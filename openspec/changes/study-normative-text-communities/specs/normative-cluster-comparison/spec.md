@@ -131,7 +131,7 @@ O fluxo SHALL distinguir vínculos normativos documentados de associações tem�
 #### Scenario: Destino não resolvido ou não canônico
 - **WHEN** o candidato, isto é, o nó extremo, tem identidade de cabeçalho ausente, incompleta ou não canônica, ou a sua chave canônica é ambígua por colisão
 - **THEN** a relação é registrada como **não elegível**, com o motivo `destino_nao_resolvido` do critério 3, e não entra no grafo do estudo
-- **AND** a referência extraída do texto que não resolve, que falta, que tem forma não suportada ou ano ausente, ou que se repete, é recusada pelo **critério 4**, pela tabela de decisão, com o motivo da linha que casa: `sem_referencia`, `referencia_nao_resolvida` ou `multiplas_referencias`, e nunca por este critério
+- **AND** a referência extraída do texto que não resolve, que falta, que tem forma não suportada ou ano ausente é recusada pelo **critério 4**, pela tabela de decisão, com o motivo da linha que casa: `sem_referencia`, `referencia_nao_resolvida` ou `multiplas_referencias`, e nunca por este critério
 - **AND** quando o nó extremo tem `id_norma` não numérico, o caso é do **critério 2**, com o motivo `extremo_fora_do_universo`, e não deste: o registro derivado guarda **um** código, o do primeiro critério não satisfeito
 
 #### Scenario: Destino resolvido fora do universo de corpus
