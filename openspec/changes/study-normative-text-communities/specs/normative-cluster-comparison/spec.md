@@ -37,6 +37,7 @@ O fluxo SHALL executar sorteio, vetorização e comparação empírica somente c
 - **WHEN** uma execução inicia com o documento de regras, o léxico e os parâmetros já congelados
 - **THEN** o manifesto registra a versão, o hash do documento de regras, o hash do léxico e os parâmetros efetivos antes de qualquer resultado
 - **AND** o sorteio e a execução empírica exigem a versão 2 do documento de regras, emitida com o escopo da leitura na revisão humana já decidido e com a cadeia de congelamento de `regras.md` (seção 1) concluída, e recusam a versão anterior
+- **AND** a referência à versão 2 (constante de hash e versão no bloco de congelamento) **só passa a existir depois da emissão concluída**, de modo que a guarda do sorteio pressupõe a cadeia de congelamento concluída sem precisar verificá-la, e uma emissão interrompida não libera o sorteio
 
 ### Requirement: Acesso à origem somente leitura
 O fluxo SHALL acessar a base de origem exclusivamente por leitura, com usuário de banco de privilégio somente leitura e credencial separada da aplicação, sessão e transação em modo de leitura explícito, lista fechada de consultas de leitura, e registro de host e nome do banco sem URI com credencial.
@@ -93,6 +94,7 @@ O fluxo SHALL contabilizar a identidade, a qualidade observável dos textos e os
 - **WHEN** deriva a identidade de uma norma
 - **THEN** usa o cabeçalho do chunk inicial por posição, e não a ordem de retorno do extrator de citações, e a regra é registrada
 - **AND** a gramática do cabeçalho, com janela, forma, regra do ano, exemplos e contraexemplos, está declarada nas regras, de modo que cabeçalho reconhecível e cabeçalho incompleto tenham significados distintos e testáveis
+- **AND** a divergência entre o campo `data` e o ano do cabeçalho é registrada na auditoria como condição corroborante, **sem alterar a identidade e sem excluir a norma do universo de corpus**, e é contada **separadamente** da exclusão por ano ausente, que é a única exclusão por ano
 
 #### Scenario: Referência não resolvida
 - **WHEN** uma referência tem candidatos indistinguíveis por tipo, número, ano ou órgão disponível, aponta para fora do corpus, ou não tem ano
@@ -127,6 +129,7 @@ O fluxo SHALL distinguir vínculos normativos documentados de associações tem�
 - **THEN** a relação fica fora das arestas elegíveis, com o motivo registrado, e não entra por confiança no nome da aresta ou no rótulo do tipo
 - **AND** o reconhecimento da evidência segue a tabela de decisão das regras: janela de sentença, forma de operação com tipo sugerido igual ao da aresta, voz pela lista e pelo padrão declarados, par de identificadores montado pela direção e recusa por cardinalidade com motivo nomeado
 - **AND** a contagem de arestas elegíveis usada pelo limiar de viabilidade conta apenas as **arestas simples** do grafo induzido cujas duas extremidades estão no universo de corpus, de modo que dois registros elegíveis do mesmo par contam como uma aresta
+- **AND** a extração de referências não casa tipo de norma **dentro de palavra** e **não** reconhece a forma curta `por` como referência de Portaria, de modo que `Revoga o ato, por 10/12 meses.` não produz referência extraída, não produz par e não entra na contagem de arestas elegíveis; a menção ambígua é apenas contada conforme `regras.md`, seção 5
 
 #### Scenario: Destino não resolvido ou não canônico
 - **WHEN** o candidato, isto é, o nó de destino, tem identidade de cabeçalho ausente, incompleta ou não canônica, ou a sua chave canônica é ambígua por colisão
