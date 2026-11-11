@@ -1,4 +1,4 @@
-"""Detectores de formas de referência não suportadas (tarefa 2.4; regras.md §5, itens (g) a (m)).
+"""Detectores de formas de referência não suportadas (tarefa 2.4; regras.md §5, itens (g) a (m) e (p)).
 
 Os detectores **contam** ocorrências e **nunca** resolvem referência nem criam aresta. São usados de duas formas:
 - contagem por campo, na auditoria (parte [D6] da 2.1), reportada como limitação;
@@ -41,6 +41,7 @@ CONTADOR_LEI_NUMERACAO = "mencao_lei_numeracao_nao_suportada"
 CONTADOR_LEI_DOIS_SEPARADORES = "mencao_lei_dois_separadores"
 CONTADOR_INSTRUCAO_NORMATIVA = "mencao_instrucao_normativa"
 CONTADOR_FORMA_LONGA_SEM_ANO = "mencao_forma_longa_sem_ano"
+CONTADOR_POR_CURTO_AMBIGUO = "mencao_por_curto_ambiguo"
 
 # Ordem fixa: a contagem por campo e a lista de menções seguem esta ordem na reprodução do relatório.
 DETECTORES: tuple[tuple[str, re.Pattern[str]], ...] = (
@@ -54,6 +55,8 @@ DETECTORES: tuple[tuple[str, re.Pattern[str]], ...] = (
         CONTADOR_INSTRUCAO_NORMATIVA,
         re.compile(r"\binstrucao normativa\s+(?:n(?:\.o|o|[.°])?\s+)?\d+(?:\s*/\s*\d{2,4})?\b"),
     ),
+    # (p), correção (o): a forma curta `por` não é mais referência, e `por N/AA` é contada aqui, sem resolver.
+    (CONTADOR_POR_CURTO_AMBIGUO, re.compile(r"\bpor\s+\d+(?:\.\d+)*\s*/\s*\d{2,4}\b")),
 )
 
 

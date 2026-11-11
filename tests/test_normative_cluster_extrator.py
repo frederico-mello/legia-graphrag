@@ -436,5 +436,23 @@ class IsolamentoDaCopiaTest(unittest.TestCase):
         self.assertEqual(linhas[0], "EXTERNOS=", "importar o extrator carregou módulo fora da biblioteca padrão")
 
 
+class FronteiraDePalavraEFormaCurtaPorTest(unittest.TestCase):
+    """Correção (o), regras.md §5: fronteira à esquerda em todos os padrões de tipo, e Portaria só por extenso."""
+
+    def test_tipo_dentro_de_palavra_nao_e_referencia(self):
+        for texto in ("importaria 50/2024", "endres 9/2024", "predelib 12/2023", "subdecreto 9/2001"):
+            with self.subTest(texto=texto):
+                self.assertEqual(extrair(texto).referencias, ())
+
+    def test_forma_curta_por_nao_e_referencia_de_portaria(self):
+        for texto in ("Revoga o ato, por 10/12 meses.", "Por 50/24", "Por. 50/24", "Por UNESP 50/24", "Por nº 50, de 2024"):
+            with self.subTest(texto=texto):
+                self.assertEqual(extrair(texto).referencias, ())
+
+    def test_portaria_por_extenso_continua_resolvendo(self):
+        self.assertEqual([r.chave() for r in extrair("Revoga a Portaria 50/2024.").referencias], [("portaria", "50", 2024)])
+        self.assertEqual([r.chave() for r in extrair("Portaria nº 50, de 2024").referencias], [("portaria", "50", 2024)])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -10,7 +10,10 @@ Correções aplicadas na cópia (regras.md §5, lista fechada):
 - padrão único por ocorrência de Lei ou Lei Complementar, com ano opcional (tarefa 2.3): `Lei Complementar
   nº 123/2023` gera uma referência, e não também a versão sem ano que o legado produz;
 - (f): `Instrução Normativa` não resolve, e a menção é contada por `mencao_instrucao_normativa`;
-- (l): `Lei 1.234.567/2000` não é reconhecida, e a menção é contada por `mencao_lei_dois_separadores`.
+- (l): `Lei 1.234.567/2000` não é reconhecida, e a menção é contada por `mencao_lei_dois_separadores`;
+- (o): fronteira de palavra à esquerda em **todos** os padrões de tipo, e Portaria só por extenso. A forma curta
+  `por` deixa de ser referência, porque `Revoga o ato, por 10/12 meses.` não é Portaria 10/2012; a menção `por N/AA`
+  é contada por `mencao_por_curto_ambiguo` (item (p), `detectores.py`).
 
 As correções (b), (d) e (e) são de identidade, colisão e fallback, e ficam em `identidade.py` e `auditoria.py`.
 
@@ -20,8 +23,8 @@ do legado. A posição de cada referência é a dessa cópia por linha. Os detec
 `normalizar_texto` do campo inteiro (regras.md §5), e a posição da menção é a dessa cópia. A janela de evidência usa
 índices originais (regras.md §3): a tarefa 2.2 recorta o campo original antes de chamar `extrair`.
 
-Este módulo extrai. Os detectores de formas não suportadas (itens (g) a (m), tarefa 2.4) estão em `detectores.py`,
-e a janela, a cardinalidade e o par são da tarefa 2.2. Não resolve referência.
+Este módulo extrai. Os detectores de formas não suportadas (itens (g) a (m) e (p), tarefas 2.4 e 2.3) estão
+em `detectores.py`, e a janela, a cardinalidade e o par são da tarefa 2.2. Não resolve referência.
 Dependências: biblioteca padrão e módulos do próprio pacote.
 """
 
@@ -59,9 +62,13 @@ _ENTRE_LONGA = r"[^\n]{1,40}?"
 # intervalo, `ano` o ano). Sem `de AAAA` no intervalo, não há referência, como no legado.
 _LONGA_ANO = r"(?=(?P<tail>(?P<entre>" + _ENTRE_LONGA + r")de\s+(?P<ano>\d{4})(?!\d)))"
 
+# Fronteira de palavra à esquerda (regras.md §5, correção (o)): o tipo não casa dentro de palavra, como em
+# `importaria 50/2024`. É aplicada em um único ponto a todos os padrões de tipo: Lei, curtos e longos.
+_FRONTEIRA = r"(?<!\w)"
+
 # Lei e Lei Complementar: um padrão por ocorrência, com ano opcional (correção (c)).
 _LEI = re.compile(
-    r"\blei(?P<complementar>\s*complementar)?\s*(?:n?[ºo.]?\s*)?"
+    _FRONTEIRA + r"lei(?P<complementar>\s*complementar)?\s*(?:n?[ºo.]?\s*)?"
     r"(?P<numero>\d{1,3}\.\d{3}|\d+)(?!\.?\d)"
     r"(?:\s*/\s*(?P<ano_barra>\d{2,4})(?!\d)|" + _ENTRE_LEI + r"\bde\s+(?P<ano_de>\d{4})(?!\d))?"
 )
@@ -71,8 +78,8 @@ _LEI = re.compile(
 _CURTOS = (
     ("resolucao", r"res(?:olu[c]ao)?\.?\s*unesp\s*" + _NUMERO + r"\s*/\s*" + _ANO),
     ("resolucao", r"res(?:olu[c]ao)?\.?\s*" + _NUMERO + r"\s*/\s*" + _ANO),
-    ("portaria", r"por(?:taria)?\.?\s*unesp\s*" + _NUMERO + r"\s*/\s*" + _ANO),
-    ("portaria", r"por(?:taria)?\.?\s*" + _NUMERO + r"\s*/\s*" + _ANO),
+    ("portaria", r"portaria\.?\s*unesp\s*" + _NUMERO + r"\s*/\s*" + _ANO),
+    ("portaria", r"portaria\.?\s*" + _NUMERO + r"\s*/\s*" + _ANO),
     ("deliberacao", r"delib(?:eracao)?\.?\s*unesp\s*" + _NUMERO + r"\s*/\s*" + _ANO),
     ("deliberacao", r"delib(?:eracao)?\.?\s*" + _NUMERO + r"\s*/\s*" + _ANO),
     ("decreto", r"decreto(?:\s*lei)?\.?\s*" + _NUMERO + r"\s*/\s*" + _ANO),
@@ -81,13 +88,13 @@ _LONGOS = (
     ("resolucao", r"res(?:olu[c]ao)?\s*(?:unesp\s*)?n[ºo.]?\s*" + _NUMERO + _LONGA_ANO),
     (
         "portaria",
-        r"por(?:taria)?(?:\s+normativa|\s+capes)?\s*(?:unesp\s*)?n[ºo.]?\s*" + _NUMERO + _LONGA_ANO,
+        r"portaria(?:\s+normativa|\s+capes)?\s*(?:unesp\s*)?n[ºo.]?\s*" + _NUMERO + _LONGA_ANO,
     ),
     ("deliberacao", r"delib(?:eracao)?\s*(?:unesp\s*)?n[ºo.]?\s*" + _NUMERO + _LONGA_ANO),
 )
 
-_PADROES = tuple((tipo, re.compile(padrao)) for tipo, padrao in _CURTOS)
-_PADROES_LONGOS = tuple((tipo, re.compile(padrao)) for tipo, padrao in _LONGOS)
+_PADROES = tuple((tipo, re.compile(_FRONTEIRA + padrao)) for tipo, padrao in _CURTOS)
+_PADROES_LONGOS = tuple((tipo, re.compile(_FRONTEIRA + padrao)) for tipo, padrao in _LONGOS)
 
 @dataclass(frozen=True)
 class Referencia:

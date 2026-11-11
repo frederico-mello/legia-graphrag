@@ -412,5 +412,28 @@ class LimitacoesDeclaradasTest(unittest.TestCase):
         self.assertEqual(sorted(i.origem for i in e.itens), ["mencao", "referencia"])
 
 
+class ParFalsoDaFormaCurtaPorTest(unittest.TestCase):
+    """Correção (o) e detector (p), regras.md §5: `por 10/12` não é Portaria 10/2012.
+
+    Antes da correção, a forma curta `por` extraía `(portaria, "10", 2012)`, e com a Portaria 10/2012 no índice o texto
+    formava um par falso. Depois da correção, a menção vira `mencao_por_curto_ambiguo`, não resolvida, e não há par.
+    """
+
+    INDICE_COM_PORTARIA = {**INDICE, ("portaria", "10", 2012): ("P10",)}
+
+    def test_por_10_12_com_portaria_10_2012_no_indice_nao_forma_par(self):
+        e = unica("Revoga o ato, por 10/12 meses.", "L1", indice=self.INDICE_COM_PORTARIA)
+        self.assertEqual((e.desfecho, e.motivo, e.par), (DESFECHO_ABSTENCAO, MOTIVO_REFERENCIA_NAO_RESOLVIDA, None))
+        self.assertEqual([i.origem for i in e.itens], ["mencao"])
+
+    def test_por_10_12_sem_portaria_no_indice_tambem_nao_forma_par(self):
+        e = unica("Revoga o ato, por 10/12 meses.", "L1")
+        self.assertEqual((e.desfecho, e.motivo, e.par), (DESFECHO_ABSTENCAO, MOTIVO_REFERENCIA_NAO_RESOLVIDA, None))
+
+    def test_portaria_por_extenso_com_o_mesmo_indice_continua_formando_par(self):
+        e = unica("Revoga a Portaria 10/2012.", "L1", indice=self.INDICE_COM_PORTARIA)
+        self.assertEqual((e.desfecho, e.par), (DESFECHO_PAR, ("L1", "P10")))
+
+
 if __name__ == "__main__":
     unittest.main()

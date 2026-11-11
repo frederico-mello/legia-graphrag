@@ -84,10 +84,12 @@ class OraculosDosDetectoresTest(unittest.TestCase):
 
 
 class ListaFechadaTest(unittest.TestCase):
-    def test_lista_de_detectores_tem_os_seis_contadores_de_g_a_m_nessa_ordem(self):
+    def test_lista_de_detectores_tem_os_contadores_de_g_a_m_e_p_nessa_ordem(self):
+        # (p) foi acrescentado pela correção (o) (regras.md, seção 5): a lista fechada passa a ter sete contadores.
         self.assertEqual([nome for nome, _ in DETECTORES], [
             "mencao_resolucao_numerada", "mencao_portaria_numerada", "mencao_decreto_numerada",
             "mencao_lei_numeracao_nao_suportada", "mencao_lei_dois_separadores", "mencao_instrucao_normativa",
+            "mencao_por_curto_ambiguo",
         ])
 
     def test_resolucao_unesp_com_orgao_interposto_nao_casa_com_g(self):
@@ -158,6 +160,45 @@ class IntegracaoComCardinalidadeTest(unittest.TestCase):
         entradas = entradas_revoga("Revoga a Resolução UNESP nº 9/2024.")
         self.assertEqual(entradas[0].motivo, MOTIVO_SEM_REFERENCIA)
         self.assertEqual(entradas[0].itens, ())
+
+
+class PorCurtoAmbiguoTest(unittest.TestCase):
+    """Detector (p), regras.md §5: `por` seguido de número e barra. Conta, não resolve e entra na cardinalidade."""
+
+    CONTADOR = "mencao_por_curto_ambiguo"
+
+    def test_oraculos_de_p_contam_uma_ocorrencia(self):
+        for texto in ("Por 50/24", "Revoga o ato, por 10/12 meses."):
+            with self.subTest(texto=texto):
+                self.assertEqual(contagem(texto)[self.CONTADOR], 1)
+
+    def test_p_nao_resolve_e_nao_cria_referencia(self):
+        for texto in ("Por 50/24", "Revoga o ato, por 10/12 meses."):
+            with self.subTest(texto=texto):
+                self.assertEqual(extrair(texto).referencias, ())
+
+    def test_p_entra_na_cardinalidade_como_nao_resolvido_sem_par(self):
+        entradas = entradas_revoga("Revoga o ato, por 10/12 meses.")
+        self.assertEqual(
+            [(e.desfecho, e.motivo, e.par) for e in entradas],
+            [("abstencao", MOTIVO_REFERENCIA_NAO_RESOLVIDA, None)],
+        )
+        # A unidade da cardinalidade é a menção de (p), e não uma referência extraída.
+        self.assertEqual([i.origem for i in entradas[0].itens], ["mencao"])
+
+    def test_portaria_por_extenso_nao_conta_em_p(self):
+        self.assertEqual(contagem("Revoga a Portaria 50/2024.")[self.CONTADOR], 0)
+
+    def test_tipo_dentro_de_palavra_nao_conta_em_p(self):
+        for texto in ("importaria 50/2024", "endres 9/2024", "predelib 12/2023"):
+            with self.subTest(texto=texto):
+                self.assertEqual(sum(contagem(texto).values()), 0)
+
+    def test_lacunas_declaradas_de_p_nao_sao_contadas(self):
+        # PR24-B1: Por. 50/24, Por UNESP 50/24 e Por nº 50, de 2024 não casam com (p); cobertura pendente no plano.
+        for texto in ("Por. 50/24", "Por UNESP 50/24", "Por nº 50, de 2024"):
+            with self.subTest(texto=texto):
+                self.assertEqual(contagem(texto)[self.CONTADOR], 0)
 
 
 if __name__ == "__main__":
