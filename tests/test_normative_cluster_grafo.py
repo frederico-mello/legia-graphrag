@@ -87,8 +87,8 @@ class GrafoInduzidoTest(unittest.TestCase):
         self.assertEqual(grafo.registros[0]["decisao_de_uso"], DECISAO_ENTRA)
         self.assertEqual(grafo.registros[0]["aresta"], ["A", "B"])
 
-    def test_autorrelacao_e_excluida_mesmo_marcada_como_elegivel_e_e_contada(self):
-        grafo = construir_grafo_induzido(["A", "B"], [rel("A", "A"), rel("A", "B")])
+    def test_autorrelacao_nao_elegivel_e_excluida_e_e_contada(self):
+        grafo = construir_grafo_induzido(["A", "B"], [rel("A", "A", decisao=DECISAO_NAO, motivo="autorrelacao"), rel("A", "B")])
         self.assertEqual(grafo.arestas, (("A", "B"),))
         self.assertEqual(grafo.registros[0]["situacao_no_grafo_induzido"], AUTORRELACAO)
         self.assertIsNone(grafo.registros[0]["aresta"])
@@ -146,7 +146,7 @@ class GrafoInduzidoTest(unittest.TestCase):
         registros = [
             rel("A", "B"),
             rel("B", "A", tipo="ALTERA"),
-            rel("A", "A"),
+            rel("A", "A", decisao=DECISAO_NAO, motivo="autorrelacao"),
             rel("A", "Z"),
             rel("C", "D", elegivel=False, motivo="fora do marco"),
         ]
@@ -164,9 +164,16 @@ class GrafoInduzidoTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             construir_grafo_induzido(["A", ""], [])
 
-    def test_elegivel_que_nao_e_booleano_e_recusado(self):
-        with self.assertRaises(ValueError):
-            construir_grafo_induzido(["A", "B"], [dict(rel("A", "B"), elegivel="sim")])
+    def test_decide_so_por_decisao_de_uso_e_ignora_o_campo_elegivel(self):
+        # elegivel=True com decisao nao_elegivel: nao_elegivel, sem recusa; elegivel=False com entra: incluida.
+        nao = dict(rel("A", "B", decisao=DECISAO_NAO, motivo="tipo_nao_elegivel"), elegivel=True)
+        grafo_nao = construir_grafo_induzido(["A", "B"], [nao])
+        self.assertEqual(situacao_do(grafo_nao, "A", "B"), [NAO_ELEGIVEL])
+        self.assertEqual(grafo_nao.arestas, ())
+        entra = dict(rel("A", "B"), elegivel=False)
+        grafo_entra = construir_grafo_induzido(["A", "B"], [entra])
+        self.assertEqual(situacao_do(grafo_entra, "A", "B"), [INCLUIDA])
+        self.assertEqual(grafo_entra.arestas, (("A", "B"),))
 
 
 class GrafoInduzidoContratoTest(unittest.TestCase):

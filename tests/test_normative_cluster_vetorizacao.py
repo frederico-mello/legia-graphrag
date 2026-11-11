@@ -138,8 +138,8 @@ class KEfetivoEIsolamentoTest(unittest.TestCase):
         normas = [norma("A", TEXTOS_DISTINTOS[0]), norma("B", TEXTOS_DISTINTOS[1]), norma("C", "de a o as")]
         universo = ["A", "B", "C"]
         registros = [
-            {"id_origem": "A", "id_destino": "C", "tipo": "REVOGA", "elegivel": True, "motivo": None},
-            {"id_origem": "B", "id_destino": "C", "tipo": "ALTERA", "elegivel": True, "motivo": None},
+            {"id_origem": "A", "id_destino": "C", "tipo": "REVOGA", "decisao_de_uso": "entra_no_grafo_induzido"},
+            {"id_origem": "B", "id_destino": "C", "tipo": "ALTERA", "decisao_de_uso": "entra_no_grafo_induzido"},
         ]
         antes = construir_grafo_induzido(universo, registros)
         self.assertEqual(antes.isolados, ())

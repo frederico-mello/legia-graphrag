@@ -44,7 +44,7 @@ def cenario_sintetico():
             normas.append({"id_norma": nid, "full_text": f"{TEMAS[grupo]} regra {i} item {i * grupo}", "ementa": "e", "chunks": []})
             universo.append(nid)
         for origem, destino in zip(ids, ids[1:]):
-            registros.append({"id_origem": origem, "id_destino": destino, "tipo": "REVOGA", "elegivel": True, "motivo": None})
+            registros.append({"id_origem": origem, "id_destino": destino, "tipo": "REVOGA", "decisao_de_uso": "entra_no_grafo_induzido"})
     return normas, registros, universo
 
 

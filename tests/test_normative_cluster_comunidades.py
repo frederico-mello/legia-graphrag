@@ -31,7 +31,7 @@ def cliques(*grupos):
     registros = []
     for grupo in grupos:
         for origem, destino in zip(grupo, grupo[1:] + grupo[:1]):
-            registros.append({"id_origem": origem, "id_destino": destino, "tipo": "REVOGA", "elegivel": True, "motivo": None})
+            registros.append({"id_origem": origem, "id_destino": destino, "tipo": "REVOGA", "decisao_de_uso": "entra_no_grafo_induzido"})
     return registros
 
 
