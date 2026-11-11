@@ -24,8 +24,9 @@ O fluxo SHALL executar sorteio, vetorização e comparação empírica somente c
 - **AND** a emissão da v2 fica bloqueada enquanto 0.1 estiver aberta, exigindo na 0.6 a conferência dos bytes finais preparados para a v2, conforme a cadeia de congelamento de `regras.md`, seção 1
 
 #### Scenario: Regras não congeladas
-- **WHEN** uma execução tentou sortear, vetorizar ou comparar com regras ainda em rascunho, ou com parâmetros escolhidos depois de observar resultado
+- **WHEN** uma execução **empírica sobre o corpus real** tentou sortear, vetorizar ou comparar com regras ainda em rascunho, ou com parâmetros escolhidos depois de observar resultado
 - **THEN** o fluxo recusa a execução e registra o bloqueio, sem produzir resultado empírico
+- **AND** a vetorização e a comparação **sintéticas**, usadas como fixture de teste, não são abrangidas por este cenário: elas seguem o cenário "Vetorização com retrato sintético", e a saída sintética não é resultado do estudo
 - **AND** o mesmo bloqueio vale quando o léxico de busca não está congelado, porque o congelamento do léxico é um elo próprio da cadeia de congelamento de `regras.md` (seção 1), e não acompanha o congelamento do documento de regras
 
 #### Scenario: Vetorização com retrato sintético
@@ -98,9 +99,10 @@ O fluxo SHALL contabilizar a identidade, a qualidade observável dos textos e os
 - **THEN** permanece rastreada como ambígua, não resolvida ou fora do corpus, sem escolher arbitrariamente um destino e sem converter ano ausente em ano padrão
 
 #### Scenario: Identificadores não canônicos
-- **WHEN** um identificador segue formato não canônico
+- **WHEN** o `id_norma` de um nó segue formato não canônico
 - **THEN** ele não resolve referência, é listado na auditoria com esse motivo e não é usado como chave de resolução
-- **AND** quando esse identificador é o extremo de uma relação, o registro derivado recebe o motivo `extremo_fora_do_universo`, do critério 2 de `regras.md`, seção 3, e o identificador bruto é preservado no registro
+- **AND** quando esse nó é o extremo de uma relação, o registro derivado recebe o motivo `extremo_fora_do_universo`, do critério 2 de `regras.md`, seção 3, e o identificador bruto é preservado no registro
+- **AND** o `id_norma` não canônico do extremo é o **critério 2**, e a **identidade de cabeçalho** do candidato, ausente, incompleta ou não canônica, é o **critério 3**, com o motivo `destino_nao_resolvido`; como o registro derivado guarda **um** código, o do primeiro critério não satisfeito, o mesmo identificador não produz os dois motivos ao mesmo tempo
 
 ### Requirement: Proveniência e elegibilidade das relações
 O fluxo SHALL distinguir vínculos normativos documentados de associações temáticas e manter a procedência e o estado de revisão de cada registro considerado.
@@ -111,7 +113,7 @@ O fluxo SHALL distinguir vínculos normativos documentados de associações tem�
 
 #### Scenario: Evidência insuficiente ou resolução duvidosa
 - **WHEN** uma relação não oferece evidência recuperável que sustente operação, direção e destino, ou a resolução permanece duvidosa
-- **THEN** o registro fica em fila rastreável, com fonte, método, versão, situação e motivo, fora das arestas elegíveis
+- **THEN** o registro fica em fila rastreável, com fonte, método, versão, `decisao_de_uso` e motivo, fora das arestas elegíveis
 - **AND** uma extração automática não é rotulada como conferida por pessoa apenas por ser determinística
 - **AND** a fila rastreável é o conjunto dos registros derivados que não entram no grafo induzido, com o `motivo` do conjunto fechado de `regras.md`, seção 10, reportado por contagem na auditoria; ela não é um artefato separado
 
@@ -124,17 +126,19 @@ O fluxo SHALL distinguir vínculos normativos documentados de associações tem�
 - **WHEN** uma relação existente entre normas tem tipo elegível e destino resolvido, mas não há janela de evidência que sustente a operação, a direção e o destino no texto que a regra declara como papel, que é o texto da origem na voz ativa e o texto do destino na voz passiva
 - **THEN** a relação fica fora das arestas elegíveis, com o motivo registrado, e não entra por confiança no nome da aresta ou no rótulo do tipo
 - **AND** o reconhecimento da evidência segue a tabela de decisão das regras: janela de sentença, forma de operação com tipo sugerido igual ao da aresta, voz pela lista e pelo padrão declarados, par de identificadores montado pela direção e recusa por cardinalidade com motivo nomeado
-- **AND** a contagem de arestas elegíveis usada pelo limiar de viabilidade conta apenas as arestas cujas duas extremidades estão no universo de corpus
+- **AND** a contagem de arestas elegíveis usada pelo limiar de viabilidade conta apenas as **arestas simples** do grafo induzido cujas duas extremidades estão no universo de corpus, de modo que dois registros elegíveis do mesmo par contam como uma aresta
 
 #### Scenario: Destino não resolvido ou não canônico
-- **WHEN** o destino tem identificador não canônico, ou a referência não resolve para uma chave canônica única
-- **THEN** a relação é registrada como **não elegível**, com o motivo, e não entra no grafo do estudo
+- **WHEN** o candidato, isto é, o nó de destino, tem identidade de cabeçalho ausente, incompleta ou não canônica, ou a sua chave canônica é ambígua por colisão
+- **THEN** a relação é registrada como **não elegível**, com o motivo `destino_nao_resolvido` do critério 3, e não entra no grafo do estudo
+- **AND** a referência extraída do texto que não resolve, que falta, que tem forma não suportada ou ano ausente é recusada pelo **critério 4**, pela tabela de decisão, com o motivo da linha que casa: `sem_referencia`, `referencia_nao_resolvida` ou `multiplas_referencias`, e nunca por este critério
+- **AND** quando o nó extremo tem `id_norma` não numérico, o caso é do **critério 2**, com o motivo `extremo_fora_do_universo`, e não deste: o registro derivado guarda **um** código, o do primeiro critério não satisfeito
 
 #### Scenario: Destino resolvido fora do universo de corpus
 - **WHEN** o destino resolve de modo único e os seis critérios de elegibilidade são satisfeitos, mas o nó de destino foi excluído do universo de corpus por texto
 - **THEN** a relação é **elegível pelos critérios**, e fica fora do grafo induzido e da contagem de arestas do limiar, com o motivo registrado
 - **AND** o registro guarda a distinção entre "não elegível" e "elegível fora do grafo induzido"
-- **AND** a exclusão **por identidade** não produz este caso: identidade incompleta, ausente, não canônica ou com colisão impede a resolução única do critério 3, e o registro é **não elegível** com `destino_nao_resolvido`, conforme o índice de identidade de `regras.md`, seção 4
+- **AND** a exclusão **por identidade** não produz este caso: a **identidade de cabeçalho** incompleta, ausente ou não canônica, ou a colisão de chave, impedem a resolução única do critério 3, e o registro é **não elegível** com `destino_nao_resolvido`, conforme o índice de identidade de `regras.md`, seção 4
 
 #### Scenario: Origem ou ambas as extremidades fora do universo de corpus
 - **WHEN** a relação satisfaz os seis critérios de elegibilidade, mas a origem ou ambas as extremidades ficam fora do universo de corpus
@@ -196,7 +200,7 @@ O fluxo SHALL declarar o universo de cada análise, aplicar os métodos textual 
 #### Scenario: Declaração do universo
 - **WHEN** o fluxo inicia a análise
 - **THEN** registra a lista ordenada de identificadores do universo do corpus, a lista do universo de comparação, os denominadores de cada etapa e a cobertura percentual entre os dois
-- **AND** a contagem de arestas elegíveis registrada é a do grafo induzido, com as duas extremidades dentro do universo de corpus, e a aresta com extremidade fora do universo é registrada com o motivo
+- **AND** a contagem de arestas elegíveis registrada é a das **arestas simples** do grafo induzido, com as duas extremidades dentro do universo de corpus, e a aresta com extremidade fora do universo é registrada com o motivo
 
 #### Scenario: Composição do corpus rotulado como norma
 - **WHEN** o fluxo monta o universo do corpus
