@@ -1,0 +1,157 @@
+"""Contrato 0.6 em fixtures exclusivas, sem emissao real."""
+import json
+from pathlib import Path
+import subprocess
+
+import pytest
+
+from src.normative_cluster import emissao_sintetica as emissao
+from src.normative_cluster.diretorio import sha256_bytes
+
+X = """## 1. Cadeia
+| Elo | Estado |
+|---|---|
+| **0.1** | **fechada** |
+| (i) | executado |
+| (ii) | executado |
+| (iii) | pendente |
+| fim | bloqueado |
+
+## 9. Lexico
+| `lema` | formas | tipo |
+| `regulamenta` | `regulamenta` | `nulo` |
+
+## 12. Decisoes
+| ID | Estado |
+|---|---|
+| D12 | DECIDIDA em fixture |
+""".encode()
+LEXICO = json.dumps({"versao": 1, "data": "fixture", "verbos": [
+    {"lema": "regulamenta", "formas": ["regulamenta"], "tipo_sugerido": None}
+]}).encode()
+COMMIT = "a" * 40
+
+
+def preparar(tmp_path, dados=X):
+    arquivo = tmp_path / "X.md"
+    arquivo.write_bytes(dados)
+    return arquivo
+
+
+def executar(arquivo, digest=None, conferencia=lambda dados: None, lexico=LEXICO):
+    return emissao.ensaiar_emissao(arquivo, digest or sha256_bytes(arquivo.read_bytes()), COMMIT, lexico, conferencia)
+
+
+def test_vertical_sem_git(tmp_path, monkeypatch):
+    arquivo = preparar(tmp_path)
+    def proibido(*args, **kwargs):
+        pytest.fail("runtime tentou iniciar processo")
+    monkeypatch.setattr(subprocess, "Popen", proibido)
+    monkeypatch.setenv("PATH", "")
+    chamadas = []
+    with executar(arquivo, conferencia=lambda dados: chamadas.append(dados)) as resultado:
+        copia = resultado["copia"]
+        assert copia.read_bytes() == X
+        assert chamadas == [X]
+        assert resultado["sha256"] == sha256_bytes(X)
+        assert resultado["lexico_sha256"] == sha256_bytes(LEXICO)
+        assert resultado["ativa"] is False
+        print(f"entrada=X sintetico sha256={sha256_bytes(X)} saida=copia temporaria validada ativa=False codigo=0")
+    assert not copia.exists()
+    assert arquivo.read_bytes() == X
+
+
+@pytest.mark.parametrize("chave,estado", [("0.1", "**fechada**"), ("(i)", "executado"), ("(ii)", "executado"), ("D12", "DECIDIDA em fixture")])
+@pytest.mark.parametrize("mutacao", ["ausente", "duplicada", "invalida"])
+def test_estados_fail_closed(tmp_path, chave, estado, mutacao):
+    linha = next(l for l in X.decode().splitlines() if l.startswith(f"| {chave} |") or l.startswith(f"| **{chave}** |"))
+    nova = {"ausente": "", "duplicada": linha + "\n" + linha,
+            "invalida": linha.replace(estado, "pendente")}[mutacao]
+    arquivo = preparar(tmp_path, X.replace(linha.encode(), nova.encode()))
+    with pytest.raises(emissao.EmissaoRecusada, match=chave.replace("(", r"\(").replace(")", r"\)")):
+        with executar(arquivo):
+            pytest.fail("aceitou estado invalido")
+
+
+@pytest.mark.parametrize("antigo,novo", [(b"**fechada**", b"fechada depois"), (b"executado", b"executado depois"), (b"DECIDIDA", b"decidida")])
+def test_nao_amplia_aceitacao(tmp_path, antigo, novo):
+    with pytest.raises(emissao.EmissaoRecusada):
+        with executar(preparar(tmp_path, X.replace(antigo, novo))):
+            pass
+
+
+@pytest.mark.parametrize("digest", ["0" * 64, "", "xyz", None])
+def test_hash_explicito_invalido(tmp_path, digest):
+    with pytest.raises(emissao.EmissaoRecusada):
+        with emissao.ensaiar_emissao(preparar(tmp_path), digest, COMMIT, LEXICO, lambda _: None):
+            pass
+
+
+@pytest.mark.parametrize("commit", ["abc1234", "g" * 40, "", None])
+def test_commit_completo_obrigatorio(tmp_path, commit):
+    with pytest.raises(emissao.EmissaoRecusada):
+        with emissao.ensaiar_emissao(preparar(tmp_path), sha256_bytes(X), commit, LEXICO, lambda _: None):
+            pass
+
+
+def test_identidade_antes_das_condicoes(tmp_path, monkeypatch):
+    def proibido(_):
+        pytest.fail("leu condicoes antes de verificar identidade")
+    monkeypatch.setattr(emissao, "validar_condicoes", proibido)
+    with pytest.raises(emissao.EmissaoRecusada, match="identidade"):
+        with executar(preparar(tmp_path, X + b"alterado"), digest=sha256_bytes(X)):
+            pass
+
+
+def test_documento_vivo_e_resultados_nao_sao_entradas(tmp_path):
+    dados = X.replace(b"| (iii) | pendente |\n", b"").replace(b"| fim | bloqueado |\n", b"")
+    arquivo = preparar(tmp_path, dados)
+    vivo = tmp_path / "vivo.md"
+    vivo.write_bytes(b"documento nao consultado")
+    vivo.rename(tmp_path / "archive.md")
+    with executar(arquivo) as resultado:
+        assert resultado["copia"].read_bytes() == dados
+        assert resultado["ativa"] is False
+
+
+def test_x_ausente(tmp_path):
+    with pytest.raises(emissao.EmissaoRecusada):
+        with emissao.ensaiar_emissao(tmp_path / "ausente", sha256_bytes(X), COMMIT, LEXICO, lambda _: None):
+            pass
+
+
+@pytest.mark.parametrize("etapa", ["conferencia", "gravacao", "lexico"])
+def test_falha_limpa_somente_propria_copia(tmp_path, monkeypatch, etapa):
+    arquivo = preparar(tmp_path)
+    historica = tmp_path / "regras_v1.md"
+    ativa = tmp_path / "regras_v2.md"
+    historica.write_bytes(b"v1 preservada")
+    ativa.write_bytes(b"preexistente preservada")
+    criados = []
+    original = emissao.TemporaryDirectory
+    def temporario(**kwargs):
+        obj = original(dir=tmp_path, **kwargs)
+        criados.append(Path(obj.name))
+        return obj
+    monkeypatch.setattr(emissao, "TemporaryDirectory", temporario)
+    ler = Path.read_bytes
+    if etapa == "gravacao":
+        monkeypatch.setattr(Path, "read_bytes", lambda p: b"corrompido" if p.parent in criados else ler(p))
+    def conferir(_):
+        if etapa == "conferencia":
+            raise ValueError("conferencia recusada")
+    with pytest.raises(emissao.EmissaoRecusada):
+        with executar(arquivo, conferencia=conferir, lexico=b"{}" if etapa == "lexico" else LEXICO):
+            pass
+    assert all(not p.exists() for p in criados)
+    assert historica.read_bytes() == b"v1 preservada"
+    assert ativa.read_bytes() == b"preexistente preservada"
+    if etapa == "conferencia":
+        assert criados == []
+
+
+@pytest.mark.parametrize("dados", [b"\xff", X.replace(b"## 12.", b"## 13."), X + b"\n## 1. duplicada\n", X.replace(b"| Elo | Estado |", b"| Elo | outro |")])
+def test_estrutura_invalida(tmp_path, dados):
+    with pytest.raises(emissao.EmissaoRecusada):
+        with executar(preparar(tmp_path, dados)):
+            pass
