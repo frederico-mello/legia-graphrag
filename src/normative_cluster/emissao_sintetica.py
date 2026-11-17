@@ -119,5 +119,9 @@ def ensaiar_emissao(
         except Exception as erro_limpeza:
             if erro_primario is None:
                 raise EmissaoRecusada(f"falha na limpeza da emissao sintetica: {erro_limpeza}") from erro_limpeza
-            logging.getLogger(__name__).error("falha na limpeza da emissao sintetica", exc_info=True)
             erro_primario.add_note(f"falha na limpeza da emissao sintetica: {erro_limpeza}")
+            try:
+                logging.getLogger(__name__).error("falha na limpeza da emissao sintetica", exc_info=True)
+            except BaseException:
+                # O diagnostico nao pode substituir a excecao em andamento.
+                pass

@@ -1,5 +1,6 @@
 """Contrato 0.6 em fixtures exclusivas, sem emissao real."""
 import json
+import logging
 from pathlib import Path
 import subprocess
 
@@ -239,6 +240,60 @@ def test_falha_limpeza_diagnosticada_sem_mascarar_erro(tmp_path, monkeypatch, ca
         assert any("limpeza recusada" in nota for nota in capturada.value.__notes__)
         assert "falha na limpeza" in caplog.text
     assert (diretorio / "regras_v2.md").read_bytes() == X
+    assert preexistente.read_bytes() == b"preservada"
+    assert arquivo.read_bytes() == X
+
+
+@pytest.mark.parametrize("etapa", ["consumidor", "interna"])
+def test_handler_falho_nao_mascara_excecao_primaria(tmp_path, monkeypatch, etapa):
+    arquivo = preparar(tmp_path)
+    preexistente = tmp_path / "regras_v2.md"
+    preexistente.write_bytes(b"preservada")
+    original = emissao.TemporaryDirectory
+    diretorios = []
+    erro_primario = ValueError("falha primaria")
+
+    class TemporarioComFalha:
+        def __enter__(self):
+            self.temp = original(dir=tmp_path)
+            diretorios.append(Path(self.temp.name))
+            return self.temp.name
+
+        def __exit__(self, *args):
+            self.temp.cleanup()
+            raise OSError("limpeza recusada")
+
+    chamadas = []
+
+    class HandlerComFalha(logging.Handler):
+        def emit(self, record):
+            chamadas.append(record)
+            raise RuntimeError("handler falhou")
+
+    logger = logging.getLogger(emissao.__name__)
+    handler = HandlerComFalha()
+    monkeypatch.setattr(emissao, "TemporaryDirectory", lambda **kwargs: TemporarioComFalha())
+    if etapa == "interna":
+        def falhar(*args):
+            raise erro_primario
+        monkeypatch.setattr(emissao, "verificar_lexico", falhar)
+    logger.addHandler(handler)
+    try:
+        tipo = ValueError if etapa == "consumidor" else emissao.EmissaoRecusada
+        with pytest.raises(tipo) as capturada:
+            with executar(arquivo):
+                if etapa == "consumidor":
+                    raise erro_primario
+    finally:
+        logger.removeHandler(handler)
+        handler.close()
+    if etapa == "consumidor":
+        assert capturada.value is erro_primario
+    else:
+        assert capturada.value.__cause__ is erro_primario
+    assert any("limpeza recusada" in nota for nota in capturada.value.__notes__)
+    assert len(chamadas) == 1
+    assert len(diretorios) == 1 and not diretorios[0].exists()
     assert preexistente.read_bytes() == b"preservada"
     assert arquivo.read_bytes() == X
 
