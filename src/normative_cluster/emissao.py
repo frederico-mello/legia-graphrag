@@ -101,9 +101,9 @@ class Recibo:
     copia: Path
     sha256_copia: str
     sha256_lexico: str
-    _identidade_arquivo: tuple[int, int] = field(repr=False)
     ativa: bool = False
     rotulo: str = "NAO ATIVADA"
+    _identidade_arquivo: tuple[int, int] | None = field(default=None, repr=False, kw_only=True)
 
 
 def _diagnosticar(erro, mensagem, falha):
@@ -179,7 +179,7 @@ def materializar(arquivo_x, sha256_esperado_x, commit_x, lexico, destino, confer
         if (atual.st_dev, atual.st_ino) != (criado.st_dev, criado.st_ino):
             raise EmissaoRecusada("destino substituido; propriedade nao comprovada")
         recibo = Recibo(identidade, destino, digest, sha256_bytes(lexico),
-                        (criado.st_dev, criado.st_ino))
+                        _identidade_arquivo=(criado.st_dev, criado.st_ino))
     except BaseException as erro:
         if not isinstance(erro, EmissaoRecusada) and isinstance(erro, Exception):
             recusa = EmissaoRecusada("emissao recusada apos criacao")

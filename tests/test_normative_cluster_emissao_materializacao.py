@@ -9,6 +9,22 @@ from src.normative_cluster.diretorio import sha256_bytes
 from tests.test_normative_cluster_emissao_sintetica import X, LEXICO, COMMIT
 
 
+def test_recibo_assinatura_legada_e_identidade_keyword(tmp_path):
+    identidade = emissao.Identidade('a' * 64, COMMIT)
+    args = (identidade, tmp_path / 'copia', 'b' * 64, 'c' * 64)
+    antigo = emissao.Recibo(*args)
+    assert antigo.ativa is False and antigo.rotulo == 'NAO ATIVADA'
+    assert antigo._identidade_arquivo is None
+    posicional = emissao.Recibo(*args, True, 'rotulo')
+    assert posicional.ativa is True and posicional.rotulo == 'rotulo'
+    nominal = emissao.Recibo(*args, ativa=True, rotulo='rotulo')
+    assert nominal == posicional
+    interno = emissao.Recibo(*args, _identidade_arquivo=(1, 2))
+    assert interno._identidade_arquivo == (1, 2)
+    with pytest.raises(TypeError):
+        emissao.Recibo(*args, False, 'rotulo', (1, 2))
+
+
 @pytest.fixture
 def contexto():
     with tempfile.TemporaryDirectory(prefix='snc-materializacao-', dir='/tmp/opencode') as diretorio:

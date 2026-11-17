@@ -12,12 +12,33 @@ from tests.test_normative_cluster_emissao_leitor import DIGEST, SHA
 import pytest
 
 from src.normative_cluster import emissao_sintetica as adaptador
+from src.normative_cluster.emissao import Identidade, Recibo
 from src.normative_cluster.diretorio import sha256_bytes
 from tests.test_normative_cluster_emissao_sintetica import X, LEXICO, COMMIT
 
 
 def ensaio(origem):
     return adaptador.ensaiar_emissao(origem, sha256_bytes(X), COMMIT, LEXICO, lambda _: None)
+
+
+def test_recibo_legado_preserva_copia_apos_finalizador(tmp_path, monkeypatch):
+    origem = tmp_path / 'origem'
+    origem.write_bytes(X)
+    caminhos = []
+
+    def legado(arquivo, digest, commit, lexico, copia, conferir, **kwargs):
+        copia.write_bytes(b'conteudo preservado')
+        caminhos.append(copia)
+        return Recibo(Identidade(digest, commit), copia, digest, sha256_bytes(lexico))
+
+    monkeypatch.setattr(adaptador, 'materializar', legado)
+    with pytest.raises(adaptador.EmissaoRecusada, match='propriedade incerta'):
+        with ensaio(origem):
+            pass
+    gc.collect()
+    assert caminhos[0].read_bytes() == b'conteudo preservado'
+    caminhos[0].unlink()
+    caminhos[0].parent.rmdir()
 
 
 def test_delega_uma_vez(tmp_path, monkeypatch):

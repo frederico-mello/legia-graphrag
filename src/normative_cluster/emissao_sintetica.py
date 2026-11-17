@@ -71,7 +71,7 @@ def ensaiar_emissao(
                     except FileNotFoundError:
                         atual = None
                     if atual is not None:
-                        if (atual.st_dev, atual.st_ino) != recibo._identidade_arquivo:
+                        if recibo._identidade_arquivo is None or (atual.st_dev, atual.st_ino) != recibo._identidade_arquivo:
                             raise OSError("copia substituida; propriedade incerta")
                         recibo.copia.unlink()
                 try:
