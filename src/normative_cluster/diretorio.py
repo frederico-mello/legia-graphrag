@@ -22,6 +22,7 @@ Falha interrompida após a reserva grava manifesto com estado `falhou` (sem limp
 from __future__ import annotations
 
 import csv
+import errno
 import hashlib
 import io
 import json
@@ -243,7 +244,30 @@ class DiretorioExecucao:
 
     def ler(self, nome: str) -> bytes:
         self._exigir_aberto()
-        return (self._tmp / nome).read_bytes()
+        if not REGEX_NOME_ARQUIVO.fullmatch(nome) or ".." in nome:
+            raise CaminhoNaoConfinado(f"nome de arquivo inválido: {nome!r}")
+        caminho = self._tmp / nome
+        try:
+            descritor = os.open(caminho, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        except OSError as exc:
+            if exc.errno in (errno.ELOOP, errno.ENXIO):
+                raise CaminhoNaoConfinado(f"arquivo não regular recusado: {caminho}") from exc
+            raise
+        try:
+            if not stat.S_ISREG(os.fstat(descritor).st_mode):
+                raise CaminhoNaoConfinado(f"arquivo não regular recusado: {caminho}")
+            blocos = []
+            while bloco := os.read(descritor, 1024 * 1024):
+                blocos.append(bloco)
+            dados = b"".join(blocos)
+        except BaseException:
+            try:
+                os.close(descritor)
+            except OSError:
+                pass
+            raise
+        os.close(descritor)
+        return dados
 
     def nomes(self) -> list[str]:
         self._exigir_aberto()
