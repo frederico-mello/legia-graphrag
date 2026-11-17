@@ -19,6 +19,7 @@ porque a identidade é ambígua; a norma continua no índice, para que a colisã
 
 from __future__ import annotations
 
+import json
 import re
 from collections import Counter
 from dataclasses import dataclass
@@ -26,6 +27,7 @@ from datetime import date, datetime
 from typing import Any, Mapping, Sequence
 
 from src.normative_cluster.contrato import chave_ordem_chunk, normalizar_split
+from src.normative_cluster.diretorio import escrever_csv_bytes, serializar_json
 from src.normative_cluster.identidade import (
     CLASSE_NAO_CANONICO,
     CLASSE_NUMERICO,
@@ -237,3 +239,33 @@ def auditar_normas(normas: Sequence[Mapping[str, Any]]) -> ResultadoAuditoria:
         indice=indice,
         verificacoes=verificacoes,
     )
+
+
+def serializar_auditoria_sintetica(resultado: ResultadoAuditoria, total_entrada: int) -> dict[str, bytes]:
+    """Projecao minima de identidade/texto; nao e julgamento nem viabilidade."""
+    incluidos = sum(r["no_u_corpus"] for r in resultado.registros)
+    excluidos = len(resultado.registros) - incluidos
+    verificacoes = verificar_fechamento(
+        total_entrada, resultado.composicao_prefixo, len(resultado.u_corpus), excluidos
+    )
+    if (not resultado.verificacoes or not all(resultado.verificacoes.values())
+            or not all(verificacoes.values()) or len(resultado.registros) != total_entrada
+            or tuple(r["id_norma"] for r in resultado.registros if r["no_u_corpus"]) != resultado.u_corpus):
+        raise ValueError("fechamento da auditoria inconsistente")
+    linhas = [
+        [r["id_norma"], r["classe_id"], str(r["no_u_corpus"]).lower(),
+         json.dumps(r["condicoes"], ensure_ascii=False, separators=(",", ":")),
+         json.dumps(r["motivos_exclusao"], ensure_ascii=False, separators=(",", ":"))]
+        for r in resultado.registros
+    ]
+    resumo = {
+        "schema_version": "1", "sintetico": True, "ambiente": "sintetico",
+        "total_entrada": total_entrada, "u_corpus_n": incluidos, "excluidos_n": excluidos,
+        "verificacoes": resultado.verificacoes,
+    }
+    return {
+        "auditoria.csv": escrever_csv_bytes(
+            ["id_norma", "classe_id", "no_u_corpus", "condicoes", "motivos_exclusao"], linhas
+        ),
+        "resumo_auditoria.json": serializar_json(resumo),
+    }

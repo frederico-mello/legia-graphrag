@@ -93,9 +93,13 @@ class _Entrada:
         return (self.origem, self.destino) if self.origem <= self.destino else (self.destino, self.origem)
 
 
+class ContratoGrafoInvalido(ValueError):
+    """Recusa conhecida da entrada 3.2; preserva consumidores de ValueError."""
+
+
 def _texto_obrigatorio(valor: Any, contexto: str) -> str:
     if not isinstance(valor, str) or not valor:
-        raise ValueError(f"{contexto}: deve ser texto não vazio, veio {valor!r}")
+        raise ContratoGrafoInvalido(f"{contexto}: deve ser texto não vazio, veio {valor!r}")
     return valor
 
 
@@ -103,14 +107,14 @@ def _nos_do_universo(universo_corpus: Iterable[str]) -> tuple[str, ...]:
     brutos = [_texto_obrigatorio(i, "universo_corpus") for i in universo_corpus]
     if len(set(brutos)) != len(brutos):
         duplicados = sorted(i for i, n in Counter(brutos).items() if n > 1)
-        raise ValueError("universo_corpus com identificadores duplicados: " + ", ".join(duplicados[:5]))
+        raise ContratoGrafoInvalido("universo_corpus com identificadores duplicados: " + ", ".join(duplicados[:5]))
     return tuple(sorted(brutos))
 
 
 def _validar_entrada(indice: int, original: Mapping[str, Any]) -> _Entrada:
     """Recusa fail-closed sobre os campos de entrada da 2.2. Não atribui situação."""
     if "situacao_no_grafo_induzido" in original:
-        raise ValueError(
+        raise ContratoGrafoInvalido(
             f"registro {indice}: 'situacao_no_grafo_induzido' não pertence ao registro da 2.2; é atribuída pela 3.2"
         )
     origem = _texto_obrigatorio(original.get("id_origem"), f"registro {indice}.id_origem")
@@ -119,18 +123,18 @@ def _validar_entrada(indice: int, original: Mapping[str, Any]) -> _Entrada:
     decisao = original.get("decisao_de_uso")
     motivo = original.get("motivo")
     if decisao not in DECISOES_2_2:
-        raise ValueError(f"registro {indice}: decisao_de_uso fora do conjunto da 2.2: {decisao!r}")
+        raise ContratoGrafoInvalido(f"registro {indice}: decisao_de_uso fora do conjunto da 2.2: {decisao!r}")
     rotulo = f"registro {indice} ({origem}->{destino})"
     if origem == destino:
         if decisao != DECISAO_NAO_ELEGIVEL:
-            raise ValueError(f"{rotulo}: autorrelação com decisao_de_uso {decisao!r}; a 2.2 só admite nao_elegivel")
+            raise ContratoGrafoInvalido(f"{rotulo}: autorrelação com decisao_de_uso {decisao!r}; a 2.2 só admite nao_elegivel")
         if motivo not in MOTIVOS_DE_AUTORRELACAO_ADMITIDOS:
-            raise ValueError(
+            raise ContratoGrafoInvalido(
                 f"{rotulo}: autorrelação com motivo {motivo!r}; admitidos: "
                 + ", ".join(MOTIVOS_DE_AUTORRELACAO_ADMITIDOS)
             )
     elif decisao == DECISAO_NAO_ELEGIVEL and not motivo:
-        raise ValueError(f"{rotulo}: relação não elegível sem motivo")
+        raise ContratoGrafoInvalido(f"{rotulo}: relação não elegível sem motivo")
     return _Entrada(indice, original, origem, destino, tipo, decisao, motivo)
 
 

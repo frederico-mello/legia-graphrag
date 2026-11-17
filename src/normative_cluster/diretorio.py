@@ -236,17 +236,21 @@ class DiretorioExecucao:
     def escrever(self, nome: str, dados: bytes, *, substituir: bool = False) -> str:
         """Grava arquivo com 0600 no temporário e devolve o sha256. `substituir` só vale para o manifesto."""
         self._exigir_aberto()
-        if not REGEX_NOME_ARQUIVO.fullmatch(nome):
+        if not REGEX_NOME_ARQUIVO.fullmatch(nome) or ".." in nome:
             raise CaminhoNaoConfinado(f"nome de arquivo inválido: {nome!r}")
+        if substituir and nome != NOME_MANIFESTO:
+            raise CaminhoNaoConfinado("substituição permitida somente para o manifesto")
+        _verificar_componentes(self._tmp, self.raiz, exigir_existente=True)
         caminho = self._tmp / nome
-        if substituir and caminho.exists():
-            caminho.unlink()  # arquivo do próprio temporário, de tentativa anterior
-        descritor = os.open(caminho, os.O_WRONLY | os.O_CREAT | os.O_EXCL, MODO_ARQUIVO)
-        try:
-            with os.fdopen(descritor, "wb") as arquivo:
-                arquivo.write(dados)
-        finally:
-            os.chmod(caminho, MODO_ARQUIVO)
+        if os.path.lexists(caminho):
+            if not stat.S_ISREG(os.lstat(caminho).st_mode):
+                raise CaminhoNaoConfinado("arquivo não regular recusado na escrita")
+            if substituir:
+                caminho.unlink()  # manifesto regular do próprio temporário
+        descritor = os.open(caminho, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, MODO_ARQUIVO)
+        with os.fdopen(descritor, "wb") as arquivo:
+            os.fchmod(arquivo.fileno(), MODO_ARQUIVO)
+            arquivo.write(dados)
         return sha256_bytes(dados)
 
     def ler(self, nome: str) -> bytes:

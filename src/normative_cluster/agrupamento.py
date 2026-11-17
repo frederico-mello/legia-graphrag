@@ -78,13 +78,17 @@ def amostra_fixa_de_indices(n: int, tamanho_max: int = _AGRUPAMENTO["silhouette_
     return sorted(int(i) for i in rng.choice(n, size=tamanho_max, replace=False))
 
 
+class EntradaAgrupamentoInvalida(ValueError):
+    """Recusa conhecida da entrada, compativel com consumidores de ValueError."""
+
+
 def _validar_entrada(ids: Sequence[str], matriz: Any) -> None:
     if not all(isinstance(i, str) and i for i in ids):
-        raise ValueError("identificadores devem ser textos não vazios")
+        raise EntradaAgrupamentoInvalida("identificadores devem ser textos não vazios")
     if len(set(ids)) != len(ids):
-        raise ValueError("identificadores duplicados na matriz de entrada")
+        raise EntradaAgrupamentoInvalida("identificadores duplicados na matriz de entrada")
     if matriz.shape[0] != len(ids):
-        raise ValueError(f"matriz com {matriz.shape[0]} linha(s) para {len(ids)} identificador(es)")
+        raise EntradaAgrupamentoInvalida(f"matriz com {matriz.shape[0]} linha(s) para {len(ids)} identificador(es)")
 
 
 def selecionar_k(ids: Sequence[str], matriz: Any, *, arestas_elegiveis: int) -> ResultadoSelecaoK:
@@ -96,7 +100,7 @@ def selecionar_k(ids: Sequence[str], matriz: Any, *, arestas_elegiveis: int) -> 
     X = sparse.csr_matrix(matriz)[ordem]
     normas_quadradas = np.asarray(X.multiply(X).sum(axis=1)).ravel()
     if np.any(normas_quadradas == 0):
-        raise ValueError(
+        raise EntradaAgrupamentoInvalida(
             "linha de vetor zero na matriz: a exclusão de vetor zero pertence à vetorização (tarefa 3.3), não à seleção de k"
         )
 

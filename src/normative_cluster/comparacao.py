@@ -51,13 +51,17 @@ def _motivo_nao_informativa(rotulos: list[Hashable]) -> str | None:
     return None
 
 
+class ParticoesIncompativeis(ValueError):
+    """Conjuntos de IDs diferentes; nao e falha inesperada da metrica."""
+
+
 def comparar_particoes(
     particao_textual: Mapping[str, Hashable], particao_comunidades: Mapping[str, Hashable]
 ) -> ResultadoComparacao:
     so_textual = set(particao_textual) - set(particao_comunidades)
     so_comunidades = set(particao_comunidades) - set(particao_textual)
     if so_textual or so_comunidades:
-        raise ValueError(
+        raise ParticoesIncompativeis(
             "conjuntos de identificadores diferentes: "
             f"{len(so_textual)} só na partição textual, {len(so_comunidades)} só na de comunidades"
         )

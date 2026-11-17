@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any, Sequence
 
 from src.normative_cluster import versoes as _versoes
+from src.normative_cluster.auditoria import auditar_normas, serializar_auditoria_sintetica
 from src.normative_cluster.acesso import (
     MODO_LEITURA,
     PERFIL_LEITURA,
@@ -25,7 +26,6 @@ from src.normative_cluster.contrato import (
     ARQUIVO_NORMAS,
     ARQUIVO_RELACOES_NORMATIVAS,
     ARQUIVO_RELACOES_TEMA,
-    ARQUIVOS_DADOS,
     CAMPOS_PENDENTES_IDENTIDADE,
     MOTIVO_CAMPOS_PENDENTES,
     SCHEMA_VERSION,
@@ -140,6 +140,7 @@ def exportar_retrato(
     versoes: dict[str, Any] | None = None,
     segredos_exatos: Sequence[str] = (),
     regras_bytes: bytes | None = None,
+    auditoria: bool = False,
 ) -> Path:
     """Exporta o retrato para `<raiz>/normative-cluster-comparison/<exec_id>/` e devolve o diretório publicado.
 
@@ -148,7 +149,11 @@ def exportar_retrato(
     ExecucaoExistente ou SegredoNaSaida. Em todos os casos após a reserva, o diretório recebe
     manifesto `falhou` (quando publicável) e nenhum retrato aceito é publicado.
     `regras_bytes` existe para teste; sem ele, lê-se a cópia congelada da v1 (`congelado/regras_v1.md`).
+    `auditoria=True` acrescenta CSV/resumo de identidade e texto somente no ambiente sintetico,
+    sem nova consulta, julgamento humano ou decisao de viabilidade.
     """
+    if auditoria and acesso.ambiente != "sintetico":
+        raise ValueError("auditoria opcional habilitada somente para ambiente sintetico")
     agora = agora or datetime.now(timezone.utc)
     versoes_efetivas = versoes if versoes is not None else _versoes.coletar_versoes()
     congelamento = bloco_congelamento(regras_bytes)  # antes da reserva: divergência não grava nada
@@ -187,8 +192,19 @@ def exportar_retrato(
                 ARQUIVO_RELACOES_NORMATIVAS: len(registros.relacoes_normativas),
                 ARQUIVO_RELACOES_TEMA: len(registros.relacoes_tema),
             }
+            if auditoria:
+                try:
+                    resultado_auditoria = auditar_normas(registros.normas)
+                    adicionais = serializar_auditoria_sintetica(resultado_auditoria, len(registros.normas))
+                except ValueError:
+                    verificacoes_parciais.append(
+                        Verificacao("A1", "fechamento_auditoria", "falhou", "argumentos ou fechamento invalidos")
+                    )
+                    raise RetratoInconsistente(verificacoes_parciais) from None
+                conteudos.update(adicionais)
+                contagem_registros.update({"auditoria.csv": len(registros.normas), "resumo_auditoria.json": 1})
             arquivos = {}
-            for nome in ARQUIVOS_DADOS:
+            for nome in conteudos:
                 dirx.escrever(nome, conteudos[nome])
                 arquivos[nome] = {
                     "sha256": sha256_bytes(conteudos[nome]),
@@ -196,7 +212,7 @@ def exportar_retrato(
                     "registros": contagem_registros[nome],
                 }
             verificacao_arquivos = verificar_arquivos_gravados(
-                {nome: dirx.ler(nome) for nome in ARQUIVOS_DADOS}, arquivos
+                {nome: dirx.ler(nome) for nome in conteudos}, arquivos
             )
             verificacoes = verificacoes + verificacao_arquivos
             verificacoes_parciais = list(verificacoes)
@@ -217,6 +233,8 @@ def exportar_retrato(
                 varredura=varredura,
                 congelamento=congelamento,
             )
+            if auditoria:
+                manifesto["auditoria"] = {"schema_version": "1", "escopo": "identidade_texto", "sintetico": True}
             dirx.concluir(manifesto)
         except BaseException:
             # update, e não atribuição: a varredura registrada antes de concluir não pode ser perdida (F4)

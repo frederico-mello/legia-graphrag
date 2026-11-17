@@ -301,6 +301,54 @@ O fluxo SHALL disponibilizar arquivos suficientes para reexecutar e auditar os r
 - **AND** uma falha em qualquer saída solicitada impede estado concluído e mensagem de sucesso, preservando as políticas de erro, confinamento e dados sintéticos
 - **AND** a exportação sem essa opção conserva seu comportamento e nenhuma fonte real ou etapa empírica é habilitada
 
+#### Scenario: Preparação local sintética de relações
+- **WHEN** o comando separado `preparar-relacoes` recebe um retrato local sintético concluído e válido conforme o contrato de design.md, seção 7
+- **THEN** valida os mesmos bytes consumidos, preserva a entrada e produz JSONL integral canônico, CSV de consulta e entradas locais separadas com hashes, quantidades e fechamentos no manifesto próprio
+- **AND** preserva ausência versus nulo, ordenação estável, duplicatas, vocabulários e evidências da seção 10 de regras.md, sem alterar o opt-in de identidade/texto
+- **AND** recusa entrada real, inválida, divergente ou com caminho inseguro, sem consulta à origem, sucesso parcial ou liberação de v2, sorteio ou julgamento
+
+#### Scenario: Recusa local em relação sustentada
+- **WHEN** uma janela sustenta a relação e outra é recusada, como O16, ou uma janela adjacente marcada por forma partida não tem entrada candidata de tipo não nulo
+- **THEN** preserva os diagnósticos locais na representação separada definida em design.md, seção 7, sem anexar a recusa à evidência ou aos motivos da relação sustentada
+- **AND** janela sem entrada candidata de tipo não nulo não recebe tipo, voz, cardinalidade ou decisão da tabela fictícios e não entra nos contadores de entradas tipadas; formas apenas de busca com tipo nulo não impedem o diagnóstico
+
+#### Scenario: Diagnóstico preliminar sintético de viabilidade
+- **WHEN** `avaliar-viabilidade` conclui e valida integralmente o diagnóstico sobre retrato-base sintético local conforme design.md, seção 7
+- **THEN** produz config.json, viabilidade.json e manifesto próprios, com fase anterior_vetorizacao e resultado principal nao_executado, preservando limiares e unidade de aresta simples
+- **AND** retorna código 0 tanto para limiar_atendido quanto para inconclusivo, mantendo estado/motivos explícitos; automação consulta o estado e não trata código 0 como liberação do estudo
+- **AND** insuficiência válida não é inconsistência; falhas de execução/contrato permanecem não zero, sem falso sucesso ou métricas parciais
+
+#### Scenario: Ajuste único sobre corpus auditado
+- **WHEN** a vetorização recebe o universo inicial fixado após auditoria
+- **THEN** avalia todos os documentos de U_corpus, inclusive isolados iniciais, exclui vetores zero de ambas as partições e ajusta TF-IDF uma vez sobre os sobreviventes desse corpus
+- **AND** reconstrói o grafo com os mesmos registros e seleciona as linhas por IDs de U_cmp final sem refit, retendo o IDF do corpus inicial sobrevivente; isolados não zero permanecem no corpus, não na comparação
+
+#### Scenario: Universo final posterior aos vetores zero
+- **WHEN** a etapa de vetorização excluir normas com vetor zero
+- **THEN** refixa o universo final, recalcula o grafo e reavalia a viabilidade antes de agrupamentos/comparação conforme regras existentes
+- **AND** diagnóstico preliminar sintético não autoriza dados reais, v2, sorteio, julgamento humano ou quaisquer gates pendentes
+
+#### Scenario: Preparação sintética pós-zero esparsa
+- **WHEN** preparar-vetores conclui integralmente a cadeia local sobre retrato-base sintético conforme design.md, seção7
+- **THEN** persiste os universos inicial/pós-zero, exclusões, vocabulário, duas matrizes CSRJSON, grafo, diagnóstico, configuração e stopwords efetivas com manifesto e verificações independentes
+- **AND** preserva o ajuste único em sobreviventes U_corpus, IDF retido e slice por IDs, sem densificar/refit ou executar agrupamentos/comparação
+- **AND** permite ordenar índices somente em cópia CSR de transporte, sem mutar original, cast, arredondamento, soma de duplicatas ou remoção silenciosa de zeros; roundtrip exato refere-se aos arrays transportados e os valores por coordenada permanecem iguais aos da API
+- **AND** ausência de matriz aprendida é representada por convenção0×0 sem ajuste; comparação vazia após ajuste preserva0×V e vocabulário
+- **AND** código0 indica produto completo inclusive inconclusivo; consumidor exige estado/alinhamento/hashes antes de agrupamentos, sem liberar gates empíricos
+
+#### Scenario: Leitura interna de preparação persistida sem refit
+- **WHEN** o leitor interno recebe uma preparação sintética concluída de preparar-vetores no contrato de design.md, seção7
+- **THEN** valida os mesmos bytes retidos dos dez produtos e manifesto, schemas, quantidades, CSR, IDs, grafo, stopwords e viabilidade, sem refazer TF-IDF ou escrever produtos
+- **AND** preparação inconclusiva coerente é válida, mas não libera K, comunidades ou comparação; inconsistência é recusada sem sanitizar registros
+- **AND** distingue verificações recalculáveis de histórico sem textos-base, mantendo anos/textos/evidências não reconferidos como indisponíveis e sem alegar completude acadêmica ou julgamento humano
+
+#### Scenario: Comparação sintética persistida completa ou inconclusiva
+- **WHEN** comparar-agrupamentos entrega e valida integralmente os seis produtos e manifesto definidos em design.md, seção7
+- **THEN** retorna código0 inclusive para resultado principal inconclusivo, com estado e motivo obrigatórios, sem código10 ou inferência de estudo concluído
+- **AND** consome a preparação persistida sem refit, executa somente as etapas permitidas por viabilidade/seleção/comunidades e representa etapas não chamadas como null e CSV inaplicável somente com cabeçalho
+- **AND** não fabrica métricas, não intersecta IDs divergentes e distingue comparação informativa, números diagnósticos e estado principal; automação consulta os estados antes de consumir resultados
+- **AND** a caracterização é automática limitada sem textos/anos originais reconferidos, preserva hipóteses/AV pendente e não libera gates científicos ou acadêmicos
+
 #### Scenario: Diretório e permissões
 - **WHEN** o fluxo cria o diretório de execução
 - **THEN** usa o diretório padrão fora da árvore versionada, cria diretórios com permissão 0700 e arquivos com 0600, recusa diretório existente e recusa caminho fora da raiz configurada ou symlink

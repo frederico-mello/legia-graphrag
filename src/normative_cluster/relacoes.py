@@ -339,6 +339,10 @@ def violacoes_do_contrato(registro: Mapping[str, Any]) -> list[str]:
     return violacoes
 
 
+class ContratoDerivadoInvalido(ValueError):
+    """Recusa conhecida do contrato 2.2; compativel com consumidores de ValueError."""
+
+
 def derivar_registros(
     normas: Iterable[Mapping[str, Any]],
     auditoria: ResultadoAuditoria,
@@ -354,7 +358,7 @@ def derivar_registros(
     for indice, registro in enumerate(registros):
         violacoes = violacoes_do_contrato(registro)
         if violacoes:
-            raise ValueError(
+            raise ContratoDerivadoInvalido(
                 f"registro {indice} ({registro['id_origem']}->{registro['id_destino']}): "
                 + "; ".join(violacoes)
             )
