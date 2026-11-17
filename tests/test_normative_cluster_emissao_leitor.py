@@ -1,10 +1,23 @@
 """Selecao fail-closed das fontes de estado da emissao.
 
 Preparacao fora do repositorio (Git somente na preparacao):
-    mkdir -p /tmp/opencode/prova-emissao-a
-    git show 37b2ec519fa74ec48cbbd8f2720ef044788c232f:openspec/changes/study-normative-text-communities/regras.md > /tmp/opencode/prova-emissao-a/regras.md
-    echo '01c6f465e1bc9bf8fcd96fce776c00db649cb83882f4014b9f21256d1a7c1b02  /tmp/opencode/prova-emissao-a/regras.md' | sha256sum -c
-    export NORMATIVE_SNAPSHOT=/tmp/opencode/prova-emissao-a/regras.md
+    NORMATIVE_SNAPSHOT=/tmp/opencode/prova-emissao-a/regras.md
+    if (
+        mkdir -p "$(dirname "$NORMATIVE_SNAPSHOT")" || exit 1
+        if [ ! -e "$NORMATIVE_SNAPSHOT" ] && [ ! -L "$NORMATIVE_SNAPSHOT" ]; then
+            tmp=$(mktemp "$(dirname "$NORMATIVE_SNAPSHOT")/.snapshot.XXXXXXXX") || exit 1
+            trap 'rm -f "$tmp"' EXIT
+            git show 37b2ec519fa74ec48cbbd8f2720ef044788c232f:openspec/changes/study-normative-text-communities/regras.md > "$tmp" || exit 1
+            printf '%s  %s\n' 01c6f465e1bc9bf8fcd96fce776c00db649cb83882f4014b9f21256d1a7c1b02 "$tmp" | sha256sum -c || exit 1
+            ln -T "$tmp" "$NORMATIVE_SNAPSHOT" || exit 1
+        fi
+        printf '%s  %s\n' 01c6f465e1bc9bf8fcd96fce776c00db649cb83882f4014b9f21256d1a7c1b02 "$NORMATIVE_SNAPSHOT" | sha256sum -c
+    ); then
+        export NORMATIVE_SNAPSHOT
+    else
+        echo 'Pre-condicao: preparacao do snapshot falhou' >&2
+        false
+    fi
 
 Passe NORMATIVE_SNAPSHOT explicitamente ao ambiente isolado do pytest.
 """
@@ -92,10 +105,8 @@ def test_snapshot_integral():
     if not caminho or not Path(caminho).is_file():
         pytest.fail(
             'Pre-condicao: NORMATIVE_SNAPSHOT deve apontar para o snapshot existente.\n'
-            'Prepare: mkdir -p /tmp/opencode/prova-emissao-a; '
-            'git show 37b2ec519fa74ec48cbbd8f2720ef044788c232f:openspec/changes/study-normative-text-communities/regras.md > /tmp/opencode/prova-emissao-a/regras.md; '
-            f"echo '{DIGEST}  /tmp/opencode/prova-emissao-a/regras.md' | sha256sum -c; "
-            'export NORMATIVE_SNAPSHOT=/tmp/opencode/prova-emissao-a/regras.md',
+            'Consulte a receita de preparacao no inicio de '
+            'tests/test_normative_cluster_emissao_leitor.py.',
             pytrace=False,
         )
     snapshot = Path(caminho)
