@@ -1,5 +1,12 @@
 """Leitura nao ativante das precondicoes dos bytes preparados para emissao."""
+import logging
+import os
+from dataclasses import dataclass
+from pathlib import Path
 import re
+
+from src.normative_cluster.diretorio import sha256_bytes
+from src.normative_cluster.lexico_verificacao import verificar_lexico
 
 
 class EmissaoRecusada(ValueError):
@@ -73,3 +80,75 @@ def validar_condicoes(dados: bytes) -> None:
             raise EmissaoRecusada(f"{chave}: estado nao satisfeito")
     if not _estado(_tabela(_secao(texto, 12), "ID"), "D12", "ID").startswith("DECIDIDA"):
         raise EmissaoRecusada("D12: estado nao satisfeito")
+
+
+@dataclass(frozen=True)
+class Identidade:
+    sha256: str
+    commit: str
+
+
+@dataclass(frozen=True)
+class Recibo:
+    identidade: Identidade
+    copia: Path
+    sha256_copia: str
+    sha256_lexico: str
+    ativa: bool = False
+    rotulo: str = "NAO ATIVADA"
+
+
+def materializar(arquivo_x, sha256_esperado_x, commit_x, lexico, destino, conferir, *,
+                 validar=validar_condicoes, verificar=verificar_lexico):
+    """Prepara uma copia nao ativada, conservando a identidade conferida de X."""
+    if not isinstance(sha256_esperado_x, str) or not re.fullmatch(r"[0-9a-f]{64}", sha256_esperado_x):
+        raise EmissaoRecusada("sha256 esperado de X invalido")
+    if not isinstance(commit_x, str) or not re.fullmatch(r"[0-9a-f]{40}", commit_x):
+        raise EmissaoRecusada("commit X invalido")
+    arquivo_x, destino = Path(arquivo_x), Path(destino)
+    try:
+        dados = arquivo_x.read_bytes()
+        if sha256_bytes(dados) != sha256_esperado_x:
+            raise EmissaoRecusada("identidade de X divergente")
+        identidade = Identidade(sha256_esperado_x, commit_x)
+        validar(dados)
+        if conferir is None:
+            raise EmissaoRecusada("conferencia obrigatoria ausente")
+        conferir(dados, identidade)
+        destino_real = destino.resolve()
+        if destino_real == arquivo_x.resolve():
+            raise EmissaoRecusada("destino equivalente a X")
+        if destino_real.is_relative_to(Path(__file__).resolve().parent / "congelado"):
+            raise EmissaoRecusada("destino em diretorio congelado")
+        fd = os.open(destino, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    except EmissaoRecusada:
+        raise
+    except Exception as erro:
+        raise EmissaoRecusada(f"emissao recusada: {erro}") from erro
+
+    criado = os.fstat(fd)
+    try:
+        with os.fdopen(fd, "wb") as saida:
+            saida.write(dados)
+        gravados = destino.read_bytes()
+        digest = sha256_bytes(gravados)
+        if digest != sha256_esperado_x:
+            raise EmissaoRecusada("sha256 gravado difere de X")
+        verificar(lexico, gravados.decode("utf-8"))
+        return Recibo(identidade, destino, digest, sha256_bytes(lexico))
+    except BaseException as erro:
+        if not isinstance(erro, EmissaoRecusada) and isinstance(erro, Exception):
+            recusa = EmissaoRecusada(f"emissao recusada: {erro}")
+            recusa.__cause__ = erro
+        else:
+            recusa = erro
+        try:
+            atual = destino.lstat()
+            if (atual.st_dev, atual.st_ino) != (criado.st_dev, criado.st_ino):
+                raise OSError("destino substituido; propriedade nao comprovada")
+            destino.unlink()
+        except Exception as falha:
+            mensagem = f"falha de limpeza; possivel residuo em {destino}: {falha}"
+            recusa.add_note(mensagem)
+            logging.getLogger(__name__).error(mensagem, exc_info=True)
+        raise recusa
