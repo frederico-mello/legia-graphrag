@@ -244,6 +244,51 @@ def test_falha_limpeza_diagnosticada_sem_mascarar_erro(tmp_path, monkeypatch, ca
     assert arquivo.read_bytes() == X
 
 
+@pytest.mark.parametrize("erro_adversarial", ["add_note", "str", "ambos"])
+@pytest.mark.parametrize("etapa", ["isolada", "consumidor"])
+def test_diagnostico_adversarial_preserva_erro_e_residuo(tmp_path, monkeypatch, caplog, erro_adversarial, etapa):
+    arquivo = preparar(tmp_path)
+    preexistente = tmp_path / "regras_v2.md"
+    preexistente.write_bytes(b"preservada")
+    diretorio = tmp_path / "temporario"
+
+    class ErroPrimario(ValueError):
+        def add_note(self, nota):
+            raise RuntimeError("add_note falhou")
+
+    class ErroLimpeza(OSError):
+        def __str__(self):
+            raise RuntimeError("str falhou")
+
+    primario = ErroPrimario("primario") if erro_adversarial in ("add_note", "ambos") else ValueError("primario")
+    limpeza = ErroLimpeza() if erro_adversarial in ("str", "ambos") else OSError("limpeza recusada")
+
+    class TemporarioComFalha:
+        def __enter__(self):
+            diretorio.mkdir()
+            return str(diretorio)
+
+        def __exit__(self, *args):
+            raise limpeza
+
+    monkeypatch.setattr(emissao, "TemporaryDirectory", lambda **kwargs: TemporarioComFalha())
+    tipo = emissao.EmissaoRecusada if etapa == "isolada" else ValueError
+    with pytest.raises(tipo) as capturada:
+        with executar(arquivo):
+            if etapa == "consumidor":
+                raise primario
+    if etapa == "isolada":
+        assert capturada.value.__cause__ is limpeza
+        assert "falha na limpeza" in str(capturada.value)
+    else:
+        assert capturada.value is primario
+        assert any("falha na limpeza" in nota for nota in primario.__notes__)
+        assert "falha na limpeza" in caplog.text
+    assert (diretorio / "regras_v2.md").read_bytes() == X
+    assert preexistente.read_bytes() == b"preservada"
+    assert arquivo.read_bytes() == X
+
+
 @pytest.mark.parametrize("etapa", ["consumidor", "interna"])
 def test_handler_falho_nao_mascara_excecao_primaria(tmp_path, monkeypatch, etapa):
     arquivo = preparar(tmp_path)
