@@ -162,6 +162,74 @@ def test_falha_limpa_somente_propria_copia(tmp_path, monkeypatch, etapa):
         assert len(criados) == 1 and not criados[0].exists() and not aberturas
 
 
+@pytest.mark.parametrize("tipo", [RuntimeError, TypeError, OSError, ValueError, emissao.EmissaoRecusada, KeyboardInterrupt, SystemExit])
+def test_callback_politica_legada(tmp_path, monkeypatch, tipo):
+    arquivo = preparar(tmp_path)
+    original = emissao.TemporaryDirectory
+    raizes = []
+    def temporario(**kwargs):
+        obj = original(**kwargs)
+        raizes.append(Path(obj.name))
+        return obj
+    monkeypatch.setattr(emissao, "TemporaryDirectory", temporario)
+    anterior = LookupError("causa anterior")
+    erro = tipo("callback")
+    erro.__cause__ = anterior
+    chamadas = []
+    def conferir(dados):
+        chamadas.append(dados)
+        assert list(raizes[0].iterdir()) == []
+        raise erro
+    esperado = emissao.EmissaoRecusada if tipo in (OSError, ValueError) else tipo
+    with pytest.raises(esperado) as capturada:
+        with executar(arquivo, conferencia=conferir):
+            pytest.fail("nao deveria ceder controle")
+    if tipo in (OSError, ValueError):
+        assert capturada.value.__cause__ is erro
+    else:
+        assert capturada.value is erro
+    assert erro.__cause__ is anterior
+    assert erro.__context__ is not capturada.value
+    assert chamadas == [X]
+    assert len(raizes) == 1 and not raizes[0].exists()
+
+
+def test_callback_limpeza_falha_preserva_original(tmp_path, monkeypatch, caplog):
+    arquivo = preparar(tmp_path)
+    raiz = tmp_path / "temporario"
+    erro = RuntimeError("callback")
+    class Temporario:
+        def __enter__(self):
+            raiz.mkdir()
+            return str(raiz)
+        def __exit__(self, *args):
+            raise OSError("limpeza")
+    monkeypatch.setattr(emissao, "TemporaryDirectory", lambda **kwargs: Temporario())
+    def falhar(_):
+        raise erro
+    with pytest.raises(RuntimeError) as capturada:
+        with executar(arquivo, conferencia=falhar):
+            pytest.fail("nao deveria ceder controle")
+    assert capturada.value is erro
+    assert erro.__notes__ and caplog.records
+    assert not raiz.exists()
+
+
+@pytest.mark.parametrize("tipo", [RuntimeError, TypeError])
+def test_erro_de_outra_fase_nao_e_callback(tmp_path, monkeypatch, tipo):
+    arquivo = preparar(tmp_path)
+    erro = tipo("validacao")
+    chamadas = []
+    def falhar(_):
+        raise erro
+    monkeypatch.setattr(emissao, "validar_condicoes", falhar)
+    with pytest.raises(emissao.EmissaoRecusada) as capturada:
+        with executar(arquivo, conferencia=lambda dados: chamadas.append(dados)):
+            pytest.fail("nao deveria ceder controle")
+    assert capturada.value.__cause__ is erro
+    assert chamadas == []
+
+
 @pytest.mark.parametrize("tipo", [OSError, ValueError])
 def test_excecao_do_consumidor_propagada_e_copia_removida(tmp_path, tipo):
     arquivo = preparar(tmp_path)

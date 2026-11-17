@@ -44,14 +44,29 @@ def ensaiar_emissao(
             raiz = Path(temporario.__enter__())
             copia = raiz / "regras_v2.md"
 
+            erro_callback = None
+
             def conferir(dados, identidade):
+                nonlocal erro_callback
                 if identidade.sha256 != sha256_esperado_x or identidade.commit != commit_x:
                     raise EmissaoRecusada("identidade da conferencia divergente")
-                conferir_fixture(dados)
+                try:
+                    conferir_fixture(dados)
+                except Exception as erro:
+                    erro_callback = erro
+                    raise
 
-            recibo = materializar(arquivo_x, sha256_esperado_x, commit_x, lexico,
-                                  copia, conferir, raiz_prova=raiz,
-                                  validar=validar_condicoes, verificar=verificar_lexico)
+            try:
+                recibo = materializar(arquivo_x, sha256_esperado_x, commit_x, lexico,
+                                      copia, conferir, raiz_prova=raiz,
+                                      validar=validar_condicoes, verificar=verificar_lexico)
+            except EmissaoRecusada as recusa:
+                if (erro_callback is None or recusa.__cause__ is not erro_callback
+                        or isinstance(erro_callback, (OSError, ValueError))):
+                    raise
+            # Fora do handler, a recusa nao se torna contexto artificial do original.
+            if erro_callback is not None:
+                raise erro_callback
         except EmissaoRecusada:
             raise
         except (OSError, ValueError) as erro:
