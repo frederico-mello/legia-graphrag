@@ -135,3 +135,110 @@ def test_ordem(contexto):
         eventos.append('lexico')
     executar(contexto, validar=validar, conferir=conferir, verificar=verificar)
     assert eventos == ['condicoes', 'conferencia', 'lexico']
+
+
+@pytest.mark.parametrize('relativo', ['src/normative_cluster/prova', 'openspec/prova',
+                                     'tests/prova', 'src/normative_cluster/congelado/regras_v2.md'])
+def test_destino_versionado(contexto, relativo):
+    destino = Path(emissao.__file__).resolve().parents[2] / relativo
+    with pytest.raises(emissao.EmissaoRecusada, match='caminho versionado'):
+        executar(contexto, destino=destino)
+    assert not destino.exists()
+
+
+@pytest.mark.parametrize('fase', ['identidade', 'condicoes', 'conferencia', 'criacao', 'releitura', 'lexico'])
+def test_ordem_recusas(contexto, monkeypatch, fase):
+    eventos = []
+    erro = ValueError('recusa')
+    def validar(b):
+        eventos.append('condicoes')
+        if fase == 'condicoes':
+            raise erro
+    def conferir(b, i):
+        eventos.append('conferencia')
+        if fase == 'conferencia':
+            raise erro
+    def verificar(*a):
+        eventos.append('lexico')
+        raise erro
+    abrir = os.open
+    def criar(*a, **kw):
+        eventos.append('criacao')
+        if fase == 'criacao':
+            raise erro
+        return abrir(*a, **kw)
+    ler = Path.read_bytes
+    def leitura(p):
+        if p == contexto[1]:
+            eventos.append('releitura')
+            if fase == 'releitura':
+                return b'corrompido'
+        return ler(p)
+    monkeypatch.setattr(os, 'open', criar)
+    monkeypatch.setattr(Path, 'read_bytes', leitura)
+    with pytest.raises(emissao.EmissaoRecusada):
+        executar(contexto, sha256_esperado_x='0' * 64 if fase == 'identidade' else sha256_bytes(X),
+                 validar=validar, conferir=conferir, verificar=verificar)
+    ordem = ['identidade', 'condicoes', 'conferencia', 'criacao', 'releitura', 'lexico']
+    assert eventos == ordem[1:ordem.index(fase) + 1]
+    assert not contexto[1].exists()
+
+
+@pytest.mark.parametrize('situacao', ['substituido', 'ausente'])
+def test_propriedade_limpeza(contexto, situacao, caplog):
+    erro = ValueError('primario')
+    def verificar(*a):
+        contexto[1].unlink()
+        if situacao == 'substituido':
+            contexto[1].write_bytes(b'alheio')
+        raise erro
+    with pytest.raises(emissao.EmissaoRecusada) as exc:
+        executar(contexto, verificar=verificar)
+    assert exc.value.__cause__ is erro
+    if situacao == 'substituido':
+        assert contexto[1].read_bytes() == b'alheio'
+        assert 'propriedade' in ' '.join(exc.value.__notes__)
+        assert 'residuo' in caplog.text
+    else:
+        assert not contexto[1].exists() and not hasattr(exc.value, '__notes__')
+
+
+@pytest.mark.parametrize('persistente', [False, True])
+def test_fstat_falha_sem_vazar(contexto, monkeypatch, persistente):
+    fstat = os.fstat
+    close = os.close
+    erro = OSError('fstat falhou')
+    chamadas, fechados = [], []
+    def falha(fd):
+        chamadas.append(fd)
+        if persistente or len(chamadas) == 1:
+            raise erro
+        return fstat(fd)
+    def fechar(fd):
+        fechados.append(fd)
+        return close(fd)
+    monkeypatch.setattr(os, 'fstat', falha)
+    monkeypatch.setattr(os, 'close', fechar)
+    with pytest.raises(emissao.EmissaoRecusada) as exc:
+        executar(contexto)
+    assert exc.value.__cause__ is erro and chamadas[0] in fechados
+    assert contexto[1].exists() is persistente
+    if persistente:
+        assert 'residuo' in ' '.join(exc.value.__notes__)
+
+
+def test_diagnostico_nao_substitui_primario(contexto, monkeypatch):
+    class Ilegivel(OSError):
+        def __str__(self):
+            raise RuntimeError('str')
+    primario = ValueError('primario')
+    def verificar(*a):
+        raise primario
+    def falhar(*a, **kw):
+        raise Ilegivel()
+    monkeypatch.setattr(Path, 'unlink', falhar)
+    monkeypatch.setattr(emissao.logging.Logger, 'error', falhar)
+    with pytest.raises(emissao.EmissaoRecusada) as exc:
+        executar(contexto, verificar=verificar)
+    assert exc.value.__cause__ is primario
+    assert 'residuo' in ' '.join(exc.value.__notes__)

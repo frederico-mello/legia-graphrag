@@ -118,17 +118,21 @@ def materializar(arquivo_x, sha256_esperado_x, commit_x, lexico, destino, confer
         destino_real = destino.resolve()
         if destino_real == arquivo_x.resolve():
             raise EmissaoRecusada("destino equivalente a X")
-        if destino_real.is_relative_to(Path(__file__).resolve().parent / "congelado"):
-            raise EmissaoRecusada("destino em diretorio congelado")
+        raiz = Path(__file__).resolve().parents[2]
+        if destino_real.is_relative_to(raiz):
+            raise EmissaoRecusada("destino em caminho versionado")
         fd = os.open(destino, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
     except EmissaoRecusada:
         raise
     except Exception as erro:
-        raise EmissaoRecusada(f"emissao recusada: {erro}") from erro
+        raise EmissaoRecusada("emissao recusada antes da criacao") from erro
 
-    criado = os.fstat(fd)
+    # O descritor permanece aberto ate a decisao de limpeza, inclusive se
+    # a primeira coleta de identidade falhar. Nao ha unlink atomico por inode
+    # em POSIX: exige-se diretorio descartavel sem mutacao hostil concorrente.
     try:
-        with os.fdopen(fd, "wb") as saida:
+        os.fstat(fd)
+        with os.fdopen(fd, "wb", closefd=False) as saida:
             saida.write(dados)
         gravados = destino.read_bytes()
         digest = sha256_bytes(gravados)
@@ -138,17 +142,34 @@ def materializar(arquivo_x, sha256_esperado_x, commit_x, lexico, destino, confer
         return Recibo(identidade, destino, digest, sha256_bytes(lexico))
     except BaseException as erro:
         if not isinstance(erro, EmissaoRecusada) and isinstance(erro, Exception):
-            recusa = EmissaoRecusada(f"emissao recusada: {erro}")
+            recusa = EmissaoRecusada("emissao recusada apos criacao")
             recusa.__cause__ = erro
         else:
             recusa = erro
         try:
-            atual = destino.lstat()
-            if (atual.st_dev, atual.st_ino) != (criado.st_dev, criado.st_ino):
-                raise OSError("destino substituido; propriedade nao comprovada")
-            destino.unlink()
+            try:
+                atual = destino.lstat()
+            except FileNotFoundError:
+                atual = None
+            if atual is not None:
+                criado = os.fstat(fd)
+                if (atual.st_dev, atual.st_ino) != (criado.st_dev, criado.st_ino):
+                    raise OSError("destino substituido; propriedade nao comprovada")
+                destino.unlink()
         except Exception as falha:
-            mensagem = f"falha de limpeza; possivel residuo em {destino}: {falha}"
-            recusa.add_note(mensagem)
-            logging.getLogger(__name__).error(mensagem, exc_info=True)
+            mensagem = f"falha de limpeza; possivel residuo em {destino}; propriedade incerta"
+            try:
+                mensagem += f": {falha}"
+            except BaseException:
+                pass
+            try:
+                BaseException.add_note(recusa, mensagem)
+            except BaseException:
+                pass
+            try:
+                logging.getLogger(__name__).error(mensagem, exc_info=True)
+            except BaseException:
+                pass
         raise recusa
+    finally:
+        os.close(fd)
