@@ -301,3 +301,134 @@ def test_diagnostico_nao_substitui_primario(contexto, monkeypatch):
         executar(contexto, verificar=verificar)
     assert exc.value.__cause__ is primario
     assert 'residuo' in ' '.join(exc.value.__notes__)
+
+
+@pytest.mark.parametrize('primario', [False, True])
+def test_close_ambiguo_uma_tentativa(contexto, monkeypatch, primario):
+    real = os.close
+    chamadas = []
+    falha = OSError('close')
+    erro = ValueError('primario')
+    def fechar(fd):
+        chamadas.append(fd)
+        real(fd)  # A fixture libera o descritor antes de simular resultado ambiguo.
+        raise falha
+    def verificar(*args):
+        if primario:
+            raise erro
+    monkeypatch.setattr(os, 'close', fechar)
+    with pytest.raises(emissao.EmissaoRecusada) as exc:
+        executar(contexto, verificar=verificar)
+    assert len(chamadas) == 1
+    assert exc.value.__cause__ is (erro if primario else falha)
+    assert not contexto[1].exists()
+    if primario:
+        assert 'fechamento' in ' '.join(exc.value.__notes__)
+
+
+def test_buffer_retido(contexto, monkeypatch):
+    original = Path.read_bytes
+    eventos = []
+    def ler(p):
+        if p == contexto[0]:
+            eventos.append('origem')
+        elif p == contexto[1]:
+            eventos.append('releitura')
+        return original(p)
+    def conferir(dados, identidade):
+        eventos.append('conferencia')
+        contexto[0].write_bytes(b'alterado')
+    monkeypatch.setattr(Path, 'read_bytes', ler)
+    recibo = executar(contexto, validar=lambda b: eventos.append('condicoes'),
+                       conferir=conferir, verificar=lambda *a: eventos.append('verificacao'))
+    assert eventos == ['origem', 'condicoes', 'conferencia', 'releitura', 'verificacao']
+    assert original(recibo.copia) == X and recibo.sha256_copia == sha256_bytes(X)
+
+
+@pytest.mark.parametrize('modo', ['curta', 'erro'])
+def test_escrita_parcial(contexto, monkeypatch, modo):
+    fdopen = os.fdopen
+    eventos = []
+    erro = OSError('escrita')
+    class Saida:
+        def __init__(self, fd, *args, **kwargs):
+            self.arquivo = fdopen(fd, *args, **kwargs)
+        def __enter__(self):
+            self.arquivo.__enter__()
+            return self
+        def __exit__(self, *args):
+            return self.arquivo.__exit__(*args)
+        def write(self, dados):
+            eventos.append('escrita')
+            self.arquivo.write(dados[:5])
+            if modo == 'erro':
+                raise erro
+            return 5
+    ler = Path.read_bytes
+    def leitura(p):
+        if p == contexto[1]:
+            eventos.append('releitura')
+        return ler(p)
+    monkeypatch.setattr(os, 'fdopen', Saida)
+    monkeypatch.setattr(Path, 'read_bytes', leitura)
+    with pytest.raises(emissao.EmissaoRecusada) as exc:
+        executar(contexto, validar=lambda b: eventos.append('condicoes'),
+                 conferir=lambda *a: eventos.append('conferencia'),
+                 verificar=lambda *a: eventos.append('verificacao'))
+    if modo == 'erro':
+        assert exc.value.__cause__ is erro
+    assert eventos == ['condicoes', 'conferencia', 'escrita'] + (['releitura'] if modo == 'curta' else [])
+    assert not contexto[1].exists()
+
+
+@pytest.mark.parametrize('situacao', ['substituido', 'ausente', 'unlink'])
+def test_close_residuo(contexto, monkeypatch, situacao, caplog):
+    fechar = os.close
+    unlink = Path.unlink
+    chamadas = []
+    erro = OSError('close')
+    def close(fd):
+        chamadas.append(fd)
+        if situacao != 'unlink':
+            unlink(contexto[1])
+            if situacao == 'substituido':
+                contexto[1].write_bytes(b'alheio')
+        fechar(fd)
+        raise erro
+    def remover(p):
+        if p == contexto[1]:
+            raise OSError('negado')
+        return unlink(p)
+    monkeypatch.setattr(os, 'close', close)
+    if situacao == 'unlink':
+        monkeypatch.setattr(Path, 'unlink', remover)
+    with pytest.raises(emissao.EmissaoRecusada) as exc:
+        executar(contexto)
+    assert exc.value.__cause__ is erro and len(chamadas) == 1
+    if situacao == 'ausente':
+        assert not contexto[1].exists() and not hasattr(exc.value, '__notes__')
+    else:
+        assert contexto[1].exists() and 'residuo' in ' '.join(exc.value.__notes__)
+        assert 'residuo' in caplog.text
+        if situacao == 'substituido':
+            assert contexto[1].read_bytes() == b'alheio'
+
+
+def test_close_diagnostico_hostil(contexto, monkeypatch):
+    class Ilegivel(OSError):
+        def __str__(self):
+            raise RuntimeError('str')
+    fechar = os.close
+    primario = emissao.EmissaoRecusada('primario')
+    def close(fd):
+        fechar(fd)
+        raise Ilegivel()
+    def falhar(*args, **kwargs):
+        raise RuntimeError('log')
+    def verificar(*args):
+        raise primario
+    monkeypatch.setattr(os, 'close', close)
+    monkeypatch.setattr(emissao.logging.Logger, 'error', falhar)
+    with pytest.raises(emissao.EmissaoRecusada) as exc:
+        executar(contexto, verificar=verificar)
+    assert exc.value is primario and 'fechamento' in ' '.join(primario.__notes__)

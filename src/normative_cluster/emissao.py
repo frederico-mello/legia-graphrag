@@ -105,6 +105,21 @@ class Recibo:
     rotulo: str = "NAO ATIVADA"
 
 
+def _diagnosticar(erro, mensagem, falha):
+    try:
+        mensagem += f': {falha}'
+    except BaseException:
+        pass
+    try:
+        BaseException.add_note(erro, mensagem)
+    except BaseException:
+        pass
+    try:
+        logging.getLogger(__name__).error(mensagem, exc_info=True)
+    except BaseException:
+        pass
+
+
 def materializar(arquivo_x, sha256_esperado_x, commit_x, lexico, destino, conferir, *,
                  raiz_prova, validar=validar_condicoes, verificar=verificar_lexico):
     """Prepara uma copia nao ativada, conservando a identidade conferida de X."""
@@ -145,7 +160,7 @@ def materializar(arquivo_x, sha256_esperado_x, commit_x, lexico, destino, confer
     # a primeira coleta de identidade falhar. Nao ha unlink atomico por inode
     # em POSIX: exige-se diretorio descartavel sem mutacao hostil concorrente.
     try:
-        os.fstat(fd)
+        criado = os.fstat(fd)
         with os.fdopen(fd, "wb", closefd=False) as saida:
             saida.write(dados)
         gravados = destino.read_bytes()
@@ -153,7 +168,7 @@ def materializar(arquivo_x, sha256_esperado_x, commit_x, lexico, destino, confer
         if digest != sha256_esperado_x:
             raise EmissaoRecusada("sha256 gravado difere de X")
         verificar(lexico, gravados.decode("utf-8"))
-        return Recibo(identidade, destino, digest, sha256_bytes(lexico))
+        recibo = Recibo(identidade, destino, digest, sha256_bytes(lexico))
     except BaseException as erro:
         if not isinstance(erro, EmissaoRecusada) and isinstance(erro, Exception):
             recusa = EmissaoRecusada("emissao recusada apos criacao")
@@ -184,6 +199,26 @@ def materializar(arquivo_x, sha256_esperado_x, commit_x, lexico, destino, confer
                 logging.getLogger(__name__).error(mensagem, exc_info=True)
             except BaseException:
                 pass
+        try:
+            os.close(fd)
+        except BaseException as falha:
+            _diagnosticar(recusa, 'falha de fechamento; estado do descritor incerto', falha)
         raise recusa
-    finally:
+    try:
         os.close(fd)
+    except BaseException as falha:
+        recusa = EmissaoRecusada('emissao recusada: falha de fechamento')
+        recusa.__cause__ = falha
+        try:
+            try:
+                atual = destino.lstat()
+            except FileNotFoundError:
+                atual = None
+            if atual is not None:
+                if (atual.st_dev, atual.st_ino) != (criado.st_dev, criado.st_ino):
+                    raise OSError('destino substituido; propriedade nao comprovada')
+                destino.unlink()
+        except BaseException as limpeza:
+            _diagnosticar(recusa, 'falha de limpeza; possivel residuo; propriedade incerta', limpeza)
+        raise recusa
+    return recibo
