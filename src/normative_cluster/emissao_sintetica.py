@@ -11,7 +11,6 @@ from contextlib import ExitStack, contextmanager
 from pathlib import Path
 import logging
 import re
-import sys
 from tempfile import TemporaryDirectory
 from typing import Callable, Iterator
 
@@ -85,6 +84,7 @@ def ensaiar_emissao(
     Nenhum destino pode ser fornecido e nenhuma constante ativa e alterada.
     """
     limpeza = ExitStack()
+    erro_primario = None
     try:
         try:
             if not isinstance(sha256_esperado_x, str) or not re.fullmatch(r"[0-9a-f]{64}", sha256_esperado_x):
@@ -110,8 +110,10 @@ def ensaiar_emissao(
         yield {"sintetico": True, "ativa": False, "copia": copia,
                "commit_x": commit_x, "sha256": sha256_esperado_x,
                "lexico_sha256": relatorio.sha256}
+    except BaseException as erro:
+        erro_primario = erro
+        raise
     finally:
-        erro_primario = sys.exception()
         try:
             limpeza.close()
         except Exception as erro_limpeza:

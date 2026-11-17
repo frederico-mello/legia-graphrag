@@ -191,7 +191,8 @@ def test_excecao_interna_convertida_e_copia_removida(tmp_path, monkeypatch, tipo
 
 
 @pytest.mark.parametrize("etapa", ["isolada", "consumidor", "interna"])
-def test_falha_limpeza_diagnosticada_sem_mascarar_erro(tmp_path, monkeypatch, caplog, etapa):
+@pytest.mark.parametrize("except_anterior", [False, True])
+def test_falha_limpeza_diagnosticada_sem_mascarar_erro(tmp_path, monkeypatch, caplog, etapa, except_anterior):
     arquivo = preparar(tmp_path)
     preexistente = tmp_path / "regras_v2.md"
     preexistente.write_bytes(b"preservada")
@@ -213,10 +214,20 @@ def test_falha_limpeza_diagnosticada_sem_mascarar_erro(tmp_path, monkeypatch, ca
             raise erro_primario
         monkeypatch.setattr(emissao, "verificar_lexico", falhar)
     tipo = ValueError if etapa == "consumidor" else emissao.EmissaoRecusada
-    with pytest.raises(tipo) as capturada:
-        with executar(arquivo):
-            if etapa == "consumidor":
-                raise erro_primario
+    def verificar():
+        with pytest.raises(tipo) as capturada:
+            with executar(arquivo):
+                if etapa == "consumidor":
+                    raise erro_primario
+        return capturada
+
+    if except_anterior:
+        try:
+            raise RuntimeError("erro anterior tratado")
+        except RuntimeError:
+            capturada = verificar()
+    else:
+        capturada = verificar()
     if etapa == "isolada":
         assert capturada.value.__cause__ is erro_limpeza
         assert "falha na limpeza" in str(capturada.value)
