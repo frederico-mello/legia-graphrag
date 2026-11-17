@@ -194,6 +194,8 @@ class ExportacaoFalhasTest(ExportacaoBaseTest):
     def test_diretorio_existente_nao_e_sobrescrito_nem_consulta_a_origem(self):
         pasta = self.pasta_exec()
         pasta.mkdir(parents=True)
+        self.raiz.chmod(0o700)
+        pasta.parent.chmod(0o700)
         sentinela = pasta / "sentinela.txt"
         sentinela.write_text("nao apagar", encoding="utf-8")
         driver = FakeDriver(self.grafo)

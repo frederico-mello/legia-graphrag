@@ -8,10 +8,10 @@ Garantias:
   existe, a execução é recusada sem tocar em nada;
 - escrita num temporário irmão e renomeação atômica ao final. A renomeação substitui apenas a
   reserva vazia, e nunca um diretório com conteúdo;
-- permissões 0700 em diretórios e 0600 em arquivos, aplicadas explicitamente com chmod;
-- confinamento: raiz absoluta e sem symlink, exec-id sem separador nem `..`; symlink na própria
-  raiz, no subdiretório `normative-cluster-comparison` e no destino é recusado. Ancestrais acima da
-  raiz não são verificados: são responsabilidade do operador;
+- permissões 0700 em diretórios novos e 0600 em arquivos; raiz e subdiretório existentes
+  devem pertencer ao usuário efetivo e ter modo 0700;
+- confinamento: componentes existentes do caminho absoluto sem symlink, exec-id sem separador
+  nem `..`; ancestrais externos são infraestrutura confiável do operador;
 - varredura de credenciais antes de publicar: se algo for encontrado, nada é publicado;
 - escape de CSV contra injeção de fórmula.
 
@@ -27,6 +27,7 @@ import io
 import json
 import os
 import re
+import stat
 import subprocess
 import uuid
 from datetime import datetime, timezone
@@ -133,19 +134,32 @@ def _checar_cobertura_git(destino: Path) -> None:
         )
 
 
+def _verificar_componentes(destino: Path, raiz: Path) -> None:
+    componentes = list(reversed((destino, *destino.parents)))
+    for trecho in componentes:
+        try:
+            info = os.lstat(trecho)
+        except FileNotFoundError:
+            break
+        if stat.S_ISLNK(info.st_mode):
+            raise CaminhoNaoConfinado(f"symlink recusado no caminho da execução: {trecho}")
+        if trecho != destino and not stat.S_ISDIR(info.st_mode):
+            raise CaminhoNaoConfinado(f"componente não é diretório: {trecho}")
+        if trecho in (raiz, raiz / SUBDIR_ESTUDO):
+            if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.geteuid() or stat.S_IMODE(info.st_mode) != MODO_DIRETORIO:
+                raise CaminhoNaoConfinado(f"diretório deve pertencer ao usuário efetivo e ter modo 0700: {trecho}")
+
+
 def preparar_destino(raiz: Path, exec_id: str) -> Path:
     """Valida raiz e exec-id e devolve o destino, sem criar nada."""
     if not os.path.isabs(str(raiz)):
         raise CaminhoNaoConfinado("a raiz configurada deve ser um caminho absoluto")
+    if ".." in raiz.parts:
+        raise CaminhoNaoConfinado("a raiz configurada não pode conter '..'")
     if not REGEX_EXEC_ID.fullmatch(exec_id) or ".." in exec_id:
         raise CaminhoNaoConfinado(f"exec-id inválido: {exec_id!r}")
-    subdir = raiz / SUBDIR_ESTUDO
-    destino = subdir / exec_id
-    for trecho in (raiz, subdir, destino):
-        if os.path.islink(trecho):
-            raise CaminhoNaoConfinado(f"symlink recusado no caminho da execução: {trecho}")
-    if not Path(os.path.realpath(destino)).is_relative_to(Path(os.path.realpath(raiz))):
-        raise CaminhoNaoConfinado("o destino da execução está fora da raiz configurada")
+    destino = raiz / SUBDIR_ESTUDO / exec_id
+    _verificar_componentes(destino, raiz)
     return destino
 
 
@@ -201,6 +215,7 @@ class DiretorioExecucao:
         self.destino = preparar_destino(self.raiz, self.exec_id)
         _checar_cobertura_git(self.destino)
         _garantir_cadeia(self.destino.parent)
+        self.destino = preparar_destino(self.raiz, self.exec_id)
         if os.path.lexists(self.destino):
             raise ExecucaoExistente(f"o diretório da execução já existe: {self.destino}. Nada foi sobrescrito.")
         os.mkdir(self.destino, MODO_DIRETORIO)  # reserva exclusiva

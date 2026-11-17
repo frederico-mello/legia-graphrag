@@ -47,7 +47,9 @@ class DiretorioBaseTest(unittest.TestCase):
 class CriacaoExclusivaTest(DiretorioBaseTest):
     def test_diretorio_existente_e_recusado_sem_tocar_nele(self):
         pasta = self.raiz / SUBDIR / "exec-1"
-        pasta.mkdir(parents=True)
+        pasta.mkdir(parents=True, mode=0o700)
+        self.raiz.chmod(0o700)
+        (self.raiz / SUBDIR).chmod(0o700)
         (pasta / "nota.txt").write_text("preservado", encoding="utf-8")
         with self.assertRaises(ExecucaoExistente):
             with DiretorioExecucao(self.raiz, "exec-1", agora=AGORA):
@@ -144,7 +146,7 @@ class ConfinamentoTest(DiretorioBaseTest):
         """M7: o destino é revalidado em __enter__, e nada é criado fora da raiz."""
         externo = self.base / "fora-m7"
         externo.mkdir()
-        self.raiz.mkdir(parents=True)
+        self.raiz.mkdir(parents=True, mode=0o700)
         dirx = DiretorioExecucao(self.raiz, "exec-m7", agora=AGORA)
         os.symlink(externo, self.raiz / SUBDIR)
         with self.assertRaises(CaminhoNaoConfinado):
