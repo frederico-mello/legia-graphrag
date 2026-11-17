@@ -47,14 +47,14 @@ class SubcomandosTest(unittest.TestCase):
         codigo, saida, _ = _rodar(["congelamento", "--json"])
         self.assertEqual(codigo, cli.CODIGO_OK)
         bloco = json.loads(saida)
-        self.assertEqual(bloco["regras"]["sha256"], cg.REGRAS_V1_SHA256)
+        self.assertEqual(bloco["regras"]["sha256"], cg.REGRAS_V2_SHA256)
         self.assertEqual(bloco["lexico"]["sha256"], "54941f86ac2de3369cd9cf09ebfc30c3911b930a04c926424d798c6b6560b8c7")
 
     def test_congelamento_divergente_retorna_tres_sem_saida_de_sucesso(self):
         with tempfile.TemporaryDirectory() as tmp:
             copia = Path(tmp) / "regras_v1.md"
             copia.write_bytes(cg.ler_regras_v1() + b"\n")
-            with mock.patch.object(cg, "CAMINHO_REGRAS_V1", copia):
+            with mock.patch.object(cg, "CAMINHO_REGRAS_V2", copia), mock.patch.object(cg, "_caminho_v2", return_value=copia):
                 codigo, saida, erro = _rodar(["congelamento"])
         self.assertEqual(codigo, cli.CODIGO_CONGELAMENTO)
         self.assertEqual(saida, "")

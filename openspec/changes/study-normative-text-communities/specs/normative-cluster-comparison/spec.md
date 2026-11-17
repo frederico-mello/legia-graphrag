@@ -39,6 +39,14 @@ O fluxo SHALL executar sorteio, vetorização e comparação empírica somente c
 - **AND** o sorteio e a execução empírica exigem a versão 2 do documento de regras, emitida com o escopo da leitura na revisão humana já decidido e com a cadeia de congelamento de `regras.md` (seção 1) concluída, e recusam a versão anterior
 - **AND** a referência à versão 2 (constante de hash e versão no bloco de congelamento) **só passa a existir depois da emissão concluída**, de modo que a guarda do sorteio pressupõe a cadeia de congelamento concluída sem precisar verificá-la, e uma emissão interrompida não libera o sorteio
 
+#### Scenario: Mecanismo versionado sem ativação implícita
+- **WHEN** o mecanismo fechado da 0.6 recebe X identificado e o documento vivo externo com hash esperado
+- **THEN** verifica identidade e condições de X, registro observável da seção 12 e reconstrução exata de X sem o bloco, antes da cópia exclusiva e da conferência de hash/léxico da cópia
+- **AND** não aceita destino livre ou callbacks de validação, não prova ato manual pelo hash e devolve recibo inativo; falha remove somente a própria cópia comprovada
+- **AND** sem qualquer metadado ativador v2 mantém v1; metadado v2 parcial/inválido ou cópia ausente/divergente recusa sem fallback; cópia isolada não ativa
+- **AND** o ramo v2 registra `emitida_em_utc` em `congelamento.regras`, além de versão/hash/commit de X/cópia; rótulos legados de método/versão dos registros identificam o derivador, não o documento ativo
+- **AND** mecanismos e testes fictícios não emitem/ativam v2 real nem autorizam sorteio ou execução empírica
+
 ### Requirement: Acesso à origem somente leitura
 O fluxo SHALL acessar a base de origem exclusivamente por leitura, com usuário de banco de privilégio somente leitura e credencial separada da aplicação, sessão e transação em modo de leitura explícito, lista fechada de consultas de leitura, e registro de host e nome do banco sem URI com credencial.
 

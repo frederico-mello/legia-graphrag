@@ -216,9 +216,13 @@ def test_ordem(contexto):
                                      'tests/prova', 'src/normative_cluster/congelado/regras_v2.md'])
 def test_destino_versionado(contexto, relativo):
     destino = Path(emissao.__file__).resolve().parents[2] / relativo
+    antes = destino.read_bytes() if destino.is_file() else None
     with pytest.raises(emissao.EmissaoRecusada, match='caminho versionado'):
         executar(contexto, destino=destino)
-    assert not destino.exists()
+    if antes is None:
+        assert not destino.exists()
+    else:
+        assert destino.read_bytes() == antes
 
 
 @pytest.mark.parametrize('fase', ['identidade', 'condicoes', 'conferencia', 'criacao', 'releitura', 'lexico'])

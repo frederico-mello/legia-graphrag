@@ -123,7 +123,7 @@ def test_produtos_reais_conteudo_proveniencia_reproducao(tmp_path, capsys, monke
         assert set(manifesto)=={'schema_version','operacao','estado','data_utc','ambiente','sintetico','snapshot_id','versoes','congelamento','entrada','parametros','arquivos','verificacoes','varredura_credenciais','limitacoes'}
         assert [x['id'] for x in manifesto['verificacoes']]==[f'G{i}' for i in range(1,7)]
         assert manifesto['entrada']['manifesto_preparacao_sha256']==hashlib.sha256(antes['manifest.json']).hexdigest()
-        assert len(manifesto['entrada']['arquivos'])==10 and manifesto['congelamento']['regras']['versao']=='v1'
+        assert len(manifesto['entrada']['arquivos'])==10 and manifesto['congelamento']['regras']['versao']=='v2'
         for nome in PRODUTOS:
             dados=(pasta/nome).read_bytes(); meta=manifesto['arquivos'][nome]
             assert meta['sha256']==hashlib.sha256(dados).hexdigest() and meta['bytes']==len(dados)

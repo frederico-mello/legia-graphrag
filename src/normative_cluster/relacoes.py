@@ -52,6 +52,7 @@ from src.normative_cluster.tabela import (
 
 TIPOS_ELEGIVEIS = ("ALTERA", "REVOGA")
 ALCANCE_PADRAO = ALCANCE_NAO_DETERMINADO
+# Identificadores do derivador/tabela; documento ativo esta em congelamento.regras.
 VERSAO_REGRAS = "regras-v1"
 METODO = "tabela_de_decisao_regras_v1"
 REGRA_RESOLUCAO = "cabecalho_chunk0_chave_canonica_indice_unico"

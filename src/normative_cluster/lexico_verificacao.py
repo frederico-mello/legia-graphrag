@@ -1,4 +1,4 @@
-"""Verificação do léxico de busca contra a tabela da seção 9 da v1 congelada (tarefa 2.5, etapa (ii)).
+"""Verificação do léxico de busca contra a tabela da seção 9 da cópia congelada (tarefa 2.5, etapa (ii)).
 
 Critério de `regras.md`, seção 1 (etapa (ii)): o arquivo é verificado por **conteúdo**, campo a campo, e
 não por bytes. O conjunto de lemas deve ser igual ao da tabela da seção 9; para cada lema, `formas` deve ser
@@ -7,7 +7,7 @@ somente nos lemas de tipo não nulo, a subdivisão por voz (`ativas`, `participi
 listas da seção 9, com soma igual a `formas`; nos lemas de tipo nulo, os três campos estão ausentes. Os campos
 `versao` (inteiro positivo) e `data` são registrados como metadados, sem valor esperado fixado.
 
-A tabela é lida da **cópia congelada** da v1 (`congelado/regras_v1.md`), que a guarda (`congelamento.py`) valida por
+A tabela é lida da **cópia congelada ativa**, que a guarda (`congelamento.py`) valida por
 hash antes de qualquer uso; o documento vivo não é lido. Divergência recusa a execução.
 """
 
@@ -209,13 +209,15 @@ def verificar_lexico(dados: bytes, regras_md: str) -> RelatorioLexico:
     return RelatorioLexico(sha256=digest, versao=versao, data=data, lemas=len(esperados))
 
 
-def bloco_lexico(dados: bytes, regras_md: str) -> dict:
+def bloco_lexico(dados: bytes, regras_md: str, *, versao_regras: str = "v1") -> dict:
     """Bloco `lexico` do manifesto (etapa (ii)): o hash do arquivo verificado passa a ser o congelado.
 
     Recusa também quando o conteúdo confere, mas o sha256 do arquivo difere de `LEXICO_SHA256` (N2). A substituição
     não é automática: regenera-se o arquivo a partir da seção 9 da cópia congelada e registra-se a decisão e o novo
     hash, antes de qualquer sorteio (regras.md, seção 1). Sem esse registro, a recusa vale.
     """
+    if versao_regras not in ("v1", "v2"):
+        raise LexicoDivergente(["versao documental nao suportada"])
     relatorio = verificar_lexico(dados, regras_md)
     if relatorio.sha256 != LEXICO_SHA256:
         raise LexicoDivergente(
@@ -225,7 +227,7 @@ def bloco_lexico(dados: bytes, regras_md: str) -> dict:
     return {
         "arquivo": ARQUIVO_LEXICO.name,
         "etapa": "(ii)",
-        "verificado_contra": "regras.md, seção 9, v1",
+        "verificado_contra": f"regras.md, seção 9, {versao_regras}",
         "sha256": relatorio.sha256,
         "sha256_constante_lexico": LEXICO_SHA256,
         "versao": relatorio.versao,

@@ -45,7 +45,7 @@ def test_operacional_repeticao_e_compatibilidade(tmp_path, capsys):
     for nome in ("normas.jsonl", "relacoes_normativas.jsonl", "relacoes_tema.jsonl"):
         assert (sem / nome).read_bytes() == (a / nome).read_bytes() == (b / nome).read_bytes()
         assert legado["arquivos"][nome] == manifesto["arquivos"][nome]
-    assert manifesto["congelamento"]["regras"]["versao"] == "v1"
+    assert manifesto["congelamento"]["regras"]["versao"] == "v2"
     with (a / "auditoria.csv").open(encoding="utf-8", newline="") as arquivo:
         leitor = csv.DictReader(arquivo)
         assert leitor.fieldnames == CAMPOS

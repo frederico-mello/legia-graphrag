@@ -54,7 +54,7 @@ def test_vertical_conteudo_repeticao_o16_e_busca_sem_tipo(entrada, tmp_path, cap
     assert sorted(f.name for f in a.iterdir()) == sorted((*PRODUTOS, "manifest.json"))
     m = json.loads((a / "manifest.json").read_bytes())
     assert [v["id"] for v in m["verificacoes"]] == ["P1", "P2", "P3", "P4", "P5"]
-    assert m["congelamento"]["regras"]["versao"] == "v1"
+    assert m["congelamento"]["regras"]["versao"] == "v2"
     assert m["entrada"]["manifesto_sha256"] == hashlib.sha256(antes["manifest.json"]).hexdigest()
     regs = [json.loads(l) for l in (a / "proveniencia_relacoes.jsonl").read_bytes().splitlines()]
     assert len(regs) == 2 and regs[0] == regs[1]

@@ -63,7 +63,7 @@ def conferir_arquivos(pasta):
     manifesto = json.loads((pasta/'manifest.json').read_bytes())
     assert manifesto['estado'] == 'concluido'
     assert set(p.name for p in pasta.iterdir()) == set(manifesto['arquivos']) | {'manifest.json'}
-    assert manifesto['congelamento']['regras']['versao'] == 'v1'
+    assert manifesto['congelamento']['regras']['versao'] == 'v2'
     for nome, meta in manifesto['arquivos'].items():
         dados = (pasta/nome).read_bytes()
         assert meta['sha256'] == hashlib.sha256(dados).hexdigest() and meta['bytes'] == len(dados)

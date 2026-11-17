@@ -155,7 +155,7 @@ class ExportacaoFalhasTest(ExportacaoBaseTest):
         manifesto = self._falhou()
         self.assertTrue({"schema_version", "estado", "data_utc", "motivo", "mensagem", "detalhes", "arquivos_parciais"} <= set(manifesto))
         congelamento = manifesto["detalhes"]["congelamento"]
-        self.assertEqual(congelamento["regras"]["sha256"], cg.REGRAS_V1_SHA256)
+        self.assertEqual(congelamento["regras"]["sha256"], cg.REGRAS_V2_SHA256)
         self.assertEqual(congelamento["stopwords_efetivas"]["sha256"], cg.STOPWORDS_EFETIVAS_SHA256)
         self.assertEqual(congelamento["lexico"]["sha256"], LEXICO_SHA256)
         self.exportar(FakeDriver(self.grafo), "exec-2")

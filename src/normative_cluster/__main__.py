@@ -115,7 +115,7 @@ def _congelamento(argv: Sequence[str]) -> int:
     if args.json:
         _emitir(json.dumps(bloco, ensure_ascii=False, indent=2, sort_keys=True))
     else:
-        _emitir(f"congelamento conferido: regras v1 {bloco['regras']['sha256']}")
+        _emitir(f"congelamento conferido: regras {bloco['regras']['versao']} {bloco['regras']['sha256']}")
         _emitir(f"stopwords efetivas {bloco['stopwords_efetivas']['sha256']} ({bloco['stopwords_efetivas']['quantidade']})")
         _emitir(f"léxico {bloco['lexico']['sha256']} ({bloco['lexico']['lemas']} lemas)")
     return CODIGO_OK

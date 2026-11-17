@@ -16,6 +16,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import pytest
 from datetime import datetime, timezone
 from pathlib import Path
 from unittest import mock
@@ -27,6 +28,13 @@ from src.normative_cluster.lexico import LEXICO_SHA256
 from src.normative_cluster.exportacao import exportar_retrato
 from src.normative_cluster.retrato_sintetico import gerar_grafo_sintetico
 from tests.normative_cluster_fakes import FakeDriver
+
+@pytest.fixture(autouse=True)
+def referencia_v1_historica(monkeypatch):
+    """Este arquivo prova etapa (i) historica, sem modificar referencias no disco."""
+    for nome in cg.CAMPOS_ATIVACAO_V2:
+        monkeypatch.delattr(cg, nome, raising=False)
+
 
 AGORA = datetime(2026, 11, 10, 12, 0, 0, tzinfo=timezone.utc)
 VERSOES_FIXAS = {"dependencias": [], "ausentes": []}
@@ -156,6 +164,7 @@ _CODIGO_GUARDA_ISOLADA = (
     "import sys\n"
     "sys.path.insert(0, sys.argv[1])\n"
     "from src.normative_cluster import congelamento as cg\n"
+    "for nome in cg.CAMPOS_ATIVACAO_V2: cg.__dict__.pop(nome, None)\n"
     "b = cg.bloco_congelamento()\n"
     "print(b['regras']['sha256'], b['lexico']['sha256'])\n"
 )
@@ -166,6 +175,8 @@ _CODIGO_EXPORTACAO_ISOLADA = (
     "from datetime import datetime, timezone\n"
     "from pathlib import Path\n"
     "sys.path.insert(0, sys.argv[1])\n"
+    "from src.normative_cluster import congelamento as cg\n"
+    "for nome in cg.CAMPOS_ATIVACAO_V2: cg.__dict__.pop(nome, None)\n"
     "from src.normative_cluster.acesso import AcessoLeitura\n"
     "from src.normative_cluster.driver_sintetico import FakeDriver\n"
     "from src.normative_cluster.exportacao import exportar_retrato\n"
