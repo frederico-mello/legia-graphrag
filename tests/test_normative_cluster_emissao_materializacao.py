@@ -473,3 +473,103 @@ def test_escape_por_pai(contexto):
     with pytest.raises(emissao.EmissaoRecusada, match='fora da raiz'):
         executar(contexto, destino=destino)
     assert not destino.exists()
+
+
+@pytest.mark.parametrize('tipo', [KeyboardInterrupt, SystemExit])
+@pytest.mark.parametrize('fase', ['lstat', 'fstat', 'unlink'])
+def test_interrupcao_limpeza_preserva_primario(contexto, monkeypatch, tipo, fase):
+    origem, destino = contexto
+    sentinela = origem.parent / 'sentinela'
+    sentinela.write_bytes(b'intocada')
+    primario = ValueError('primario')
+    close, fstat, lstat, unlink = os.close, os.fstat, Path.lstat, Path.unlink
+    fechados, estatisticas = [], []
+    def fechar(fd):
+        fechados.append(fd)
+        close(fd)
+    def estatistica(fd):
+        estatisticas.append(fd)
+        if fase == 'fstat' and len(estatisticas) == 2:
+            raise tipo('interrupcao')
+        return fstat(fd)
+    def consultar(path, *args, **kwargs):
+        if fase == 'lstat' and path == destino and destino.exists():
+            raise tipo('interrupcao')
+        return lstat(path, *args, **kwargs)
+    def remover(path, *args, **kwargs):
+        if fase == 'unlink' and path == destino:
+            raise tipo('interrupcao')
+        return unlink(path, *args, **kwargs)
+    def verificar(*args):
+        raise primario
+    monkeypatch.setattr(os, 'close', fechar)
+    monkeypatch.setattr(os, 'fstat', estatistica)
+    monkeypatch.setattr(Path, 'lstat', consultar)
+    monkeypatch.setattr(Path, 'unlink', remover)
+    with pytest.raises(emissao.EmissaoRecusada) as exc:
+        executar(contexto, verificar=verificar)
+    assert exc.value.__cause__ is primario
+    assert len(fechados) == 1
+    assert str(destino) in ' '.join(exc.value.__notes__)
+    assert destino.exists() and sentinela.read_bytes() == b'intocada'
+    assert origem.read_bytes() == X
+
+
+@pytest.mark.parametrize('primario', [False, True])
+def test_close_ambiguo_fd_permanece_aberto(contexto, monkeypatch, primario):
+    real_close = os.close
+    descritores = []
+    falha = OSError('close ambiguo')
+    erro = ValueError('primario')
+    def fechar(fd):
+        descritores.append(fd)
+        raise falha
+    def verificar(*args):
+        if primario:
+            raise erro
+    monkeypatch.setattr(os, 'close', fechar)
+    try:
+        with pytest.raises(emissao.EmissaoRecusada) as exc:
+            executar(contexto, verificar=verificar)
+        assert len(descritores) == 1
+        assert exc.value.__cause__ is (erro if primario else falha)
+        os.fstat(descritores[0])
+        assert not contexto[1].exists()
+    finally:
+        for fd in descritores:
+            real_close(fd)
+
+
+def test_falha_saida_contexto_e_fechamento(contexto, monkeypatch):
+    fdopen, close = os.fdopen, os.close
+    erro = OSError('flush')
+    fechados = []
+    class Saida:
+        def __init__(self, fd, *args, **kwargs):
+            self.arquivo = fdopen(fd, *args, **kwargs)
+        def __enter__(self):
+            return self.arquivo.__enter__()
+        def __exit__(self, *args):
+            self.arquivo.__exit__(*args)
+            raise erro
+    def fechar(fd):
+        fechados.append(fd)
+        close(fd)
+    monkeypatch.setattr(os, 'fdopen', Saida)
+    monkeypatch.setattr(os, 'close', fechar)
+    with pytest.raises(emissao.EmissaoRecusada) as exc:
+        executar(contexto)
+    assert exc.value.__cause__ is erro and len(fechados) == 1
+    assert not contexto[1].exists()
+
+
+def test_recibo_somente_apos_close(contexto, monkeypatch):
+    close = os.close
+    eventos = []
+    def fechar(fd):
+        close(fd)
+        eventos.append('close concluido')
+    monkeypatch.setattr(os, 'close', fechar)
+    recibo = executar(contexto)
+    assert eventos == ['close concluido']
+    assert recibo.copia.read_bytes() == X

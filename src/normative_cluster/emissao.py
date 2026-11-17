@@ -191,20 +191,8 @@ def materializar(arquivo_x, sha256_esperado_x, commit_x, lexico, destino, confer
                 if (atual.st_dev, atual.st_ino) != (criado.st_dev, criado.st_ino):
                     raise OSError("destino substituido; propriedade nao comprovada")
                 destino.unlink()
-        except Exception as falha:
-            mensagem = f"falha de limpeza; possivel residuo em {destino}; propriedade incerta"
-            try:
-                mensagem += f": {falha}"
-            except BaseException:
-                pass
-            try:
-                BaseException.add_note(recusa, mensagem)
-            except BaseException:
-                pass
-            try:
-                logging.getLogger(__name__).error(mensagem, exc_info=True)
-            except BaseException:
-                pass
+        except BaseException as falha:
+            _diagnosticar(recusa, f"falha de limpeza; possivel residuo em {destino}; propriedade incerta", falha)
         try:
             os.close(fd)
         except BaseException as falha:
