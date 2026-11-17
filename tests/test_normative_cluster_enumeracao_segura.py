@@ -1,6 +1,10 @@
 import json
 import os
+import runpy
 import socket
+import sys
+
+import src.normative_cluster.exportacao as exportacao
 
 import pytest
 
@@ -203,3 +207,66 @@ def test_exportacao_recusa_entrada_antes_scan(tmp_path, monkeypatch, capsys, tip
     assert externo.read_bytes() == conteudo
     assert conteudo.decode() not in str(captura.value)
     assert capsys.readouterr() == ("", "")
+
+
+@pytest.mark.parametrize("tipo", ["nome_invalido", "fifo_segredo"])
+@pytest.mark.parametrize("consumidor", ["api", "cli"])
+def test_diagnosticos_de_nome_nao_expoem_segredos(tmp_path, monkeypatch, capsys, tipo, consumidor):
+    segredo = "segredo-sintetico-nome-629371"
+    generico = "credencial-sintetica-nome-318245"
+    nome = "password=" + generico if tipo == "nome_invalido" else segredo
+    sentinela = tmp_path / "sentinela.txt"
+    sentinela.write_bytes(b"conteudo-externo-sintetico")
+    original_scan = DiretorioExecucao.relatorio_varredura
+    original_nomes = DiretorioExecucao.nomes
+    original_exportar = exportacao.exportar_retrato
+    instancias, erros = [], []
+
+    def injetar(dirx):
+        if not instancias:
+            instancias.append(dirx)
+            entrada = dirx.temporario / nome
+            if tipo == "nome_invalido":
+                entrada.write_bytes(b"local")
+            else:
+                os.mkfifo(entrada)
+        return original_scan(dirx)
+
+    def observar(dirx):
+        try:
+            return original_nomes(dirx)
+        except CaminhoNaoConfinado as erro:
+            erros.append(erro)
+            raise
+
+    def com_segredo(*args, **kwargs):
+        return original_exportar(*args, **kwargs, segredos_exatos=(segredo,))
+
+    monkeypatch.setattr(DiretorioExecucao, "relatorio_varredura", injetar)
+    monkeypatch.setattr(DiretorioExecucao, "nomes", observar)
+    if consumidor == "api":
+        acesso = AcessoLeitura(FakeDriver(gerar_grafo_sintetico()), "sintetico", host="sintetico.invalid:7687", ambiente="sintetico")
+        with pytest.raises(CaminhoNaoConfinado):
+            com_segredo(acesso, tmp_path / "raiz", "diagnostico")
+    else:
+        # O modulo real importa o wrapper, que apenas fornece o segredo sintetico.
+        monkeypatch.setattr(exportacao, "exportar_retrato", com_segredo)
+        monkeypatch.setattr(sys, "argv", ["src.normative_cluster", "exportar", "--fonte", "sintetica", "--exec-id", "diagnostico", "--raiz", str(tmp_path / "raiz"), "--json"])
+        with pytest.raises(SystemExit) as saida:
+            runpy.run_module("src.normative_cluster", run_name="__main__", alter_sys=True)
+        assert saida.value.code == 6
+    assert len(erros) == 2  # Primeira varredura e nova enumeracao de __exit__.
+    mensagem = "nome de arquivo inválido na enumeração" if tipo == "nome_invalido" else "arquivo não regular recusado na enumeração"
+    assert all(str(erro) == mensagem for erro in erros)
+    captura = capsys.readouterr()
+    assert captura.out == ""
+    assert captura.err == ("" if consumidor == "api" else f"ERRO: saída recusada: {mensagem}\n")
+    for valor in (segredo, generico, nome):
+        assert all(valor not in str(erro) for erro in erros)
+        assert valor not in captura.err
+    dirx = instancias[0]
+    assert not dirx.publicado
+    assert list(dirx.destino.iterdir()) == []
+    assert not (dirx.temporario / "manifest.json").exists()
+    assert (dirx.temporario / nome).lstat()
+    assert sentinela.read_bytes() == b"conteudo-externo-sintetico"

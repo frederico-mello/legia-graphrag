@@ -279,9 +279,9 @@ class DiretorioExecucao:
         for caminho in self._tmp.iterdir():
             nome = caminho.name
             if not REGEX_NOME_ARQUIVO.fullmatch(nome) or ".." in nome:
-                raise CaminhoNaoConfinado(f"nome de arquivo inválido: {nome!r}")
+                raise CaminhoNaoConfinado("nome de arquivo inválido na enumeração")
             if not stat.S_ISREG(os.lstat(caminho).st_mode):
-                raise CaminhoNaoConfinado(f"arquivo não regular recusado: {caminho}")
+                raise CaminhoNaoConfinado("arquivo não regular recusado na enumeração")
             nomes.append(nome)
         return sorted(nomes)
 
