@@ -19,6 +19,7 @@ def ambiente(tmp_path, monkeypatch):
     def proibido(*args, **kwargs):
         pytest.fail("acesso a rede ou subprocesso proibido no ensaio")
 
+    # Bloqueia apenas estes pontos Python; nao comprova isolamento de rede completo.
     monkeypatch.setattr(socket, "socket", proibido)
     monkeypatch.setattr(subprocess, "Popen", proibido)
     original = emissao.TemporaryDirectory
@@ -59,7 +60,7 @@ def test_integracao_lexico_real(ambiente):
     assert arquivo.read_bytes() == x
 
 
-@pytest.mark.parametrize("caso", ["identidade", "callback", "lexico", "commit", "estado_ausente", "estado_duplicado"])
+@pytest.mark.parametrize("caso", ["identidade", "sha256_malformado", "callback", "lexico", "commit"])
 def test_recusas_integradas(ambiente, caso):
     arquivo, x, lexico, criados = ambiente
     esperado = digest(x)
@@ -74,12 +75,8 @@ def test_recusas_integradas(ambiente, caso):
         lexico = json.dumps(dados).encode()
     elif caso == "commit":
         commit = "invalido"
-    elif caso.startswith("estado_"):
-        linha = b"| (ii) | executado |"
-        assert x.count(linha) == 1
-        x = x.replace(linha, b"" if caso == "estado_ausente" else linha + b"\n" + linha)
-        arquivo.write_bytes(x)
-        esperado = digest(x)
+    elif caso == "sha256_malformado":
+        esperado = "g" * 64
 
     def conferir(dados):
         chamadas.append(dados)
@@ -88,7 +85,7 @@ def test_recusas_integradas(ambiente, caso):
 
     mensagens = {"identidade": "identidade de X divergente", "callback": "conferencia recusada",
                  "lexico": "tipo_sugerido esperado REVOGA", "commit": "commit X deve ser SHA completo",
-                 "estado_ausente": "linha ausente ou duplicada", "estado_duplicado": "linha ausente ou duplicada"}
+                 "sha256_malformado": "sha256 esperado de X invalido"}
     with pytest.raises(emissao.EmissaoRecusada, match=mensagens[caso]) as erro:
         with emissao.ensaiar_emissao(arquivo, esperado, commit, lexico, conferir):
             pytest.fail("recusa nao pode produzir resultado")
@@ -100,3 +97,25 @@ def test_recusas_integradas(ambiente, caso):
     else:
         assert not chamadas and not criados
     assert all(not p.exists() for p in criados)
+
+
+@pytest.mark.parametrize("linha", [
+    b"| **0.1** | **fechada** |",
+    b"| (i) | executado |",
+    b"| (ii) | executado |",
+    b"| D12 | DECIDIDA em fixture |",
+], ids=["0.1", "i", "ii", "D12"])
+@pytest.mark.parametrize("mutacao", ["ausente", "duplicada", "invalida"])
+def test_estados_integrados_fail_closed(ambiente, linha, mutacao):
+    arquivo, x, lexico, criados = ambiente
+    assert x.count(linha) == 1
+    nova = {"ausente": b"", "duplicada": linha + b"\n" + linha,
+            "invalida": linha.rsplit(b"|", 2)[0] + b"| pendente |"}[mutacao]
+    x = x.replace(linha, nova)
+    arquivo.write_bytes(x)
+    chamadas = []
+    mensagem = "estado nao satisfeito" if mutacao == "invalida" else "linha ausente ou duplicada"
+    with pytest.raises(emissao.EmissaoRecusada, match=mensagem):
+        with emissao.ensaiar_emissao(arquivo, digest(x), COMMIT_FICTICIO, lexico, chamadas.append):
+            pytest.fail("recusa nao pode produzir resultado")
+    assert not chamadas and not criados
