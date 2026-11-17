@@ -122,7 +122,13 @@ def _diagnosticar(erro, mensagem, falha):
 
 def materializar(arquivo_x, sha256_esperado_x, commit_x, lexico, destino, conferir, *,
                  raiz_prova, validar=validar_condicoes, verificar=verificar_lexico):
-    """Prepara uma copia nao ativada, conservando a identidade conferida de X."""
+    """Prepara uma copia nao ativada, conservando a identidade conferida de X.
+
+    O chamador fornece raiz de prova confiavel sob /tmp/opencode. Aliases
+    internos estaveis podem ser aceitos apos resolucao; escapes sao recusados.
+    Nao autentica propriedade da raiz nem resiste a corrida hostil: exige
+    diretorio descartavel sem mutacao hostil concorrente.
+    """
     if not isinstance(sha256_esperado_x, str) or not re.fullmatch(r"[0-9a-f]{64}", sha256_esperado_x):
         raise EmissaoRecusada("sha256 esperado de X invalido")
     if not isinstance(commit_x, str) or not re.fullmatch(r"[0-9a-f]{40}", commit_x):
@@ -219,6 +225,6 @@ def materializar(arquivo_x, sha256_esperado_x, commit_x, lexico, destino, confer
                     raise OSError('destino substituido; propriedade nao comprovada')
                 destino.unlink()
         except BaseException as limpeza:
-            _diagnosticar(recusa, 'falha de limpeza; possivel residuo; propriedade incerta', limpeza)
+            _diagnosticar(recusa, f'falha de limpeza; possivel residuo em {destino}; propriedade incerta', limpeza)
         raise recusa
     return recibo

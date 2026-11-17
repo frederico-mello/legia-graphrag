@@ -410,6 +410,8 @@ def test_close_residuo(contexto, monkeypatch, situacao, caplog):
     else:
         assert contexto[1].exists() and 'residuo' in ' '.join(exc.value.__notes__)
         assert 'residuo' in caplog.text
+        assert str(contexto[1]) in caplog.text
+        assert str(contexto[1]) in ' '.join(exc.value.__notes__)
         if situacao == 'substituido':
             assert contexto[1].read_bytes() == b'alheio'
 
@@ -432,3 +434,42 @@ def test_close_diagnostico_hostil(contexto, monkeypatch):
     with pytest.raises(emissao.EmissaoRecusada) as exc:
         executar(contexto, verificar=verificar)
     assert exc.value is primario and 'fechamento' in ' '.join(primario.__notes__)
+
+
+def test_add_note_real_hostil_preserva_primario(contexto, monkeypatch, caplog):
+    primario = emissao.EmissaoRecusada('primario')
+    # BaseException.add_note exige lista: exercita a chamada real, nao override.
+    primario.__notes__ = 42
+    with pytest.raises(TypeError):
+        BaseException.add_note(primario, 'controle de adversidade')
+    fechar = os.close
+    chamadas = []
+    def close(fd):
+        chamadas.append(fd)
+        fechar(fd)  # Libera FD real na fixture; o codigo nao deve repetir close.
+        raise OSError('fechamento injetado')
+    def verificar(*args):
+        raise primario
+    monkeypatch.setattr(os, 'close', close)
+    with pytest.raises(emissao.EmissaoRecusada) as exc:
+        executar(contexto, verificar=verificar)
+    assert exc.value is primario and primario.__notes__ == 42
+    assert len(chamadas) == 1 and not contexto[1].exists()
+    assert 'falha de fechamento' in caplog.text
+
+
+def test_aliases_internos_estaveis(contexto):
+    raiz = contexto[0].parent
+    interno = raiz / 'interno'
+    interno.mkdir()
+    alias = raiz / 'alias'
+    alias.symlink_to(interno, target_is_directory=True)
+    recibo = executar(contexto, raiz_prova=alias / '..', destino=alias / 'copia')
+    assert recibo.copia.read_bytes() == X and not recibo.ativa
+
+
+def test_escape_por_pai(contexto):
+    destino = contexto[0].parent / '..' / (contexto[0].parent.name + '-irmao')
+    with pytest.raises(emissao.EmissaoRecusada, match='fora da raiz'):
+        executar(contexto, destino=destino)
+    assert not destino.exists()
