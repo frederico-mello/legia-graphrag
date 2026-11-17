@@ -4,6 +4,11 @@ import socket
 
 import pytest
 
+from src.normative_cluster.acesso import AcessoLeitura
+from src.normative_cluster.driver_sintetico import FakeDriver
+from src.normative_cluster.exportacao import exportar_retrato
+from src.normative_cluster.retrato_sintetico import gerar_grafo_sintetico
+
 from src.normative_cluster.diretorio import CaminhoNaoConfinado, DiretorioExecucao
 
 
@@ -12,6 +17,7 @@ def diretorio(tmp_path):
     raiz = tmp_path / "raiz"
     diretorio = DiretorioExecucao(raiz, "exec")
     diretorio.__enter__()
+    # Nao chamar __exit__: ele publica; tmp_path limpa apenas a arvore sintetica.
     return diretorio
 
 
@@ -113,3 +119,87 @@ def test_substituicao_entre_listagem_e_leitura_recusada(diretorio, tmp_path, mon
     with pytest.raises(CaminhoNaoConfinado):
         diretorio.relatorio_varredura()
     assert externo.read_bytes() == b"sentinela externa"
+
+
+@pytest.mark.parametrize("fronteira", ["iterdir", "lstat"])
+@pytest.mark.parametrize("tipo", [OSError, KeyboardInterrupt])
+def test_enumeracao_propaga_primario(diretorio, monkeypatch, fronteira, tipo):
+    diretorio.escrever("entrada.txt", b"conteudo-sintetico-nao-expor")
+    erro = tipo("falha sintetica de enumeracao")
+    lstat_real = os.lstat
+
+    def falhar_iterdir(_):
+        raise erro
+
+    def falhar_lstat(caminho, *args, **kwargs):
+        if caminho == diretorio.temporario / "entrada.txt":
+            raise erro
+        return lstat_real(caminho, *args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        if fronteira == "iterdir":
+            patch.setattr(type(diretorio.temporario), "iterdir", falhar_iterdir)
+        else:
+            patch.setattr(os, "lstat", falhar_lstat)
+        for operacao in (diretorio.nomes, diretorio.relatorio_varredura, diretorio.varrer_credenciais):
+            with pytest.raises(tipo) as captura:
+                operacao()
+            assert captura.value is erro
+            assert "conteudo-sintetico-nao-expor" not in str(captura.value)
+
+
+def test_scan_read_preserva_primario_e_fecha_uma_vez(diretorio, monkeypatch):
+    diretorio.escrever("entrada.txt", b"conteudo-sintetico-na-expor")
+    primario = KeyboardInterrupt("primario sintetico")
+    close_real = os.close
+    fechados = []
+    antes = len(os.listdir("/proc/self/fd"))
+
+    def falhar_read(*_):
+        raise primario
+
+    def falhar_close(fd):
+        fechados.append(fd)
+        close_real(fd)
+        raise OSError("secundario sintetico")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(os, "read", falhar_read)
+        patch.setattr(os, "close", falhar_close)
+        with pytest.raises(KeyboardInterrupt) as captura:
+            diretorio.relatorio_varredura()
+        assert captura.value is primario
+        assert len(fechados) == 1
+    assert len(os.listdir("/proc/self/fd")) == antes
+
+
+@pytest.mark.parametrize("tipo", ["link", "fifo"])
+def test_exportacao_recusa_entrada_antes_scan(tmp_path, monkeypatch, capsys, tipo):
+    externo = tmp_path / "sentinela.txt"
+    conteudo = b"conteudo-externo-sintetico-93742"
+    externo.write_bytes(conteudo)
+    relatorio_real = DiretorioExecucao.relatorio_varredura
+    instancias = []
+
+    def injetar(dirx):
+        if not instancias:
+            instancias.append(dirx)
+            entrada = dirx.temporario / "entrada"
+            if tipo == "link":
+                entrada.symlink_to(externo)
+            else:
+                os.mkfifo(entrada)
+        return relatorio_real(dirx)
+
+    monkeypatch.setattr(DiretorioExecucao, "relatorio_varredura", injetar)
+    acesso = AcessoLeitura(FakeDriver(gerar_grafo_sintetico()), "sintetico", host="sintetico.invalid:7687", ambiente="sintetico")
+    with pytest.raises(CaminhoNaoConfinado) as captura:
+        exportar_retrato(acesso, tmp_path / "raiz", "negativa")
+    dirx = instancias[0]
+    assert not dirx.publicado
+    assert list(dirx.destino.iterdir()) == []
+    assert not (dirx.temporario / "manifest.json").exists()
+    assert (dirx.temporario / "entrada").lstat()
+    assert externo.read_bytes() == conteudo
+    assert conteudo.decode() not in str(captura.value)
+    assert capsys.readouterr() == ("", "")
