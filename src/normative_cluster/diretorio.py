@@ -38,6 +38,7 @@ from typing import Any, Mapping, Sequence
 from src.normative_cluster.segredos import (
     PADROES_CREDENCIAL,
     achados_saida_sistema,
+    contem_valor_exato,
     redigir,
     varrer_jsonl_corpus,
 )
@@ -71,6 +72,10 @@ class SaidaNaoIgnorada(ErroDiretorioEstudo):
 
 class SegredoNaSaida(ErroDiretorioEstudo):
     """A varredura encontrou credencial. A saída não é publicada; o temporário fica para inspeção."""
+
+
+class _SegredoNoNome(SegredoNaSaida):
+    """Recusa especifica de nome; permite sanear somente esta substituta no exit."""
 
 
 def escapar_celula(valor: Any) -> str:
@@ -282,6 +287,8 @@ class DiretorioExecucao:
                 raise CaminhoNaoConfinado("nome de arquivo inválido na enumeração")
             if not stat.S_ISREG(os.lstat(caminho).st_mode):
                 raise CaminhoNaoConfinado("arquivo não regular recusado na enumeração")
+            if contem_valor_exato(nome, self.segredos_exatos):
+                raise _SegredoNoNome("segredo detectado em nome de arquivo; nada foi publicado")
             nomes.append(nome)
         return sorted(nomes)
 
@@ -367,6 +374,13 @@ class DiretorioExecucao:
             motivo, mensagem = "saida_nao_concluida", "o bloco terminou sem concluir a execução"
         else:
             motivo, mensagem = type(valor).__name__, redigir(str(valor), self.segredos_exatos)[:300]
+        try:
+            arquivos_parciais = self.nomes()
+        except _SegredoNoNome as substituta:
+            # O erro do chamador permanece intacto; somente a cadeia entregue e cortada.
+            substituta.__context__ = None
+            substituta.__cause__ = None
+            raise
         manifesto = {
             "schema_version": "1",
             "estado": "falhou",
@@ -374,7 +388,7 @@ class DiretorioExecucao:
             "motivo": motivo,
             "mensagem": mensagem,
             "detalhes": self.detalhes_falha,
-            "arquivos_parciais": self.nomes(),
+            "arquivos_parciais": arquivos_parciais,
         }
         self.escrever(NOME_MANIFESTO, serializar_json(manifesto), substituir=True)
         # Não publica quando a varredura reprovou (inclusive em concluir, cujo manifesto já foi substituído
