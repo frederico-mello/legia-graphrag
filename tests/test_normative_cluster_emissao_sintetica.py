@@ -1,6 +1,7 @@
 """Contrato 0.6 em fixtures exclusivas, sem emissao real."""
 import json
 import logging
+import os
 from pathlib import Path
 import subprocess
 
@@ -132,14 +133,23 @@ def test_falha_limpa_somente_propria_copia(tmp_path, monkeypatch, etapa):
     criados = []
     original = emissao.TemporaryDirectory
     def temporario(**kwargs):
-        obj = original(dir=tmp_path, **kwargs)
+        kwargs['dir'] = tmp_path
+        obj = original(**kwargs)
         criados.append(Path(obj.name))
         return obj
     monkeypatch.setattr(emissao, "TemporaryDirectory", temporario)
+    aberturas = []
+    abrir = os.open
+    def vigiar(path, flags, *args, **kwargs):
+        if Path(path).parent in criados and flags & os.O_CREAT:
+            aberturas.append(Path(path))
+        return abrir(path, flags, *args, **kwargs)
+    monkeypatch.setattr(os, "open", vigiar)
     ler = Path.read_bytes
     if etapa == "gravacao":
         monkeypatch.setattr(Path, "read_bytes", lambda p: b"corrompido" if p.parent in criados else ler(p))
     def conferir(_):
+        assert not aberturas and list(criados[0].iterdir()) == []
         if etapa == "conferencia":
             raise ValueError("conferencia recusada")
     with pytest.raises(emissao.EmissaoRecusada):
@@ -149,7 +159,7 @@ def test_falha_limpa_somente_propria_copia(tmp_path, monkeypatch, etapa):
     assert historica.read_bytes() == b"v1 preservada"
     assert ativa.read_bytes() == b"preexistente preservada"
     if etapa == "conferencia":
-        assert criados == []
+        assert len(criados) == 1 and not criados[0].exists() and not aberturas
 
 
 @pytest.mark.parametrize("tipo", [OSError, ValueError])
@@ -176,7 +186,8 @@ def test_excecao_interna_convertida_e_copia_removida(tmp_path, monkeypatch, tipo
     criados = []
     original = emissao.TemporaryDirectory
     def temporario(**kwargs):
-        obj = original(dir=tmp_path, **kwargs)
+        kwargs['dir'] = tmp_path
+        obj = original(**kwargs)
         criados.append(Path(obj.name))
         return obj
     monkeypatch.setattr(emissao, "TemporaryDirectory", temporario)
@@ -240,7 +251,7 @@ def test_falha_limpeza_diagnosticada_sem_mascarar_erro(tmp_path, monkeypatch, ca
             assert capturada.value.__cause__ is erro_primario
         assert any("limpeza recusada" in nota for nota in capturada.value.__notes__)
         assert "falha na limpeza" in caplog.text
-    assert (diretorio / "regras_v2.md").read_bytes() == X
+    assert not diretorio.exists()
     assert preexistente.read_bytes() == b"preservada"
     assert arquivo.read_bytes() == X
 
@@ -285,7 +296,7 @@ def test_diagnostico_adversarial_preserva_erro_e_residuo(tmp_path, monkeypatch, 
         assert capturada.value is primario
         assert any("falha na limpeza" in nota for nota in primario.__notes__)
         assert "falha na limpeza" in caplog.text
-    assert (diretorio / "regras_v2.md").read_bytes() == X
+    assert not diretorio.exists()
     assert preexistente.read_bytes() == b"preservada"
     assert arquivo.read_bytes() == X
 

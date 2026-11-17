@@ -1,7 +1,7 @@
 """Leitura nao ativante das precondicoes dos bytes preparados para emissao."""
 import logging
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 import re
 
@@ -101,6 +101,7 @@ class Recibo:
     copia: Path
     sha256_copia: str
     sha256_lexico: str
+    _identidade_arquivo: tuple[int, int] = field(repr=False)
     ativa: bool = False
     rotulo: str = "NAO ATIVADA"
 
@@ -174,7 +175,11 @@ def materializar(arquivo_x, sha256_esperado_x, commit_x, lexico, destino, confer
         if digest != sha256_esperado_x:
             raise EmissaoRecusada("sha256 gravado difere de X")
         verificar(lexico, gravados.decode("utf-8"))
-        recibo = Recibo(identidade, destino, digest, sha256_bytes(lexico))
+        atual = destino.lstat()
+        if (atual.st_dev, atual.st_ino) != (criado.st_dev, criado.st_ino):
+            raise EmissaoRecusada("destino substituido; propriedade nao comprovada")
+        recibo = Recibo(identidade, destino, digest, sha256_bytes(lexico),
+                        (criado.st_dev, criado.st_ino))
     except BaseException as erro:
         if not isinstance(erro, EmissaoRecusada) and isinstance(erro, Exception):
             recusa = EmissaoRecusada("emissao recusada apos criacao")

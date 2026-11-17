@@ -1,6 +1,7 @@
 """Integracao somente com fixtures sinteticas; nao representa emissao real."""
 import hashlib
 import json
+import os
 from pathlib import Path
 import socket
 import subprocess
@@ -24,9 +25,17 @@ def ambiente(tmp_path, monkeypatch):
     monkeypatch.setattr(subprocess, "Popen", proibido)
     original = emissao.TemporaryDirectory
     criados = []
+    aberturas = []
+    abrir = os.open
+    def vigiar(path, flags, *args, **kwargs):
+        if Path(path).parent in criados and flags & os.O_CREAT:
+            aberturas.append(Path(path))
+        return abrir(path, flags, *args, **kwargs)
+    monkeypatch.setattr(os, 'open', vigiar)
 
     def temporario(**kwargs):
-        obj = original(dir=tmp_path, **kwargs)
+        kwargs['dir'] = tmp_path
+        obj = original(**kwargs)
         criados.append(Path(obj.name))
         return obj
 
@@ -37,7 +46,7 @@ def ambiente(tmp_path, monkeypatch):
     lexico = (FIXTURES / "lexico.json").read_bytes()
     arquivo = tmp_path / "X-sintetico.md"
     arquivo.write_bytes(x)
-    return arquivo, x, lexico, criados
+    return arquivo, x, lexico, criados, aberturas
 
 
 def digest(dados):
@@ -45,7 +54,7 @@ def digest(dados):
 
 
 def test_integracao_lexico_real(ambiente):
-    arquivo, x, lexico, criados = ambiente
+    arquivo, x, lexico, criados, aberturas = ambiente
     esperado = digest(x)
     chamadas = []
     # Identidade de fixture compativel com o lexico efetivo, nao um blob Git.
@@ -64,7 +73,7 @@ def test_integracao_lexico_real(ambiente):
 
 @pytest.mark.parametrize("caso", ["identidade", "sha256_malformado", "callback", "lexico", "commit"])
 def test_recusas_integradas(ambiente, caso):
-    arquivo, x, lexico, criados = ambiente
+    arquivo, x, lexico, criados, aberturas = ambiente
     esperado = digest(x)
     chamadas = []
     commit = COMMIT_FICTICIO
@@ -81,12 +90,13 @@ def test_recusas_integradas(ambiente, caso):
         esperado = "g" * 64
 
     def conferir(dados):
+        assert not aberturas and list(criados[0].iterdir()) == []
         chamadas.append(dados)
         if caso == "callback":
             raise erro_callback
 
-    mensagens = {"identidade": "identidade de X divergente", "callback": "conferencia recusada",
-                 "lexico": "tipo_sugerido esperado REVOGA", "commit": "commit X deve ser SHA completo",
+    mensagens = {"identidade": "identidade de X divergente", "callback": "emissao recusada antes da criacao",
+                 "lexico": "emissao recusada apos criacao", "commit": "commit X invalido",
                  "sha256_malformado": "sha256 esperado de X invalido"}
     with pytest.raises(emissao.EmissaoRecusada, match=mensagens[caso]) as erro:
         with emissao.ensaiar_emissao(arquivo, esperado, commit, lexico, conferir):
@@ -95,10 +105,12 @@ def test_recusas_integradas(ambiente, caso):
         assert isinstance(erro.value.__cause__, LexicoDivergente)
         assert chamadas == [x] and len(criados) == 1
     elif caso == "callback":
-        assert erro.value.__cause__ is erro_callback and chamadas == [x] and not criados
+        assert erro.value.__cause__ is erro_callback and chamadas == [x] and len(criados) == 1
     else:
-        assert not chamadas and not criados
+        assert not chamadas and len(criados) == 1
     assert all(not p.exists() for p in criados)
+    if caso != "lexico":
+        assert not aberturas
 
 
 @pytest.mark.parametrize("linha", [
@@ -109,7 +121,7 @@ def test_recusas_integradas(ambiente, caso):
 ], ids=["0.1", "i", "ii", "D12"])
 @pytest.mark.parametrize("mutacao", ["ausente", "duplicada", "invalida"])
 def test_estados_integrados_fail_closed(ambiente, linha, mutacao):
-    arquivo, x, lexico, criados = ambiente
+    arquivo, x, lexico, criados, aberturas = ambiente
     assert x.count(linha) == 1
     nova = {"ausente": b"", "duplicada": linha + b"\n" + linha,
             "invalida": linha.rsplit(b"|", 2)[0] + b"| pendente |"}[mutacao]
@@ -120,4 +132,4 @@ def test_estados_integrados_fail_closed(ambiente, linha, mutacao):
     with pytest.raises(emissao.EmissaoRecusada, match=mensagem):
         with emissao.ensaiar_emissao(arquivo, digest(x), COMMIT_FICTICIO, lexico, chamadas.append):
             pytest.fail("recusa nao pode produzir resultado")
-    assert not chamadas and not criados
+    assert not chamadas and not aberturas and len(criados) == 1 and not criados[0].exists()

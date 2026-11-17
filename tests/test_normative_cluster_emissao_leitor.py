@@ -161,7 +161,21 @@ def test_ambiguidade_antes_callback_e_gravacao(tmp_path, monkeypatch, dados):
     from src.normative_cluster.diretorio import sha256_bytes
     def proibido(*args, **kwargs):
         pytest.fail('efeito antes da validacao')
-    monkeypatch.setattr(emissao_sintetica, 'TemporaryDirectory', proibido)
+    criados = []
+    aberturas = []
+    abrir = os.open
+    def vigiar(path, flags, *args, **kwargs):
+        if Path(path).parent in criados and flags & os.O_CREAT:
+            aberturas.append(Path(path))
+        return abrir(path, flags, *args, **kwargs)
+    monkeypatch.setattr(os, 'open', vigiar)
+    original = emissao_sintetica.TemporaryDirectory
+    def temporario(**kwargs):
+        obj = original(**kwargs)
+        criados.append(Path(obj.name))
+        return obj
+    monkeypatch.setattr(emissao_sintetica, 'TemporaryDirectory', temporario)
     with pytest.raises(emissao.EmissaoRecusada):
         with emissao_sintetica.ensaiar_emissao(origem, sha256_bytes(dados), COMMIT, LEXICO, proibido):
             pass
+    assert len(criados) == 1 and not criados[0].exists() and not aberturas
