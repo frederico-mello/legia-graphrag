@@ -162,7 +162,32 @@ def test_falha_limpa_somente_propria_copia(tmp_path, monkeypatch, etapa):
         assert len(criados) == 1 and not criados[0].exists() and not aberturas
 
 
-@pytest.mark.parametrize("tipo", [RuntimeError, TypeError, OSError, ValueError, emissao.EmissaoRecusada, KeyboardInterrupt, SystemExit])
+class RecusaDerivada(emissao.EmissaoRecusada):
+    pass
+
+
+class ValorDerivado(ValueError):
+    def __str__(self):
+        raise RuntimeError("str hostil")
+
+
+class SistemaDerivado(OSError):
+    pass
+
+
+class RuntimeDerivado(RuntimeError):
+    pass
+
+
+
+class TipoDerivado(TypeError):
+    pass
+
+
+@pytest.mark.parametrize("tipo", [RuntimeError, RuntimeDerivado, TypeError, TipoDerivado,
+                                  OSError, SistemaDerivado, ValueError, ValorDerivado,
+                                  emissao.EmissaoRecusada, RecusaDerivada,
+                                  KeyboardInterrupt, SystemExit])
 def test_callback_politica_legada(tmp_path, monkeypatch, tipo):
     arquivo = preparar(tmp_path)
     original = emissao.TemporaryDirectory
@@ -180,11 +205,14 @@ def test_callback_politica_legada(tmp_path, monkeypatch, tipo):
         chamadas.append(dados)
         assert list(raizes[0].iterdir()) == []
         raise erro
-    esperado = emissao.EmissaoRecusada if tipo in (OSError, ValueError) else tipo
+    # A base encapsula toda a hierarquia, nao apenas os tipos exatos.
+    encapsula = isinstance(erro, (OSError, ValueError))
+    esperado = emissao.EmissaoRecusada if encapsula else tipo
     with pytest.raises(esperado) as capturada:
         with executar(arquivo, conferencia=conferir):
             pytest.fail("nao deveria ceder controle")
-    if tipo in (OSError, ValueError):
+    if encapsula:
+        assert capturada.value is not erro
         assert capturada.value.__cause__ is erro
     else:
         assert capturada.value is erro
@@ -194,10 +222,13 @@ def test_callback_politica_legada(tmp_path, monkeypatch, tipo):
     assert len(raizes) == 1 and not raizes[0].exists()
 
 
-def test_callback_limpeza_falha_preserva_original(tmp_path, monkeypatch, caplog):
+@pytest.mark.parametrize("tipo", [RuntimeError, emissao.EmissaoRecusada, RecusaDerivada])
+def test_callback_limpeza_falha_preserva_original(tmp_path, monkeypatch, caplog, tipo):
     arquivo = preparar(tmp_path)
     raiz = tmp_path / "temporario"
-    erro = RuntimeError("callback")
+    erro = tipo("callback")
+    anterior = LookupError("causa anterior")
+    erro.__cause__ = anterior
     class Temporario:
         def __enter__(self):
             raiz.mkdir()
@@ -207,11 +238,16 @@ def test_callback_limpeza_falha_preserva_original(tmp_path, monkeypatch, caplog)
     monkeypatch.setattr(emissao, "TemporaryDirectory", lambda **kwargs: Temporario())
     def falhar(_):
         raise erro
-    with pytest.raises(RuntimeError) as capturada:
+    with pytest.raises(emissao.EmissaoRecusada if isinstance(erro, ValueError) else tipo) as capturada:
         with executar(arquivo, conferencia=falhar):
             pytest.fail("nao deveria ceder controle")
-    assert capturada.value is erro
-    assert erro.__notes__ and caplog.records
+    if isinstance(erro, ValueError):
+        assert capturada.value is not erro
+        assert capturada.value.__cause__ is erro
+    else:
+        assert capturada.value is erro
+    assert erro.__cause__ is anterior
+    assert capturada.value.__notes__ and caplog.records
     assert not raiz.exists()
 
 

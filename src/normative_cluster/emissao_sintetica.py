@@ -52,6 +52,8 @@ def ensaiar_emissao(
                     raise EmissaoRecusada("identidade da conferencia divergente")
                 try:
                     conferir_fixture(dados)
+                except (OSError, ValueError) as erro:
+                    raise EmissaoRecusada("emissao recusada antes da criacao") from erro
                 except Exception as erro:
                     erro_callback = erro
                     raise
