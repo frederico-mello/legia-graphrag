@@ -96,6 +96,32 @@ def test_recusas(dados):
         emissao.validar_condicoes(dados)
 
 
+QUADRO = X.split(b'## 1. Cadeia', 1)[0]
+SEM_QUADRO = X[len(QUADRO):]
+
+
+@pytest.mark.parametrize('dados', [
+    X.replace(b'## ', b'# '),
+    SEM_QUADRO,
+    b'## 1. Cadeia\n' + QUADRO + SEM_QUADRO,
+    b'## 7. Outra\n' + QUADRO + SEM_QUADRO,
+    QUADRO + X,
+    X + b'\n## 7. Outra\n' + QUADRO,
+    X.replace(b'| Elo | Estado |', b'| Elo | Elo | Estado |').replace(
+        b'|---|---|', b'|---|---|---|', 1),
+], ids=['sem-fronteira', 'sem-quadro', 'secao-1', 'outra-secao',
+        'duplicado-preambulo', 'copia-fora', 'elo-duplicado'])
+def test_localizacao_fail_closed(dados):
+    with pytest.raises(emissao.EmissaoRecusada):
+        emissao.validar_condicoes(dados)
+
+
+def test_tabelas_nao_candidatas_nao_interferem():
+    cadeia = b'| Elo | Tarefa |\n|---|---|\n| (i) | 0.2 |\n\n'
+    historica = b'\n| ID | Historico |\n|---|---|\n| D12 | antiga |\n'
+    emissao.validar_condicoes(cadeia + X + historica)
+
+
 def test_titulo_repetido_nao_interfere():
     emissao.validar_condicoes(X + b'\n## 1. duplicada\n')
 
@@ -124,8 +150,12 @@ def test_snapshot_integral():
     assert not copia.exists()
 
 
-def test_ambiguidade_antes_callback_e_gravacao(tmp_path, monkeypatch):
-    dados = X + b'\n| Elo | Estado |\n|---|---|\n'
+@pytest.mark.parametrize('dados', [
+    X + b'\n| Elo | Estado |\n|---|---|\n',
+    b'## 1. Cadeia\n' + QUADRO + SEM_QUADRO,
+    b'## 7. Outra\n' + QUADRO + SEM_QUADRO,
+], ids=['concorrente', 'deslocado-1', 'deslocado-7'])
+def test_ambiguidade_antes_callback_e_gravacao(tmp_path, monkeypatch, dados):
     origem = tmp_path / 'x'
     origem.write_bytes(dados)
     from src.normative_cluster.diretorio import sha256_bytes

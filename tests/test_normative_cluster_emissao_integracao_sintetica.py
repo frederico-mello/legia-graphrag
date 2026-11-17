@@ -32,6 +32,8 @@ def ambiente(tmp_path, monkeypatch):
 
     monkeypatch.setattr(emissao, "TemporaryDirectory", temporario)
     x = (FIXTURES / "X.md").read_bytes()
+    # Adequa apenas a localizacao do quadro da fixture historica.
+    x = x.removeprefix(b"## 1. Cadeia\n").replace(b"\n## 9. Lexico", b"\n## 1. Cadeia\n\n## 9. Lexico", 1)
     lexico = (FIXTURES / "lexico.json").read_bytes()
     arquivo = tmp_path / "X-sintetico.md"
     arquivo.write_bytes(x)

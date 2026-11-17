@@ -74,7 +74,14 @@ def validar_condicoes(dados: bytes) -> None:
         texto = dados.decode("utf-8")
     except UnicodeDecodeError as erro:
         raise EmissaoRecusada("X nao e UTF-8") from erro
-    quadro = _tabela(texto.splitlines(), "Elo")
+    linhas = texto.splitlines()
+    fronteira = next((i for i, linha in enumerate(linhas)
+                      if re.match(r"^## [0-9]+\. .+", linha)), None)
+    if fronteira is None:
+        raise EmissaoRecusada("fronteira do preambulo ausente")
+    # A unicidade global impede uma fonte concorrente fora do preambulo.
+    _tabela(linhas, "Elo")
+    quadro = _tabela(linhas[:fronteira], "Elo")
     for chave, esperado in (("0.1", "fechada"), ("(i)", "executado"), ("(ii)", "executado")):
         if _estado(quadro, chave) != esperado:
             raise EmissaoRecusada(f"{chave}: estado nao satisfeito")

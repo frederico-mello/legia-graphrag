@@ -9,14 +9,15 @@ import pytest
 from src.normative_cluster import emissao_sintetica as emissao
 from src.normative_cluster.diretorio import sha256_bytes
 
-X = """## 1. Cadeia
-| Elo | Estado |
+X = """| Elo | Estado |
 |---|---|
 | **0.1** | **fechada** |
 | (i) | executado |
 | (ii) | executado |
 | (iii) | pendente |
 | fim | bloqueado |
+
+## 1. Cadeia
 
 ## 9. Lexico
 | `lema` | formas | tipo |
