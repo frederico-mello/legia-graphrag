@@ -9,7 +9,9 @@ from __future__ import annotations
 
 from contextlib import ExitStack, contextmanager
 from pathlib import Path
+import logging
 import re
+import sys
 from tempfile import TemporaryDirectory
 from typing import Callable, Iterator
 
@@ -82,7 +84,8 @@ def ensaiar_emissao(
     simulada ou seu registro falhar. Nao comprova conferencia humana real.
     Nenhum destino pode ser fornecido e nenhuma constante ativa e alterada.
     """
-    with ExitStack() as limpeza:
+    limpeza = ExitStack()
+    try:
         try:
             if not isinstance(sha256_esperado_x, str) or not re.fullmatch(r"[0-9a-f]{64}", sha256_esperado_x):
                 raise EmissaoRecusada("sha256 esperado de X invalido")
@@ -107,3 +110,12 @@ def ensaiar_emissao(
         yield {"sintetico": True, "ativa": False, "copia": copia,
                "commit_x": commit_x, "sha256": sha256_esperado_x,
                "lexico_sha256": relatorio.sha256}
+    finally:
+        erro_primario = sys.exception()
+        try:
+            limpeza.close()
+        except Exception as erro_limpeza:
+            if erro_primario is None:
+                raise EmissaoRecusada(f"falha na limpeza da emissao sintetica: {erro_limpeza}") from erro_limpeza
+            logging.getLogger(__name__).error("falha na limpeza da emissao sintetica", exc_info=True)
+            erro_primario.add_note(f"falha na limpeza da emissao sintetica: {erro_limpeza}")

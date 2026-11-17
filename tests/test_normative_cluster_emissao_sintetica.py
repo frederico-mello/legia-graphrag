@@ -190,6 +190,48 @@ def test_excecao_interna_convertida_e_copia_removida(tmp_path, monkeypatch, tipo
     assert arquivo.read_bytes() == X
 
 
+@pytest.mark.parametrize("etapa", ["isolada", "consumidor", "interna"])
+def test_falha_limpeza_diagnosticada_sem_mascarar_erro(tmp_path, monkeypatch, caplog, etapa):
+    arquivo = preparar(tmp_path)
+    preexistente = tmp_path / "regras_v2.md"
+    preexistente.write_bytes(b"preservada")
+    diretorio = tmp_path / "temporario"
+    erro_limpeza = OSError("limpeza recusada")
+    erro_primario = ValueError("falha primaria")
+
+    class TemporarioComFalha:
+        def __enter__(self):
+            diretorio.mkdir()
+            return str(diretorio)
+
+        def __exit__(self, *args):
+            raise erro_limpeza
+
+    monkeypatch.setattr(emissao, "TemporaryDirectory", lambda **kwargs: TemporarioComFalha())
+    if etapa == "interna":
+        def falhar(*args):
+            raise erro_primario
+        monkeypatch.setattr(emissao, "verificar_lexico", falhar)
+    tipo = ValueError if etapa == "consumidor" else emissao.EmissaoRecusada
+    with pytest.raises(tipo) as capturada:
+        with executar(arquivo):
+            if etapa == "consumidor":
+                raise erro_primario
+    if etapa == "isolada":
+        assert capturada.value.__cause__ is erro_limpeza
+        assert "falha na limpeza" in str(capturada.value)
+    else:
+        if etapa == "consumidor":
+            assert capturada.value is erro_primario
+        else:
+            assert capturada.value.__cause__ is erro_primario
+        assert any("limpeza recusada" in nota for nota in capturada.value.__notes__)
+        assert "falha na limpeza" in caplog.text
+    assert (diretorio / "regras_v2.md").read_bytes() == X
+    assert preexistente.read_bytes() == b"preservada"
+    assert arquivo.read_bytes() == X
+
+
 @pytest.mark.parametrize("dados", [b"\xff", X.replace(b"## 12.", b"## 13."), X + b"\n## 1. duplicada\n", X.replace(b"| Elo | Estado |", b"| Elo | outro |")])
 def test_estrutura_invalida(tmp_path, dados):
     with pytest.raises(emissao.EmissaoRecusada):
