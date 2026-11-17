@@ -8,7 +8,9 @@ from src.normative_cluster.diretorio import CaminhoNaoConfinado, DiretorioExecuc
 
 @pytest.fixture
 def diretorio(tmp_path):
-    diretorio = DiretorioExecucao(tmp_path / "raiz", "leitura")
+    ancestral = tmp_path / "ancestral"
+    ancestral.mkdir()
+    diretorio = DiretorioExecucao(ancestral / "raiz", "leitura")
     diretorio.__enter__()
     return diretorio
 
@@ -62,6 +64,42 @@ def test_especial_recusado_sem_vazar_fd(diretorio, tipo):
             sock.close()
 
 
+@pytest.mark.parametrize("parte", ["ancestral", "raiz", "subdir", "temporario"])
+@pytest.mark.parametrize("substituto", ["externo", "interno", "ausente", "arquivo", "modo"])
+def test_cadeia_substituida_recusada(diretorio, tmp_path, monkeypatch, parte, substituto):
+    diretorio.escrever("dados.txt", b"original")
+    if parte == "ancestral" and substituto == "modo":
+        pytest.skip("modo dos ancestrais externos nao integra o contrato")
+    caminho = {"ancestral": diretorio.raiz.parent, "raiz": diretorio.raiz,
+               "subdir": diretorio.destino.parent, "temporario": diretorio.temporario}[parte]
+    externo = tmp_path / "externo"
+    externo.mkdir()
+    (externo / "dados.txt").write_bytes(b"sentinela")
+    guardado = caminho.with_name(caminho.name + "-guardado")
+    if substituto == "modo":
+        caminho.chmod(0o755)
+    else:
+        caminho.rename(guardado)
+        if substituto == "arquivo":
+            caminho.write_bytes(b"arquivo")
+        elif substituto in ("externo", "interno"):
+            caminho.symlink_to(externo if substituto == "externo" else guardado, target_is_directory=True)
+    def nao_ler(*args):
+        pytest.fail("os.read chamado antes da recusa")
+    monkeypatch.setattr(os, "read", nao_ler)
+    try:
+        with pytest.raises(CaminhoNaoConfinado):
+            diretorio.ler("dados.txt")
+        assert (externo / "dados.txt").read_bytes() == b"sentinela"
+    finally:
+        if substituto == "modo":
+            caminho.chmod(0o700)
+        else:
+            if substituto in ("externo", "interno", "arquivo"):
+                caminho.unlink()
+            guardado.rename(caminho)
+
+
 def test_fstat_falha_fecha_fd(diretorio, monkeypatch):
     diretorio.escrever("dados.txt", b"x")
     antes = len(os.listdir("/proc/self/fd"))
@@ -71,3 +109,41 @@ def test_fstat_falha_fecha_fd(diretorio, monkeypatch):
     with pytest.raises(OSError, match="falha sintetica"):
         diretorio.ler("dados.txt")
     assert len(os.listdir("/proc/self/fd")) == antes
+
+
+@pytest.mark.parametrize("primario", [OSError, KeyboardInterrupt])
+@pytest.mark.parametrize("secundario", [OSError, KeyboardInterrupt])
+def test_falha_read_preserva_primario_e_nao_repete_close(diretorio, monkeypatch, primario, secundario):
+    diretorio.escrever("dados.txt", b"x")
+    close_real = os.close
+    chamadas = []
+
+    def falhar_read(fd, tamanho):
+        raise primario("primario")
+
+    def falhar_close(fd):
+        chamadas.append(fd)
+        close_real(fd)
+        raise secundario("secundario")
+
+    monkeypatch.setattr(os, "read", falhar_read)
+    monkeypatch.setattr(os, "close", falhar_close)
+    with pytest.raises(primario, match="primario"):
+        diretorio.ler("dados.txt")
+    assert len(chamadas) == 1
+
+
+def test_falha_close_apos_leitura_propagada_sem_repeticao(diretorio, monkeypatch):
+    diretorio.escrever("dados.txt", b"x")
+    close_real = os.close
+    chamadas = []
+
+    def falhar_close(fd):
+        chamadas.append(fd)
+        close_real(fd)
+        raise OSError("close falhou")
+
+    monkeypatch.setattr(os, "close", falhar_close)
+    with pytest.raises(OSError, match="close falhou"):
+        diretorio.ler("dados.txt")
+    assert len(chamadas) == 1

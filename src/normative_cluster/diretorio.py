@@ -135,18 +135,20 @@ def _checar_cobertura_git(destino: Path) -> None:
         )
 
 
-def _verificar_componentes(destino: Path, raiz: Path) -> None:
+def _verificar_componentes(destino: Path, raiz: Path, *, exigir_existente: bool = False) -> None:
     componentes = list(reversed((destino, *destino.parents)))
     for trecho in componentes:
         try:
             info = os.lstat(trecho)
-        except FileNotFoundError:
+        except FileNotFoundError as exc:
+            if exigir_existente:
+                raise CaminhoNaoConfinado(f"componente ausente: {trecho}") from exc
             break
         if stat.S_ISLNK(info.st_mode):
             raise CaminhoNaoConfinado(f"symlink recusado no caminho da execução: {trecho}")
         if trecho != destino and not stat.S_ISDIR(info.st_mode):
             raise CaminhoNaoConfinado(f"componente não é diretório: {trecho}")
-        if trecho in (raiz, raiz / SUBDIR_ESTUDO):
+        if trecho in (raiz, raiz / SUBDIR_ESTUDO) or (exigir_existente and trecho == destino):
             if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.geteuid() or stat.S_IMODE(info.st_mode) != MODO_DIRETORIO:
                 raise CaminhoNaoConfinado(f"diretório deve pertencer ao usuário efetivo e ter modo 0700: {trecho}")
 
@@ -246,6 +248,7 @@ class DiretorioExecucao:
         self._exigir_aberto()
         if not REGEX_NOME_ARQUIVO.fullmatch(nome) or ".." in nome:
             raise CaminhoNaoConfinado(f"nome de arquivo inválido: {nome!r}")
+        _verificar_componentes(self._tmp, self.raiz, exigir_existente=True)
         caminho = self._tmp / nome
         try:
             descritor = os.open(caminho, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
@@ -263,7 +266,7 @@ class DiretorioExecucao:
         except BaseException:
             try:
                 os.close(descritor)
-            except OSError:
+            except BaseException:
                 pass
             raise
         os.close(descritor)
