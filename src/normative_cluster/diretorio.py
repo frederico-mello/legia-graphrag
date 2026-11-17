@@ -274,7 +274,16 @@ class DiretorioExecucao:
 
     def nomes(self) -> list[str]:
         self._exigir_aberto()
-        return sorted(p.name for p in self._tmp.iterdir() if p.is_file())
+        _verificar_componentes(self._tmp, self.raiz, exigir_existente=True)
+        nomes = []
+        for caminho in self._tmp.iterdir():
+            nome = caminho.name
+            if not REGEX_NOME_ARQUIVO.fullmatch(nome) or ".." in nome:
+                raise CaminhoNaoConfinado(f"nome de arquivo inválido: {nome!r}")
+            if not stat.S_ISREG(os.lstat(caminho).st_mode):
+                raise CaminhoNaoConfinado(f"arquivo não regular recusado: {caminho}")
+            nomes.append(nome)
+        return sorted(nomes)
 
     def relatorio_varredura(self) -> dict[str, Any]:
         """Registro da varredura por arquivo: escopo, padrões, achados e contagens por campo.
@@ -285,7 +294,7 @@ class DiretorioExecucao:
         self._exigir_aberto()
         arquivos: dict[str, Any] = {}
         for nome in self.nomes():
-            texto = (self._tmp / nome).read_bytes().decode("utf-8", errors="replace")
+            texto = self.ler(nome).decode("utf-8", errors="replace")
             if nome in self.arquivos_corpus:
                 varredura = varrer_jsonl_corpus(texto, self.segredos_exatos)
                 arquivos[nome] = {
