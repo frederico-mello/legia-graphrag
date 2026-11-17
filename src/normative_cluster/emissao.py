@@ -21,7 +21,9 @@ def _secao(texto: str, numero: int) -> list[str]:
 
 
 def _colunas(linha: str) -> list[str]:
-    return [_limpar(c) for c in linha.strip().strip("|").split("|")]
+    linha = linha.strip()
+    linha = linha.removeprefix("|").removesuffix("|")
+    return [_limpar(c) for c in linha.split("|")]
 
 
 def _tabela(linhas: list[str], chave: str) -> tuple[list[str], list[list[str]]]:

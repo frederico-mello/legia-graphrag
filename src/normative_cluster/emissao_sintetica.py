@@ -18,7 +18,7 @@ from src.normative_cluster.diretorio import sha256_bytes
 from src.normative_cluster.lexico_verificacao import verificar_lexico
 
 
-from src.normative_cluster.emissao import EmissaoRecusada, _estado, _limpar, _secao, validar_condicoes
+from src.normative_cluster.emissao import EmissaoRecusada, validar_condicoes
 
 
 @contextmanager
