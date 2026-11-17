@@ -343,7 +343,7 @@ def test_handler_falho_nao_mascara_excecao_primaria(tmp_path, monkeypatch, etapa
     assert arquivo.read_bytes() == X
 
 
-@pytest.mark.parametrize("dados", [b"\xff", X.replace(b"## 12.", b"## 13."), X + b"\n## 1. duplicada\n", X.replace(b"| Elo | Estado |", b"| Elo | outro |")])
+@pytest.mark.parametrize("dados", [b"\xff", X.replace(b"## 12.", b"## 13."), X + b"\n| Elo | Estado |\n|---|---|\n", X.replace(b"| Elo | Estado |", b"| Elo | outro |")])
 def test_estrutura_invalida(tmp_path, dados):
     with pytest.raises(emissao.EmissaoRecusada):
         with executar(preparar(tmp_path, dados)):

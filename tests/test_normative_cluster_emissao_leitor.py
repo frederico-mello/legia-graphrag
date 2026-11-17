@@ -1,0 +1,80 @@
+"""Selecao fail-closed das fontes de estado da emissao."""
+from pathlib import Path
+
+import pytest
+
+from src.normative_cluster import emissao, emissao_sintetica
+from src.normative_cluster.lexico import ARQUIVO_LEXICO
+from tests.test_normative_cluster_emissao_sintetica import X, LEXICO, COMMIT
+
+SNAPSHOT = Path('/tmp/opencode/prova-emissao-a/regras.md')
+DIGEST = '01c6f465e1bc9bf8fcd96fce776c00db649cb83882f4014b9f21256d1a7c1b02'
+SHA = '37b2ec519fa74ec48cbbd8f2720ef044788c232f'
+
+
+def test_colunas_e_linha_nao_consumida():
+    dados = b'''| extra | Estado | Elo | a | b | c |
+|---|---|---|---|---|---|
+| x | fechada | 0.1 | a | b | c |
+| x | executado | (i) | a | b | c |
+| x | executado | (ii) | a | b | c |
+
+## 12. Decisoes
+| Estado | ID |
+|---|---|
+| ignorado | D5 | barra | adicional |
+| DECIDIDA | D12 |
+'''
+    emissao.validar_condicoes(dados)
+
+
+@pytest.mark.parametrize('dados', [
+    X + b'\n| Elo | Estado |\n|---|---|\n',
+    X.replace(b'| Elo | Estado |', b'| Outro | Estado |'),
+    X.replace(b'| Elo | Estado |', b'| Elo | outro |'),
+    X.replace(b'| Elo | Estado |', b'| Elo | Estado | Estado |').replace(b'|---|---|', b'|---|---|---|', 1),
+    X.replace(b'| (i) | executado |', b''),
+    X.replace(b'| (i) | executado |', b'| (i) | executado |\n| (i) | executado |'),
+    X.replace(b'| (i) | executado |', b'| (i) | pendente |'),
+    X.replace(b'## 12.', b'## 13.'),
+    X + b'\n## 12. duplicada\n',
+    X.replace(b'| D12 | DECIDIDA em fixture |', b'') + b'\nfora | D12 | DECIDIDA |\n',
+    X.replace(b'| (i) | executado |', b'| (i) | executado | extra |'),
+    X.replace(b'| D12 | DECIDIDA em fixture |', b'| D12 | DECIDIDA em fixture |\n\n| Estado | ID |\n|---|---|'),
+    X.replace(b'| ID | Estado |', b'| ID | ID | Estado |').replace(b'|---|---|\n| D12', b'|---|---|---|\n| D12'),
+])
+def test_recusas(dados):
+    with pytest.raises(emissao.EmissaoRecusada):
+        emissao.validar_condicoes(dados)
+
+
+def test_titulo_repetido_nao_interfere():
+    emissao.validar_condicoes(X + b'\n## 1. duplicada\n')
+
+
+def test_snapshot_integral():
+    dados = SNAPSHOT.read_bytes()
+    from src.normative_cluster.diretorio import sha256_bytes
+    assert sha256_bytes(dados) == DIGEST
+    emissao.validar_condicoes(dados)
+    chamadas = []
+    assert emissao.EmissaoRecusada is emissao_sintetica.EmissaoRecusada
+    with emissao_sintetica.ensaiar_emissao(SNAPSHOT, DIGEST, SHA, ARQUIVO_LEXICO.read_bytes(), chamadas.append) as resultado:
+        copia = resultado['copia']
+        assert copia.read_bytes() == dados
+        assert chamadas == [dados]
+        assert not resultado['ativa']
+    assert not copia.exists()
+
+
+def test_ambiguidade_antes_callback_e_gravacao(tmp_path, monkeypatch):
+    dados = X + b'\n| Elo | Estado |\n|---|---|\n'
+    origem = tmp_path / 'x'
+    origem.write_bytes(dados)
+    from src.normative_cluster.diretorio import sha256_bytes
+    def proibido(*args, **kwargs):
+        pytest.fail('efeito antes da validacao')
+    monkeypatch.setattr(emissao_sintetica, 'TemporaryDirectory', proibido)
+    with pytest.raises(emissao.EmissaoRecusada):
+        with emissao_sintetica.ensaiar_emissao(origem, sha256_bytes(dados), COMMIT, LEXICO, proibido):
+            pass

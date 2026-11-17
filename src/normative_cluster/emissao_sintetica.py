@@ -18,55 +18,7 @@ from src.normative_cluster.diretorio import sha256_bytes
 from src.normative_cluster.lexico_verificacao import verificar_lexico
 
 
-class EmissaoRecusada(ValueError):
-    """Bloqueio explicito do ensaio, sem ativacao ou sucesso parcial."""
-
-
-def _limpar(valor: str) -> str:
-    return valor.replace("**", "").strip()
-
-
-def _secao(texto: str, numero: int) -> list[str]:
-    linhas = texto.splitlines()
-    inicios = [i for i, linha in enumerate(linhas) if linha.startswith(f"## {numero}. ")]
-    if len(inicios) != 1:
-        raise EmissaoRecusada(f"secao {numero} ausente ou duplicada")
-    inicio = inicios[0] + 1
-    fim = next((i for i in range(inicio, len(linhas)) if linhas[i].startswith("## ")), len(linhas))
-    return linhas[inicio:fim]
-
-
-def _estado(linhas: list[str], chave: str) -> str:
-    cabecalho = None
-    encontrados = []
-    for linha in linhas:
-        if not linha.strip().startswith("|"):
-            cabecalho = None
-            continue
-        colunas = [_limpar(c) for c in linha.strip().strip("|").split("|")]
-        if "Estado" in colunas:
-            cabecalho = colunas if colunas.count("Estado") == 1 else None
-        if colunas[0] == chave:
-            if cabecalho is None or len(colunas) != len(cabecalho):
-                raise EmissaoRecusada(f"{chave}: tabela invalida")
-            encontrados.append(colunas[cabecalho.index("Estado")])
-    if len(encontrados) != 1:
-        raise EmissaoRecusada(f"{chave}: linha ausente ou duplicada")
-    return encontrados[0]
-
-
-def validar_condicoes(dados: bytes) -> None:
-    """Le somente os estados canonicos do mesmo objeto X identificado."""
-    try:
-        texto = dados.decode("utf-8")
-    except UnicodeDecodeError as erro:
-        raise EmissaoRecusada("X nao e UTF-8") from erro
-    quadro = _secao(texto, 1)
-    for chave, esperado in (("0.1", "fechada"), ("(i)", "executado"), ("(ii)", "executado")):
-        if _estado(quadro, chave) != esperado:
-            raise EmissaoRecusada(f"{chave}: estado nao satisfeito")
-    if not _estado(_secao(texto, 12), "D12").startswith("DECIDIDA"):
-        raise EmissaoRecusada("D12: estado nao satisfeito")
+from src.normative_cluster.emissao import EmissaoRecusada, _estado, _limpar, _secao, validar_condicoes
 
 
 @contextmanager
