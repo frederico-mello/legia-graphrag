@@ -295,6 +295,12 @@ O fluxo SHALL apresentar concordância e descrição dos grupos com evidências 
 ### Requirement: Produtos e reprodutibilidade
 O fluxo SHALL disponibilizar arquivos suficientes para reexecutar e auditar os resultados do retrato congelado, com diretório de execução fora da árvore versionada por padrão, permissões restritivas, criação exclusiva e escrita atômica.
 
+#### Scenario: Preparação sintética com auditoria opcional
+- **WHEN** o usuário solicita a opção de auditoria na exportação sintética, conforme interface da seção 7 de design.md
+- **THEN** o fluxo produz as duas saídas de auditoria ali definidas a partir dos mesmos registros validados e registra seus hashes e contagens no manifesto da mesma execução
+- **AND** uma falha em qualquer saída solicitada impede estado concluído e mensagem de sucesso, preservando as políticas de erro, confinamento e dados sintéticos
+- **AND** a exportação sem essa opção conserva seu comportamento e nenhuma fonte real ou etapa empírica é habilitada
+
 #### Scenario: Diretório e permissões
 - **WHEN** o fluxo cria o diretório de execução
 - **THEN** usa o diretório padrão fora da árvore versionada, cria diretórios com permissão 0700 e arquivos com 0600, recusa diretório existente e recusa caminho fora da raiz configurada ou symlink
