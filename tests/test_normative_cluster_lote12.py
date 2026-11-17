@@ -2,6 +2,10 @@
 
 import pytest
 
+from src.normative_cluster.agrupamento import avaliar_viabilidade
+from src.normative_cluster.caracterizacao import caracterizar
+from src.normative_cluster.comunidades import detectar_comunidades
+from src.normative_cluster.grafo import construir_grafo_induzido
 from src.normative_cluster.detectores import mencoes_no_campo
 from src.normative_cluster.extrator import extrair, formas_longas_sem_ano_do_campo
 from src.normative_cluster.janelas import Campo, campos_da_norma, janelas_do_campo
@@ -56,6 +60,54 @@ def test_alcance_repeticao_e_janelas():
             assert (j["par"], j["voz"], j["cardinalidade"], j["tipo_sugerido"]) == (["1", "2"], "ativa", 1, "REVOGA")
         for chave in ("norma_do_texto", "campo", "inicio", "fim", "trecho"):
             assert ev[chave] == ev["janelas"][0][chave]
+
+
+@pytest.mark.parametrize("texto,alcance,trechos", [
+    ("Revoga o artigo 3 da Lei 2/2000.\nRevoga a Lei 2/2000.", "nao_determinado",
+     ["Revoga o artigo 3 da Lei 2/2000.\n", "Revoga a Lei 2/2000."]),
+    ("Revoga o artigo 3 da Lei 2/2000.\nRevoga o inciso 2 da Lei 2/2000.", "dispositivo_especifico",
+     ["Revoga o artigo 3 da Lei 2/2000.\n", "Revoga o inciso 2 da Lei 2/2000."]),
+    ("Revoga a Lei 2/2000.\nRevoga a Lei 2/2000 e a Lei 3/2000.", "nao_determinado",
+     ["Revoga a Lei 2/2000.\n"]),
+])
+def test_integracao_alcance_e_evidencia_ate_caracterizacao(texto, alcance, trechos):
+    normas = caso(texto_a=texto)
+    _, registros = derivar(normas, [relacao("1", "2"), relacao("1", "3")])
+    aceito, recusado = registros
+    assert aceito["decisao_de_uso"] == "entra_no_grafo_induzido"
+    assert aceito["alcance"] == alcance
+    assert recusado["decisao_de_uso"] == "nao_elegivel"
+    assert recusado["evidencia"]["janelas"] == []
+    assert recusado["evidencia"]["janelas_que_sustentam"] == 0
+
+    esperado = []
+    inicio = 0
+    for trecho in trechos:
+        esperado.append({"norma_do_texto": "1", "campo": "full_text", "inicio": inicio,
+                         "fim": inicio + len(trecho), "trecho": trecho, "par": ["1", "2"],
+                         "voz": "ativa", "cardinalidade": 1, "tipo_sugerido": "REVOGA"})
+        inicio += len(trecho)
+    evidencia = aceito["evidencia"]
+    assert evidencia["janelas"] == esperado
+    assert evidencia["janelas_que_sustentam"] == len(esperado)
+    assert all(evidencia[k] == esperado[0][k] for k in ("norma_do_texto", "campo", "inicio", "fim", "trecho"))
+    assert "alcance" not in evidencia
+
+    grafo = construir_grafo_induzido(["1", "2", "3"], registros)
+    assert grafo.contagens["arestas_simples"] == 1
+    comunidades = detectar_comunidades(grafo, k_efetivo=2, k_maximo_testado=2)
+    resultado = caracterizar(u_corpus=3, u_cmp=len(grafo.u_cmp), arestas_elegiveis=grafo.contagens["arestas_simples"],
+                            viabilidade=avaliar_viabilidade(len(grafo.u_cmp), grafo.contagens["arestas_simples"]),
+                            selecao_k=None, comunidades=comunidades, comparacao=None, vetorizacao=None,
+                            registros_grafo=grafo.registros, anos={})
+    assert {c["id_norma"] for c in resultado["casos"]} == {"1", "2"}
+    for c in resultado["casos"]:
+        assert len(c["vinculos"]) == 1
+        vinculo = c["vinculos"][0]
+        assert vinculo["par"] == ["1", "2"]
+        assert vinculo["evidencia"] == evidencia
+        assert vinculo["evidencia"]["janelas"] == esperado
+        assert vinculo["evidencia"]["janelas_que_sustentam"] == len(esperado)
 
 
 def test_n2_precedencia_independe_da_ordem_das_janelas():
