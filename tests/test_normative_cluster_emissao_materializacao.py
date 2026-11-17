@@ -1,4 +1,5 @@
 import os
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -9,17 +10,19 @@ from tests.test_normative_cluster_emissao_sintetica import X, LEXICO, COMMIT
 
 
 @pytest.fixture
-def contexto(tmp_path):
-    origem = tmp_path / 'origem'
-    origem.write_bytes(X)
-    return origem, tmp_path / 'destino'
+def contexto():
+    with tempfile.TemporaryDirectory(prefix='snc-materializacao-', dir='/tmp/opencode') as diretorio:
+        raiz = Path(diretorio)
+        origem = raiz / 'origem'
+        origem.write_bytes(X)
+        yield origem, raiz / 'destino'
 
 
 def executar(contexto, **kwargs):
     origem, destino = contexto
     args = dict(arquivo_x=origem, sha256_esperado_x=sha256_bytes(X),
                 commit_x=COMMIT, lexico=LEXICO, destino=destino,
-                conferir=lambda dados, identidade: None)
+                conferir=lambda dados, identidade: None, raiz_prova=origem.parent)
     args.update(kwargs)
     return emissao.materializar(**args)
 
@@ -85,6 +88,62 @@ def test_destinos_protegidos(contexto, tipo):
         executar(contexto, destino=destino)
     assert origem.read_bytes() == X
     assert destino.is_symlink() if tipo == 'link' else destino.read_bytes() == (b'sentinel' if tipo == 'arquivo' else X)
+
+
+def test_raiz_obrigatoria(contexto):
+    with pytest.raises(TypeError, match='raiz_prova'):
+        emissao.materializar(contexto[0], sha256_bytes(X), COMMIT, LEXICO,
+                            contexto[1], lambda *a: None)
+    assert not contexto[1].exists()
+
+
+@pytest.mark.parametrize('tipo', ['ausente', 'arquivo', 'base', 'fora'])
+def test_raiz_invalida(contexto, tmp_path, tipo, monkeypatch):
+    raiz = contexto[0].parent
+    arquivo = raiz / 'arquivo'
+    arquivo.write_bytes(b'sentinela')
+    candidatas = {'ausente': raiz / 'ausente', 'arquivo': arquivo,
+                  'base': Path('/tmp/opencode'), 'fora': tmp_path}
+    eventos = []
+    monkeypatch.setattr(os, 'open', lambda *a, **kw: eventos.append('open'))
+    with pytest.raises(emissao.EmissaoRecusada):
+        executar(contexto, raiz_prova=candidatas[tipo],
+                 verificar=lambda *a: eventos.append('verificar'))
+    assert eventos == [] and not contexto[1].exists()
+    assert arquivo.read_bytes() == b'sentinela' and contexto[0].read_bytes() == X
+
+
+def test_raiz_prefixo_parecido(contexto, monkeypatch):
+    with tempfile.TemporaryDirectory(prefix='opencode-prefixo-', dir='/tmp') as nome:
+        eventos = []
+        with monkeypatch.context() as patch:
+            patch.setattr(os, 'open', lambda *a, **kw: eventos.append('open'))
+            with pytest.raises(emissao.EmissaoRecusada):
+                executar(contexto, raiz_prova=Path(nome),
+                         verificar=lambda *a: eventos.append('verificar'))
+            assert eventos == [] and not contexto[1].exists()
+            assert contexto[0].read_bytes() == X
+
+
+def test_destinos_fora_e_link_escape(contexto, tmp_path, monkeypatch):
+    raiz = contexto[0].parent
+    checkout = tmp_path / 'checkout'
+    checkout.mkdir()
+    (checkout / '.git').write_text('marcador')
+    sentinela = checkout / 'sentinela'
+    sentinela.write_bytes(b'externo')
+    link = raiz / 'escape'
+    link.symlink_to(checkout, target_is_directory=True)
+    eventos = []
+    monkeypatch.setattr(os, 'open', lambda *a, **kw: eventos.append('open'))
+    for destino in (checkout / 'novo', link / 'novo', sentinela, raiz):
+        with pytest.raises(emissao.EmissaoRecusada):
+            executar(contexto, destino=destino,
+                     verificar=lambda *a: eventos.append('verificar'))
+    assert eventos == [] and not (checkout / 'novo').exists()
+    assert sentinela.read_bytes() == b'externo' and link.is_symlink()
+    assert (checkout / '.git').read_text() == 'marcador'
+    assert contexto[0].read_bytes() == X
 
 
 def test_releitura_adulterada(contexto, monkeypatch):

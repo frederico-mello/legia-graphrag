@@ -106,7 +106,7 @@ class Recibo:
 
 
 def materializar(arquivo_x, sha256_esperado_x, commit_x, lexico, destino, conferir, *,
-                 validar=validar_condicoes, verificar=verificar_lexico):
+                 raiz_prova, validar=validar_condicoes, verificar=verificar_lexico):
     """Prepara uma copia nao ativada, conservando a identidade conferida de X."""
     if not isinstance(sha256_esperado_x, str) or not re.fullmatch(r"[0-9a-f]{64}", sha256_esperado_x):
         raise EmissaoRecusada("sha256 esperado de X invalido")
@@ -128,6 +128,13 @@ def materializar(arquivo_x, sha256_esperado_x, commit_x, lexico, destino, confer
         raiz = Path(__file__).resolve().parents[2]
         if destino_real.is_relative_to(raiz):
             raise EmissaoRecusada("destino em caminho versionado")
+        raiz_prova = Path(raiz_prova).resolve(strict=True)
+        base_prova = Path('/tmp/opencode').resolve(strict=True)
+        if (not raiz_prova.is_dir() or raiz_prova == base_prova
+                or not raiz_prova.is_relative_to(base_prova)):
+            raise EmissaoRecusada("raiz de prova invalida")
+        if destino_real == raiz_prova or not destino_real.is_relative_to(raiz_prova):
+            raise EmissaoRecusada("destino fora da raiz de prova")
         fd = os.open(destino, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
     except EmissaoRecusada:
         raise
