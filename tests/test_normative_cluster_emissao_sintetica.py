@@ -150,6 +150,46 @@ def test_falha_limpa_somente_propria_copia(tmp_path, monkeypatch, etapa):
         assert criados == []
 
 
+@pytest.mark.parametrize("tipo", [OSError, ValueError])
+def test_excecao_do_consumidor_propagada_e_copia_removida(tmp_path, tipo):
+    arquivo = preparar(tmp_path)
+    preexistente = tmp_path / "regras_v2.md"
+    preexistente.write_bytes(b"preservada")
+    erro = tipo("falha do consumidor")
+    with pytest.raises(tipo) as capturada:
+        with executar(arquivo) as resultado:
+            copia = resultado["copia"]
+            assert copia.read_bytes() == X
+            raise erro
+    assert capturada.value is erro
+    assert not copia.exists()
+    assert not copia.parent.exists()
+    assert preexistente.read_bytes() == b"preservada"
+    assert arquivo.read_bytes() == X
+
+
+@pytest.mark.parametrize("tipo", [OSError, ValueError])
+def test_excecao_interna_convertida_e_copia_removida(tmp_path, monkeypatch, tipo):
+    arquivo = preparar(tmp_path)
+    criados = []
+    original = emissao.TemporaryDirectory
+    def temporario(**kwargs):
+        obj = original(dir=tmp_path, **kwargs)
+        criados.append(Path(obj.name))
+        return obj
+    monkeypatch.setattr(emissao, "TemporaryDirectory", temporario)
+    erro = tipo("falha interna")
+    def falhar(*args):
+        raise erro
+    monkeypatch.setattr(emissao, "verificar_lexico", falhar)
+    with pytest.raises(emissao.EmissaoRecusada) as capturada:
+        with executar(arquivo):
+            pytest.fail("nao deveria ceder controle")
+    assert capturada.value.__cause__ is erro
+    assert len(criados) == 1 and not criados[0].exists()
+    assert arquivo.read_bytes() == X
+
+
 @pytest.mark.parametrize("dados", [b"\xff", X.replace(b"## 12.", b"## 13."), X + b"\n## 1. duplicada\n", X.replace(b"| Elo | Estado |", b"| Elo | outro |")])
 def test_estrutura_invalida(tmp_path, dados):
     with pytest.raises(emissao.EmissaoRecusada):
