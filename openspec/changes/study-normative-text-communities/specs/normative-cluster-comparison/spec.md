@@ -42,6 +42,14 @@ O fluxo SHALL executar sorteio, vetorização e comparação empírica somente c
 ### Requirement: Acesso à origem somente leitura
 O fluxo SHALL acessar a base de origem exclusivamente por leitura, com usuário de banco de privilégio somente leitura e credencial separada da aplicação, sessão e transação em modo de leitura explícito, lista fechada de consultas de leitura, e registro de host e nome do banco sem URI com credencial.
 
+#### Scenario: Fonte de credencial deliberada e exclusiva
+- **WHEN** o chamador prepara a configuração de leitura segundo a opção 3 de D6
+- **THEN** fornece ao módulo somente Mapping explícito, proveniente de uma única fonte deliberadamente selecionada: ambiente da execução OU arquivo exclusivo com caminho explicitamente informado
+- **AND** ausência, ambiguidade ou configuração incompleta interrompem sem descoberta automática de `.env`/arquivo padrão, mescla, fallback ou credenciais da aplicação
+- **AND** o arquivo exige controles de proteção definidos no design, seção 1; formato e controles têm implementação local sob revisão, sem validação de fonte real
+- **AND** a recusa técnica de Git cobre marcadores ancestrais visíveis conforme design; vínculos externos sem marcadores exigem responsabilidade operacional, não são detectados ou certificados por flag, e erro de inspeção interrompe
+- **AND** segredos não entram em Git, logs, artefatos ou manifesto, e esta política não autoriza acesso real ou demais gates
+
 #### Scenario: Caminho de escrita inalcançável
 - **WHEN** o fluxo executa qualquer consulta sobre a origem
 - **THEN** todas as sessões são abertas em modo de leitura, nenhuma consulta de escrita é aceita, e um driver falso de teste registra o modo de cada sessão provando que o caminho de escrita não é alcançável
