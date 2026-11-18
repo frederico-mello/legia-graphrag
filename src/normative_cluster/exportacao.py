@@ -9,6 +9,7 @@ grava manifesto com estado `falhou` e não publica retrato aceito.
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Sequence
 
@@ -38,7 +39,9 @@ from src.normative_cluster.contrato import (
     verificar_arquivos_gravados,
     verificar_registros,
 )
-from src.normative_cluster.diretorio import DiretorioExecucao, sha256_bytes
+from src.normative_cluster.diretorio import (DiretorioExecucao, sha256_bytes, SegredoNaSaida,
+    ExecucaoExistente, CaminhoNaoConfinado, SaidaNaoIgnorada)
+from src.normative_cluster.acesso import ErroAcesso
 from src.normative_cluster.parametros import PARAMETROS_DO_ESTUDO
 
 LIMITACOES_FIXAS = [
@@ -47,6 +50,45 @@ LIMITACOES_FIXAS = [
     "o modo de sessão registrado é o solicitado ao driver; esta exportação não o confirma no servidor",
     "numero e ano ficam pendentes para a auditoria (tarefa 2.1)",
 ]
+
+
+class FalhaExportacaoSanitizada(Exception):
+    """Categoria segura para persistencia operacional, sem mensagem de origem."""
+
+    def __init__(self, categoria):
+        self.categoria = categoria
+        super().__init__('exportacao_operacional:' + categoria)
+
+
+@contextmanager
+def _contexto_exportacao(diretorio, sanitizar, congelamento):
+    with diretorio as aberto:
+        try:
+            yield aberto
+        except BaseException as erro:
+            if not sanitizar:
+                raise
+            categoria = ('retrato' if isinstance(erro, RetratoInconsistente) else
+                'segredo' if isinstance(erro, SegredoNaSaida) else
+                'colisao' if isinstance(erro, ExecucaoExistente) else
+                'destino' if isinstance(erro, (CaminhoNaoConfinado, SaidaNaoIgnorada)) else
+                'fonte' if isinstance(erro, ErroAcesso) else 'exportacao')
+            verificacoes = (erro.verificacoes if isinstance(erro, RetratoInconsistente)
+                            else aberto.detalhes_falha.get('verificacoes', []))
+            seguras = []
+            for v in verificacoes:
+                ident = v.id if isinstance(v, Verificacao) else v.get('id') if type(v) is dict else None
+                resultado = v.resultado if isinstance(v, Verificacao) else v.get('resultado') if type(v) is dict else None
+                if ident in {f'C{i}' for i in range(1, 13)} and resultado in ('ok', 'falhou'):
+                    seguras.append(dict(id=ident, nome=ident, resultado=resultado,
+                        detalhe='diagnostico operacional sem valores de origem'))
+            # Whitelist: nem mensagens, nomes livres ou detalhes acumulados cruzam a fronteira.
+            aberto.detalhes_falha = dict(verificacoes=seguras,
+                ambiente='origem', diagnostico='falha operacional sanitizada',
+                congelamento=congelamento)
+            if isinstance(erro, (KeyboardInterrupt, SystemExit)):
+                raise type(erro)('exportacao_operacional:cancelamento') from None
+            raise FalhaExportacaoSanitizada(categoria) from None
 
 
 def _coletar(tx: LeituraTransacao) -> BrutoRetrato:
@@ -141,6 +183,7 @@ def exportar_retrato(
     segredos_exatos: Sequence[str] = (),
     regras_bytes: bytes | None = None,
     auditoria: bool = False,
+    _sanitizar_falhas_operacionais: bool = False,
 ) -> Path:
     """Exporta o retrato para `<raiz>/normative-cluster-comparison/<exec_id>/` e devolve o diretório publicado.
 
@@ -152,6 +195,8 @@ def exportar_retrato(
     `auditoria=True` acrescenta CSV/resumo de identidade e texto somente no ambiente sintetico,
     sem nova consulta, julgamento humano ou decisao de viabilidade.
     """
+    if type(_sanitizar_falhas_operacionais) is not bool:
+        raise ValueError("modo de falha operacional invalido")
     if auditoria and acesso.ambiente != "sintetico":
         raise ValueError("auditoria opcional habilitada somente para ambiente sintetico")
     agora = agora or datetime.now(timezone.utc)
@@ -159,13 +204,13 @@ def exportar_retrato(
     congelamento = bloco_congelamento(regras_bytes)  # antes da reserva: divergência não grava nada
     verificacoes_parciais: list[Verificacao] = []
 
-    with DiretorioExecucao(
+    with _contexto_exportacao(DiretorioExecucao(
         Path(raiz),
         exec_id,
         agora=agora,
         arquivos_corpus=(ARQUIVO_NORMAS,),  # texto da fonte: escopo corpus (decisão A, B2)
         segredos_exatos=tuple(segredos_exatos),  # valor configurado pelo chamador; não é lido aqui
-    ) as dirx:
+    ), _sanitizar_falhas_operacionais, congelamento) as dirx:
         # o bloco já calculado vai ao manifesto `falhou` em `detalhes` (como o do concluído), regras.md §1 elo (i)
         dirx.detalhes_falha["congelamento"] = congelamento
         try:

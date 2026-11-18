@@ -60,11 +60,11 @@ class SubcomandosTest(unittest.TestCase):
         self.assertEqual(saida, "")
         self.assertIn("congelamento não confere", erro)
 
-    def test_fonte_real_nao_habilitada_retorna_nove_sem_criar_saida(self):
+    def test_fonte_real_sem_fonte_deliberada_recusa_sem_criar_saida(self):
         with tempfile.TemporaryDirectory() as tmp:
             codigo, _, erro = _rodar(["exportar", "--fonte", "real", "--exec-id", "x", "--raiz", tmp])
-            self.assertEqual(codigo, cli.CODIGO_FONTE_NAO_HABILITADA)
-            self.assertIn("não habilitada", erro)
+            self.assertEqual(codigo, cli.CODIGO_USO)
+            self.assertIn("fonte deliberada", erro)
             self.assertEqual(list(Path(tmp).iterdir()), [])
 
     def test_agora_sem_fuso_e_recusado_com_uso(self):

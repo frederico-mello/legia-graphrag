@@ -58,6 +58,16 @@ O fluxo SHALL acessar a base de origem exclusivamente por leitura, com usuário 
 - **AND** a recusa técnica de Git cobre marcadores ancestrais visíveis conforme design; vínculos externos sem marcadores exigem responsabilidade operacional, não são detectados ou certificados por flag, e erro de inspeção interrompe
 - **AND** segredos não entram em Git, logs, artefatos ou manifesto, e esta política não autoriza acesso real ou demais gates
 
+#### Scenario: Consentimento humano interativo em duas etapas
+- **WHEN** o futuro caminho real recebe uma única fonte D6 deliberada, conforme contrato de design.md, seção 1
+- **THEN** exige stdin/stderr TTY, com stdout separado para resultados; flag de arquivo seleciona somente a modalidade, e o caminho é informado no terminal sem eco/histórico, nunca em argv, retido sem abertura até consentimento explícito de leitura
+- **AND** só depois retém a configuração validada e apresenta resumo privado sem senha, URI completa ou caminho da fonte; recusa caracteres de controle antes de exibir campos e valida URI/host/porta sem rede, explicitando routing/TLS relevantes sem alterar sua política
+- **AND** exige confirmação humana de desafio único por invocação em 300 segundos monotônicos, com espera limitada e nova checagem antes da fábrica; non-TTY, pipe, EOF, resposta incorreta, expiração ou cancelamento recusam sem conexão
+- **AND** não aceita `--yes`, confirmação pela IA, fallback de fonte ou reuso para outra execução; mantém a mesma configuração retida e o escopo limitado às consultas de exportação 1.3
+- **AND** vincula o desafio também à versão/hash das regras ativas e ao destino efetivo prevalidado, reconferidos antes da fábrica sem reler a fonte; divergência exige nova invocação
+- **AND** intervenção local não é assinatura/autenticação humana nem prova contra automação por mesmo UID/PTY; licença, protocolo, perfil e DI não autorizam acesso por si
+- **AND** códigos, sanitização, fechamento e exposição residual seguem design.md; o mecanismo interno é testado apenas com fixtures/PTY e a CLI de exportação real é integrada somente ao caminho completo protegido, testado com fakes/PTY e sem autorização de execução real
+
 #### Scenario: Caminho de escrita inalcançável
 - **WHEN** o fluxo executa qualquer consulta sobre a origem
 - **THEN** todas as sessões são abertas em modo de leitura, nenhuma consulta de escrita é aceita, e um driver falso de teste registra o modo de cada sessão provando que o caminho de escrita não é alcançável

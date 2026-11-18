@@ -11,6 +11,8 @@ Uso:
     Preparacao exclusivamente sintetica/local; JSONL integral, CSV de consulta e entradas locais.
   python -m src.normative_cluster versoes [--json]
   python -m src.normative_cluster congelamento [--json]
+  python -m src.normative_cluster exportar --fonte real --exec-id ID --raiz DIR (--credencial-ambiente | --credencial-arquivo) [--json]
+    Origem protegida por dois gates TTY; arquivo sem caminho em argv.
   python -m src.normative_cluster exportar --fonte sintetica --exec-id ID [--raiz DIR] [--semente N]
                                            [--agora ISO8601_COM_FUSO] [--json] [--auditoria]
 
@@ -19,7 +21,7 @@ Uso:
 - `exportar --fonte sintetica`: exporta o retrato sintético, com driver falso, para `<raiz>/normative-cluster-comparison/<ID>/`.
   A raiz vem de `--raiz`, ou de `LEGIAG_ESTUDO_HOME`, ou do padrão fora do repositório. O resultado é sintético, e o
   manifesto declara `ambiente: sintetico`. `--auditoria` acrescenta auditoria.csv e resumo_auditoria.json
-  de identidade/texto; nao e auditoria humana nem resultado empirico. `--fonte real` não é habilitado neste lote (depende de D6 e de DI).
+  de identidade/texto; nao e auditoria humana nem resultado empirico. `--fonte real` exige modalidade de credencial explícita e dois consentimentos no mesmo TTY; disponibilidade não autoriza uso real.
 
 Códigos de saída (um por execução; falha nunca produz saída de sucesso parcial):
   0  sucesso
@@ -31,7 +33,7 @@ Códigos de saída (um por execução; falha nunca produz saída de sucesso parc
   6  saída recusada: fora da raiz, symlink, ou dentro do repositório sem cobertura de ignore
   7  segredo detectado na saída: nada publicado
   8  fonte de leitura indisponível ou sem privilégio
-  9  fonte real não habilitada neste lote; nenhuma conexão é tentada
+  9  fonte não habilitada em consumidores que continuam restritos ao sintético
 
 Saídas em texto vão para stdout; diagnósticos vão para stderr, sem valores de segredo.
 """
@@ -130,24 +132,35 @@ def _instante(texto: str | None) -> datetime:
     return instante
 
 
+class _ParserExportacao(argparse.ArgumentParser):
+    """Erros de argumentos podem conter caminhos/valores; nunca ecoar tokens."""
+
+    def error(self, message):
+        self.exit(2, "ERRO: exportar: argumentos invalidos; consulte --help\n")
+
+
 def _exportar(argv: Sequence[str]) -> int:
-    parser = argparse.ArgumentParser(prog="python -m src.normative_cluster exportar")
-    parser.add_argument("--fonte", required=True, choices=_FONTES, help="fonte do retrato; só 'sintetica' neste lote")
+    parser = _ParserExportacao(prog="python -m src.normative_cluster exportar")
+    parser.add_argument("--fonte", required=True, choices=_FONTES, help="fonte sintetica ou origem com confirmacao TTY")
     parser.add_argument("--exec-id", required=True, help="identificador da execução (diretório exclusivo)")
     parser.add_argument("--raiz", default=None, help="raiz de saída; padrão: LEGIAG_ESTUDO_HOME ou o padrão externo")
     parser.add_argument("--semente", type=int, default=SEMENTE_PADRAO, help="semente do retrato sintético")
     parser.add_argument("--agora", default=None, help="instante UTC do manifesto (ISO 8601 com fuso); padrão: agora")
     parser.add_argument("--json", action="store_true", help="saída em JSON")
     parser.add_argument("--auditoria", action="store_true", help="acrescenta auditoria sintetica de identidade/texto")
+    parser.add_argument("--credencial-ambiente", action="store_true", help="fonte deliberada ambiente, apos consentimento TTY")
+    parser.add_argument("--credencial-arquivo", action="store_true", help="caminho informado apenas em prompt TTY sem eco")
     args = parser.parse_args(list(argv))
 
     if args.fonte == "real":
-        _erro("fonte real não habilitada neste lote: depende de D6 (credencial de leitura) e de instância descartável (DI)")
-        return CODIGO_FONTE_NAO_HABILITADA
+        return _exportar_real_protegido(args)
+    if args.credencial_ambiente or args.credencial_arquivo:
+        _erro("opcoes de credencial exigem fonte real")
+        return CODIGO_USO
     try:
         agora = _instante(args.agora)
-    except ValueError as erro:
-        _erro(str(erro))
+    except ValueError:
+        _erro("exportar: instante invalido; exige ISO 8601 com fuso")
         return CODIGO_USO
 
     raiz = Path(args.raiz) if args.raiz else Path(raiz_configurada(os.environ))
@@ -187,6 +200,39 @@ def _exportar(argv: Sequence[str]) -> int:
     else:
         _emitir(f"retrato sintético concluído em {destino}")
         _emitir("resultado SINTÉTICO, não empírico (ambiente: sintetico)")
+    return CODIGO_OK
+
+
+def _exportar_real_protegido(args):
+    # Nenhuma leitura de ambiente, arquivo ou criacao SDK antes dos gates TTY.
+    from src.normative_cluster.autorizacao_tty import exportar_terminal
+    from src.normative_cluster.exportacao_operacional import ExportacaoOperacionalRecusada
+    if args.credencial_ambiente == args.credencial_arquivo or args.auditoria:
+        _erro("origem recusada: selecione uma fonte deliberada sem auditoria opt-in")
+        return CODIGO_USO
+    try:
+        agora = _instante(args.agora)
+        raiz = Path(args.raiz) if args.raiz is not None else Path.home() / "legia-graphrag-estudos"
+        def fabrica(cfg):
+            from src.normative_cluster.acesso import criar_driver_leitura
+            return criar_driver_leitura(cfg)
+        destino = exportar_terminal(raiz=raiz, exec_id=args.exec_id,
+            modalidade='ambiente' if args.credencial_ambiente else 'arquivo',
+            fabrica_driver=fabrica, agora=agora)
+    except ExportacaoOperacionalRecusada as erro:
+        codigo = {'configuracao':8, 'fonte':8, 'fabrica':8, 'congelamento':3,
+                  'destino':6, 'colisao':5, 'retrato':4, 'segredo':7}.get(erro.categoria,1)
+        _erro(f"origem recusada: {erro.categoria}; entrega_concluida={erro.entrega_concluida}")
+        return codigo
+    except (KeyboardInterrupt, SystemExit):
+        _erro("origem recusada: cancelamento")
+        return CODIGO_USO
+    except Exception:
+        _erro("origem recusada: uso_ou_execucao")
+        return CODIGO_USO
+    resumo = dict(estado='concluido', fonte='real', ambiente='origem', destino=str(destino))
+    _emitir(json.dumps(resumo, ensure_ascii=False, sort_keys=True) if args.json else
+            f"retrato de origem concluido em {destino}; nao e resultado empirico")
     return CODIGO_OK
 
 

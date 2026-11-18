@@ -93,7 +93,7 @@ def test_fonte_real_recusada_antes_de_efeitos(tmp_path, capsys, monkeypatch):
         pytest.fail("fonte real alcancou exportador")
     monkeypatch.setattr(cli, "exportar_retrato", proibido)
     codigo, out, _ = rodar(tmp_path / "raiz", capsys, fonte="real", extra=("--auditoria",))
-    assert codigo == 9 and out == "" and not (tmp_path / "raiz").exists()
+    assert codigo == 1 and out == "" and not (tmp_path / "raiz").exists()
 
 
 @pytest.mark.parametrize("falha", ["argumento", "fechamento", "total"])
