@@ -12,7 +12,7 @@
 - [ ] **GOV-01**: A pilha do piloto estrutural offline (estudo de ruído, importador, entrada materializada, reensaio) está integrada em `main` com a suíte offline passando — *PR #456*
 - [ ] **GOV-02**: As 4 changes OpenSpec do piloto estrutural estão validadas com `--strict`, arquivadas e sincronizadas em `openspec/specs/retrieval-evaluation/spec.md` — *PR #456*
 - [ ] **GOV-03**: `docs/paper/paper.md`, `docs/presentation/slides.md`, `docs/paper/paper_metrics.md` e `data/eval/retrieval_only_validation.md` exibem o aviso de quarentena pré-auditoria com os defeitos auditados — *PR #457*
-- [ ] **GOV-04**: A governança D6 (macro-changes por marco, WIP ≤ 2 / ≤ 3, PR obrigatória com `tests.yml` + `mira-review.yml`, 3 baldes SonarQube) está versionada em `AGENTS.md` — *PR #457*
+- [ ] **GOV-04**: A governança D6 (macro-changes por marco, WIP ≤ 2 / ≤ 3, PR obrigatória com `tests.yml` + `mira-review.yml`, 3 baldes SonarQube) está versionada em `AGENTS.md`; o `mira-review.yml` está suspenso desde 2026-10-25 por falta de cota no OpenCode Go (PR #459), sendo `tests.yml` o único gate obrigatório enquanto durar a suspensão. *PRs #457 e #459*
 - [ ] **GOV-05**: `docs/ops/README.md` documenta D3 e a hibernação reversível da Frente B com as referências do arquivo local — *PR #457*
 - [ ] **GOV-06**: `openspec/changes/archive/` segue o padrão de nome com data (`2026-06-29-fix-path-injection-ingest-news`) — *PR #457*
 
@@ -27,7 +27,7 @@
 
 ### Frente B — `study-normative-text-communities` (NORM)
 
-*Change OpenSpec em `frederico-mello/study-normative-text-communities` e preservada em `archive-normative-study-2026-11-27`; 4 itens 'Em Andamento' no GitHub Project 35. Status ativo × hibernado: Open Question 1. Datas abaixo são as do quadro e, segundo o `proposal.md`, "alvos do plano de estudo, não compromisso de execução".*
+*Change OpenSpec em `frederico-mello/study-normative-text-communities` e preservada em `archive-normative-study-2026-11-27`; 4 itens em 'A Fazer' no GitHub Project 35; Frente B hibernada desde 2026-11-27 (OQ 1 respondida pelo #457, `ceaa212`). Datas abaixo são as do quadro e, segundo o `proposal.md`, "alvos do plano de estudo, não compromisso de execução".*
 
 - [ ] **NORM-01**: Portão de decisões e credencial de leitura concluído — tasks §0 abertas 0.5 e 0.6 (emissão da v2 congelada das regras); D10 permanece aberto e não é decidido aqui — *issue #452; quadro: 2026-11-11*
 - [ ] **NORM-02**: Acesso somente leitura e retrato congelado — tasks §1 abertas 1.2 e 1.3 — *issue #453; quadro: 2026-11-11*

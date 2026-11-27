@@ -71,7 +71,7 @@ Medições de recuperação reproduzíveis e auditáveis sobre o corpus normativ
 
 ## Constraints
 
-- **Processo**: toda mudança entra por PR em `main` com `tests.yml` e `mira-review.yml` — governança D6
+- **Processo**: toda mudança entra por PR em `main`, conforme a governança D6; o `mira-review.yml` está suspenso desde 2026-10-25 por falta de cota no OpenCode Go (PR #459), sendo `tests.yml` o único gate obrigatório enquanto durar a suspensão. A exigência do Mira volta quando os workflows forem reativados.
 - **WIP**: ≤ 2 macro-changes ativas e ≤ 3 worktrees de engenharia — governança D6
 - **Dados**: leitura do grafo somente via fluxo D3 (retrato congelado, contêiner RO); sem mutação da instância principal — D3 e `proposal.md` da Frente B
 - **Custo**: Estágio 1 do Modelo 1 a `$0` LLM — enquadramento aprovado
