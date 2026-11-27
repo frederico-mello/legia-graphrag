@@ -1,0 +1,22 @@
+{
+  "schema": "structural-pilot-origin-receipts/v1",
+  "identity": {"kind": "synthetic", "corpus": "fixture:imaginary-corpus", "snapshot": "fixture:immutable-1", "capture": "fixture:capture-1", "origin": "fixture:simulated-origin", "dataset": "fixture:ordered-1", "code": "fixture:contract/v1", "protocol": "structural-noise-offline/v1", "extractor": "fixture:annotations/v1", "normalization": "fixture:collapse-whitespace/v1", "index": "fixture:index-1", "model": "fixture:model-1", "backend": "custom", "alpha": 0.6, "beta": 0.4, "top_k": 5, "theme_limit": 50, "vector_limit": 10, "vector_min": 0.55},
+  "cohort_sha256": "b3b03715bf9723838d61032e5f85716b69187c4cdb8de16cfcac18b893331b1e",
+  "cohort_phase": "pre-ranking",
+  "receipts": {
+    "catalog": {"operation": "catalog/v1", "parameters": {}, "window": {"limit": null}, "state": "complete", "count": 2, "rows_sha256": "63f68d56aefedd55b43e9925662fecb4592ebdadc6c5e60039af8f64d0105794"},
+    "cohort": {"operation": "cohort/v1", "parameters": {}, "window": {"limit": null}, "state": "complete", "count": 4, "rows_sha256": "c48eb139d9eff5751c098ea599586d782b97a1b736e08f8b8f051fe3eb8473f7"},
+    "queries": {"operation": "queries/v1", "parameters": {}, "window": {"limit": null}, "state": "complete", "count": 2, "rows_sha256": "eb88fe99f0a76e9bc379cacd94e08983a0bdbca14a2e62024c1f41cd21ca97ca"},
+    "q/5/vector": {"operation": "vector/v1", "parameters": {"id": "fixture:ordered-1:5", "text": "tema dos cometas de papel"}, "window": {"limit": 10}, "state": "complete", "count": 2, "rows_sha256": "0efac857b7c42dbb688c58751cb0807c8b1a0bc6e3d436c612a061d94d22a142"},
+    "q/5/r/1/match": {"operation": "match/v1", "parameters": {"id": "fixture:ordered-1:5", "route": 1, "parameter": "cometas"}, "window": {"limit": null}, "state": "complete", "count": 2, "rows_sha256": "362b2e5d9f84a403fa0fae999328e922b7bdb57772eda54b48bb5ff77fbd3e58"},
+    "q/5/r/1/regulamenta": {"operation": "regulamenta/v1", "parameters": {"id": "fixture:ordered-1:5", "route": 1, "parameter": "cometas"}, "window": {"limit": null}, "state": "complete", "count": 1, "rows_sha256": "be2070838cf17742303280e5b9fcb96a9df12b1cc5dc976c1ad9eb630d0efd63"},
+    "q/5/r/1/norm-article": {"operation": "norm-article/v1", "parameters": {"id": "fixture:ordered-1:5", "route": 1, "parameter": "cometas"}, "window": {"limit": null}, "state": "complete", "count": 1, "rows_sha256": "ea5485386b286d42ca2bd41d7865e4e7888d08f0226d97f5c5e95f8abcb37dd7"},
+    "q/5/r/1/chunk-article": {"operation": "chunk-article/v1", "parameters": {"id": "fixture:ordered-1:5", "route": 1, "parameter": "cometas"}, "window": {"limit": null}, "state": "complete", "count": 1, "rows_sha256": "0a5c1d8328c5358b088cea860078609a04a8b0f539d1ba0916df1ff06d5e3397"},
+    "q/5/r/2/common": {"operation": "common/v1", "parameters": {"id": "fixture:ordered-1:5", "route": 2, "parameter": "azul"}, "window": {"limit": null}, "state": "complete", "count": 1, "rows_sha256": "7db31bbf9fb4296427075c8152beda07819dc7713758ffdec3402499e0ec8106"},
+    "q/9/vector": {"operation": "vector/v1", "parameters": {"id": "fixture:ordered-1:9", "text": "tema dos mares de lapis"}, "window": {"limit": 10}, "state": "complete", "count": 0, "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"},
+    "q/9/r/1/common": {"operation": "common/v1", "parameters": {"id": "fixture:ordered-1:9", "route": 1, "parameter": ["mares"]}, "window": {"limit": null}, "state": "complete", "count": 1, "rows_sha256": "63d833c4bd6597e0e3a483192a9f638f4d9050ab5ffd143060c7f46601aec521"},
+    "articles": {"operation": "articles/v1", "parameters": {}, "window": {"limit": null}, "state": "complete", "count": 1, "rows_sha256": "63ae4e70f36d48a4663f0242457d3fb570352df86b383d2f185bf8170907b5a5"},
+    "chunks/n1": {"operation": "chunks/v1", "parameters": {"norm": "n1"}, "window": {"limit": null}, "state": "complete", "count": 2, "rows_sha256": "2052ad8c7c96a0057377a4090a5a900780a4798b97b728f87d8c177b862cd4df"},
+    "chunks/n2": {"operation": "chunks/v1", "parameters": {"norm": "n2"}, "window": {"limit": null}, "state": "complete", "count": 0, "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"}
+  }
+}
