@@ -94,7 +94,7 @@ Itens do quadro (GitHub Project 35). As datas são as do quadro e, segundo o `pr
 **Depends on**: Nothing (nenhuma dependência técnica declarada; estar após as fases comprometidas não implica prioridade)
 **Requirements**: RISK-04, RISK-05, RISK-06
 **Success Criteria** (what must be TRUE):
-  1. Toda operação destrutiva (`DETACH DELETE` ou `DROP DATABASE`) tem confirmação ou guarda **antes** de executar, e não apenas contagem de relações depois do fato, inclusive `scripts/utils/recreate_neo4j_db.py` e `scripts/utils/clear_neo4j.py` (RISK-04)
+  1. Toda operação destrutiva (`DETACH DELETE` ou `DROP DATABASE`) tem confirmação ou guarda **antes** de executar, e não apenas contagem de relações depois do fato, inclusive `scripts/utils/recreate_neo4j_db.py` (`DROP DATABASE`), `scripts/rerun_articles.py` (`DETACH DELETE` de `Artigo`) e `scripts/utils/clear_neo4j.py` (RISK-04)
   2. Quando um `except` amplo captura uma falha (por exemplo na análise de grafo), a falha é registrada em vez de engolida em silêncio (RISK-04)
   3. `data/eval/results/`, `graphify-out/` e `.task_orchestrator/*.db*` não estão mais versionados no git (RISK-05)
   4. Uma instalação limpa usa dependências fixadas por lockfile, não os intervalos abertos de `requirements.txt` (RISK-05)

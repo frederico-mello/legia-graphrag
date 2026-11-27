@@ -89,12 +89,13 @@ last_mapped_at: 2026-11-27
 - Risk: Several entry points delete graph data (`DETACH DELETE`) or the whole database (`DROP DATABASE`), and their protection differs per script. `destructive_guard` in `src/graph_ops_safety.py` compares relationship counts before and after, so it detects loss but does not prevent it.
 - Inventory by entry point:
   - `scripts/utils/recreate_neo4j_db.py`: **no guard and no confirmation**. When run it executes `STOP DATABASE neo4j`, `DROP DATABASE neo4j IF EXISTS` and `CREATE DATABASE neo4j IF NOT EXISTS` directly (lines 29-36), and it does not import `destructive_guard`. This is the most dangerous script.
+  - `scripts/rerun_articles.py`: uses `destructive_guard` (line 39) but runs `MATCH (a:Artigo) DETACH DELETE a` (line 44) and then drops the `Artigo` constraints (`DROP CONSTRAINT ... IF EXISTS`, line 60) **without a prior confirmation**. Searching `main.py`, `src/` and `scripts/`, it is the only executable command with a literal `DETACH DELETE` (the other occurrence, in `src/graph_ops_safety.py`, is a docstring example).
   - `scripts/utils/clear_neo4j.py`: uses `destructive_guard` (line 38) but deletes everything **without a prior confirmation**.
   - `scripts/utils/wipe_neo4j.py`: asks for confirmation (`confirm()`, typing `WIPE`, lines 49 and 81) and then uses `destructive_guard` (line 87).
   - `main.py clear` (`LIMPAR TODO o banco Neo4j`, ~804-816): interactive `SIM` confirmation, skippable with the "Pular confirmação interativa" flag, and then `destructive_guard`.
-- Files: `src/graph_ops_safety.py`, `main.py` (~804-816), `scripts/utils/recreate_neo4j_db.py`, `scripts/utils/clear_neo4j.py`, `scripts/utils/wipe_neo4j.py`
-- Current mitigation: Confirmation prompts only in `main.py clear` and `scripts/utils/wipe_neo4j.py`; `destructive_guard` reports relationship loss in `main.py clear`, `clear_neo4j.py` and `wipe_neo4j.py`; nothing in `recreate_neo4j_db.py`.
-- Recommendations: Give every destructive entry point, including `DROP DATABASE` in `recreate_neo4j_db.py`, a prior confirmation (or an explicit `--yes` for non-interactive use) and a backup/export step before the destructive command. Scripts in `scripts/utils/` should share the confirmation path.
+- Files: `src/graph_ops_safety.py`, `main.py` (~804-816), `scripts/utils/recreate_neo4j_db.py`, `scripts/rerun_articles.py`, `scripts/utils/clear_neo4j.py`, `scripts/utils/wipe_neo4j.py`
+- Current mitigation: Confirmation prompts only in `main.py clear` and `scripts/utils/wipe_neo4j.py`; `destructive_guard` reports relationship loss in `main.py clear`, `scripts/rerun_articles.py`, `clear_neo4j.py` and `wipe_neo4j.py`; nothing in `recreate_neo4j_db.py`.
+- Recommendations: Give every destructive entry point, including `DROP DATABASE` in `recreate_neo4j_db.py` and `DETACH DELETE` in `scripts/rerun_articles.py`, a prior confirmation (or an explicit `--yes` for non-interactive use) and a backup/export step before the destructive command. Scripts in `scripts/utils/` should share the confirmation path.
 
 **Secrets handling:**
 - Risk: `.env` is loaded through `python-dotenv`; the repo ships `.env.example` only and `.gitignore` excludes `.env`. Credentials used: `NEO4J_PASSWORD`, `OPENROUTER_API_KEY`, `OLLAMA_BASE_URL`, Gradio credentials. No hard-coded secret literals were found in `src/`, `main.py`, or `scripts/`.
