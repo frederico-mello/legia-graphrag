@@ -1,5 +1,5 @@
 ---
-last_mapped_commit: ffd3aefd9669be9d88dd198c9b2852a14c161b54
+last_mapped_commit: d547842
 last_mapped_at: 2026-11-27
 ---
 # Technology Stack
@@ -24,6 +24,7 @@ last_mapped_at: 2026-11-27
 **Package Manager:**
 - pip, driven by `requirements.txt` (unpinned lower bounds, except `neo4j-graphrag==1.19.*`).
 - Lockfile: missing. No `requirements.lock`, `poetry.lock`, or `uv.lock` is tracked. Builds resolve to the latest compatible versions at install time.
+- Reproducibility remains proposed RISK-05 in `.planning/REQUIREMENTS.md` and Phase 5 in `.planning/ROADMAP.md`; pip caching in `.github/workflows/tests.yml` is not a lockfile.
 
 ## Frameworks
 
@@ -56,9 +57,15 @@ last_mapped_at: 2026-11-27
 **Infrastructure:**
 - `matplotlib` (>=3.7) - Evaluation figures (`src/graph_analysis/visualize.py`, `src/evaluation/report.py`; figures under `data/eval/figures/`).
 - `networkx` (>=3.0) - Graph analysis fallback when Neo4j GDS is unavailable (`src/graph_analysis/centrality.py`, `communities.py`, `topology.py`).
+- `networkx>=3.0` is also the direct offline normative graph/community engine, not just a fallback: `src/normative_cluster/grafo.py` and `src/normative_cluster/comunidades.py` use induced graphs and NetworkX Louvain (seed 42, resolution 1.0, no weights). `src/normative_cluster/vetorizacao.py`, `agrupamento.py`, and `comparacao.py` use scikit-learn TF-IDF, KMeans, silhouette and partition metrics.
 - `scipy` (>=1.10) and `pandas` (>=2.0) - Evaluation statistics and tabular reporting (`src/evaluation/`, `scripts/aggregate_paper_metrics.py`).
 - `requests` - Direct HTTP calls (imported in the repo; used alongside `urllib`).
 - `pydantic` - Imported in the codebase; not listed in `requirements.txt` (transitive via `langchain-core` / `gradio`).
+
+**Constraints versus recorded versions:**
+- Treat `requirements.txt` as install constraints, not an inventory of installed versions: `neo4j>=5.0`, `scikit-learn>=1.3.0`, `networkx>=3.0`, and `gradio>=6.7.0` have no upper bounds. `neo4j-graphrag==1.19.*` pins a release series, not a single patch.
+- `src/normative_cluster/versoes.py` records reference measurements: Python 3.12.3, Neo4j driver 6.1.0, scikit-learn 1.8.0, NetworkX 3.6.1, SciPy 1.17.1, pandas 3.0.2, NumPy 2.4.4, python-dotenv 1.2.2, and server Neo4j 2026.04.0 enterprise. These are documented measurements, not resolver constraints or verified current installations; Gradio is not included in that measurement table.
+- `python -m src.normative_cluster versoes --json` compares installed distribution metadata against those references; it does not connect to or verify the server (`src/normative_cluster/versoes.py`). CI installs `requirements.txt` plus unpinned pytest on Python 3.12 without a Neo4j service (`.github/workflows/tests.yml`).
 
 ## Configuration
 
@@ -87,6 +94,12 @@ last_mapped_at: 2026-11-27
 - Static analysis config: `.codacy/codacy.yaml`.
 - Code review bot config: `.mira.yaml` (review tuning) and `.github/workflows/mira-review.yml` / `mira-push-review.yml`.
 
+**Offline normative study boundary:**
+- `src/normative_cluster/__main__.py` exposes version/frozen-rule checks, synthetic export, relation/vector preparation, viability and comparison commands. `leitura_local.py` explicitly reads trusted synthetic snapshots and does not authenticate origin; hashes do not make it an authenticated L1 reader.
+- `openspec/changes/stage1-normative-degradation/proposal.md` and `tasks.md` define the active Stage 1 contract, including future GPG verification/materialization and repeat-run hashes. They do not implement or execute L1 integration. Reuse the algorithms in `src/normative_cluster/`, but do not relabel their synthetic readers as empirical access.
+- `openspec/changes/study-normative-text-communities/` remains present but hibernated, not resumed by publication of its code. `.planning/STATE.md` and `.planning/ROADMAP.md` distinguish completed M0, Stage 1 planning and hibernated Frente B.
+- Published consolidation and test-harness changes are archived in `openspec/changes/archive/2026-11-27-consolidate-normative-study-main/` and `openspec/changes/archive/2026-11-27-fix-normative-suite-test-harness/`. The retrieval-noise pilot in `openspec/changes/archive/2026-11-27-study-structural-noise-legal-retrieval/` is not normative Stage 1.
+
 ## Platform Requirements
 
 **Development:**
@@ -99,6 +112,8 @@ last_mapped_at: 2026-11-27
 **Production:**
 - No deployment manifest is tracked (no Dockerfile, compose file, or IaC). The app runs as a local Gradio server (`python main.py ui`, with optional `--port` and `--share`) backed by external Neo4j and OpenSearch services.
 - CI: GitHub Actions (`.github/workflows/tests.yml` on `ubuntu-latest`, Python 3.12).
+- Study operations require D3: frozen dump L0 → ephemeral read-only container plus C2 facade → GPG-signed L1 packages (`docs/ops/README.md`). This documented operational contract is not a tracked container deployment or completed authenticated ingestion implementation.
+- Mira workflows remain tracked but suspended; only `tests.yml` is the mandatory PR gate during suspension (`docs/ops/README.md`, `AGENTS.md`).
 
 ---
 

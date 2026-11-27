@@ -1,5 +1,5 @@
 ---
-last_mapped_commit: ffd3aefd9669be9d88dd198c9b2852a14c161b54
+last_mapped_commit: d547842
 last_mapped_at: 2026-11-27
 ---
 # Coding Conventions
@@ -12,6 +12,7 @@ last_mapped_at: 2026-11-27
 - Lowercase `snake_case.py` modules throughout `src/` and `scripts/` (e.g., `src/retrieval/hybrid.py`, `src/graph_ops_safety.py`, `scripts/run_retrieval_eval.py`).
 - Packages are directories with an `__init__.py` that re-exports the public API (e.g., `src/retrieval/__init__.py`, `src/enrich/__init__.py`, `src/semantic/__init__.py`).
 - CLI entry points are named `cli.py` inside a package (`src/enrich/cli.py`, `src/semantic/cli.py`) and run via `if __name__ == "__main__":`.
+- The normative package also has a module entry point, `src/normative_cluster/__main__.py`; preserve its command boundary rather than requiring every CLI to be named `cli.py`.
 - Test files: `tests/test_<area>.py` (e.g., `tests/test_hybrid_retriever.py`, `tests/test_reranker_fallback.py`).
 
 **Functions:**
@@ -30,7 +31,7 @@ last_mapped_at: 2026-11-27
 
 **Language of identifiers and text:**
 - The codebase is bilingual by design and must stay consistent within each file. Domain terms are Portuguese: `norma`, `artigo`, `tema`, `orgao`, `resultado`, `classifica_resultado`, `preserva_chunk_id`, `valor_normativo`. Generic technical terms are English: `driver`, `session`, `chunk`, `embedding`, `reranker`.
-- Docstrings and log/user messages are written in Portuguese (e.g., `"Erro ao executar query Cypher"` in `src/retrieval/cypher.py`). Write new docstrings and log lines in Portuguese to match the surrounding module.
+- Match the module's language: normative modules and retrieval messages generally use Portuguese (`src/normative_cluster/contrato.py`, `src/retrieval/cypher.py`); structural evaluation contracts use English (`src/evaluation/structural_inputs.py`, `src/evaluation/structural_pilot_bundle.py`).
 - Accents are generally omitted in identifiers and in some docstrings (`funcao`, `recuperacao`, `Configuracao`), but present in others (`configuração` in `src/config.py`). Match the file you are editing.
 
 ## Code Style
@@ -44,7 +45,7 @@ last_mapped_at: 2026-11-27
 - Suppress intentional import-order or unused-import warnings inline with `# noqa:` markers, e.g., `from src.retrieval import (  # noqa: E402` in `tests/test_hybrid_retriever.py` and `from neo4j_graphrag.retrievers import (  # noqa: F401` in `src/retrieval/hybrid.py`.
 
 **Type hints:**
-- Widely used (about 52 source files contain `->` return annotations).
+- Use explicit input/output annotations for contract-bearing APIs, as in `src/normative_cluster/contrato.py` and `src/evaluation/structural_pilot_bundle.py`.
 - Two styles coexist. Prefer the modern form in new code, as used in `src/config.py`, `src/retrieval/reranker.py`, and `src/enrich/norms.py`:
   ```python
   from __future__ import annotations
@@ -53,7 +54,7 @@ last_mapped_at: 2026-11-27
   api_key: str | None = None
   ```
 - Older modules use `typing` generics (`Dict`, `List`, `Optional`, `Tuple`), e.g., `src/retrieval/hybrid.py`. Do not mass-rewrite these; match the module you are editing.
-- `from __future__ import annotations` appears in 16 source files; add it when using `X | None` syntax in a module that must support older runtimes.
+- Follow the postponed-annotation pattern in `src/normative_cluster/leitura_local.py` and `src/evaluation/harness.py`; CI's tested interpreter is Python 3.12 (`.github/workflows/tests.yml`).
 
 ## Import Organization
 
@@ -93,7 +94,9 @@ last_mapped_at: 2026-11-27
 - Factories and validators raise typed errors for invalid configuration: `raise LLMFactoryError(...)` (`src/llm_factory.py`), `raise ValueError(...)` (`src/constants.py` lines ~120 and ~143), `raise RuntimeError(...)` (`src/embedder.py`).
 - Data-integrity guards raise domain exceptions that callers must not swallow: `RelationshipLossError` in `src/graph_ops_safety.py`.
 - Private provider errors are local classes: `class _ProviderError(Exception)` in `src/retrieval/reranker.py` is used to drive a retry/fallback cascade and never escapes the module.
-- `except Exception:` is common (about 85 occurrences). Use it only at a boundary that logs and returns a documented fallback. Do not add bare `except:`.
+- Use `except Exception:` only at a boundary that logs and returns a documented fallback (`src/retrieval/hybrid.py`). Do not add bare `except:`.
+- Normative artifact validation fails closed: `LeituraLocalRecusada` carries a category/check without input values (`src/normative_cluster/leitura_local.py`), `FonteLeituraRecusada` emits closed diagnostics (`src/normative_cluster/fontes_leitura.py`), and `BundleError` names a code/structural location (`src/evaluation/structural_pilot_bundle.py`). Do not replace these with empty successful products.
+- Preserve the documented distinction between malformed input and resource/programming failures: `src/normative_cluster/leitura_local.py` does not generically convert `MemoryError` or IO/programming errors.
 
 **Never log secrets or payloads:**
 - Log messages in retrieval code deliberately exclude queries, documents, request bodies, and API keys (see the contract header in `src/retrieval/reranker.py` and `tests/test_reranker_fallback.py`). Keep this rule for new code.
@@ -105,7 +108,7 @@ last_mapped_at: 2026-11-27
 **Patterns:**
 - Use `logger.exception(...)` inside `except` blocks to keep the traceback.
 - Use `logger.info` for completed-stage milestones, `logger.debug` for expected configuration absence (`CONFIGURATION_REASONS` in `src/retrieval/reranker.py` is logged at DEBUG, not as an anomaly).
-- `print(...)` (about 21 files) is used in CLI scripts, `scripts/`, and `src/checkpoint.py` docstring examples. Do not use `print` for diagnostics in library modules under `src/retrieval/`, `src/enrich/`, or `src/semantic/` (use `logger`).
+- Reserve `print` for CLI/script output (`src/normative_cluster/__main__.py`, `scripts/run_evaluation.py`); use logging for retrieval-library diagnostics (`src/retrieval/reranker.py`).
 - Log with %-style arguments, not f-strings, when the call is on a hot path: `log.info("reranking aplicado pelo backend %s", resultado.backend)`.
 
 ## Comments
@@ -132,6 +135,7 @@ last_mapped_at: 2026-11-27
 **Return values:**
 - Result objects are dataclasses (`RerankResult` in `src/retrieval/reranker.py`) rather than tuples. Use `None` to mean "failed" and `[]` to mean "succeeded with no results" where that distinction matters (see the Error Handling section).
 - Status payloads are dicts with string status constants (`src/retrieval/pipeline.py`).
+- Normative contracts use dataclasses plus explicit dictionaries/tuples: `Verificacao`, `BrutoRetrato`, `RegistrosRetrato` in `src/normative_cluster/contrato.py`. Do not assume `frozen=True` is deep immutability: `RetratoLocalValidado` and `PreparacaoPersistidaValidada` explicitly retain mutable nested values (`src/normative_cluster/leitura_local.py`, `src/normative_cluster/leitor_preparacao.py`).
 
 ## Module Design
 
@@ -139,15 +143,32 @@ last_mapped_at: 2026-11-27
 
 **Dependency injection:** Drivers and clients are passed in (`driver` parameter in `_vector_search`), which keeps code testable with `MagicMock`.
 
-**Shared state:** Module-level mutable state is limited to registries guarded by locks, such as `_retriever_registry` and `_retriever_lock` in `src/retrieval/hybrid.py`. Any new cache must be thread-safe with `threading.Lock`.
+**Shared state:** Retrieval registries use locks (`_retriever_registry`, `_retriever_lock` in `src/retrieval/hybrid.py`). Normative freeze selection also reads module attributes (`CAMPOS_ATIVACAO_V2` in `src/normative_cluster/congelamento.py`); tests isolate changes with `monkeypatch`. Preserve explicit ownership and concurrency controls instead of assuming all module state is immutable.
 
 **Barrel files:** `__init__.py` re-exports the public API of `src/retrieval`, `src/enrich`, `src/semantic`, `src/graph_analysis`, and `src/evaluation`.
+
+**Artifact safety and trust boundaries:**
+- Reuse `src/normative_cluster/diretorio.py` for execution-directory confinement, exclusive reservation, temporary sibling publication, 0700/0600 modes, secret scanning and CSV formula escaping (`escapar_celula`, `escrever_csv_bytes`). Do not bypass publication guards with ad-hoc file writes.
+- Read private sources through descriptor-based checks in `src/normative_cluster/fontes_leitura.py`: no implicit environment selection, no symlink following, regular-file/owner/mode checks, bounded reads and before/after identity checks. Its documented guarantees do not cover hostile trusted ancestors, external Git configuration, ACLs or root.
+- Retain bytes for hash and parsing consistency in `src/normative_cluster/leitura_local.py` and `src/normative_cluster/leitor_preparacao.py`. Reject duplicate JSON keys, non-finite numbers and invalid schema/types rather than coercing them into accepted values.
+- Those two readers admit trusted local synthetic material only: hashes and recorded C-checks do not authenticate origin, revalidate a database transaction or impose a RAM ceiling. Never relabel their output as authenticated L1.
+- D3 requires L0 → ephemeral RO/C2 → GPG-signed L1 (`docs/ops/README.md`). The authenticated L1 adapter and signature/fingerprint tests are open tasks, not an implemented guarantee (`openspec/changes/stage1-normative-degradation/tasks.md`).
+
+**Determinism and frozen references:**
+- Use `canonico`, `serializar_jsonl`, `chave_ordem_chunk` and `calcular_snapshot_id` in `src/normative_cluster/contrato.py` for stable ordering/serialization/content identity. Preserve the declared chunk order and record NEXT_CHUNK divergences; do not silently repair evidence.
+- Reuse fixed parameters in `src/normative_cluster/parametros.py`; preserve inconclusive outcomes and the pre-library zero-edge guard in `src/normative_cluster/comunidades.py`, rather than manufacturing modularity or ARI/NMI.
+- `src/normative_cluster/congelamento.py` contains complete v2 activation metadata; v2 is active, while v1 remains a frozen historical reference. Any v2 metadata requires a complete, valid reference and matching copy/lexicon/stopwords; invalid v2 must not fall back to v1. Runtime must not read the live rules document or invoke Git to substitute frozen bytes.
+- Keep synthetic emission separate from operational activation (`src/normative_cluster/emissao_sintetica.py`, `src/normative_cluster/emissao_versionada.py`). Tests patch fixture copies and module references; never edit real frozen copies to make a test pass (`tests/test_normative_cluster_congelamento_v2.py`).
+- Structural bundle validation is fixture-profile validation, not an authorization token (`src/evaluation/structural_pilot_bundle.py`, `tests/test_structural_pilot_bundle.py`). `Study` seals/freezes inputs and checks coverage before replay (`src/evaluation/structural_study.py`).
+- `EvaluationHarness` is a separate dataset/configuration/replica runner with disk cache and optional threads (`src/evaluation/harness.py`, `src/evaluation/cache.py`); do not confuse its potentially live LLM evaluation with offline structural replay.
 
 ## Where New Code Follows These Conventions
 
 - New retrieval backend or adapter: follow the failure contract in `src/retrieval/hybrid.py` (`None` on failure), add a test in the style of `tests/test_retrieval_failure_contract.py`.
 - New configuration value: add a `_get_env*` read in `src/config.py` with a safe default; do not raise on bad env input.
 - New CLI: put it in `<package>/cli.py` with an `if __name__ == "__main__":` guard, logging through `logger`.
+- Normative contract work: extend the relevant `src/normative_cluster/` module and focused `tests/test_normative_cluster_*.py`; prefer pytest parametrization/tmp fixtures for adversarial artifact cases.
+- Keep delivery state separate from reusable code: Frente B is hibernated, while Stage 1 has an open implementation checklist (`docs/ops/README.md`, `openspec/changes/stage1-normative-degradation/tasks.md`). Passing synthetic tests does not execute either study or authorize empirical access.
 
 ---
 

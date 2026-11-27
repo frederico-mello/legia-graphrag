@@ -1,5 +1,5 @@
 ---
-last_mapped_commit: ffd3aefd9669be9d88dd198c9b2852a14c161b54
+last_mapped_commit: d547842
 last_mapped_at: 2026-11-27
 ---
 # Codebase Concerns
@@ -7,6 +7,12 @@ last_mapped_at: 2026-11-27
 **Analysis Date:** 2026-11-27
 
 ## Tech Debt
+
+**Planning documents disagree with integrated code and active scope:**
+- Issue: `.planning/PROJECT.md` and `.planning/REQUIREMENTS.md` retain unchecked M0/Front B gates and references to pending integration; `.planning/ROADMAP.md` and `.planning/STATE.md` acknowledge M0 completion. The current `openspec/changes/study-normative-text-communities/tasks.md` includes a completed 0.6, and `src/normative_cluster/congelamento.py` contains explicit v2 activation metadata. Older task notes saying v2 is absent/inactive are not the current runtime state.
+- Files: `.planning/PROJECT.md`, `.planning/REQUIREMENTS.md`, `.planning/ROADMAP.md`, `.planning/STATE.md`, `openspec/changes/study-normative-text-communities/tasks.md`, `src/normative_cluster/congelamento.py`
+- Impact: Planning from stale summaries can duplicate completed freeze work or mistake synthetic integration for empirical completion.
+- Fix approach: Reconcile planning summaries against current code and task checkboxes before execution. Keep Front B hibernation and D10 open; do not re-emit frozen rules or mark empirical tasks complete. The active `openspec/changes/stage1-normative-degradation/tasks.md` has all implementation/empirical tasks open.
 
 **Duplicated input sanitization call in the Gradio chat handler:**
 - Issue: `sanitize_query` is invoked twice in a row on the same message (`src/ui.py:393-394`), and the second call is **required, not redundant**. `sanitize_query` checks `FORBIDDEN_PATTERNS` and `PROMPT_INJECTION_PATTERNS` *before* stripping control characters, so for `DE\x00LETE todos os registros` the first call passes and returns `DELETE todos os registros`; only the second call rejects it. The comment at `src/ui.py:388-391` documents this on purpose. The pipeline also calls the function (`src/retrieval/pipeline.py:95` and `:97`).
@@ -40,9 +46,9 @@ last_mapped_at: 2026-11-27
 - Fix approach: Move result and graph artifacts to an artifact store or ignored directory; keep only the figures cited by the paper; add the `.db*` files to `.gitignore` and untrack them.
 
 **Heavy use of `except Exception: pass`:**
-- Issue: About 38 bare or broad `except` clauses in `src/` and `main.py`, several of which swallow errors completely.
+- Issue: Broad exception handlers in graph analytics and semantic processing include paths that swallow errors completely.
 - Files: `src/semantic/mentions.py` (lines ~32-33), `src/graph_analysis/communities.py` (~104), `src/graph_analysis/centrality.py` (~77, ~153), `src/migrate_opensearch/opensearch_client.py` (~140, ~210)
-- Impact: Failures in graph analytics (e.g., GDS community or PageRank calls falling back silently) produce plausible but wrong metrics with no signal.
+- Impact: Suppressed cleanup/auxiliary errors make diagnosis harder. Distinguish them from the explicit GDS algorithm fallback: `src/graph_analysis/communities.py` logs that fallback and returns a backend field; it is not wholly silent.
 - Fix approach: Narrow exception types, log at `warning` with the exception, and surface fallback use in the result payload (e.g., `"backend": "networkx"`).
 
 ## Known Bugs
@@ -67,11 +73,17 @@ last_mapped_at: 2026-11-27
 
 ## Security Considerations
 
+**Synthetic readers are not the authenticated D3/L1 boundary:**
+- Risk: Treating validated local JSON/CSR and their hashes as proof of trusted empirical provenance bypasses the required GPG trust boundary. `ler_retrato_sintetico` and `ler_preparacao_sintetica` explicitly accept only synthetic inputs; neither authenticates their origin. Their docstrings exclude hostile concurrent writers and deep immutability guarantees.
+- Files: `src/normative_cluster/leitura_local.py`, `src/normative_cluster/leitor_preparacao.py`, `src/normative_cluster/contrato.py`, `src/normative_cluster/exportacao.py`, `openspec/changes/stage1-normative-degradation/tasks.md`, `docs/ops/README.md`
+- Current mitigation: Synthetic environment/schema checks fail closed; stage1 tasks 1.1–1.3 explicitly require signature verification, trusted issuer fingerprint, hashes, L0/C2 provenance and adaptation before materialization. D3 mandates dump L0 → ephemeral RO container + C2 facade → GPG-signed L1, not live-origin RBAC.
+- Recommendations: Implement the separate authenticated adapter with offline signed fixtures and rejection tests before empirical analysis. Preserve synthetic-only readers; do not remove their guards to accept real data. Missing authorized L1 blocks task 5.2, not offline implementation/testing.
+
 **UI exposed without authentication by default:**
 - Risk: `demo.launch()` is called with `share` from a CLI flag and binds Gradio's default host. Authentication is only enabled when Gradio credentials are configured; otherwise the chat UI, which triggers Neo4j and LLM calls billed to the operator, is open to anyone who can reach the port. `--share` creates a public tunnel.
 - Files: `main.py` (lines ~661-688, `auth = None` unless `gradio_user`/`gradio_password` set; `demo.launch(server_port=args.port, share=args.share, auth=auth)`)
 - Current mitigation: Optional basic auth via env vars; rate limiter (see Known Bugs, it is global).
-- Recommendations: Refuse to start with `--share` or a non-loopback bind unless auth is set; document the auth env vars in `.env.example`; bind to `127.0.0.1` by default.
+- Recommendations: Refuse to start with `--share` or a non-loopback bind unless auth is set; document the auth environment-variable names in deployment guidance; keep loopback binding explicit.
 
 **Prompt and query sanitization is pattern-based only:**
 - Risk: `FORBIDDEN_PATTERNS` and `PROMPT_INJECTION_PATTERNS` in `src/utils/sanitize.py` are regex blocklists. `FORBIDDEN_PATTERNS` (`DROP\s+`, `DELETE\s+`, `REMOVE\s+`, `DETACH\s+`, escaped `\x`/`\u` sequences) is matched with `re.IGNORECASE`, so these words are blocked **in any case**; the real side effect is that legitimate text containing them (for example the Portuguese verb "remove") is rejected. Most `PROMPT_INJECTION_PATTERNS` carry the inline `(?i)` flag; only the two tag patterns (`<system>`/`<instruction>`/`<prompt>` and `[system]`/`[instruction]`) are case-sensitive, because `sanitize_query` applies that list without `re.IGNORECASE`. The blocklists can still be bypassed with synonyms or other languages (the corpus and users are Portuguese, while the prompt-injection patterns are English-only).
@@ -98,9 +110,9 @@ last_mapped_at: 2026-11-27
 - Recommendations: Give every destructive entry point, including `DROP DATABASE` in `recreate_neo4j_db.py` and `DETACH DELETE` in `scripts/rerun_articles.py`, a prior confirmation (or an explicit `--yes` for non-interactive use) and a backup/export step before the destructive command. Scripts in `scripts/utils/` should share the confirmation path.
 
 **Secrets handling:**
-- Risk: `.env` is loaded through `python-dotenv`; the repo ships `.env.example` only and `.gitignore` excludes `.env`. Credentials used: `NEO4J_PASSWORD`, `OPENROUTER_API_KEY`, `OLLAMA_BASE_URL`, Gradio credentials. No hard-coded secret literals were found in `src/`, `main.py`, or `scripts/`.
+- Risk: Environment-based credentials can leak through logs or exception payloads. `python-dotenv` configuration is used; environment-file contents are outside this audit.
 - Files: `.env.example`, `.gitignore`, `src/config.py`, `src/llm_factory.py`
-- Current mitigation: Environment-variable configuration; `.env` ignored.
+- Current mitigation: Environment-variable configuration; `.env` exclusion in `.gitignore`. This is not a credential-content audit.
 - Recommendations: Keep secrets out of logs; `logger.exception` calls (e.g., `src/retrieval/cypher_agent/tools.py`) write full tracebacks to logs; confirm they never include the API key or connection URI with credentials.
 
 **Silent exception swallowing hides security-relevant failures:**
@@ -118,10 +130,10 @@ last_mapped_at: 2026-11-27
 - Improvement path: Cache query embeddings, and reuse the vector index result set between fusion arms when both backends are active.
 
 **Single-threaded in-memory graph analytics:**
-- Problem: Centrality and community detection fall back to NetworkX when GDS is unavailable, and the full ~280k-node graph is loaded into memory.
+- Problem: Centrality and community detection fall back to NetworkX when GDS is unavailable, materializing the selected graph in process memory; actual footprint depends on the labels and source snapshot.
 - Files: `src/graph_analysis/centrality.py` (`_pagerank_networkx`), `src/graph_analysis/communities.py`, `src/graph_analysis/topology.py`
 - Cause: The fallback loads the complete graph through Python; `max_iterations` defaults to 1000.
-- Improvement path: Require GDS for full-graph runs, use sampled subgraphs for the networkx path, and record which backend ran.
+- Improvement path: For general application analytics, use GDS or bounded subgraphs and preserve backend reporting. Do not introduce GDS into the normative Stage1 offline path: `openspec/changes/stage1-normative-degradation/tasks.md` explicitly excludes origin/GDS calls.
 
 **Embedding requests sized by text count:**
 - Problem: Request timeouts scale with `len(texts) * 0.5` seconds, and batches are sent serially.
@@ -130,6 +142,18 @@ last_mapped_at: 2026-11-27
 - Improvement path: Bounded concurrency and per-batch retry with backoff.
 
 ## Fragile Areas
+
+**Frozen normative rules and activation are an integrity contract, not a missing feature:**
+- Files: `src/normative_cluster/congelamento.py`, `src/normative_cluster/congelado/regras_v1.md`, `src/normative_cluster/congelado/regras_v2.md`, `src/normative_cluster/lexico_verificacao.py`, `openspec/changes/study-normative-text-communities/regras.md`
+- Why fragile: v1 remains historical; v2 is explicitly activated by metadata in `congelamento.py`. Partial v2 metadata, modified frozen bytes, stopwords or lexicon must fail closed. A copied v2 alone is not activation, and the live rules document is not the runtime authority.
+- Safe modification: Preserve both frozen files and hashes. Reuse `bloco_congelamento` and `exigir_v2`; never silently fall back to v1 or rewrite hashes to accept divergent content. Stage1 task 1.3 requires integration without emitting a new version.
+- Test coverage: `tests/test_normative_cluster_emissao_materializacao.py` and `tests/test_normative_cluster_lexico_verificacao.py` exercise freeze-related contracts; external snapshot tests have explicit skips and do not prove an empirical run occurred.
+
+**Local-only preservation of hibernated Front B:**
+- Files: `docs/ops/README.md`, `.planning/PROJECT.md`, `openspec/changes/study-normative-text-communities/tasks.md`
+- Why fragile: The runbook records a local orphan archive plus four base tags; restoration needs both patches and their base commits. It explicitly states that loss of the local clone loses this archive; these refs are not a published remote preservation guarantee.
+- Safe modification: Preserve and verify the archive/base refs and checksums before cleanup. Do not delete archive tags as ordinary merged-branch debris. Front B is hibernated from 2026-11-27; D10 and empirical/human tasks remain open. Integrated code does not imply authorization to resume the study.
+- Test coverage: Ordinary CI tests repository code, not recoverability of the local archive.
 
 **Retrieval pipeline and entity extraction:**
 - Files: `src/retrieval/entities.py` (regexes such as the `Portaria Unesp-XXX` pattern near line 126 and 766), `src/retrieval/pipeline.py`
@@ -157,10 +181,15 @@ last_mapped_at: 2026-11-27
 
 ## Scaling Limits
 
+**Synthetic persisted preparations have no RAM ceiling:**
+- Current capacity: No explicit input-memory ceiling is promised by `src/normative_cluster/leitor_preparacao.py`; retained buffers and sparse matrices are process-local.
+- Limit: Large packages can exhaust memory; local integrity validation does not make untrusted empirical ingestion safe.
+- Scaling path: Keep trusted synthetic scope; define package-size/resource limits in the authenticated L1 adapter and validate before allocation where possible (`openspec/changes/stage1-normative-degradation/tasks.md`).
+
 **Neo4j graph size:**
-- Current capacity: ~26k norms, ~280k nodes, ~700k relationships (README).
+- Current capacity: `docs/ops/README.md` documents Front B composition/esparsity and a specific frozen capture, not a benchmark capacity. `docs/paper/paper.md` warns that topology claims conflict with the post-restore 338,350-node/531,659-relationship snapshot.
 - Limit: Single-instance Neo4j with vector index on 1024-d `bge-m3` embeddings; memory for in-process NetworkX analytics is the first limit reached.
-- Scaling path: Use GDS for analytics; keep NetworkX only for sampled subgraphs.
+- Scaling path: Measure the selected snapshot's memory footprint before a full in-process run; use bounded graphs for application analytics. Keep normative analysis offline under D3 rather than adding origin-side GDS projections.
 
 **Rate limiter capacity:**
 - Current capacity: 10 requests per 60 s, global (see Known Bugs).
@@ -169,11 +198,13 @@ last_mapped_at: 2026-11-27
 
 ## Dependencies at Risk
 
-**Unbounded or wide version ranges in `requirements.txt`:**
+**RISK-05 — dependency drift without a lockfile, with a verified CI incident:**
 - Risk: Most entries use lower bounds only (`neo4j>=5.0`, `gradio>=6.7.0`, `openai>=1.0`, `langchain>=0.3.0`, `langgraph>=0.2.0`, `sentence-transformers>=2.2.0`). Only `neo4j-graphrag==1.19.*` is pinned. LangChain and Gradio have had breaking releases.
-- Files: `requirements.txt`
+- Files: `requirements.txt`, `.github/workflows/tests.yml`, `tests/test_normative_cluster_comunidades.py`, `openspec/changes/study-normative-text-communities/tasks.md`
 - Impact: Fresh installs can pull incompatible majors; CI (`.github/workflows/tests.yml`) installs unpinned, so test results can change without code changes.
-- Migration plan: Generate a lockfile (`pip-compile` or `uv lock`) and pin CI to it.
+- Verified evidence (read-only GitHub Actions logs, 2026-11-27): Tests run `46044035684` at `8842b867a5b3027679ebfde07da93218f7e2fd58` installed `networkx-3.7`. Its test step failed `GrafoSemArestasTest::test_biblioteca_lanca_zero_division_sem_arestas_o_que_justifica_a_guarda` with `AssertionError: ZeroDivisionError not raised`. The study task 3.5 documents the 3.6.1 exception assumption. This incident is directly verified, not solely a user report; the same run also had four separate fault-injection failures, not attributed here to NetworkX.
+- Current mitigation: `tests/test_normative_cluster_comunidades.py` now tests the application guard independently of library behavior, including mocked 0.0/1.0/NaN results and `assert_not_called`. The fix is visible in commit `e049f41316ea4980483c2f9b188250fe076d7021`; the failing historical test is not a current known bug. HEAD `d547842` has successful Tests run `46055055372`. The dependency reproducibility risk remains: `networkx>=3.0`, no lockfile and CI installs `pip install -r requirements.txt` plus unpinned pytest.
+- Migration plan: Generate a reviewed lock/constraints file (`pip-compile` or equivalent), use it in CI and local replays, and record effective numerical/BLAS/thread versions in study manifests. Preserve semantic guard tests rather than restoring a dependency-internal exception assertion. RISK-05 is proposed in `.planning/REQUIREMENTS.md`; no new priority is assigned here.
 
 **Dependabot is configured but no lockfile exists:**
 - Files: `.github/dependabot.yml`, `requirements.txt`
@@ -181,6 +212,15 @@ last_mapped_at: 2026-11-27
 - Migration plan: Commit a constraints file used by both CI and local setup.
 
 ## Missing Critical Features
+
+**Authenticated deterministic Stage1 bundle is specified, not implemented:**
+- Problem: `openspec/changes/stage1-normative-degradation/tasks.md` has open tasks for authenticated L1, composition of existing normative algorithms, deterministic products separate from clock/path/exec-id receipts, environment/provenance manifests and two exact-hash replays. Existing synthetic CLI integration is not this empirical delivery.
+- Files: `openspec/changes/stage1-normative-degradation/tasks.md`, `src/normative_cluster/comparacao_operacional.py`, `src/normative_cluster/diretorio.py`, `src/normative_cluster/versoes.py`, `.planning/ROADMAP.md`
+- Blocks: Claiming MOD-01/MOD-03/MOD-04 complete. Use norms, not 54 questions, as Stage1 units; distinguish 8,764 numeric IDs from usable post-exclusion U_corpus. Preserve D5 inconclusion and do not invent later retrieval stages.
+
+**Academic conclusions remain quarantined:**
+- Problem: Warnings in `docs/paper/paper.md`, `docs/presentation/slides.md`, `docs/paper/paper_metrics.md` and `data/eval/retrieval_only_validation.md` prohibit citing/submitting the drafts. Their documented sample, replication and topology defects are not resolved by synthetic tests.
+- Blocks: Academic publication or reuse of draft H1–H3 conclusions as evidence. `docs/ops/README.md` records Front B coverage U_cmp=74 (0.87%) and D9 single evaluator; do not extrapolate that coverage or manufacture inter-rater agreement.
 
 **No end-to-end test of the chat path:**
 - Problem: The Gradio chat flow, retrieval pipeline, and Neo4j are not exercised together in CI; `tests.yml` runs `pytest tests/` with no Neo4j service.
@@ -191,6 +231,18 @@ last_mapped_at: 2026-11-27
 - Blocks: Diagnosing the latency regressions described in the performance section.
 
 ## Test Coverage Gaps
+
+**External inputs and service integration are not guaranteed by a green offline suite:**
+- What's not tested: Authorized D3 extraction, GPG trust/provenance and empirical Stage1 replay are open tasks, not covered by current synthetic end-to-end proofs.
+- Files: `tests/normative_emissao_fixtures.py`, `tests/test_normative_emissao_fixtures.py`, `tests/test_normative_cluster_acesso.py`, `tests/test_normative_cluster_cadeia_cli_e2e.py`, `.github/workflows/tests.yml`
+- Risk: `snapshot_externo` skips when `NORMATIVE_SNAPSHOT` is absent. The five `DriverRealSemServidorTest` cases skip if the neo4j Python package is absent; even when run, they construct/validate driver objects without connecting, not live-server RO enforcement. CI defines no Neo4j service or external snapshot provisioning. Do not interpret these as authenticated source acceptance.
+- Priority: High for empirical acceptance; preserve offline execution without provisioning or querying the source.
+
+**Mira is suspended, not a passing review gate:**
+- What's not tested: Independent automated Mira review is unavailable while its workflows are manually disabled.
+- Files: `docs/ops/README.md`, `AGENTS.md`, `.github/workflows/mira-review.yml`, `.github/workflows/mira-push-review.yml`
+- Risk: During the documented quota suspension, `tests.yml` is the only mandatory workflow. Internal Orchestrator review is explicitly non-formal and cannot be reported as a GitHub check or branch-protection satisfaction.
+- Priority: Follow the documented suspension; do not add a blocking Mira requirement or reactivation claim without evidence.
 
 **Graph write scripts:**
 - What's not tested: `scripts/migrate_opensearch_to_neo4j.py`, `scripts/utils/*.py`, `scripts/create_semantic_relationships.py`, `scripts/repopulate_normas.py`.
@@ -211,7 +263,7 @@ last_mapped_at: 2026-11-27
 - Priority: Medium
 
 **Scale of the suite:**
-- The suite has 17 test modules (`tests/test_*.py`) with 427 test functions, all under `tests/`. `src/graph_analysis/visualize.py` and `src/migrate_opensearch/` have no dedicated test file; `src/semantic/` is covered only by `tests/test_semantic_verify_and_safeguard.py`.
+- The checkout tracks 80 `tests/test_*.py` modules, including extensive normative synthetic coverage. Test-file count is not empirical acceptance or coverage percentage. `tests/test_semantic_verify_and_safeguard.py` covers semantic safeguard behavior; graph writes and real service paths require separate evidence.
 - Priority: Medium
 
 ---

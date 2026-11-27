@@ -1,5 +1,5 @@
 ---
-last_mapped_commit: ffd3aefd9669be9d88dd198c9b2852a14c161b54
+last_mapped_commit: d547842
 last_mapped_at: 2026-11-27
 ---
 # External Integrations
@@ -50,6 +50,10 @@ last_mapped_at: 2026-11-27
 - `scripts/ingest_news.py` and `src/enrich/site_news.py` reference UNESP news pages (`https://www2.unesp.br/noticias/...`) as sample record URLs in the news ingestion format; no live HTTP fetch is wired in these files.
 - `main.py` documents `OPENSEARCH_URI=https://ia-opensearch.tools.unesp.br` as an example deployment value in its help text.
 
+**Normative study isolation:**
+- Do not route normative Stage 1 through the application's LLM, embedding, live Neo4j or OpenSearch integrations. Its contract requires offline analysis, zero LLM calls and no source mutation (`openspec/changes/stage1-normative-degradation/proposal.md`, `tasks.md`).
+- `src/normative_cluster/vetorizacao.py` uses local TF-IDF, `agrupamento.py` uses KMeans, and `comunidades.py` uses NetworkX Louvain rather than projecting GDS on the source instance.
+
 ## Data Storage
 
 **Graph database (primary):**
@@ -78,6 +82,13 @@ last_mapped_at: 2026-11-27
 **File Storage:**
 - Local filesystem only. No S3/GCS/Blob integration detected.
 
+**D3 evidence boundary (operational contract, not completed L1 integration):**
+- `docs/ops/README.md` specifies **Dump L0 → ephemeral RO container + C2 facade → GPG-signed L1 packages**, replacing live RBAC as the study's approved reading strategy. L0 is a frozen Neo4j snapshot; L1 is the signed deterministic input/evidence for offline replay.
+- `src/normative_cluster/leitura_local.py` validates local synthetic contracts/hashes but explicitly does not authenticate origin. Synthetic snapshot integrity is not proof of an authorized or signed empirical L1.
+- `src/normative_cluster/__main__.py` retains `exportar --fonte real` with explicit credential modality and two TTY gates; `src/normative_cluster/exportacao_operacional.py` and `fontes_leitura.py` implement access plumbing. Its presence does not authorize source access, supersede D3 or complete GPG verification.
+- Authenticated L1 verification (trusted issuer fingerprint, GPG signature, hashes and L0/C2 provenance) and adaptation to existing snapshot contracts are unchecked future tasks in `openspec/changes/stage1-normative-degradation/tasks.md`. Do not present an operational authenticated L1 reader as implemented.
+- Frente B is reversibly hibernated; reference capture is `captura-2026-11-26f`, with `U_cmp=74`. `docs/ops/README.md` documents local preservation refs, not remote backup. `.planning/PROJECT.md` and `.planning/ROADMAP.md` state that the preservation tag is not published on origin and D10 remains open. These measurements are preserved evidence, not a newly executed Stage 1.
+
 ## Authentication & Identity
 
 **Application auth (UI):**
@@ -89,6 +100,7 @@ last_mapped_at: 2026-11-27
 - API-key bearer tokens for each LLM, embedding, and reranker provider (see env var names above).
 - Username/password basic auth for Neo4j and OpenSearch.
 - OpenSearch TLS verification toggled by `OPENSEARCH_VERIFY_CERTS`.
+- Study-specific reading configuration uses separate `NEO4J_LEITURA_URI`, `NEO4J_LEITURA_USER`, `NEO4J_LEITURA_PASSWORD`, and `NEO4J_LEITURA_DATABASE`, explicitly supplied to the reading layer rather than falling back to application credentials (`src/normative_cluster/fontes_leitura.py`, `acesso.py`). This existing credential path is distinct from future authenticated L1 provenance.
 
 **Identity provider:**
 - None. No OAuth/OIDC/SSO integration.
@@ -103,7 +115,7 @@ last_mapped_at: 2026-11-27
 
 **Code quality / review integrations:**
 - Codacy - Static analysis config in `.codacy/codacy.yaml`.
-- Mira - Automated PR review via reusable GitHub workflow (`.github/workflows/mira-review.yml`, `mira-push-review.yml`), tuned by `.mira.yaml`. Uses repository secrets named in the workflow comments; the secret values are not stored in the repo.
+- Mira - Tracked review workflow definitions (`.github/workflows/mira-review.yml`, `mira-push-review.yml`), tuned by `.mira.yaml`, are **suspended**, not active review gates. `docs/ops/README.md` §3 records manual disabling since 2026-10-25 and continuing lack of OpenCode Go quota (`OPENCODE_GO_API_KEY`). Internal Orchestrator review is not a formal GitHub check.
 
 ## CI/CD & Deployment
 
@@ -113,8 +125,9 @@ last_mapped_at: 2026-11-27
 **CI Pipeline:**
 - GitHub Actions:
   - `.github/workflows/tests.yml` - Runs `PYTHONPATH=src python -m pytest tests/ -q` on push to `main`/`master` and on PRs, Python 3.12, `actions/checkout@v7`, `actions/setup-python@v7` with pip cache.
-  - `.github/workflows/mira-review.yml` and `mira-push-review.yml` - Automated AI code review on PRs (see above).
+  - `.github/workflows/mira-review.yml` and `mira-push-review.yml` - Suspended review definitions; only `tests.yml` is mandatory while suspension lasts (`docs/ops/README.md`, `AGENTS.md`). Mira becomes mandatory again when quota and workflow activation return.
 - Dependabot - `.github/dependabot.yml`.
+- CI resolves open dependency constraints anew with pip; there is no lockfile or database service in `.github/workflows/tests.yml`. RISK-05/RISK-06 remain proposed work in `.planning/REQUIREMENTS.md`, not delivered reproducibility/integration guarantees.
 
 ## Environment Configuration
 
