@@ -34,6 +34,8 @@ A Frente B (`study-normative-text-communities`) foi colocada em **hibernação r
 
 Todo o trabalho em andamento e estados sujos das worktrees da Frente B foram preservados localmente em um commit órfão (não publicado no repositório remoto, sem incorporar `legia-graphrag-6` nem `626bd29`):
 
+> **Nota (2026-11-27):** a afirmação acima continua válida para a tag `archive-normative-study-2026-11-27`. O estado não commitado (index) da antiga worktree `legia-graphrag-6` (branch `ao/normative-communities/root`) foi preservado **depois**, em `2026-11-27`, numa tag anotada local separada: `archive-normative-study-2026-11-27-wt6` → commit `43afac26a02535beac8a1eff1a9733597bf55d44` (tree `fdcc26be`, pai `ffd3aef`). Ela captura 4 arquivos que não existiam em nenhum commit — `openspec/changes/study-normative-text-communities/design.md` (blob `44e4e122`), `openspec/changes/study-normative-text-communities/tasks.md` (blob `e7db8bb0`), `src/normative_cluster/contrato.py` (blob `7b72ab4b`) e `tests/test_normative_cluster_exportacao.py` (blob `32e7236a`) — mais 583 deleções preparadas (`data/eval`, `.opencode`, `graphify-out/cache`). Após o arquivamento, a worktree 6 foi resetada para `ffd3aef` e removida (sessão `legia-graphrag-6` apagada no Orchestrator); a branch local `ao/normative-communities/root` foi mantida.
+
 - **Branch local de arquivo**: `archive/normative-study-paused-2026-11-27`
 - **Tag anotada local**: `archive-normative-study-2026-11-27`
 - **Escopo preservado**: `wt104` (`openspec/calibracao-offline-104` @ `aa081bd`), `wt106` (`ao/study-audit/root` @ `48d9930`), `wt107` (`openspec/study-4-1-sintetica` @ `d470ec9`), `wt14` (`openspec/add-offline-normative-cluster-comparison` @ `52a6e22`) e `main` local (`52a6e22`).
@@ -46,12 +48,14 @@ Todo o trabalho em andamento e estados sujos das worktrees da Frente B foram pre
 | `wt106` | `archive-normative-study-2026-11-27-base-wt106` | `48d99307bcf559f3a81dba0a574499fb8e7f42e0` |
 | `wt107` | `archive-normative-study-2026-11-27-base-wt107` | `d470ec946c909c15926a5f17caab402e8397f31a` |
 | `wt14` / `main` local | `archive-normative-study-2026-11-27-base-wt14` | `52a6e22c1ef2ee062bbbb392cb9b44191f9671e2` |
+| `legia-graphrag-6` (estado capturado, **não** é base) | `archive-normative-study-2026-11-27-wt6` | `43afac26a02535beac8a1eff1a9733597bf55d44` (o próprio estado capturado; pai `ffd3aef`) |
 
-A restauração **depende** dessas quatro tags e da tag `archive-normative-study-2026-11-27` existirem no clone local: todas são locais (não publicadas no remoto), portanto não devem ser apagadas, e a perda do clone local implica perda do arquivo. Use a tag da base como `<SHA_BASE>` e confira antes de restaurar:
+A restauração **depende** dessas quatro tags e da tag `archive-normative-study-2026-11-27` existirem no clone local: todas são locais (não publicadas no remoto), portanto não devem ser apagadas, e a perda do clone local implica perda do arquivo. O mesmo vale para a tag `archive-normative-study-2026-11-27-wt6`: as seis tags `archive-normative-study-2026-11-27*` são locais e se perdem com o clone. Use a tag da base como `<SHA_BASE>` e confira antes de restaurar:
 
 ```bash
 git tag -l 'archive-normative-study-2026-11-27*'
 git rev-parse 'archive-normative-study-2026-11-27-base-wt104^{commit}'   # deve ser aa081bde…
+git rev-parse 'archive-normative-study-2026-11-27-wt6^{commit}'          # deve ser 43afac26…
 ```
 
 Para inspecionar o manifesto completo (`HIBERNATION_INDEX.md`), patches e checksums (`SHA256SUMS.txt`) antes de uma eventual retomada (condicionada ao fechamento explícito de D10):
