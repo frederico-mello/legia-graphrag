@@ -76,6 +76,12 @@ As medições históricas de composição/esparsidade da Frente B (incluindo `ca
 
 Alternativa rejeitada: publicar ARI/NMI parciais ou perfeitos de partições constantes como resultado principal.
 
+### 6. Nulo por permutação de rótulos (critério de decisão da H1.2)
+
+Refinamento aprovado pela pesquisadora em **2026-11-27**, antes de qualquer dado, registrado no pré-registro de `openspec/changes/stage2-controlled-retrieval-ablation/preregistration.md`. Quando D5 é satisfeito, permutar 1.000 vezes os rótulos da partição TF-IDF + k-means sobre os IDs de U_cmp em ordem estável, com gerador determinístico de seed 42. A partição Louvain fica fixa. A permutação preserva os tamanhos dos grupos e o conjunto de IDs. Cada permutação passa por `comparacao.comparar_particoes` ou pelas mesmas funções de ARI/NMI aritmético. O produto contém os 1.000 pares (ARI, NMI), P2,5 e P97,5 de cada métrica, o método de percentil fixado e a posição dos valores observados. Os percentis são descritivos, não teste de significância: não há valor-p. Nos estados D5 inconclusivos, o nulo não é calculado, e sua ausência é registrada com o mesmo motivo. O produto entra no bundle determinístico da decisão 4, com SHA-256 no manifesto (seed, número de permutações, gerador e versão), e precisa ter hash idêntico nos dois reensaios.
+
+Alternativa rejeitada: permutar sem preservar tamanhos ou recalcular o nulo com outra semente; a primeira não controla a granularidade e a segunda quebra a identidade de bytes.
+
 ## Risks / Trade-offs
 
 - L1/assinaturas/proveniência indisponíveis → bloquear somente execução empírica; preparar integração e testes offline futuros sem acessar a origem.

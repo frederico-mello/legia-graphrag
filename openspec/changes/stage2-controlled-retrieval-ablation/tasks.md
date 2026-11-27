@@ -21,4 +21,4 @@ Plano de uma **futura** etapa Apply do Estágio 2 (MOD-02). Nenhuma tarefa abaix
 ## Workflow follow-up
 
 - Esta entrega: somente artefatos documentais, `openspec validate stage2-controlled-retrieval-ablation --strict`, commit, push e PR contra `main`, aguardando `tests.yml` (Mira suspenso). Sem merge.
-- Pendência externa: ajustar `stage1-normative-degradation` para incorporar, ou rejeitar explicitamente, o nulo por permutação de H1.2 (análise exploratória adicional), fixando número de permutações e semente antes de qualquer execução.
+- O nulo por permutação de H1.2 (1.000 permutações, seed 42) foi incorporado a `stage1-normative-degradation` na mesma PR; sua implementação é tarefa daquela change.

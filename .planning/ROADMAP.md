@@ -68,7 +68,7 @@ Nenhum prazo, prioridade ou escopo foi inventado. Onde o repositório é silenci
   5. Sem autorização explícita e gate somente leitura via D3, o resultado é rotulado apenas como demonstração de mecanismo em fixture, sem inferência sobre a UNESP
 **Plans**: TBD
 
-*Fonte: decisão da pesquisadora em 27/11/2026; change `stage2-controlled-retrieval-ablation` (proposal, design E1–E6, `preregistration.md`); protocolo arquivado `openspec/changes/archive/2026-11-27-study-structural-noise-legal-retrieval/`. Pendência: ajuste da change do Estágio 1 para o nulo por permutação de H1.2 (análise exploratória adicional).*
+*Fonte: decisão da pesquisadora em 27/11/2026; change `stage2-controlled-retrieval-ablation` (proposal, design E1–E6, `preregistration.md`); protocolo arquivado `openspec/changes/archive/2026-11-27-study-structural-noise-legal-retrieval/`. O nulo por permutação de H1.2 é critério de decisão e foi incorporado a `stage1-normative-degradation` (refinamento aprovado em 2026-11-27).*
 
 ### Phase 3: Frente B — comunidades de texto normativo (hibernada)
 **Goal**: Concluir as tasks abertas da change OpenSpec `study-normative-text-communities` (marco mínimo da Frente B): portão de decisões, acesso somente leitura com retrato congelado, auditoria de dados e agrupamento textual com comunidades, comparação e validação. **Status: hibernada desde 2026-11-27, reversível, conforme #457 (`ceaa212`). Open Question 1 RESPONDIDA.** Os 4 itens do Project 35 (#452–#455) estão em "A Fazer", conferidos em 2026-11-27, sem alteração de datas. D10 (alinhamento com a professora) continua **EM ABERTO**.

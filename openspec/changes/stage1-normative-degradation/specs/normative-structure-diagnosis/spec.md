@@ -59,6 +59,23 @@ O sistema SHALL aplicar D5 antes de calcular ARI/NMI: |U_cmp| < 30, menos de 10 
 - **THEN** ARI e NMI são acompanhados de cobertura, número de grupos e advertência de granularidade
 - **AND** conjuntos diferentes são recusados, não alinhados por posição
 
+### Requirement: Nulo por permutação com tamanhos preservados
+Quando a comparação é válida pelo D5, o sistema SHALL calcular um nulo por permutação de rótulos com 1.000 permutações, seed 42, sobre o mesmo U_cmp e preservando os tamanhos dos grupos. SHALL reportar ARI/NMI observados com os percentis P2,5 e P97,5 do nulo como valores descritivos, sem valor-p. SHALL incluir a saída determinística do nulo no bundle, com hash.
+
+#### Scenario: Nulo calculado em comparação válida
+- **WHEN** D5 é satisfeito e ambas as partições são informativas no mesmo U_cmp
+- **THEN** os rótulos da partição textual são permutados 1.000 vezes, com gerador determinístico de seed 42, sobre os IDs de U_cmp em ordem estável, mantendo fixa a partição de comunidades e os tamanhos dos grupos
+- **AND** cada permutação usa as mesmas funções de ARI e NMI da comparação observada
+- **AND** o produto registra os valores nulos, P2,5 e P97,5 de ARI e NMI, o método de percentil e a posição dos valores observados, sem valor-p
+
+#### Scenario: Estado D5 inconclusivo
+- **WHEN** o resultado principal é inconclusivo pelo D5 (limiares insuficientes ou partição degenerada)
+- **THEN** o nulo por permutação não é calculado e o produto registra sua ausência com o mesmo motivo D5, nunca valores substitutos
+
+#### Scenario: Reprodutibilidade do nulo
+- **WHEN** os mesmos L1, configuração e ambiente fixado são reprocessados
+- **THEN** o produto do nulo tem SHA-256 idêntico entre os reensaios e consta do manifesto com seed, número de permutações, gerador e versão
+
 ### Requirement: Reensaio com identidade de bytes
 O sistema SHALL produzir os mesmos hashes de todas as saídas determinísticas em duas execuções sobre os mesmos L1, configuração e ambiente fixado. SHALL emitir manifesto com versões, parâmetros, hashes de entradas, congelados e saídas; metadados variáveis de auditoria SHALL ficar separados dos produtos determinísticos.
 

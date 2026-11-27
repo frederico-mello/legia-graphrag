@@ -29,28 +29,31 @@ O contrato de execução é o de `stage1-normative-degradation`: norma como unid
 ### H1.1 — Origem da esparsidade normativa
 
 - **Tipo de afirmação:** diagnóstica e descritiva. Atribui a origem plausível da esparsidade de `ALTERA`/`REVOGA`; não é causal.
-- **Operacionalização:** sobre o `U_corpus` utilizável dos pacotes L1, aplicar `relacoes.derivar_registros` (`src/normative_cluster/relacoes.py`, regras congeladas v2, sem alteração) ao texto das normas e comparar os registros aceitos com as arestas presentes no grafo induzido. Reportar quatro contagens: (i) derivado e presente; (ii) derivado e ausente do grafo; (iii) presente e não derivado; (iv) recusas por `motivo`, no conjunto fechado de códigos e na precedência das regras. As recusas de identidade (destino não resolvido, ambíguo ou fora do universo) são separadas das demais.
+- **Operacionalização:** sobre o `U_corpus` utilizável dos pacotes L1, aplicar `relacoes.derivar_registros` (`src/normative_cluster/relacoes.py`, regras congeladas v2, sem alteração) ao texto das normas e comparar os registros aceitos com as arestas presentes no grafo induzido. Reportar quatro contagens: (i) derivado e presente; (ii) derivado e ausente do grafo; (iii) presente e não derivado; (iv) recusas por `motivo`, no conjunto fechado de códigos e na precedência das regras. As recusas de identidade (destino não resolvido, ambíguo ou fora do universo) são separadas das demais. Calcular também **`recall_extrator = (i) / ((i) + (iii))`** sobre as arestas existentes. É um **proxy que supõe que as arestas presentes no grafo estão corretas**; se essa suposição falhar, o proxy fica enviesado, e a ressalva acompanha qualquer conclusão que dependa dele. Quando (i) + (iii) = 0, o proxy é indefinido.
 - **Rivais:**
   - (a) **esparsidade real**: o corpus contém poucas relações de alteração/revogação entre normas do universo;
   - (b) **artefato de extração na ingestão**: as relações existem no texto, mas a ingestão não as criou;
   - (c) **falha de resolução de identidade**: as citações existem, mas não se resolvem para IDs canônicos do universo.
-- **Previsão (por rival):** (a) prevê (ii) próximo de zero e recusas que não se concentram em identidade; (b) prevê (ii) maior que (i); (c) prevê que as recusas de identidade sejam a classe de recusa mais frequente.
+- **Previsão (por rival):** (a) prevê (ii) < (i) e recusas que não se concentram em identidade; (b) prevê (ii) maior que (i); (c) prevê que as recusas de identidade sejam a classe de recusa mais frequente.
 - **Resultado incompatível:** com (a), (ii) ≥ (i); com (c), recusas de identidade não são a classe de recusa mais frequente. Sem revisão humana, **nenhum** resultado do extrator é incompatível com (b): o extrator pode apoiar (b) positivamente, mostrando relações derivadas ausentes do grafo, mas não pode refutá-lo.
-- **Resultado indeterminado:** (ii) baixo **não** distingue (a) de (b), porque o extrator congelado tem baixo recall conhecido e a ausência de derivação pode ser falha do extrator. Sem revisão humana, essa separação é indeterminada, e a revisão humana (2.7–2.9) está fora do escopo. Também é indeterminado quando o gate D3 do Estágio 1 falha ou o pacote L1 é recusado.
+- **Regra de decisão para (a)×(b), que depende de `recall_extrator`:**
+  - `recall_extrator` < 0,5, ou indefinido → (a)×(b) **segue indeterminado**: (ii) < (i) pode ser falha do extrator, e a revisão humana (2.7–2.9) está fora do escopo;
+  - `recall_extrator` ≥ 0,5 → (ii) < (i) **favorece (a)**, com a ressalva de que o proxy supõe que as arestas do grafo estão corretas.
+- **Resultado indeterminado:** além do caso acima, H1.1 é indeterminada quando o gate D3 do Estágio 1 falha ou o pacote L1 é recusado.
 - **Rival principal a declarar no relatório:** baixo recall do extrator, que torna (a)×(b) indistinguíveis.
 
 ### H1.2 — Concordância entre agrupamento textual e comunidades normativas
 
 - **Tipo de afirmação:** descritiva, de associação entre partições; não é causal nem jurídica.
-- **Operacionalização (primária, pela spec do Estágio 1):** ARI e NMI entre a partição TF-IDF + k-means e a partição Louvain sobre o mesmo `U_cmp`, com o estado D5. Reportar também a distribuição dos tamanhos das comunidades, incluindo o número de comunidades com 2 nós, e a advertência de granularidade.
+- **Operacionalização (pela spec do Estágio 1):** ARI e NMI entre a partição TF-IDF + k-means e a partição Louvain sobre o mesmo `U_cmp`, com o estado D5. **Critério de decisão: nulo por permutação de rótulos**, com 1.000 permutações e seed 42, preservando os tamanhos dos grupos, sobre o mesmo `U_cmp`. Dele saem os percentis P2,5 e P97,5 da distribuição nula de ARI e de NMI. Os percentis são **descritivos, não teste de significância**. O nulo não é calculado nos estados D5 inconclusivos. A distribuição dos tamanhos das comunidades (incluindo as de 2 nós) e a advertência de granularidade são reportadas como contexto descritivo, sem papel de decisão.
 - **Rivais:**
-  - (a) **estrutura temática**: as comunidades normativas acompanham grupos textuais; ARI claramente > 0;
-  - (b) **artefato de granularidade**: muitas comunidades de 2 nós, NMI inflado pela granularidade e ARI ≈ 0. O histórico informado é de 70/91 com modularidade 0,91; `docs/implementation-log.md` registra 91 comunidades e modularidade 0,910. É contexto já visto, não confirmação;
+  - (a) **estrutura temática**: as comunidades normativas acompanham grupos textuais; ARI claramente > 0, isto é, ARI observado acima do P97,5 do nulo;
+  - (b) **artefato de granularidade**: muitas comunidades de 2 nós, NMI alto (observado acima do P97,5 do nulo) e ARI ≈ 0 (observado dentro de [P2,5; P97,5] do nulo). O histórico informado é de 70/91 com modularidade 0,91; `docs/implementation-log.md` registra 91 comunidades e modularidade 0,910. É contexto já visto, não confirmação;
   - (c) **inconclusivo por D5**: `|U_cmp| < 30`, menos de 10 arestas simples elegíveis ou partições degeneradas.
-- **Previsão (por rival):** (a) ARI > 0 sem advertência de granularidade, com a maioria das comunidades acima de 2 nós; (b) a maioria (> 50%) das comunidades tem 2 nós e NMI é alto enquanto ARI ≈ 0; (c) D5 impede o cálculo.
-- **Resultado incompatível:** com (a), ARI ≤ 0 ou advertência de granularidade; com (b), ARI claramente > 0 com a maioria das comunidades acima de 2 nós; com (c), D5 satisfeito.
-- **Resultado indeterminado:** D5 satisfeito, mas com padrão misto, por exemplo ARI pequeno e positivo com granularidade alta. Nesse caso o relatório descreve os números e não escolhe um rival.
-- **ANÁLISE EXPLORATÓRIA ADICIONAL — nulo por permutação:** permutar os rótulos de uma partição sobre o mesmo `U_cmp`, preservando os tamanhos dos grupos, e reportar onde ARI e NMI observados caem na distribuição nula, como percentil descritivo e não como teste de significância. Sob (b), o NMI observado fica acima do nulo, enquanto o ARI fica dentro da faixa central. Número de permutações e semente: proposta de 1.000 permutações e seed 42, a fixar no ajuste da change do Estágio 1 antes de qualquer execução. **Esta análise estende a spec de `stage1-normative-degradation` e exige ajuste naquela change, que esta change não edita.** Se o resultado primário e o exploratório divergirem, ambos são reportados e o primário governa.
+- **Previsão (por rival):** (a) ARI > P97,5 do nulo; (b) ARI em [P2,5; P97,5] **e** NMI > P97,5 do nulo; (c) D5 impede o cálculo de ARI/NMI e do nulo.
+- **Resultado incompatível:** com (a), ARI ≤ P97,5; com (b), ARI fora de [P2,5; P97,5] ou NMI ≤ P97,5; com (c), D5 satisfeito.
+- **Resultado indeterminado:** D5 satisfeito sem que nenhum padrão se aplique: ARI < P2,5, ou ARI em [P2,5; P97,5] com NMI ≤ P97,5 (não há concordância acima do nulo nem NMI inflado). Nesse caso o relatório descreve os números e os percentis e não escolhe um rival.
+- **Nulo por permutação (critério de decisão):** o contrato de execução está em `stage1-normative-degradation` (requisito “Nulo por permutação com tamanhos preservados”). A saída é determinística e entra no bundle com hash. Deixou de ser análise exploratória adicional pelo refinamento de 2026-11-27 (seção 7).
 
 ## 4. RQ2 — hipóteses do Estágio 2 (MOD-02)
 
@@ -96,8 +99,8 @@ O contrato de execução é o de `stage1-normative-degradation`: norma como unid
 
 - **Contrastes primários da RQ2 (2):** ΔP no grupo exposto (H2a) e ΔR no grupo exposto (H2b).
 - **Descrições secundárias:** as mesmas 2 métricas no total, no grupo não exposto (controle), por tipo (3 tipos) e com e sem os IDs do piloto, além do piloto separado. São no máximo 2 × (1 total + 2 grupos + 3 tipos) × 2 recortes = 24 médias descritivas, mais o piloto. São apresentadas na íntegra, sem seleção posterior.
-- **RQ1:** H1.1 com quatro contagens e as recusas por motivo; H1.2 com ARI e NMI, mais o nulo exploratório.
-- **Consequência:** como não há inferência, não se aplica correção. Nenhuma das comparações acima será chamada de “significativa”, e resultados nulos e trade-offs são relatados em todas.
+- **RQ1:** H1.1 com quatro contagens, as recusas por motivo e `recall_extrator` (1 regra de decisão com limiar 0,5). H1.2 com 2 estatísticas observadas (ARI e NMI), cada uma comparada a 2 percentis do mesmo nulo, que é calculado uma só vez (1.000 permutações, seed 42). Os percentis são descritivos e não geram valores-p.
+- **Consequência:** como não há inferência, não se aplica correção. Isso vale também para os percentis do nulo de H1.2, que são limiares descritivos fixados antes dos dados. Nenhuma das comparações acima será chamada de “significativa”, e resultados nulos e trade-offs são relatados em todas.
 
 ## 7. Registro de desvios
 
@@ -105,4 +108,4 @@ Todo desvio deste pré-registro ou do protocolo é registrado **antes** de inter
 
 | Data | Desvio | Motivo | Responsável | Impacto nos resultados |
 |---|---|---|---|---|
-| — | Nenhum desvio registrado até 2026-11-27. | — | — | — |
+| 2026-11-27 | Refinamento antes de qualquer dado: H1.1 passa a prever (ii) < (i) para (a) e ganha `recall_extrator = (i)/((i)+(iii))`, proxy que supõe arestas do grafo corretas (< 0,5 → (a)×(b) indeterminado; ≥ 0,5 → (ii) baixo favorece (a)). H1.2 passa a ter o nulo por permutação (1.000 permutações, seed 42, tamanhos preservados, mesmo `U_cmp`) como critério de decisão, com P2,5/P97,5 no lugar dos termos vagos; o nulo deixa de ser exploratório. | Refinamento antes de qualquer dado, 2026-11-27, aprovado pela pesquisadora; remove termos vagos das regras de decisão. | Pesquisadora (aprovação); registro pelo worker de documentação | Nenhum resultado real visto; nenhum dado afetado. Change do Estágio 1 ajustada na mesma PR (#471). |

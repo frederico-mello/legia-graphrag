@@ -31,5 +31,5 @@ Nenhuma.
 
 - Código: nenhum código de produção muda. Uma futura etapa Apply só poderá acrescentar ao harness de avaliação a verificação do controle procedimental e a emissão do pré-registro congelado no manifesto. `src/retrieval/` e o contrato `theme-retrieval` não mudam.
 - Dados: nenhum acesso a Neo4j, L0 ou L1, e nenhuma chamada de LLM nesta entrega. A execução real depende de autorização futura explícita e dos pacotes D3.
-- Estágio 1: a hipótese H1.2 pré-registra como **análise exploratória adicional** um nulo por permutação de rótulos que preserva os tamanhos. Esse teste estende a spec de `stage1-normative-degradation`. Esta change **não** a edita: o ajuste fica como pendência daquela change.
+- Estágio 1: pelo refinamento aprovado pela pesquisadora em 2026-11-27, antes de qualquer dado, a H1.2 usa como critério de decisão um nulo por permutação de rótulos que preserva os tamanhos (1.000 permutações, seed 42, mesmo `U_cmp`). A mesma PR ajusta `stage1-normative-degradation` para incluir esse nulo e não muda o resto daquela change.
 - Fora de escopo: datas, prioridades e estágios além do Estágio 2; revisão humana (2.7–2.9); avaliação de respostas geradas; publicação de resultados; uso da afirmação histórica de “99,5% de arestas inválidas”, que está em quarentena.

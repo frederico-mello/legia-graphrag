@@ -21,6 +21,8 @@ Dependências: 1 → 2 → 3 → 4 → 5. Pacotes D3 disponíveis/autorizados s�
 - [ ] 3.2 Compor `agrupamento.py`, `comunidades.py` e `comparacao.py`, mantendo seeds/parâmetros e seleção k por silhouette sem ARI/NMI; verificar casos limítrofes n=29/30 e arestas=9/10, partições vazias/constantes/unitárias, ausência de k válido e conjuntos de IDs distintos. Provar que D5 impede ARI/NMI e que modularidade sem arestas é nula; documentar estados e motivos.
 - [ ] 3.3 Reutilizar `caracterizacao.py` para relatório automático por norma, com cobertura, grupos, granularidade antes de métricas e casos rastreáveis; verificar snapshots de saída informativa e inconclusiva, campos indisponíveis e rótulo de hipótese automática, sem julgamento humano ou inferência jurídica.
 
+- [ ] 3.4 Implementar o nulo por permutação (1.000 permutações, seed 42, tamanhos preservados, mesmo U_cmp, partição Louvain fixa) reutilizando as funções de ARI/NMI de `comparacao.py`; verificar em fixtures que tamanhos e IDs são preservados, que o nulo não é calculado nos estados D5 inconclusivos, que P2,5/P97,5 e a posição observada são emitidos sem valor-p e que o produto entra no bundle com hash idêntico entre reensaios.
+
 ## 4. Bundle determinístico e manifesto
 
 - [ ] 4.1 Separar produtos/manifesto determinísticos dos recibos com relógio, exec-id local e caminhos; reutilizar serialização/hashes de `diretorio.py` e `contrato.py`. Verificar testes de ordem de entrada, diretórios distintos e relógios diferentes com hashes idênticos, incluindo manifesto sem hash autorreferente; documentar lista de produtos comparáveis e recibo excluído por contrato.

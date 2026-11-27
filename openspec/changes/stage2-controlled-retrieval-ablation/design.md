@@ -53,7 +53,7 @@ Qualquer desvio do pré-registro ou do protocolo, como mudança de rota, exclus�
 
 ### E6. Relação com o Estágio 1
 
-H1.1 e H1.2 pertencem à RQ1. São pré-registradas aqui para que o artigo tenha um registro único e datado. O contrato de execução continua em `stage1-normative-degradation`. O nulo por permutação de H1.2 é análise exploratória adicional que estende aquela spec. Esta change não a edita e lista o ajuste como pendência.
+H1.1 e H1.2 pertencem à RQ1. São pré-registradas aqui para que o artigo tenha um registro único e datado. O contrato de execução continua em `stage1-normative-degradation`. O nulo por permutação de H1.2 (1.000 permutações, seed 42, tamanhos preservados, mesmo `U_cmp`) é o critério de decisão da hipótese desde o refinamento de 2026-11-27, aprovado pela pesquisadora antes de qualquer dado. Seu contrato de execução foi acrescentado a `stage1-normative-degradation` na mesma PR.
 
 ## Risks / Trade-offs
 
@@ -69,4 +69,4 @@ Não há migração. Esta entrega contém somente artefatos documentais. Um futu
 ## Open Questions
 
 - **OQ 3:** respondida para o Estágio 2 pela decisão da pesquisadora de 27/11/2026, que mantém o título; MOD-02 é a RQ2. Nenhum estágio além deste foi definido.
-- **Pendência na change do Estágio 1:** incorporar, ou rejeitar explicitamente, o nulo por permutação de rótulos com tamanhos preservados (H1.2) em `stage1-normative-degradation`.
+- **Nulo por permutação (H1.2):** resolvido na mesma PR pelo refinamento aprovado em 2026-11-27 e incorporado a `stage1-normative-degradation`.
