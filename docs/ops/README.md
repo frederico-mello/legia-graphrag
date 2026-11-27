@@ -50,7 +50,7 @@ git show archive-normative-study-2026-11-27:HIBERNATION_INDEX.md
 ## 3. Suspensão Temporária do Mira (Gate de PR)
 
 - **Estado**: **SUSPENSO** desde `2026-10-25`. Os workflows `Mira Code Review` (`.github/workflows/mira-review.yml`) e `Mira Push Review` (`.github/workflows/mira-push-review.yml`) estão desativados manualmente (`disabled_manually`); a última revisão do Mira em PR ocorreu em `2026-10-20`.
-- **Causa**: falta de cota no OpenCode Go (secret `OPENCODE_GO_API_KEY`).
+- **Causa da suspensão atual**: os workflows seguem suspensos por falta de cota no OpenCode Go (secret `OPENCODE_GO_API_KEY`), confirmada pelo usuário em `2026-11-27`. O motivo da desativação manual em `2026-10-25` não foi verificado.
 - **Gate vigente**: enquanto durar a suspensão, o único workflow obrigatório para PR em `main` é o `tests.yml` (ver D6 em [`AGENTS.md`](../../AGENTS.md)).
 - **Substituta não formal**: a revisão interna do Orchestrator pode ser usada como revisão substituta, mas não é check do GitHub, não aparece como status obrigatório e não satisfaz proteção de branch.
 - **Encerramento**: a suspensão termina quando a cota do OpenCode Go voltar e os workflows forem reativados; a partir daí o `mira-review.yml` volta a ser obrigatório, conforme a D6.
