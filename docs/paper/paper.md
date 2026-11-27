@@ -8,9 +8,9 @@
 >
 > **Novo enquadramento aprovado**: **Modelo 1 — *Anatomia da Degradação Estrutural***, sobre amostra limpa **`n=54 in_scope`**, com **Estágio 1 determinístico a `$0` LLM** (ver [`docs/ops/README.md`](../ops/README.md) e [`AGENTS.md`](../../AGENTS.md)).
 >
-> Revisão bibliográfica de 2026-11-27: §1 (lacuna), §2 e referências corrigidos; o restante do rascunho continua em quarentena.
+> Revisão bibliográfica de 2026-11-27: §1 (lacuna), §2 e referências corrigidos; o restante do rascunho continua em quarentena. Em 2026-11-27, o título, a apresentação, as perguntas de pesquisa (RQ1/RQ2) e as contribuições do §1 foram alinhados ao estudo aprovado; §3–§8 ainda descrevem o estudo anterior e continuam em quarentena.
 
-# GraphRAG Jurídico: Impacto da Estrutura de Grafo no Retrieval de Legislação
+# Diagnóstico e Mitigação de Ruído Estrutural em GraphRAG Jurídico: Um Estudo Controlado de Recuperação de Legislação
 
 > **Veículo-alvo**: SBC, JBCS, SBPO ou WebMedia
 > **Limite**: 8 páginas
@@ -22,11 +22,13 @@ Sistemas de Retrieval-Augmented Generation (RAG) tornaram-se o paradigma dominan
 
 GraphRAG surge como alternativa ao incorporar explicitamente a topologia do grafo de conhecimento no processo de retrieval. Sistemas como Microsoft GraphRAG (Edge et al., 2024) e LightRAG (Guo et al., 2025) demonstraram ganhos em tarefas de Q&A sobre corpora heterogêneos. Trabalhos recentes já aplicam grafos de conhecimento ao RAG sobre normas brasileiras, com arestas de alteração e revogação (Oliveira et al., 2025; de Martim, 2025) — e também sobre resoluções da CEMIG (Oliveira et al., 2026) —, e avaliam RAG e recuperação sobre normas institucionais e coleções jurídicas brasileiras com comparações pareadas entre configurações (Sousa et al., 2026; Soriano et al., 2026). Fora do Brasil, a literatura documenta que o benefício do GraphRAG é condicional (Xiang et al., 2026; Han et al., 2026), que a qualidade e a completude do grafo afetam o desempenho (Zheng et al., 2025; Zhou et al., 2026) e que a expansão estrutural pode introduzir ruído em torno de artigos-hub (Karimi et al., 2026). Contudo, **não localizamos, dentro da busca documentada (OpenAlex, Crossref, arXiv, ACL Anthology e Semantic Scholar parcial, em 27/11/2026), estudo que isole uma via estrutural de origem heurística no retrieval GraphRAG de legislação brasileira e meça seu efeito por ablação pareada por consulta, com protocolo pré-registrado, retrato congelado e registro explícito de normas recuperadas não anotadas**. Também não localizamos caracterização da esparsidade das relações de alteração e revogação nesse tipo de corpus combinada à comparação entre agrupamento textual e comunidades do grafo normativo, com ARI/NMI comparados a um nulo por permutação com tamanhos preservados. Este trabalho busca contribuir para essa interseção, sem pretender que ela seja inexplorada fora do escopo da busca.
 
-Este artigo apresenta um estudo comparativo entre três modos de retrieval (vetorial puro, híbrido e grafo puro), aplicados a um sistema GraphRAG real sobre o corpus legislativo da UNESP (~284 mil nós, ~686 mil relacionamentos). A pergunta de pesquisa (RQ) é:
+Este artigo investiga ruído estrutural em um sistema GraphRAG em operação sobre a legislação da UNESP, em dois estágios com unidades de análise distintas. No primeiro, a unidade é a **norma**: sobre um retrato congelado do grafo e sem chamadas a modelos de linguagem, diagnosticamos a composição do corpus, a esparsidade das relações de alteração e revogação e a concordância entre agrupamentos textuais e comunidades do grafo normativo. No segundo, a unidade é a **pergunta**: avaliamos uma mitigação candidata, a supressão de uma via indireta de vínculos entre temas e artigos criada por casamento de substring, por meio de uma ablação pareada da recuperação, sem geração de respostas. As perguntas de pesquisa são:
 
-> **RQ**: Qual o impacto quantitativo da estrutura de grafo no retrieval de legislação, medido por recall, precision e F1 de citações normativas?
+> **RQ1 (diagnóstico).** No corpus normativo congelado, qual é a composição e a esparsidade das relações de alteração e revogação entre normas? A origem plausível dessa esparsidade é escassez real, falha de extração na ingestão ou falha de resolução de identidade? E em que medida agrupamentos textuais e comunidades do grafo normativo concordam além do esperado por um nulo de permutação?
+>
+> **RQ2 (estudo controlado de mitigação).** No retrato congelado e no protocolo fixado, suprimir a via indireta de vínculos tema–artigo na expansão temática altera a precisão e o recall das normas anotadas recuperadas, nas perguntas expostas a essa via?
 
-As contribuições deste trabalho são: (1) um harness de avaliação reproduzível para GraphRAG jurídico, com cache determinístico; (2) uma análise topológica do grafo legislativo como rede complexa; (3) resultados empíricos comparando os três modos de retrieval sobre 54 perguntas anotadas.
+As contribuições deste trabalho são: (1) um **diagnóstico estrutural reprodutível** do corpus normativo, com denominadores e exclusões explícitos, leitura apenas por pacotes assinados de um retrato congelado, reensaios com hashes idênticos e declaração explícita de resultados inconclusivos; (2) um **protocolo pré-registrado de ablação localizada** de uma via estrutural ruidosa em GraphRAG, com controle procedimental nas perguntas não expostas, rastreamento de onde cada candidato entra ou sai do ranking e registro explícito de normas recuperadas não anotadas, implementado em um harness reprodutível; (3) os **resultados dos dois estágios, reportados conforme o pré-registro**, incluindo resultados nulos, inconclusivos ou restritos à demonstração do mecanismo.
 
 ## §2 Trabalhos Relacionados e Estado da Arte
 
