@@ -95,6 +95,53 @@ class VersoesMedidasTest(unittest.TestCase):
         self.assertEqual({d["nome"] for d in resultado["dependencias"]}, set(versoes.VERSOES_MEDIDAS))
         self.assertIn(resultado["python"]["status"], {"igual", "divergente"})
 
+    def test_cli_incompleto_diagnostica_dependencia_e_mantem_ajuda_em_subprocesso(self):
+        # Processo novo: nenhum import analitico pode ter sido aquecido pelo pytest.
+        codigo = """
+import importlib.abc
+from importlib import metadata
+import runpy
+import sys
+
+class BloquearAnalise(importlib.abc.MetaPathFinder):
+    def find_spec(self, fullname, path=None, target=None):
+        if fullname.split('.')[0] in {'sklearn', 'numpy', 'scipy', 'networkx', 'pandas'}:
+            raise ModuleNotFoundError('import analitico bloqueado: ' + fullname, name=fullname)
+
+sys.meta_path.insert(0, BloquearAnalise())
+original = metadata.version
+def versao(nome):
+    if nome == 'scikit-learn':
+        raise metadata.PackageNotFoundError(nome)
+    return original(nome)
+metadata.version = versao
+sys.argv = ['src.normative_cluster', *sys.argv[1:]]
+runpy.run_module('src.normative_cluster', run_name='__main__')
+"""
+        comandos = [
+            (["versoes", "--json"], 2),
+            (["--help"], 0),
+            (["versoes", "--help"], 0),
+            (["preparar-relacoes", "--help"], 0),
+            (["avaliar-viabilidade", "--help"], 0),
+            (["preparar-vetores", "--help"], 0),
+            (["comparar-agrupamentos", "--help"], 0),
+        ]
+        for argumentos, esperado in comandos:
+            with self.subTest(argumentos=argumentos):
+                resultado = subprocess.run(
+                    [sys.executable, "-c", codigo, *argumentos],
+                    cwd=REPO, capture_output=True, text=True, timeout=30, check=False,
+                )
+                self.assertEqual(resultado.returncode, esperado, resultado.stderr)
+                self.assertNotIn("Traceback", resultado.stderr)
+                self.assertNotIn("import analitico bloqueado", resultado.stderr)
+                if esperado == 2:
+                    self.assertIn("dependência ausente: scikit-learn", resultado.stderr)
+                    self.assertIn("requirements.txt", resultado.stderr)
+                else:
+                    self.assertTrue(resultado.stdout)
+
 
 class ParametrosDoRegrasTest(unittest.TestCase):
     """Os parâmetros fixados em código conferem com o texto de regras.md (§6 e §7)."""

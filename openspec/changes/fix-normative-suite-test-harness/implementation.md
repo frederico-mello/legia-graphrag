@@ -50,3 +50,13 @@ Skips por motivo, conforme `-rs`:
 ## Fechamento local
 
 Tarefa 2.5 da consolidação marcada após zero falhas; 1.1 e 3.x continuam desmarcadas por falta de autorização de publicação. Ambas changes permanecem ativas até o fluxo pós-merge autorizado. Nenhum push/PR/merge remoto, pacote instalado, snapshot fabricado ou servidor provisionado.
+
+## Follow-up de review da PR #466
+
+Após autorização posterior de publicação, a PR foi aberta para main. O review `PRRT_kwDORlYhpM684Vwv` apontou que imports analíticos em `src/normative_cluster/__main__.py` impediam `versoes` de emitir o diagnóstico documentado em ambiente incompleto. Autorização específica do orquestrador 133 (`session-send:79745e44-b48f-41cd-b258-212d32319cb1`) permite alterar exclusivamente esse arquivo de produção e seu teste de versões; a guarda e demais produção permanecem fora do escopo.
+
+Operadores e exceções de comparação, vetorização, viabilidade e preparação de relações agora são importados nos seus handlers, depois de `parse_args`. Assim `versoes`, ajuda global e ajuda dos subcomandos não precisam importar bibliotecas analíticas. Não há contrato novo: restaura-se diagnóstico de dependência ausente com código 2 já documentado, portanto `skip_specs: true` continua válido.
+
+Regressão de subprocesso inicia um interpretador novo, instala um bloqueador real de imports para sklearn/numpy/scipy/networkx/pandas (sem stubs ou módulos pré-carregados), simula metadados ausentes de scikit-learn e executa o entrypoint via `runpy`. Confere código 2 e diagnóstico sem traceback para `versoes --json`, e código 0 para as seis ajudas, sem tentar importar análise. Não depende de sklearn instalado. `test_normative_cluster_versoes.py` e `test_normative_cluster_cli.py`: **23 passed, 17 subtests passed em 0,63 s** no interpretador existente.
+
+Conforme orientação posterior, registrar evidência no thread, mas deixar sua resolução ao revisor; não resolver automaticamente.

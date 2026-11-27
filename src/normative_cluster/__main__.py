@@ -48,13 +48,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Sequence
 
-from src.normative_cluster.comparacao_operacional import ComparacaoOperacionalInconsistente, comparar_preparacao
 from src.normative_cluster import congelamento as cg
-from src.normative_cluster.preparacao_vetores import VetoresInconsistentes, preparar_vetores
-from src.normative_cluster.viabilidade_local import ViabilidadeInconsistente, avaliar_retrato
 from src.normative_cluster import versoes
 from src.normative_cluster.leitura_local import LeituraLocalRecusada
-from src.normative_cluster.preparacao_relacoes import PreparacaoInconsistente, preparar_relacoes
 from src.normative_cluster.acesso import (
     AcessoLeitura,
     ConfiguracaoLeituraInvalida,
@@ -244,6 +240,8 @@ def _preparar_relacoes(argv: Sequence[str]) -> int:
     parser.add_argument("--agora")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(list(argv))
+    from src.normative_cluster.preparacao_relacoes import PreparacaoInconsistente, preparar_relacoes
+
     try:
         agora = _instante(args.agora)
     except ValueError:
@@ -281,6 +279,8 @@ def _avaliar_viabilidade(argv: Sequence[str]) -> int:
     parser.add_argument("--agora")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(list(argv))
+    from src.normative_cluster.viabilidade_local import ViabilidadeInconsistente, avaliar_retrato
+
     try:
         agora = _instante(args.agora)
     except ValueError:
@@ -326,6 +326,8 @@ def _preparar_vetores(argv: Sequence[str]) -> int:
     parser.add_argument("--agora")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(list(argv))
+    from src.normative_cluster.preparacao_vetores import VetoresInconsistentes, preparar_vetores
+
     try:
         agora = _instante(args.agora)
     except ValueError:
@@ -371,6 +373,8 @@ def _comparar_agrupamentos(argv: Sequence[str]) -> int:
     parser.add_argument("--agora")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(list(argv))
+    from src.normative_cluster.comparacao_operacional import ComparacaoOperacionalInconsistente, comparar_preparacao
+
     try:
         agora = _instante(args.agora)
     except ValueError:
