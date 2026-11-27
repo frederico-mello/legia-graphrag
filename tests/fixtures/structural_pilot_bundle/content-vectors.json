@@ -1,0 +1,10 @@
+[
+  {"text": "", "usable": false, "fingerprint": null},
+  {"text": " \t\r\n\f\u000b", "usable": false, "fingerprint": null},
+  {"text": "\u001c\u0085\u00a0\u1680\u2007\u2028\u202f\u205f\u3000", "usable": false, "fingerprint": null},
+  {"text": "A é", "usable": true, "fingerprint": "a02a01c3542d0ff4a50c9cf80cc472d0aec1d0964d4cff3d8cd6a03c52e00fc7"},
+  {"text": "\tA\u2003\u00a0é\u3000", "usable": true, "fingerprint": "a02a01c3542d0ff4a50c9cf80cc472d0aec1d0964d4cff3d8cd6a03c52e00fc7"},
+  {"text": "A e\u0301", "usable": true, "fingerprint": "eb7cba9db92314f502af6820ec3c58c15827daccc41f90d9e00d183cad6ffe43"},
+  {"text": "A É", "usable": true, "fingerprint": "ca9d52bfa3170215eb9d5021e1917360c1bd1e89490b48d29971ea9e87064cbe"},
+  {"text": "\u200b", "usable": true, "fingerprint": "8d6d4b823e716023d502482b58ee0e7782c15f806ac3b2341f6418bc04834414"}
+]

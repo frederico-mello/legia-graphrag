@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from collections import Counter, defaultdict
 from dataclasses import asdict, dataclass
+from fractions import Fraction
 from math import isfinite
 
 from src.constants import RELATION_WEIGHTS
@@ -15,8 +16,10 @@ from .structural_inputs import (
     ProtocolError,
     access_gate,
     digest,
+    freeze_values,
     require_comparable,
 )
+from .structural_pilot_bundle import BundleEvidence, CONTENT_PROFILE, SCHEMA_V2, describe_chunk_content
 
 DIRECT = "REGULAMENTA"
 INDIRECT_NORM = "DISCUTE_SOBRE:HAS_ARTIGO:Norma"
@@ -33,6 +36,19 @@ class Chunk:
     norm: str
     text: str
     norm_type: str = ""
+
+
+@dataclass(frozen=True)
+class ChunkDescriptor:
+    id: str
+    norm: str
+    norm_type: str
+    usable: bool
+    content_fingerprint: str | None
+
+    @classmethod
+    def from_fixture(cls, chunk: Chunk) -> ChunkDescriptor:
+        return cls(chunk.id, chunk.norm, chunk.norm_type, *describe_chunk_content(chunk.text))
 
 
 @dataclass(frozen=True)
@@ -148,10 +164,13 @@ class Prepared:
     profile: tuple[tuple[Hit, ...], ...]  # aligned with routes
     snapshot_sha256: str
     route_errors: tuple[str | None, ...]  # aligned with routes
+    matches: tuple[tuple[str, ...], ...]  # includes matched themes without pairs
+    input_kind: str
+    manifest_sha256: str
 
     @property
     def input_sha256(self) -> str:
-        return digest(asdict(self))
+        return digest(["structural-prepared-input/v2", CONTENT_PROFILE, asdict(self)])
 
     @property
     def target_ran(self) -> bool:
@@ -185,7 +204,7 @@ def _routes(query: QueryInput) -> tuple[Route, ...]:
     return ()
 
 
-def _expand(graph: GraphFixture, value: str) -> tuple[Hit, ...]:
+def _expand(graph: GraphFixture, value: str) -> tuple[tuple[str, ...], tuple[Hit, ...]]:
     # Same case treatment as toLower(t.nome) =~ $tema_pattern. Regex syntax is
     # Python's here, not a claim of parity for Java-specific features.
     pattern = re.compile(f".*{value}.*")
@@ -202,25 +221,107 @@ def _expand(graph: GraphFixture, value: str) -> tuple[Hit, ...]:
             hits.extend(Hit(norm, theme, INDIRECT_NORM, article) for norm in norm_links[article])
             hits.extend(Hit(chunk_norms[chunk], theme, INDIRECT_CHUNK, article, chunk)
                         for chunk in chunk_links[article])
-    return tuple(sorted(hits))
+    return tuple(sorted(themes)), tuple(sorted(hits))
 
 
-def _prepare(graph: GraphFixture, query: QueryInput) -> Prepared:
+def _prepare(manifest: Manifest, graph: GraphFixture, query: QueryInput) -> Prepared:
     if not query.id.strip() or not query.normalized_query.strip():
         raise ProtocolError("query requires a stable ID and normalized text")
     routes = _routes(query)
-    profile, errors = [], []
+    profile, errors, matches = [], [], []
     for route in routes:
         try:
-            hits = (_expand(graph, route.parameter) if isinstance(route.parameter, str)
-                    and route.name == "direct:tema" else ())
+            keys, hits = (_expand(graph, route.parameter) if isinstance(route.parameter, str)
+                          and route.name == "direct:tema" else ((), ()))
         except (re.error, OverflowError, RecursionError):
-            hits, error = (), "invalid theme pattern"
+            keys, hits, error = (), (), "invalid theme pattern"
         else:
             error = None
         profile.append(hits)
         errors.append(error)
-    return Prepared(query, routes, tuple(profile), graph.sha256, tuple(errors))
+        matches.append(keys)
+    return Prepared(query, routes, tuple(profile), graph.sha256, tuple(errors),
+                    tuple(matches), "graph_fixture", digest(asdict(manifest)))
+
+
+def _admit_materialized(manifest: Manifest, evidence: BundleEvidence, access: Access) -> dict:
+    denied = access_gate(manifest.snapshot, access)
+    if denied:
+        raise ProtocolError(", ".join(denied))
+    if type(evidence) is not BundleEvidence:
+        raise ProtocolError("validated bundle evidence required")
+    package = evidence.validated_package()
+    header = package["manifest"]
+    if header["schema"] != SCHEMA_V2:
+        raise ProtocolError("materialized replay requires structural-pilot-bundle/v2")
+    identity = header["identity"]
+    snapshot = manifest.snapshot
+    if (snapshot.corpus, snapshot.snapshot_id, snapshot.index_version, snapshot.model_version) != (
+            identity["corpus"], identity["snapshot"], identity["index"], identity["model"]):
+        raise ProtocolError("manifest and bundle snapshot identity mismatch")
+    return package
+
+
+def _materialized_query(row: dict, units: dict) -> QueryInput:
+    def source(unit: str) -> Source:
+        return Source(tuple(Candidate(c["norm"], c["score"], c["origin"], c["chunk"])
+                            for c in units[unit]["rows"]))
+
+    prefix = f"q/{row['id'].rsplit(':', 1)[1]}"
+    direct, semantic = [], None
+    for i, route in enumerate(row["routes"], 1):
+        kind = route["kind"]
+        if kind == "tema":
+            continue
+        result = source(f"{prefix}/r/{i}/common")
+        if kind == "semantic":
+            semantic = result
+        else:
+            direct.append(result)
+    return QueryInput(row["id"], row["text"],
+                      tuple(Entity(item["kind"], item["value"]) for item in row["entities"]),
+                      tuple(row["terms"]), source(f"{prefix}/vector"), tuple(direct), semantic)
+
+
+def _prepare_materialized(manifest: Manifest, package: dict, seal: str, query_id: str) -> Prepared:
+    if type(query_id) is not str:
+        raise ProtocolError("materialized query ID required, not prepared input")
+    units = package["units"]
+    row = next((row for row in units["queries"]["rows"] if row["id"] == query_id), None)
+    if row is None:
+        raise ProtocolError("query is outside materialized pilot coverage")
+    query = _materialized_query(row, units)
+    expected = _routes(query)
+    routes, profile, matches = [], [], []
+    for i, (route, protocol) in enumerate(zip(row["routes"], expected, strict=True), 1):
+        kind, parameter = route["kind"], route["parameter"]
+        name = "semantic" if kind == "semantic" else f"direct:{kind}"
+        parameter = tuple(parameter) if kind == "semantic" else parameter
+        if (name, parameter) != (protocol.name, protocol.parameter):
+            raise ProtocolError("materialized agenda differs from frozen protocol")
+        routes.append(Route(name, parameter, protocol.common))
+        if kind != "tema":
+            matches.append(())
+            profile.append(())
+            continue
+        prefix = f"q/{query_id.rsplit(':', 1)[1]}/r/{i}"
+        matches.append(tuple(sorted(units[f"{prefix}/match"]["rows"])))
+        hits = []
+        for key, origin in (("regulamenta", DIRECT), ("norm-article", INDIRECT_NORM),
+                            ("chunk-article", INDIRECT_CHUNK)):
+            hits.extend(Hit(hit["norm"], hit["theme"], origin, hit.get("article", ""),
+                            hit.get("bridge", "")) for hit in units[f"{prefix}/{key}"]["rows"])
+        profile.append(tuple(sorted(hits)))
+    return Prepared(query, tuple(routes), tuple(profile), seal, (None,) * len(routes),
+                    tuple(matches), "materialized_pilot", digest(asdict(manifest)))
+
+
+def prepare_materialized(
+    manifest: Manifest, evidence: BundleEvidence, query_id: str, *, access: Access = Access(),
+) -> Prepared:
+    """Inspect one admitted input without computing scores or rankings."""
+    package = _admit_materialized(manifest, evidence, access)
+    return _prepare_materialized(manifest, package, evidence.sha256, query_id)
 
 
 def _pairs(hits: tuple[Hit, ...], include_indirect: bool) -> tuple[PairRow, ...]:
@@ -248,7 +349,7 @@ class Event:
 
 @dataclass(frozen=True)
 class Ranked:
-    chunk: Chunk
+    chunk: Chunk | ChunkDescriptor
     origins: tuple[str, ...]
     vector_score: float
     graph_score: float
@@ -280,14 +381,37 @@ class Pair:
     b: Arm
 
 
+def _mean(scores: list[float]) -> float:
+    try:
+        mean = sum(scores) / len(scores)
+        if isfinite(mean):
+            return mean
+    except OverflowError:
+        pass
+    # A sum can overflow even when its mean is representable. Accumulate the
+    # exact input values before rounding the mean, including cancellation.
+    return float(sum(map(Fraction, scores)) / len(scores))
+
+
 def _normalize(scores: dict[str, float], min_ref: float) -> dict[str, float]:
     if not scores:
         return {}
     lo, hi = min(min(scores.values()), min_ref), max(max(scores.values()), 1.0)
-    return {key: (value - lo) / (hi - lo) for key, value in scores.items()}
+    try:
+        span = hi - lo
+        if isfinite(span):
+            return {key: (value - lo) / span for key, value in scores.items()}
+    except OverflowError:
+        pass
+    # The span of finite scores with opposite signs can exceed float range,
+    # while the original min-max quotient is still between zero and one.
+    exact_lo = Fraction(lo)
+    exact_span = Fraction(hi) - exact_lo
+    return {key: float((Fraction(value) - exact_lo) / exact_span)
+            for key, value in scores.items()}
 
 
-def _rank(manifest, vector, graph, chunks, trace, *, provenance):
+def _rank(manifest, vector, graph, chunks, trace, *, provenance, fixture_chunks):
     vector_scores = {item.chunk_id: item.score for item in vector}
     graph_scores = defaultdict(list)
     origins = defaultdict(set)
@@ -296,7 +420,7 @@ def _rank(manifest, vector, graph, chunks, trace, *, provenance):
     for item in graph:
         graph_scores[item.chunk_id].append(item.score)
     v = _normalize(vector_scores, 0.5)
-    g = _normalize({key: sum(values) / len(values) for key, values in graph_scores.items()}, 0.0)
+    g = _normalize({key: _mean(values) for key, values in graph_scores.items()}, 0.0)
     weights, reason = {
         (True, True): ((manifest.alpha, manifest.beta), "both_sources"),
         (True, False): ((1.0, 0.0), "only_vector"),
@@ -307,19 +431,21 @@ def _rank(manifest, vector, graph, chunks, trace, *, provenance):
     for key in v.keys() | g.keys():
         x, y = v.get(key, 0.0), g.get(key, 0.0)
         score = (weights[0] * x + weights[1] * y) * BOOST.get(chunks[key].norm_type, 1.0)
-        entries.append(Ranked(chunks[key], tuple(sorted(origins[key])), x, y, score))
+        if not all(map(isfinite, (x, y, score))):
+            raise ArithmeticError("unrepresentable score")
+        entries.append(Ranked(fixture_chunks.get(key, chunks[key]), tuple(sorted(origins[key])),
+                              x, y, score))
     multiplicity = Counter(item.chunk_id for item in (*vector, *graph))
     contents, top = set(), []
     for pos, item in enumerate(sorted(entries, key=lambda r: (-r.score, r.chunk.id)), 1):
         fields = dict(norm=item.chunk.norm, chunk_id=item.chunk.id, origins=item.origins, score=item.score)
         trace.append(Event("fusion", "hybrid", **fields, rank=pos,
                            reason="merged_by_chunk_id" if multiplicity[item.chunk.id] > 1 else ""))
-        text = " ".join(item.chunk.text.split())
-        if text and text in contents:
+        fingerprint = chunks[item.chunk.id].content_fingerprint
+        if fingerprint in contents:
             trace.append(Event("content_dedup", "hybrid", **fields, reason="duplicate_content"))
         else:
-            if text:
-                contents.add(text)
+            contents.add(fingerprint)
             trace.append(Event("content_dedup", "hybrid", **fields))
             if len(top) < manifest.top_k:
                 top.append(item)
@@ -329,14 +455,12 @@ def _rank(manifest, vector, graph, chunks, trace, *, provenance):
     return tuple(top), weights, reason
 
 
-def _arm(manifest: Manifest, graph: GraphFixture, p: Prepared, label: str) -> Arm:
+def _arm(manifest, known_norms, chunks, p: Prepared, label: str, fixture_chunks) -> Arm:
     trace, errors, vector, common, thematic = [], [], [], [], []
-    chunks = {c.id: c for c in graph.chunks}
     by_norm = {}
-    for c in sorted(graph.chunks, key=lambda c: c.id):
-        if c.text.strip():
+    for c in sorted(chunks.values(), key=lambda c: c.id):
+        if c.usable:
             by_norm.setdefault(c.norm, c.id)
-    known_norms = set(graph.norms)
 
     def project(candidate, route, target, origins, theme=""):
         if candidate.norm not in known_norms or not isfinite(candidate.score) or not candidate.origin.strip():
@@ -349,7 +473,7 @@ def _arm(manifest: Manifest, graph: GraphFixture, p: Prepared, label: str) -> Ar
             trace.append(Event("projection", route, candidate.norm, theme, origins=origins,
                                score=candidate.score, reason="no_associated_chunk"))
             return
-        if key not in chunks or chunks[key].norm != candidate.norm or not chunks[key].text.strip():
+        if key not in chunks or chunks[key].norm != candidate.norm or not chunks[key].usable:
             errors.append(f"{route}: invalid chunk identity/content {key!r}")
             trace.append(Event("projection", route, candidate.norm, theme, key, origins,
                                reason="invalid_chunk"))
@@ -424,11 +548,16 @@ def _arm(manifest: Manifest, graph: GraphFixture, p: Prepared, label: str) -> Ar
         if row.norm in exclusive:
             trace.append(Event("exclusive", "direct:tema", row.norm, row.theme, origins=row.origins))
     # Add per-source provenance at fusion without re-counting duplicate paths.
-    top, weights, reason = _rank(
-        manifest, [item for item, _ in vector],
-        [item for item, _ in (*common, *thematic)], chunks, trace,
-        provenance=(*vector, *common, *thematic),
-    )
+    try:
+        top, weights, reason = _rank(
+            manifest, [item for item, _ in vector],
+            [item for item, _ in (*common, *thematic)], chunks, trace,
+            provenance=(*vector, *common, *thematic), fixture_chunks=fixture_chunks,
+        )
+    except ArithmeticError:
+        trace.append(Event("fusion", "hybrid", reason="unrepresentable_score"))
+        return Arm(label, p.input_sha256, "failed", ("hybrid: unrepresentable score",),
+                   None, "", (), tuple(trace), ())
     return Arm(label, p.input_sha256, "ok" if top else "empty", (),
                weights, reason, top, tuple(trace), exclusive)
 
@@ -444,7 +573,31 @@ def replay_pair(
     denied = access_gate(manifest.snapshot, access)
     if denied:
         raise ProtocolError(", ".join(denied))
-    prepared = _prepare(graph, query)
-    a, b = (_arm(manifest, graph, prepared, label) for label in ("A", "B"))
+    if type(graph) is not GraphFixture or type(query) is not QueryInput:
+        raise ProtocolError("graph fixture and raw QueryInput required")
+    graph, query = freeze_values(graph), freeze_values(query)
+    descriptors = {c.id: ChunkDescriptor.from_fixture(c) for c in graph.chunks}
+    prepared = _prepare(manifest, graph, query)
+    return _compare(manifest, prepared, set(graph.norms), descriptors, {c.id: c for c in graph.chunks})
+
+
+def replay_materialized_pair(
+    manifest: Manifest, evidence: BundleEvidence, query_id: str, *, access: Access = Access(),
+) -> Pair:
+    """Replay from admitted evidence, never from caller-supplied Prepared."""
+    package = _admit_materialized(manifest, evidence, access)
+    prepared = _prepare_materialized(manifest, package, evidence.sha256, query_id)
+    units = package["units"]
+    norms = {row["id"] for row in units["catalog"]["rows"]}
+    chunks = {}
+    for unit, payload in units.items():
+        if unit.startswith("chunks/"):
+            for row in payload["rows"]:
+                chunks[row["id"]] = ChunkDescriptor(norm=unit.split("/", 1)[1], **row)
+    return _compare(manifest, prepared, norms, chunks, {})
+
+
+def _compare(manifest, prepared, norms, chunks, fixture_chunks) -> Pair:
+    a, b = (_arm(manifest, norms, chunks, prepared, label, fixture_chunks) for label in ("A", "B"))
     require_comparable(manifest, manifest, a.input_sha256, b.input_sha256)
     return Pair(manifest, prepared, a, b)

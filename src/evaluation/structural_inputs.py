@@ -9,7 +9,7 @@ import json
 import re
 import unicodedata
 from collections import Counter, defaultdict
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, fields, is_dataclass, replace
 from pathlib import Path
 from typing import Mapping
 
@@ -209,11 +209,19 @@ class Adjudication:
 
 
 @dataclass(frozen=True)
+class MaterializedAdjudication:
+    """The receipt-backed reference, not an invented copy of the source text."""
+
+    evidence: str
+    rationale: str
+
+
+@dataclass(frozen=True)
 class Eligibility:
     question: Question
     expected: tuple[str, ...]
     reason: str | None
-    adjudication: Adjudication | None = None
+    adjudication: Adjudication | MaterializedAdjudication | None = None
 
 
 def _pilot_selection(rows: tuple[Eligibility, ...]) -> tuple[str, ...]:
@@ -244,6 +252,32 @@ class Cohort:
     @property
     def sha256(self) -> str:
         return digest(asdict(self))
+
+    @property
+    def eligible_ids(self) -> tuple[str, ...]:
+        return tuple(row.question.id for row in self.rows if row.reason is None)
+
+    def uncovered_ids(self, coverage: tuple[str, ...]) -> tuple[str, ...]:
+        covered = set(coverage)
+        return tuple(id_ for id_ in self.eligible_ids if id_ not in covered)
+
+
+def require_coverage(actual: tuple[str, ...], expected: tuple[str, ...]) -> None:
+    if actual != expected or len(set(actual)) != len(actual):
+        raise ProtocolError("coverage must match one input per selected question in frozen order")
+
+
+def freeze_values(value):
+    """Detach fixture records from mutable sequences retained by a caller."""
+    if isinstance(value, (tuple, list)):
+        return tuple(freeze_values(item) for item in value)
+    if is_dataclass(value) and not isinstance(value, type):
+        return replace(value, **{
+            field.name: freeze_values(getattr(value, field.name)) for field in fields(value)
+        })
+    if type(value) not in (str, bool, int, float, type(None)):
+        raise ProtocolError("unsupported mutable or opaque fixture value")
+    return value
 
 
 def _references(text: str, numbered, titles) -> tuple[tuple[str, ...], str | None]:

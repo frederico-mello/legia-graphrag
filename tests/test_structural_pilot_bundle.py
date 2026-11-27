@@ -7,7 +7,11 @@ from pathlib import Path
 
 import pytest
 
-from src.evaluation.structural_pilot_bundle import BundleError, load_bundle
+from src.evaluation import structural_retrieval
+from src.evaluation.structural_pilot_bundle import (
+    CONTENT_PROFILE, RECEIPT_SCHEMA_V2, SCHEMA_V2, BundleError, describe_chunk_content,
+    freeze_bundle, load_bundle,
+)
 
 FIXTURE = Path(__file__).parent / "fixtures" / "structural_pilot_bundle"
 ORIGIN_PIN = "f996e124ef09461b9020189bdbb6229acdad97b0e2e8a952fcd6a701d2e7068e"
@@ -400,3 +404,105 @@ def test_bad_json_has_no_input_details(tmp_path, raw, diagnostic):
         )
     assert "do-not-echo" not in str(error.value)
     assert "private-name" not in str(error.value)
+
+
+@pytest.fixture
+def material_v2(material):
+    package, origin = material
+    package["manifest"]["schema"] = SCHEMA_V2
+    origin["schema"] = RECEIPT_SCHEMA_V2
+    for identity in (package["manifest"]["identity"], origin["identity"]):
+        identity.update(code="fixture:contract/v2", content_profile=CONTENT_PROFILE)
+    for key, receipt in origin["receipts"].items():
+        receipt["operation"] = receipt["operation"].replace("/v1", "/v2")
+        if key.startswith("chunks/"):
+            receipt["parameters"]["content_profile"] = CONTENT_PROFILE
+    a, b = _rows(package, "chunks/n1")
+    a.pop("content_sha256")
+    b.pop("content_sha256")
+    a["content_fingerprint"] = "a02a01c3542d0ff4a50c9cf80cc472d0aec1d0964d4cff3d8cd6a03c52e00fc7"
+    b.update(usable=False, content_fingerprint=None)
+    _attest_rows(origin, package, "chunks/n1")
+    _reseal(package)
+    return package, origin
+
+
+def test_known_content_vectors():
+    vectors = json.loads((FIXTURE / "content-vectors.json").read_text(encoding="utf-8"))
+    for row in vectors:
+        text = row["text"]
+        assert describe_chunk_content(text) == (row["usable"], row["fingerprint"])
+        assert bool(text.strip()) is row["usable"]
+    with pytest.raises(BundleError, match="unrepresentable_content"):
+        describe_chunk_content("A \ud800")
+
+
+def test_v2_import_and_evidence_without_text_ranking_or_network(material_v2, tmp_path, monkeypatch):
+    def forbidden(*args, **kwargs):
+        pytest.fail("import touched ranking, replay or network")
+
+    monkeypatch.setattr(socket, "socket", forbidden)
+    monkeypatch.setattr(socket, "create_connection", forbidden)
+    monkeypatch.setattr(structural_retrieval, "_rank", forbidden)
+    monkeypatch.setattr(structural_retrieval, "replay_materialized_pair", forbidden)
+    package, origin = material_v2
+    paths = [tmp_path / name for name in ("bundle.json", "origin.json")]
+    for path, payload in zip(paths, material_v2, strict=True):
+        path.write_text(json.dumps(payload), encoding="utf-8")
+    kwargs = {"receipts_path": paths[1], "trusted_receipts_sha256": _digest(origin)}
+    loaded = load_bundle(paths[0], **kwargs)
+    evidence = freeze_bundle(paths[0], **kwargs)
+    assert loaded == evidence.validated_package() == package
+    assert "text" not in _rows(loaded, "chunks/n1")[0]
+    loaded["units"].clear()
+    for path in paths:
+        path.write_text("not the frozen capture", encoding="utf-8")
+    assert evidence.validated_package() == package
+
+
+@pytest.mark.parametrize(("case", "diagnostic"), [
+    ("raw_digest", "receipt_coverage"),
+    ("raw_digest_rewritten_origin", "untrusted_receipts"),
+    ("missing_profile", "structure"),
+    ("unknown_profile", "unsupported_identity"),
+    ("missing_projection_binding", "receipt_scope"),
+    ("legacy_receipt", "unsupported_schema"),
+    ("digest_without_usable", "chunk_content_identity"),
+    ("usable_without_digest", "chunk_content_identity"),
+    ("invalid_explicit_chunk_no_replacement", "chunk_link"),
+    ("declared_real_with_authorization", "unsupported_class"),
+])
+def test_v2_rejects_incompatible_evidence(material_v2, validate, case, diagnostic):
+    package, origin = material_v2
+    pin = _digest(origin)
+    a, b = _rows(package, "chunks/n1")
+    if case.startswith("raw_digest"):
+        a["content_fingerprint"] = sha256("A é".encode()).hexdigest()
+        if case.endswith("origin"):
+            _attest_rows(origin, package, "chunks/n1")
+    else:
+        if case == "missing_profile":
+            package["manifest"]["identity"].pop("content_profile")
+        elif case == "unknown_profile":
+            package["manifest"]["identity"]["content_profile"] = "unknown/v1"
+        elif case == "missing_projection_binding":
+            origin["receipts"]["chunks/n1"]["parameters"].pop("content_profile")
+        elif case == "legacy_receipt":
+            origin["schema"] = "structural-pilot-origin-receipts/v1"
+        elif case == "digest_without_usable":
+            b["content_fingerprint"] = a["content_fingerprint"]
+        elif case == "usable_without_digest":
+            b["usable"] = True
+        elif case == "invalid_explicit_chunk_no_replacement":
+            _rows(package, VECTOR)[1]["score"] = 0.56
+            _attest_rows(origin, package, VECTOR)
+        else:
+            package["manifest"]["identity"].update(
+                kind="real", authorization="synthetic negative case", read_only=True,
+                verified_snapshot="fixture:immutable-1", local_inputs_available=True,
+            )
+        _attest_rows(origin, package, "chunks/n1")
+        pin = _digest(origin)
+    _reseal(package)
+    with pytest.raises(BundleError, match=diagnostic):
+        validate(package, origin, pin=pin)

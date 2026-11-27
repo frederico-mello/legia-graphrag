@@ -16,6 +16,7 @@ from src.evaluation.structural_inputs import (
     load_versioned_dataset,
     parse_dataset,
     require_comparable,
+    require_coverage,
 )
 
 
@@ -88,6 +89,12 @@ def test_cohort_resolution_and_pilot_are_frozen_before_outputs():
     assert cohort.rows[6].expected == ("E",)
     assert cohort.rows[7].reason == "reference_not_in_catalog"
     assert cohort.pilot_ids == tuple(dataset.rows[i].id for i in [0, 1, 5, 6, 8, 9])
+    assert cohort.uncovered_ids(cohort.pilot_ids) == tuple(dataset.rows[i].id for i in [10, 11])
+    require_coverage(cohort.pilot_ids, cohort.pilot_ids)
+    p = cohort.pilot_ids
+    for invalid in ((p[0], *p), p[1:], p[::-1], (*p, dataset.rows[10].id)):
+        with pytest.raises(ProtocolError, match="coverage"):
+            require_coverage(invalid, p)
     assert len(cohort.rows) == 12
     assert cohort.sha256 == freeze_cohort(dataset, catalog[::-1]).sha256
 

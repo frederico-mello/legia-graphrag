@@ -194,3 +194,48 @@ Na revisão isolada sob `/tmp/opencode`, passaram 22 regressões fictícias de
 `test_structural_noise_{inputs,retrieval,study}.py`, incluindo a recusa do
 gate. O caso `test_versioned_csv_static_audit` foi excluído e o CSV não foi
 materializado. Nenhum código foi trazido para esta worktree.
+# Evolução sintética: pacote e recibos v2
+
+O contrato v1 continua aceito por `load_bundle`, sem reinterpretar
+`content_sha256`. O comparador materializado exige `structural-pilot-bundle/v2`
+e `structural-pilot-origin-receipts/v2`; não há migração implícita nem upgrade
+por troca de rótulo. Em v2:
+
+- Ambas as identidades usam `code: fixture:contract/v2` e
+  `content_profile: structural-chunk-content/v1`. `code` identifica o
+  contrato, não a revisão Git do comparador, que continua no `Manifest`.
+- Cada operação de recibo usa `/v2`. Em `chunks/{norm}`, os parâmetros
+  contêm `norm` e `content_profile`. A identidade comum vincula captura,
+  retrato e perfil; o recibo vincula a projeção por norma e o hash das linhas
+  com `usable` e `content_fingerprint`. O pin do ledger continua independente.
+- `content_fingerprint` substitui `content_sha256` somente em v2. Chunks
+  utilizáveis têm fingerprint SHA-256 hexadecimal minúsculo; não utilizáveis,
+  `usable: false` e `content_fingerprint: null`. Nenhuma linha leva texto de
+  chunk. A referência explícita que alcançaria a projeção ainda precisa ter
+  conteúdo utilizável; não se admite substituição por outro chunk.
+
+Para `structural-chunk-content/v1`, `usable` equivale a `bool(text.strip())`.
+O conteúdo normalizado equivale a `' '.join(text.split())` na revisão de
+referência. O conjunto de whitespace é fixo: U+0009–000D, U+001C–0020,
+U+0085, U+00A0, U+1680, U+2000–200A, U+2028, U+2029, U+202F, U+205F e
+U+3000. Não se altera caixa nem se aplica normalização Unicode adicional.
+O hash usa bytes ASCII de `structural-chunk-content/v1`, um byte NUL e o
+conteúdo normalizado em UTF-8 estrito, sem BOM ou quebra de linha acrescentados.
+Texto de referência não representável é recusado. Vetores conhecidos (inclusive
+whitespace Unicode e texto composto/decomposto) estão em
+`tests/fixtures/structural_pilot_bundle/content-vectors.json`.
+
+`freeze_bundle` usa o mesmo validador offline de `load_bundle` e retém uma
+cópia imutável validável do pacote, dos recibos e do pin; não retém os caminhos
+nem consulta o disco no replay. O importador não executa ranking nem replay.
+O comparador oferece `prepare_materialized`, `replay_materialized_pair` e
+`Study.from_materialized`, com `Manifest` sintético correspondente à identidade
+do pacote e com revisão do comparador identificada separadamente. O estudo
+congela a coorte inteira, mas executa apenas o piloto e não abre rodada completa.
+
+O validador não tem texto para recalcular fingerprints ou distinguir por si
+só um digest bruto de um digest normalizado válido na forma. Contra um recibo
+prévio e um pin independente, detecta mudança no digest; quem controla e
+falsifica também o pin pode apresentar bytes internamente coerentes. A
+verificação offline não prova origem, completude externa nem normalização de
+texto ausente e não concede autorização.

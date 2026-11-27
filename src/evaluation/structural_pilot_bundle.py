@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import re
 from collections import defaultdict
+from dataclasses import dataclass
 from hashlib import sha256
 from math import isfinite
 from pathlib import Path
@@ -12,6 +13,18 @@ from typing import Any
 
 SCHEMA = "structural-pilot-bundle/v1"
 RECEIPT_SCHEMA = "structural-pilot-origin-receipts/v1"
+SCHEMA_V2 = "structural-pilot-bundle/v2"
+RECEIPT_SCHEMA_V2 = "structural-pilot-origin-receipts/v2"
+CONTENT_PROFILE = "structural-chunk-content/v1"
+
+# Code points treated as whitespace by Python str.strip()/split() in the
+# reference comparator. Pin the set instead of inheriting a future Unicode DB.
+_WHITESPACE = str.maketrans({
+    point: " " for point in (
+        *range(0x09, 0x0E), *range(0x1C, 0x21), 0x85, 0xA0, 0x1680,
+        *range(0x2000, 0x200B), 0x2028, 0x2029, 0x202F, 0x205F, 0x3000,
+    )
+})
 VECTOR_LIMIT = 10
 _FIXED = {
     "code": "fixture:contract/v1",
@@ -26,6 +39,7 @@ _FIXED = {
     "vector_limit": VECTOR_LIMIT,
     "vector_min": 0.55,
 }
+_FIXED_V2 = {**_FIXED, "code": "fixture:contract/v2", "content_profile": CONTENT_PROFILE}
 _IDENTITY = ("corpus", "snapshot", "capture", "origin", "dataset", "index", "model")
 _DIRECT = {"tema", "norma", "artigo", "orgao"}
 _ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}")
@@ -82,16 +96,26 @@ def _hash(value: Any) -> bool:
     return type(value) is str and bool(_SHA256.fullmatch(value))
 
 
+def _canonical_json(value: Any) -> bytes:
+    return json.dumps(
+        value, sort_keys=True, ensure_ascii=True, separators=(",", ":"), allow_nan=False,
+    ).encode("ascii")
+
+
 def _digest(value: Any) -> str:
-    return sha256(
-        json.dumps(
-            value,
-            sort_keys=True,
-            ensure_ascii=True,
-            separators=(",", ":"),
-            allow_nan=False,
-        ).encode("ascii"),
-    ).hexdigest()
+    return sha256(_canonical_json(value)).hexdigest()
+
+
+def describe_chunk_content(text: str) -> tuple[bool, str | None]:
+    """Reference implementation for fictitious text, never called on import."""
+    normalized = " ".join(part for part in text.translate(_WHITESPACE).split(" ") if part)
+    if not normalized:
+        return False, None
+    try:
+        material = normalized.encode("utf-8", errors="strict")
+    except UnicodeEncodeError:
+        raise BundleError("unrepresentable_content", "chunks") from None
+    return True, sha256(CONTENT_PROFILE.encode("ascii") + b"\0" + material).hexdigest()
 
 
 def _unique(seen: set, value: Any, section: str) -> None:
@@ -123,9 +147,12 @@ def _read_digest(value: Any, section: str) -> str:
         raise BundleError("invalid_json", section) from None
 
 
-def _validate_identity(value: dict) -> None:
+def _validate_identity(value: dict, version: int) -> None:
     section = "identity"
-    _object(value, " ".join(("kind", *_IDENTITY, *_FIXED)), section)
+    fixed = _FIXED_V2 if version == 2 else _FIXED
+    if version == 2 and type(value) is dict:
+        _check(value.get("kind") == "synthetic", "unsupported_class", section)
+    _object(value, " ".join(("kind", *_IDENTITY, *fixed)), section)
     _check(value["kind"] == "synthetic", "unsupported_class", section)
     for name in _IDENTITY:
         identity = value[name]
@@ -135,7 +162,7 @@ def _validate_identity(value: dict) -> None:
             "class_mismatch",
             section,
         )
-    for name, expected in _FIXED.items():
+    for name, expected in fixed.items():
         actual = value[name]
         _check(
             type(actual) is type(expected) and actual == expected,
@@ -145,7 +172,7 @@ def _validate_identity(value: dict) -> None:
 
 
 class _Coverage:
-    def __init__(self, units: dict, checksums: dict, receipts: dict) -> None:
+    def __init__(self, units: dict, checksums: dict, receipts: dict, version: int) -> None:
         _check(
             all(type(value) is dict for value in (units, checksums, receipts)),
             "structure",
@@ -154,6 +181,7 @@ class _Coverage:
         self.units = units
         self.checksums = checksums
         self.receipts = receipts
+        self.version = version
         self.used: set[str] = set()
 
     def rows(
@@ -188,7 +216,7 @@ class _Coverage:
         operation = "chunks" if section == "chunks" else key.rsplit("/", 1)[-1]
         # Compare canonical forms so that true, 1 and 1.0 cannot alias each other.
         _check(
-            receipt["operation"] == f"{operation}/v1"
+            receipt["operation"] == f"{operation}/v{self.version}"
             and _read_digest(receipt["parameters"], section)
             == _digest(parameters or {})
             and _read_digest(receipt["window"], section) == _digest({"limit": limit}),
@@ -378,15 +406,20 @@ class _Links:
 
         section = "chunks"
         chunks: dict[str, tuple[str, bool]] = {}
+        evolved = coverage.version == 2
+        field = "content_fingerprint" if evolved else "content_sha256"
         for norm in sorted(self.project):
-            for row in coverage.rows(f"chunks/{norm}", section, {"norm": norm}):
-                _object(row, "id norm_type usable content_sha256", section)
+            parameters = {"norm": norm}
+            if evolved:
+                parameters["content_profile"] = CONTENT_PROFILE
+            for row in coverage.rows(f"chunks/{norm}", section, parameters):
+                _object(row, f"id norm_type usable {field}", section)
                 key = row["id"]
                 _key(key, section)
                 _check(key not in chunks, "duplicate", section)
                 _text(row["norm_type"], section, allow_empty=True)
                 usable = row["usable"]
-                fingerprint = row["content_sha256"]
+                fingerprint = row[field]
                 _check(
                     type(usable) is bool
                     and (_hash(fingerprint) if usable else fingerprint is None),
@@ -416,21 +449,27 @@ def load_bundle(
     No class conversion, remote lookup, authorization, ranking or replay occurs.
     """
     package = _read_json(Path(bundle_path))
+    return _validate_package(package, lambda: _read_json(Path(receipts_path)), trusted_receipts_sha256)
+
+
+def _validate_package(package, read_ledger, trusted_receipts_sha256: str) -> dict:
     _object(package, "manifest manifest_sha256 units", "bundle")
     manifest = package["manifest"]
     _object(manifest, "schema identity pilot_ids cohort_sha256 unit_sha256", "manifest")
-    _check(manifest["schema"] == SCHEMA, "unsupported_schema", "manifest")
-    _validate_identity(manifest["identity"])
+    _check(manifest["schema"] in (SCHEMA, SCHEMA_V2), "unsupported_schema", "manifest")
+    version = 2 if manifest["schema"] == SCHEMA_V2 else 1
+    _validate_identity(manifest["identity"], version)
     _check(
         _read_digest(manifest, "manifest") == package["manifest_sha256"],
         "manifest_integrity",
         "manifest",
     )
 
-    ledger = _read_json(Path(receipts_path))
+    ledger = read_ledger()
     _object(ledger, "schema identity cohort_sha256 cohort_phase receipts", "receipts")
-    _check(ledger["schema"] == RECEIPT_SCHEMA, "unsupported_schema", "receipts")
-    _validate_identity(ledger["identity"])
+    receipt_schema = RECEIPT_SCHEMA_V2 if version == 2 else RECEIPT_SCHEMA
+    _check(ledger["schema"] == receipt_schema, "unsupported_schema", "receipts")
+    _validate_identity(ledger["identity"], version)
     _check(
         _hash(trusted_receipts_sha256)
         and _read_digest(ledger, "receipts") == trusted_receipts_sha256,
@@ -440,7 +479,7 @@ def load_bundle(
     _check(ledger["identity"] == manifest["identity"], "capture_mismatch", "receipts")
     _check(ledger["cohort_phase"] == "pre-ranking", "cohort_phase", "receipts")
 
-    coverage = _Coverage(package["units"], manifest["unit_sha256"], ledger["receipts"])
+    coverage = _Coverage(package["units"], manifest["unit_sha256"], ledger["receipts"], version)
     norms, pilot = _cohort(coverage, manifest, ledger)
     links = _Links(norms)
     queries = coverage.rows("queries", "queries")
@@ -481,3 +520,52 @@ def load_bundle(
     links.inventories(coverage)
     coverage.finish()
     return package
+
+
+@dataclass(frozen=True, init=False)
+class BundleEvidence:
+    """Immutable, revalidatable capture. Never stores paths or caller-owned objects."""
+
+    _package: bytes
+    _ledger: bytes
+    receipts_sha256: str
+    sha256: str
+
+    def __new__(cls):
+        raise TypeError("use freeze_bundle to capture validated evidence")
+
+    def _seal(self) -> str:
+        return _digest([
+            "structural-pilot-bundle-evidence/v1",
+            sha256(self._package).hexdigest(),
+            sha256(self._ledger).hexdigest(),
+            self.receipts_sha256,
+        ])
+
+    def validated_package(self) -> dict:
+        _check(self.sha256 == self._seal(), "evidence_seal", "bundle")
+        return _validate_package(
+            json.loads(self._package), lambda: json.loads(self._ledger), self.receipts_sha256,
+        )
+
+
+def freeze_bundle(
+    bundle_path: str | Path,
+    *,
+    receipts_path: str | Path,
+    trusted_receipts_sha256: str,
+) -> BundleEvidence:
+    """Validate through the same importer, and seal what was actually read."""
+    def read_ledger():
+        nonlocal ledger
+        ledger = _read_json(Path(receipts_path))
+        return ledger
+
+    ledger = None
+    package = _validate_package(_read_json(Path(bundle_path)), read_ledger, trusted_receipts_sha256)
+    evidence = object.__new__(BundleEvidence)
+    object.__setattr__(evidence, "_package", _canonical_json(package))
+    object.__setattr__(evidence, "_ledger", _canonical_json(ledger))
+    object.__setattr__(evidence, "receipts_sha256", trusted_receipts_sha256)
+    object.__setattr__(evidence, "sha256", evidence._seal())
+    return evidence

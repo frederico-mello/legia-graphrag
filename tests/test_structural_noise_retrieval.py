@@ -1,8 +1,10 @@
 from dataclasses import replace
+from pathlib import Path
 
 import pytest
 
 from src.evaluation.structural_inputs import AUDITED_BASE, Access, Manifest, ProtocolError, Snapshot
+from src.evaluation.structural_pilot_bundle import BundleError, freeze_bundle
 from src.evaluation.structural_retrieval import (
     DIRECT,
     INDIRECT_CHUNK,
@@ -14,6 +16,8 @@ from src.evaluation.structural_retrieval import (
     QueryInput,
     Source,
     Theme,
+    prepare_materialized,
+    replay_materialized_pair,
     replay_pair,
 )
 
@@ -171,3 +175,50 @@ def test_shared_norms_from_other_input_do_not_qualify_as_exclusive():
     assert pair.prepared.exposed
     assert not pair.a.exclusive
     assert {e.norm for e in pair.a.trace if e.stage == "fusion"} == {"N", "V"}
+
+
+def test_first_usable_chunk_no_replacement_and_vector_filter_precedes_projection():
+    graph = GraphFixture(
+        ("A", "B"), (Theme("t", "pesquisa"), Theme("no-hits", "pesquisa sem pares")),
+        (Chunk("z", "A", "usable"), Chunk("0", "A", "\u001c\u2003"),
+         Chunk("a", "A", "first usable", "Lei"), Chunk("b", "B", "\u3000")),
+        (("A", "t"), ("B", "t")),
+    )
+    low = Candidate("A", 0.54, "fixture", "0")
+    pair = replay_pair(MANIFEST, graph, replace(QUERY, vector=Source((low,))))
+    assert pair.prepared.matches == (("no-hits", "t"),)
+    for arm in (pair.a, pair.b):
+        assert arm.status == "ok"
+        assert [rank.chunk.id for rank in arm.top] == ["a"]
+        assert arm.top[0].score == pytest.approx(0.8 * 1.3)
+        assert any(e.reason == "no_associated_chunk" and e.norm == "B" for e in arm.trace)
+        assert any(e.reason == "below_threshold" and e.chunk_id == "0" for e in arm.trace)
+        assert not any(e.stage == "projection" and e.chunk_id == "0" for e in arm.trace)
+    invalid = replace(QUERY, entities=(Entity("norma", "A"),),
+                      direct=(Source((replace(low, score=0.8),)),))
+    pair = replay_pair(MANIFEST, graph, invalid)
+    for arm in (pair.a, pair.b):
+        assert arm.status == "failed" and not arm.top
+        assert any(e.reason == "invalid_chunk" and e.chunk_id == "0" for e in arm.trace)
+        assert not any(e.chunk_id == "a" for e in arm.trace)
+
+
+def test_legacy_bundle_imports_but_cannot_enter_materialized_replay():
+    fixture = Path(__file__).parent / "fixtures" / "structural_pilot_bundle"
+    evidence = freeze_bundle(
+        fixture / "bundle.json", receipts_path=fixture / "origin.json",
+        trusted_receipts_sha256="f996e124ef09461b9020189bdbb6229acdad97b0e2e8a952fcd6a701d2e7068e",
+    )
+    assert evidence.validated_package()["manifest"]["schema"] == "structural-pilot-bundle/v1"
+    manifest = replace(MANIFEST, snapshot=Snapshot(
+        "fixture:imaginary-corpus", "fixture:immutable-1", "fixture:index-1", "fixture:model-1",
+    ))
+    for entry in (prepare_materialized, replay_materialized_pair):
+        with pytest.raises(ProtocolError, match="requires structural-pilot-bundle/v2"):
+            entry(manifest, evidence, "fixture:ordered-1:5")
+
+
+def test_fixture_chunk_must_be_representable_in_content_profile():
+    graph = GraphFixture(("N",), chunks=(Chunk("c", "N", "\ud800"),))
+    with pytest.raises(BundleError, match="unrepresentable_content"):
+        replay_pair(MANIFEST, graph, QUERY)
