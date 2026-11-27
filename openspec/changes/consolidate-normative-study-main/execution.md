@@ -51,3 +51,55 @@ Comando vigente em `.github/workflows/tests.yml`: `PYTHONPATH=src python -m pyte
 7 tarefas concluídas: 1.2, 1.3, 1.4, 2.1, 2.2, 2.3 e 2.4. 2.5 bloqueada no ambiente; 1.1 sem autorização e 3.1–3.3 fora do escopo autorizado (sem PR, não há check remoto a verificar). Nenhum push, PR, merge remoto, atualização de Project/issues, arquivamento ou execução empírica foi realizado. Somente o merge local trouxe código/testes já presentes em main; não houve edição manual nessas áreas.
 
 `openspec validate consolidate-normative-study-main --strict` passou após a integração; `skip_specs: true` aceito sem deltas. A change permanece ativa e não é declarada concluída nem apta à publicação.
+
+## Reexecução com ambiente existente
+
+Orquestrador autorizou usar somente o interpretador já instalado do checkout principal, sem instalar pacotes, criar venv ou provisionar Neo4j. Executado **no worktree 136**:
+
+```bash
+PYTHONPATH=src /home/frederico/workspace/legia-graphrag/.venv/bin/python -m pytest tests/ -q
+```
+
+Ambiente confirmado: Linux, Python 3.12.3, pytest 9.0.3, gradio 6.12.0, langgraph 1.2.0, neo4j 6.1.0, scikit-learn 1.8.0. Log: `/tmp/opencode/normative-consolidation-venv-pytest.log`.
+
+**Resultado: exit 1; 2539 casos = 2503 passed + 29 failed + 7 skipped; 475 subtests passed; 8 warnings; 78,82 s.** Não houve erro de coleta ou importação nesta execução. Os 475 subtestes são contagem separada, não somados aos 2539 casos.
+
+### (a) Incompatibilidade entre testes e código do branch — 18 falhas
+
+O resultado observado é `EmissaoRecusada('raiz de prova invalida')`, antes das etapas que esses testes pretendem exercitar. Fixtures/mocks redirecionam `TemporaryDirectory` para `tmp_path`, que nesta execução ficou em `/tmp/pytest-of-frederico/pytest-40/...`; a guarda de `src/normative_cluster/emissao.py:153–157` exige raiz estritamente sob `/tmp/opencode`. Não é ausência de pacote nem servidor Neo4j. É incompatibilidade do contrato código/testes do branch com o comando padrão; não se conclui que a guarda deva ser relaxada. Sem correção nem reexecução com parâmetros que ocultem o resultado.
+
+Lista completa (cada combinação de parâmetros corresponde a um caso):
+
+| Módulo em `tests/` | Teste / parâmetros | Casos | Motivo observado |
+|---|---|---:|---|
+| `test_normative_cluster_emissao_integracao_sintetica.py` | `test_integracao_lexico_real` | 1 | recusa de raiz antes de materializar fixture |
+| `test_normative_cluster_emissao_integracao_sintetica.py` | `test_recusas_integradas[lexico]` | 1 | esperava “emissao recusada apos criacao”, recebeu “raiz de prova invalida” |
+| `test_normative_cluster_emissao_sintetica.py` | `test_excecao_interna_convertida_e_copia_removida[OSError, ValueError]` | 2 | causa esperada não alcançada; `__cause__` é None |
+| `test_normative_cluster_emissao_sintetica.py` | `test_falha_limpeza_diagnosticada_sem_mascarar_erro[False, True × isolada, consumidor, interna]` | 6 | recusa antecipada substitui exceção/cadeia esperada de limpeza ou consumidor |
+| `test_normative_cluster_emissao_sintetica.py` | `test_diagnostico_adversarial_preserva_erro_e_residuo[isolada, consumidor × add_note, str, ambos]` | 6 | recusa antecipada impede diagnóstico/cadeia da exceção esperada |
+| `test_normative_cluster_emissao_sintetica.py` | `test_handler_falho_nao_mascara_excecao_primaria[consumidor, interna]` | 2 | recusa antecipada em lugar da exceção primária/cause esperada |
+
+Essas 18 falhas mantêm bloqueada a aprovação de 2.5. Não foram diagnosticadas além da evidência estática mínima necessária à classificação e não foram corrigidas.
+
+### Limitação adicional de ambiente: snapshot externo — 11 falhas
+
+Não confundir esta pré-condição com dependência Python ou Neo4j vivo:
+
+| Módulo em `tests/` | Teste / parâmetros | Casos | Motivo |
+|---|---|---:|---|
+| `test_normative_cluster_emissao_integracao_nucleo.py` | `test_vertical_registro_vivo[positivo, ausente, incompleto, identidade, hash, decisao, escrita, releitura, x-divergente, lexico]` | 10 | `KeyError: 'NORMATIVE_SNAPSHOT'` em linha 140 antes da operação testada |
+| `test_normative_cluster_emissao_leitor.py` | `test_snapshot_integral` | 1 | precondição explícita: NORMATIVE_SNAPSHOT deve apontar para snapshot existente; receita no início do próprio teste |
+
+Nenhum snapshot foi preparado nem variável foi inventada nesta execução.
+
+### (b) Neo4j vivo / infraestrutura
+
+Nenhuma das 29 falhas acima é falha de conexão com servidor Neo4j. `tests/test_vector_retriever.py::test_vector_retriever_search` tem skip explícito de integração por exigir Neo4j autenticado e Ollama em rede local. O relatório `-q` informou 7 skips totais, sem seus IDs/motivos individuais; não atribuir todos eles a Neo4j nem inventar lista completa. Por exemplo, também há skip explícito de contrato para ancestral externo em `test_normative_cluster_leitura_segura.py`. Nenhum servidor foi provisionado.
+
+### (c) Dependências Python
+
+As ausências gradio/langgraph/neo4j/sklearn bloquearam a primeira tentativa com Python de sistema (28 erros de coleta, listados no log anterior). Na reexecução com a venv existente: **zero erros de dependência observados**. Isso não converte a primeira tentativa em sucesso nem as 29 falhas atuais em falhas de pacote.
+
+### Estado após reexecução
+
+2.5 foi executada integralmente, mas permanece desmarcada quanto ao critério de sucesso por falhas (a), conforme ordem de parar e relatar sem corrigir código. Mantidas 7/12 tarefas aprovadas. 1.1 e 3.x continuam sem autorização de publicação; não há PR/check remoto. Evidências de integridade e merge anterior permanecem válidas, sem nova integração ou alteração de congelados.
