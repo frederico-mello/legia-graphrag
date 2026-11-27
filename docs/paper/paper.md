@@ -1,3 +1,13 @@
+> [!WARNING]
+> **QUARENTENA — PRÉ-AUDITORIA / OBSOLETO**
+> Este rascunho é **pré-auditoria** e **não deve ser citado, distribuído ou submetido** no estado atual. Defeitos objetivos auditados:
+> - **Amostra contaminada e réplicas divergentes**: os runs salvos em `data/eval/results/` somam `n=81` (com `27` perguntas fora de escopo: `12 wiki`, `10 site`, `5 outros`, contra `54 in_scope` declaradas) e apenas **1 réplica** na ablação (`486` runs, não `3` réplicas / `972` runs).
+> - **Subgrupo `norm_ref` insuficiente**: existem apenas **3 perguntas `norm_ref` in-scope** (não 9), inviabilizando validação estatística da hipótese H2.
+> - **Tabelas vazias contradizendo conclusões**: a Tabela §5.1 (assim como o Slide 8 de `docs/presentation/slides.md`) segue com `"a preencher"`, mas §§5.2–7 concluem confirmação de H1–H3, em oposição direta aos números salvos (`retrieval_only` monotônico rumo a `α=1.0`, timeouts de ~603 s em `hybrid`/`graph`).
+> - **Topologia e figuras incompatíveis**: alegações de power-law (`α≈2.1–2.5`), PageRank, modularidade `0.4–0.6`, clusters temáticos e figuras (`degree_distribution.png`, `communities_2d.png`) não existem ou contradizem `data/eval/graph_stats.json` (`91` comunidades, modularidade `0.9098`, `70` comunidades de tamanho `2`, `top_temas: []` e `top_keywords: []`) e o grafo pós-restore (`338.350` nós / `531.659` relacionamentos; `66,9%` dos `:Norma` sendo `not-`/`pag-`/`grad-`).
+>
+> **Novo enquadramento aprovado**: **Modelo 1 — *Anatomia da Degradação Estrutural***, sobre amostra limpa **`n=54 in_scope`**, com **Estágio 1 determinístico a `$0` LLM** (ver [`docs/ops/README.md`](../ops/README.md) e [`AGENTS.md`](../../AGENTS.md)).
+
 # GraphRAG Jurídico: Impacto da Estrutura de Grafo no Retrieval de Legislação
 
 > **Veículo-alvo**: SBC, JBCS, SBPO ou WebMedia
@@ -6,7 +16,7 @@
 
 ## §1 Introdução
 
-Sistemas de Retrieval-Augmented Generation (RAG) tornaram-se o paradigma dominante para问答 sobre documentos institucionais. No domínio jurídico, no entanto, a legislação é intrinsecamente relacional: normas alteram, revogam, regulamentam e substituem outras normas, formando uma rede de citações e dependências. Sistemas RAG puramente vetoriais tratam cada documento como um ponto isolado em espaço semântico, ignorando essa estrutura relacional.
+Sistemas de Retrieval-Augmented Generation (RAG) tornaram-se o paradigma dominante para perguntas e respostas (Q&A) sobre documentos institucionais. No domínio jurídico, no entanto, a legislação é intrinsecamente relacional: normas alteram, revogam, regulamentam e substituem outras normas, formando uma rede de citações e dependências. Sistemas RAG puramente vetoriais tratam cada documento como um ponto isolado em espaço semântico, ignorando essa estrutura relacional.
 
 GraphRAG surge como alternativa ao incorporar explicitamente a topologia do grafo de conhecimento no processo de retrieval. Sistemas como Microsoft GraphRAG (Edge et al., 2024) e LightRAG (Guo et al., 2024) demonstraram ganhos em tarefas de Q&A sobre corpora heterogêneos. Contudo, há uma lacuna na literatura: **não existem estudos empíricos que avaliem, de forma controlada, o impacto quantitativo da estrutura de grafo no retrieval de legislação brasileira**.
 
@@ -22,7 +32,7 @@ As contribuições deste trabalho são: (1) um harness de avaliação reproduzí
 
 **GraphRAG.** Microsoft Research propôs o GraphRAG (Edge et al., 2024), que constrói um grafo de conhecimento a partir do corpus e gera sumários por comunidade para responder perguntas globais. LightRAG (Guo et al., 2024) adota abordagem dual-level (entidades e relações) com baixa latência. HippoRAG (Gutiérrez et al., 2024) combina OpenIE com PageRank para retrieval estrutural. Nenhum desses sistemas, contudo, foi avaliado no domínio jurídico brasileiro.
 
-**Recuperação de Informação Jurídica.** Redes de citação em direito foram estudadas por Cross e Spriggs (2010), que demonstraram que decisões judiciais formam redes scale-free com pequeno mundo. No contexto brasileiro, há trabalhos em IR jurídico (e.g., Silva et al., 2023), mas a integração com GraphRAG permanece inexplorada.
+**Recuperação de Informação Jurídica.** Redes de citação em direito foram estudadas por Cross e Spriggs (2010), que demonstraram que decisões judiciais formam redes scale-free com pequeno mundo. No contexto brasileiro, há trabalhos em IR jurídico [referência em quarentena — verificar fonte], mas a integração com GraphRAG permanece inexplorada.
 
 **Análise de Redes Complexas.** A caracterização topológica de redes reais segue a tradição de Newman (2010). A detecção de comunidades via Louvain (Blondel et al., 2008) e a análise de distribuição de grau (Clauset et al., 2009) são ferramentas consolidadas para entender a estrutura de redes de citação.
 
@@ -168,6 +178,6 @@ O código-fonte, dados e resultados estão disponíveis em:
 10. Blondel, V. D., et al. (2008). Fast unfolding of communities in large networks. *Journal of Statistical Mechanics*, P10008.
 11. Page, L., et al. (1999). The PageRank Citation Ranking: Bringing Order to the Web. *Stanford InfoLab*.
 12. Brandes, U. (2001). A faster algorithm for betweenness centrality. *Journal of Mathematical Sociology*, 25(2), 163–177.
-13. Silva, R. L., et al. (2023). Legal Information Retrieval in Brazilian Courts. *SBBD*.
+13. [referência em quarentena — verificar fonte] *(entrada `silva2023legalir` comentada em `docs/paper/refs.bib` após auditoria bibliográfica).*
 14. Neo4j. (2024). neo4j-graphrag-python library. *GitHub: neo4j/neo4j-graphrag-python*.
 15. LangChain. (2024). LangGraph: Multi-Agent Orchestration Framework. *langchain-ai/langgraph*.

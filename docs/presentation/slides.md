@@ -1,3 +1,13 @@
+> [!WARNING]
+> **QUARENTENA — PRÉ-AUDITORIA / OBSOLETO**
+> Esta apresentação é **pré-auditoria** e **não deve ser apresentada, distribuída ou citada** no estado atual. Defeitos objetivos auditados:
+> - **Amostra contaminada e réplicas divergentes**: `n=81` com `27` perguntas fora de escopo (`12 wiki`, `10 site`, `5 outros`) e apenas **1 réplica** na ablação (`486` runs, não `3` réplicas / `972` runs).
+> - **Subgrupo `norm_ref` insuficiente**: apenas **3 perguntas `norm_ref` in-scope** (inviabilizando H2).
+> - **Tabelas vazias contradizendo conclusões**: o Slide 8 (e a Tabela §5.1 de `docs/paper/paper.md`) segue com `"a preencher"`, enquanto os Slides 9–12 concluem confirmação de H1–H3 contrariando as métricas salvas (`retrieval_only` monotônico rumo a `α=1.0`, timeouts de ~603 s em `hybrid`/`graph`).
+> - **Topologia e figuras incompatíveis**: números de schema (`345 Artigo`, `~700k` rels), power-law, PageRank, modularidade `0.4–0.6` e figuras ausentes contradizem `data/eval/graph_stats.json` (`91` comunidades, modularidade `0.9098`, `70` comunidades de tamanho `2`, `top_temas: []` e `top_keywords: []`) e o grafo pós-restore.
+>
+> **Novo enquadramento aprovado**: **Modelo 1 — *Anatomia da Degradação Estrutural***, sobre amostra limpa **`n=54 in_scope`**, com **Estágio 1 determinístico a `$0` LLM** (ver [`docs/ops/README.md`](../ops/README.md) e [`AGENTS.md`](../../AGENTS.md)).
+
 # Slides: Legia GraphRAG
 
 > **Formato**: Marp (Markdown → PDF) ou Beamer
