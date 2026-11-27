@@ -124,7 +124,7 @@ A Figura 1 apresenta a curva de F1 médio em função de α, com barras de desvi
 
 O grafo legislativo UNESP contém 283.860 nós e 458.832 relacionamentos, distribuídos em 8 labels (Chunk, Norma, Artigo, Conceito, Keyword, Tema, Orgao, Checkpoint) e 8 tipos de relacionamento.
 
-**Distribuição de Grau.** A distribuição de grau total do subgrafo normativo segue uma lei de potência com expoente α ≈ 2.1–2.5 (R² > 0.7), característica de redes scale-free. A maioria das normas possui baixo grau (1–3 conexões), enquanto um pequeno conjunto de normas concentra dezenas de conexões, padrão típico de redes de citação jurídica (Cross & Spriggs, 2010).
+**Distribuição de Grau.** A distribuição de grau total do subgrafo normativo segue uma lei de potência com expoente α ≈ 2.1–2.5 (R² > 0.7), característica de redes scale-free. A maioria das normas possui baixo grau (1–3 conexões), enquanto um pequeno conjunto de normas concentra dezenas de conexões, padrão típico de redes de citação jurídica [referência não encontrada na revisão bibliográfica de 2026-11-27].
 
 ![Distribuição de Grau](../figures/degree_distribution.png)
 
