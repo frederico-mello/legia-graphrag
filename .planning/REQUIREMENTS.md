@@ -18,10 +18,11 @@
 
 ### Modelo 1 — Anatomia da Degradação Estrutural (MOD)
 
-- [ ] **MOD-01**: A leitura do grafo para o estudo segue o fluxo D3: dump L0 → contêiner efêmero somente leitura com fachada C2 → pacotes L1 assinados com GPG, sem mutar a instância principal — *PR #457, `docs/ops/README.md` §1*
-- [ ] **MOD-02**: A avaliação usa a amostra limpa `n=54 in_scope` (sem as 27 perguntas fora de escopo) — *PR #457, quarentena em `docs/paper/paper.md`*
-- [ ] **MOD-03**: O Estágio 1 do Modelo 1 roda de forma determinística a `$0` LLM a partir dos pacotes L1 — *PR #457*
-- [ ] **MOD-04**: As medições já apuradas de composição de `:Norma` e esparsidade normativa da Frente B entram como evidência estrutural do Modelo 1 — *PR #457, `docs/ops/README.md` §2*
+- [ ] **MOD-01**: Com a norma como unidade, a leitura do grafo para o estudo segue exclusivamente D3: dump L0 → contêiner efêmero somente leitura com fachada C2 → pacotes L1 assinados com GPG, sem mutar a instância principal — *PR #457; decisão da pesquisadora de 27/11/2026*
+- [ ] **MOD-03**: O Estágio 1 analisa a estrutura das normas do `U_corpus` congelado, não perguntas: zero chamada de LLM e duas execuções sobre os mesmos pacotes L1 com hashes de resultados idênticos; ARI/NMI respeitam o estado inconclusivo de D5 — *decisão da pesquisadora de 27/11/2026; `regras.md` D5/D11/D13*
+- [ ] **MOD-04**: Com a norma como unidade, as medições já apuradas de composição de `:Norma` e esparsidade normativa da Frente B entram como evidência estrutural do Modelo 1, reaproveitadas e não remedidas — *PR #457, `docs/ops/README.md` §2; decisão de 27/11/2026*
+
+**MOD-02 — reservado para estágio de avaliação de retrieval, não especificado (Open Question 3).** Fora do escopo da Fase 2; as 54 perguntas não são sua unidade.
 
 > Estágios seguintes, entregáveis e critérios de "pronto" do Modelo 1 **não estão especificados** no repositório (Open Question 3).
 
@@ -77,7 +78,7 @@ Reconhecidos, mas sem compromisso no roadmap atual.
 | GOV-05 | Phase 1 | Pending |
 | GOV-06 | Phase 1 | Pending |
 | MOD-01 | Phase 2 | Pending |
-| MOD-02 | Phase 2 | Pending |
+| MOD-02 | Reservado — retrieval (OQ 3) | Fora da Fase 2 |
 | MOD-03 | Phase 2 | Pending |
 | MOD-04 | Phase 2 | Pending |
 | NORM-01 | Phase 3 | Pending |
@@ -97,9 +98,9 @@ Reconhecidos, mas sem compromisso no roadmap atual.
 - Phase 2 cobre apenas o Estágio 1 do Modelo 1 (Open Question 3).
 
 **Coverage:**
-- v1 requirements: 20 total
-- Mapped to phases: 20 (Phase 1: 6, Phase 2: 4, Phase 3: 4, Phase 4: 3, Phase 5: 3)
-- Unmapped: 0 ✓
+- Requisitos ativos: 19; MOD-02 reservado fora da Fase 2 (OQ 3).
+- Mapped to phases: 19 (Phase 1: 6, Phase 2: 3, Phase 3: 4, Phase 4: 3, Phase 5: 3)
+- Unmapped ativos: 0 ✓
 
 ---
 *Requirements defined: 2026-11-27*
