@@ -70,13 +70,37 @@ Reconhecidos, mas sem compromisso no roadmap atual.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| (preenchido pelo roadmapper) | | |
+| GOV-01 | Phase 1 | Pending |
+| GOV-02 | Phase 1 | Pending |
+| GOV-03 | Phase 1 | Pending |
+| GOV-04 | Phase 1 | Pending |
+| GOV-05 | Phase 1 | Pending |
+| GOV-06 | Phase 1 | Pending |
+| MOD-01 | Phase 2 | Pending |
+| MOD-02 | Phase 2 | Pending |
+| MOD-03 | Phase 2 | Pending |
+| MOD-04 | Phase 2 | Pending |
+| NORM-01 | Phase 3 | Pending |
+| NORM-02 | Phase 3 | Pending |
+| NORM-03 | Phase 3 | Pending |
+| NORM-04 | Phase 3 | Pending |
+| RISK-01 | Phase 4 | Pending |
+| RISK-02 | Phase 4 | Pending |
+| RISK-03 | Phase 4 | Pending |
+| RISK-04 | Phase 5 | Pending |
+| RISK-05 | Phase 5 | Pending |
+| RISK-06 | Phase 5 | Pending |
+
+**Notas de rastreabilidade:**
+- Phase 3 (NORM-01..04) está **bloqueada/aguardando decisão** (Open Question 1, D10); o mapeamento reflete os itens do Project 35, não uma decisão de retomada.
+- Phases 4 e 5 (RISK-01..06) são fases **propostas**: o agrupamento é temático e não implica prioridade nem marco (Open Questions 4 e 6).
+- Phase 2 cobre apenas o Estágio 1 do Modelo 1 (Open Question 3).
 
 **Coverage:**
 - v1 requirements: 20 total
-- Mapped to phases: 0 (pendente do roadmap)
-- Unmapped: 20 ⚠️
+- Mapped to phases: 20 (Phase 1: 6, Phase 2: 4, Phase 3: 4, Phase 4: 3, Phase 5: 3)
+- Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-11-27*
-*Last updated: 2026-11-27 after initial definition*
+*Last updated: 2026-11-27 after roadmap creation (traceability filled)*

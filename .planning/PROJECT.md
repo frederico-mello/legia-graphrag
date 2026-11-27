@@ -101,6 +101,9 @@ Medições de recuperação reproduzíveis e auditáveis sobre o corpus normativ
 5. **Ordem de merge de #456 e #457** e se a hibernação da Frente B depende do merge do #457.
 6. **Riscos do CONCERNS.md:** quais entram no balde "P0 Segurança" da D6 e em qual marco?
 7. **Destino do estudo de ruído estrutural (PR #456)** em relação ao Modelo 1 — é o Estágio 1?
+8. **Credencial de leitura da Frente B × D3:** NORM-01 cita a credencial de leitura (D6 da Frente B), mas o RBAC vivo foi substituído por D3. A credencial permanece ou é absorvida pelo fluxo D3 (MOD-01)? *(levantada no roadmap, N1)*
+9. **Texto das tasks da Frente B fora de `main`:** as tasks §0–§4 estão só no branch `frederico-mello/study-normative-text-communities` e no arquivo local; os critérios da Fase 3 podem precisar de refinamento no plan-phase. *(N2)*
+10. **Como MOD-04 reaproveita as medições da Frente B:** referência, cópia ou reexecução a partir de `archive-normative-study-2026-11-27`? *(N3)*
 
 ## Evolution
 
