@@ -71,3 +71,6 @@ pyrightconfig.json
 .opencode/plugins/emdash-notifications.js
 /.codacy/codacy.yaml
 /.gitignore
+
+# gerado pelo GSD (/gsd-new-project, /gsd-profile-user)
+.claude/CLAUDE.md
