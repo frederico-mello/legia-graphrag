@@ -12,20 +12,30 @@
 % - silva2023legalir (Silva, Oliveira & Santos 2023, SBBD): NÃO ENCONTRADA no
 %   Crossref (geral e prefixo SBC 10.5753) nem no OpenAlex; estava em quarentena.
 %   Substituída no §2 por vitorio2024building, soriano2026retrieval e bueno2024quati.
+% NORMALIZAÇÃO de 2026-11-27: autores no formato "Sobrenome, Nome and ..." a partir de
+% family/given do Crossref (DOIs de editora), keyname/forenames do arXiv OAI-PMH
+% (preprints) e da ACL Anthology (PROPOR 2026). lewis2020retrieval -> NeurIPS 2020 e
+% xiang2025when -> ICLR 2026 (arXiv mantido em eprint; chaves inalteradas). Exceções:
+% gutierrez2024hipporag mantido por instrução; page1999pagerank, neo4j2024graphrag e
+% langchain2024langgraph sem registro com family/given (mantidos).
 % ===== Referências antigas, em forma corrigida (DOI/arXiv conferidos) =====
-@misc{lewis2020retrieval,
+@inproceedings{lewis2020retrieval,
   title = {Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks},
-  author = {Patrick Lewis and Ethan Perez and Aleksandra Piktus and Fabio Petroni and Vladimir Karpukhin and Naman Goyal and Heinrich Küttler and Mike Lewis and Wen-tau Yih and Tim Rocktäschel and Sebastian Riedel and Douwe Kiela},
+  author = {Lewis, Patrick and Perez, Ethan and Piktus, Aleksandra and Petroni, Fabio and Karpukhin, Vladimir and Goyal, Naman and Küttler, Heinrich and Lewis, Mike and Yih, Wen-tau and Rocktäschel, Tim and Riedel, Sebastian and Kiela, Douwe},
   year = {2020},
   eprint = {2005.11401},
   archiveprefix = {arXiv},
-  doi = {10.48550/arXiv.2005.11401},
-  note = {Referência antiga lewis2020rag do manuscrito; forma conferida em 2026-11-27}
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume = {33},
+  pages = {9459--9474},
+  publisher = {Curran Associates, Inc.},
+  url = {https://proceedings.neurips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html},
+  note = {Referência antiga lewis2020rag do manuscrito; forma conferida em 2026-11-27; Versão publicada conferida em 2026-11-27: proceedings.neurips.cc (BibTeX oficial NEURIPS2020_6b493230) + OpenAlex W3098425262; arXiv mantido em eprint}
 }
 
 @misc{gao2023retrieval,
   title = {Retrieval-Augmented Generation for Large Language Models: A Survey},
-  author = {Yunfan Gao and Yun Xiong and Xinyu Gao and Kangxiang Jia and Jinliu Pan and Yuxi Bi and Yi Dai and Jiawei Sun and Meng Wang and Haofen Wang},
+  author = {Gao, Yunfan and Xiong, Yun and Gao, Xinyu and Jia, Kangxiang and Pan, Jinliu and Bi, Yuxi and Dai, Yi and Sun, Jiawei and Wang, Meng and Wang, Haofen},
   year = {2023},
   eprint = {2312.10997},
   archiveprefix = {arXiv},
@@ -35,7 +45,7 @@
 
 @misc{edge2024from,
   title = {From Local to Global: A Graph RAG Approach to Query-Focused Summarization},
-  author = {Darren Edge and Ha Trinh and Newman Cheng and Joshua Bradley and Alex Chao and Apurva Mody and Steven Truitt and Dasha Metropolitansky and Robert Osazuwa Ness and Jonathan Larson},
+  author = {Edge, Darren and Trinh, Ha and Cheng, Newman and Bradley, Joshua and Chao, Alex and Mody, Apurva and Truitt, Steven and Metropolitansky, Dasha and Ness, Robert Osazuwa and Larson, Jonathan},
   year = {2024},
   eprint = {2404.16130},
   archiveprefix = {arXiv},
@@ -45,7 +55,7 @@
 
 @inproceedings{guo2025lightrag,
   title = {LightRAG: Simple and Fast Retrieval-Augmented Generation},
-  author = {Zirui Guo and Lianghao Xia and Yanhua Yu and Tu Ao and Chao Huang},
+  author = {Guo, Zirui and Xia, Lianghao and Yu, Yanhua and Ao, Tu and Huang, Chao},
   year = {2025},
   doi = {10.18653/v1/2025.findings-emnlp.568},
   booktitle = {Findings of the Association for Computational Linguistics: EMNLP 2025},
@@ -65,7 +75,7 @@
 
 @inproceedings{chen2024m3,
   title = {M3-Embedding: Multi-Linguality, Multi-Functionality, Multi-Granularity Text Embeddings Through Self-Knowledge Distillation},
-  author = {Jianlyu Chen and Shitao Xiao and Peitian Zhang and Kun Luo and Defu Lian and Zheng Liu},
+  author = {Chen, Jianlyu and Xiao, Shitao and Zhang, Peitian and Luo, Kun and Lian, Defu and Liu, Zheng},
   year = {2024},
   doi = {10.18653/v1/2024.findings-acl.137},
   booktitle = {Findings of the Association for Computational Linguistics ACL 2024},
@@ -75,7 +85,7 @@
 
 @book{newman2010networks,
   title = {Networks},
-  author = {Mark Newman},
+  author = {Newman, Mark},
   year = {2010},
   doi = {10.1093/acprof:oso/9780199206650.001.0001},
   publisher = {Oxford University Press},
@@ -84,7 +94,7 @@
 
 @article{clauset2009power,
   title = {Power-Law Distributions in Empirical Data},
-  author = {Aaron Clauset and Cosma Rohilla Shalizi and M. E. J. Newman},
+  author = {Clauset, Aaron and Shalizi, Cosma Rohilla and Newman, M. E. J.},
   year = {2009},
   doi = {10.1137/070710111},
   journal = {SIAM Review},
@@ -96,7 +106,7 @@
 
 @article{blondel2008fast,
   title = {Fast unfolding of communities in large networks},
-  author = {Vincent D Blondel and Jean-Loup Guillaume and Renaud Lambiotte and Etienne Lefebvre},
+  author = {Blondel, Vincent D and Guillaume, Jean-Loup and Lambiotte, Renaud and Lefebvre, Etienne},
   year = {2008},
   doi = {10.1088/1742-5468/2008/10/p10008},
   journal = {Journal of Statistical Mechanics: Theory and Experiment},
@@ -108,7 +118,7 @@
 
 @article{brandes2001faster,
   title = {A faster algorithm for betweenness centrality*},
-  author = {Ulrik Brandes},
+  author = {Brandes, Ulrik},
   year = {2001},
   doi = {10.1080/0022250x.2001.9990249},
   journal = {The Journal of Mathematical Sociology},
@@ -146,7 +156,7 @@
 % ===== Referências novas (revisão de escopo de 2026-11-27) =====
 @article{fowler2007network,
   title = {Network Analysis and the Law: Measuring the Legal Importance of Precedents at the U.S. Supreme Court},
-  author = {James H. Fowler and Timothy R. Johnson and James F. Spriggs and Sangick Jeon and Paul J. Wahlbeck},
+  author = {Fowler, James H. and Johnson, Timothy R. and Spriggs II, James F. and Jeon, Sangick and Wahlbeck, Paul J.},
   year = {2007},
   doi = {10.1093/pan/mpm011},
   journal = {Political Analysis},
@@ -158,7 +168,7 @@
 
 @article{vitorio2024building,
   title = {Building a relevance feedback corpus for legal information retrieval in the real-case scenario of the Brazilian Chamber of Deputies},
-  author = {Douglas Vitório and Ellen Souza and Lucas Martins and Nádia F. F. da Silva and André Carlos Ponce de Leon de Carvalho and Adriano L. I. Oliveira and Francisco Edmundo de Andrade},
+  author = {Vitório, Douglas and Souza, Ellen and Martins, Lucas and da Silva, Nádia F. F. and de Carvalho, André Carlos Ponce de Leon and Oliveira, Adriano L. I. and de Andrade, Francisco Edmundo},
   year = {2024},
   doi = {10.1007/s10579-024-09767-3},
   journal = {Language Resources and Evaluation},
@@ -170,7 +180,7 @@
 
 @inproceedings{bueno2024quati,
   title = {Quati: A Brazilian Portuguese Information Retrieval Dataset from Native Speakers},
-  author = {Mirelle Bueno and E. Seiti de Oliveira and Rodrigo Nogueira and Roberto Lotufo and Jayr Pereira},
+  author = {Bueno, Mirelle and de Oliveira, E. Seiti and Nogueira, Rodrigo and Lotufo, Roberto and Pereira, Jayr},
   year = {2024},
   doi = {10.5753/stil.2024.245426},
   booktitle = {Anais do XV Simpósio Brasileiro de Tecnologia da Informação e da Linguagem Humana (STIL 2024)},
@@ -180,7 +190,7 @@
 
 @inproceedings{soriano2026retrieval,
   title = {Retrieval for Legal AI: Complementarity and Cross-Collection Interference in Brazilian Legal Collections},
-  author = {Flavio Soriano and Guilherme Henrique Gomes Evangelista and Celso França and Gisele L. Pappa and Wagner Meira Jr. and Marcos André Gonçalves},
+  author = {Soriano, Flavio and Evangelista, Guilherme Henrique Gomes and França, Celso and Pappa, Gisele L. and Meira Jr., Wagner and Gonçalves, Marcos André},
   year = {2026},
   doi = {10.18653/2026.nllp-1.31},
   booktitle = {Proceedings of the Natural Legal Language Processing Workshop 2026},
@@ -190,7 +200,7 @@
 
 @inproceedings{oliveira2025j,
   title = {J-KGRAG: A Hybrid Retrieval-Augmented Generation Architecture for Legal Norm Understanding with Knowledge Graphs},
-  author = {Vinícius Teles Oliveira and Maurício Rodrigues Lima and Sávio Teles and Elisângela Silva Dias},
+  author = {Oliveira, Vinícius Teles and Lima, Maurício Rodrigues and Teles, Sávio and Dias, Elisângela Silva},
   year = {2025},
   doi = {10.5753/latinoware.2025.16269},
   booktitle = {Anais do XXII Congresso Latino-Americano de Software Livre e Tecnologias Abertas (Latinoware 2025)},
@@ -200,7 +210,7 @@
 
 @incollection{martim2025ontology,
   title = {An Ontology-Driven Graph RAG for Legal Norms: A Hierarchical, Temporal, and Deterministic Approach},
-  author = {Hudson de Martim},
+  author = {de Martim, Hudson},
   year = {2025},
   doi = {10.3233/faia251598},
   booktitle = {Frontiers in Artificial Intelligence and Applications},
@@ -210,7 +220,7 @@
 
 @inproceedings{sousa2026retrieval,
   title = {Retrieval-Augmented Generation for Question Answering over Brazilian Portuguese Institutional Normative Documents},
-  author = {Avelar Rodrigues de Sousa and Jean Carlos Rodrigues Sousa and Karielly de Carvalho and Manoel Messias Pereira Medeiros and Marx Rodrigues de Moura},
+  author = {Sousa, Avelar Rodrigues de and Sousa, Jean Carlos Rodrigues and Carvalho, Karielly de and Medeiros, Manoel Messias Pereira and Moura, Marx Rodrigues de},
   year = {2026},
   doi = {10.5753/eniac.2026.31559},
   booktitle = {Anais do XXIII Encontro Nacional de Inteligência Artificial e Computacional (ENIAC 2026)},
@@ -218,19 +228,20 @@
   note = {Verificado via Crossref em 2026-11-27 (R203)}
 }
 
-@misc{xiang2025when,
+@inproceedings{xiang2025when,
   title = {When to use Graphs in RAG: A Comprehensive Analysis for Graph Retrieval-Augmented Generation},
-  author = {Zhishang Xiang and Chuanjie Wu and Qinggang Zhang and Shengyuan Chen and Zijin Hong and Xiao Huang and Jinsong Su},
-  year = {2025},
+  author = {Xiang, Zhishang and Wu, Chuanjie and Zhang, Qinggang and Chen, Shengyuan and Hong, Zijin and Huang, Xiao and Su, Jinsong},
+  year = {2026},
   eprint = {2506.05690},
   archiveprefix = {arXiv},
-  doi = {10.48550/arXiv.2506.05690},
-  note = {Verificado via API do arXiv em 2026-11-27 (R060)}
+  booktitle = {The Fourteenth International Conference on Learning Representations},
+  url = {https://openreview.net/forum?id=i9q9xDMjG7},
+  note = {Verificado via API do arXiv em 2026-11-27 (R060); Versão publicada conferida em 2026-11-27: OpenReview i9q9xDMjG7 (ICLR 2026 Poster, BibTeX oficial) + OpenAlex W4417097190; arXiv mantido em eprint}
 }
 
 @inproceedings{han2026rag,
   title = {RAG vs. GraphRAG: A Systematic Evaluation and Key Insights},
-  author = {Haoyu Han and Li Ma and Yu Wang and Harry Shomer and Kai Guo and Yongjia Lei and Zhisheng Qi and Zhigang Hua and Bo Long and Hui Liu and Charu Aggarwal and Jiliang Tang},
+  author = {Han, Haoyu and Ma, Li and Wang, Yu and Shomer, Harry and Guo, Kai and Lei, Yongjia and Qi, Zhisheng and Hua, Zhigang and Long, Bo and Liu, Hui and Aggarwal, Charu and Tang, Jiliang},
   year = {2026},
   doi = {10.1145/3770855.3817575},
   booktitle = {Proceedings of the 32nd ACM SIGKDD Conference on Knowledge Discovery and Data Mining V.2},
@@ -240,7 +251,7 @@
 
 @misc{zheng2025less,
   title = {Less is More: Denoising Knowledge Graphs For Retrieval Augmented Generation},
-  author = {Yilun Zheng and Dan Yang and Jie Li and Lin Shang and Lihui Chen and Jiahao Xu and Sitao Luan},
+  author = {Zheng, Yilun and Yang, Dan and Li, Jie and Shang, Lin and Chen, Lihui and Xu, Jiahao and Luan, Sitao},
   year = {2025},
   eprint = {2510.14271},
   archiveprefix = {arXiv},
@@ -250,7 +261,7 @@
 
 @inproceedings{zhou2026evaluating,
   title = {Evaluating Knowledge Graph Based Retrieval Augmented Generation Methods under Knowledge Incompleteness},
-  author = {Dongzhuoran Zhou and Yuqicheng Zhu and Xiaxia Wang and Hongkuan Zhou and Yuan He and Jiaoyan Chen and Steffen Staab and Evgeny Kharlamov},
+  author = {Zhou, Dongzhuoran and Zhu, Yuqicheng and Wang, Xiaxia and Zhou, Hongkuan and He, Yuan and Chen, Jiaoyan and Staab, Steffen and Kharlamov, Evgeny},
   year = {2026},
   doi = {10.65236/iris-ai/proceedings/2025/article/1},
   booktitle = {Proceedings of The 2025 International Research and Industry Symposium on Artificial Intelligence},
@@ -259,7 +270,7 @@
 
 @misc{karimi2026tusi,
   title = {TUSI: A Citation-Grounded Graph-Based Benchmark for Retrieval-Augmented Generation in Persian Legal Question Answering},
-  author = {Marzieh Karimi and Mehran Safayani and Alireza Basiri},
+  author = {Karimi, Marzieh and Safayani, Mehran and Basiri, Alireza},
   year = {2026},
   eprint = {2611.21823},
   archiveprefix = {arXiv},
@@ -271,7 +282,7 @@
 % metadados copiados do BibTeX oficial da ACL Anthology em 2026-11-27.
 @inproceedings{oliveira2026retrieval,
   title = {Retrieval-Augmented Generation and Knowledge Graphs in {P}ortuguese-Language Legal Documents},
-  author = {Vinícius Teles de Oliveira and Deivison Oliveira da Silva and Mateus de Almeida Souza and Maurício Rodrigues Lima and Sávio Salvarino Teles de Oliveira and Thierson Couto Rosa},
+  author = {Oliveira, Vinícius Teles de and Silva, Deivison Oliveira da and Souza, Mateus de Almeida and Lima, Maurício Rodrigues and Oliveira, Sávio Salvarino Teles de and Rosa, Thierson Couto},
   year = {2026},
   booktitle = {Proceedings of the 17th International Conference on Computational Processing of {P}ortuguese ({PROPOR} 2026) - Vol. 1},
   address = {Salvador, Brazil},
