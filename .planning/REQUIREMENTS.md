@@ -27,7 +27,7 @@
 
 ### Frente B — `study-normative-text-communities` (NORM)
 
-*Change OpenSpec em `frederico-mello/study-normative-text-communities` e preservada em `archive-normative-study-2026-11-27`; 4 itens em 'A Fazer' no GitHub Project 35; Frente B hibernada desde 2026-11-27 (OQ 1 respondida pelo #457, `ceaa212`). Datas abaixo são as do quadro e, segundo o `proposal.md`, "alvos do plano de estudo, não compromisso de execução".*
+*Change OpenSpec em `frederico-mello/study-normative-text-communities` e preservada no branch local `archive/normative-study-paused-2026-11-27`; a tag `archive-normative-study-2026-11-27` citada anteriormente não foi publicada no `origin`; 4 itens em 'A Fazer' no GitHub Project 35; Frente B hibernada desde 2026-11-27 (OQ 1 respondida pelo #457, `ceaa212`). Datas abaixo são as do quadro e, segundo o `proposal.md`, "alvos do plano de estudo, não compromisso de execução".*
 
 - [ ] **NORM-01**: Portão de decisões e credencial de leitura concluído — tasks §0 abertas 0.5 e 0.6 (emissão da v2 congelada das regras); D10 permanece aberto e não é decidido aqui — *issue #452; quadro: 2026-11-11*
 - [ ] **NORM-02**: Acesso somente leitura e retrato congelado — tasks §1 abertas 1.2 e 1.3 — *issue #453; quadro: 2026-11-11*
