@@ -1,0 +1,154 @@
+---
+last_mapped_commit: ffd3aefd9669be9d88dd198c9b2852a14c161b54
+last_mapped_at: 2026-11-27
+---
+# Coding Conventions
+
+**Analysis Date:** 2026-11-27
+
+## Naming Patterns
+
+**Files:**
+- Lowercase `snake_case.py` modules throughout `src/` and `scripts/` (e.g., `src/retrieval/hybrid.py`, `src/graph_ops_safety.py`, `scripts/run_retrieval_eval.py`).
+- Packages are directories with an `__init__.py` that re-exports the public API (e.g., `src/retrieval/__init__.py`, `src/enrich/__init__.py`, `src/semantic/__init__.py`).
+- CLI entry points are named `cli.py` inside a package (`src/enrich/cli.py`, `src/semantic/cli.py`) and run via `if __name__ == "__main__":`.
+- Test files: `tests/test_<area>.py` (e.g., `tests/test_hybrid_retriever.py`, `tests/test_reranker_fallback.py`).
+
+**Functions:**
+- `snake_case`. Module-private helpers are prefixed with a single underscore: `_vector_search` and `_should_use_agent` in `src/retrieval/hybrid.py`, `_is_canonical_id_format` in `src/enrich/norms.py`, `_get_env` in `src/config.py`.
+- Public names used by other packages are exported through `__init__.py` `__all__`-style imports, not by renaming.
+
+**Variables:**
+- `snake_case`. Module-level constants are `UPPER_SNAKE_CASE`: `HYBRID_RETRIEVER_BACKEND`, `FULLTEXT_INDEX_NAME` (`src/retrieval/hybrid.py`), `RELATION_WEIGHTS` (`src/constants.py`), `NORMA_TIPO_BOOST` (`src/retrieval/ranking.py`).
+- Logger is always the module-level `logger = logging.getLogger(__name__)` (see `src/enrich/norms.py`, `src/retrieval/hybrid.py`, `src/retrieval/reranker.py`).
+- Status/reason values that cross module boundaries are string constants, not enums: `BACKEND_ZEROENTROPY = "zeroentropy"`, `REASON_FALLBACK_FAILED = "cascata_falhou"` in `src/retrieval/reranker.py`; `STATUS_SEM_RESULTADOS`, `STATUS_ERRO_CONSULTA` in `src/retrieval/pipeline.py`.
+
+**Types / classes:**
+- `PascalCase`: `LLMConfig`, `EmbeddingsConfig` (`src/config.py`), `CheckpointManager` (`src/checkpoint.py`), `RerankResult` (`src/retrieval/reranker.py`).
+- Configuration objects are `@dataclass` with `from_env()` classmethods that read the environment (`src/config.py`).
+- Exceptions end with `Error`: `LLMFactoryError(ValueError)` (`src/llm_factory.py`), `EmbeddingsFactoryError(ValueError)` (`src/embeddings_factory.py`), `RelationshipLossError(RuntimeError)` (`src/graph_ops_safety.py`).
+
+**Language of identifiers and text:**
+- The codebase is bilingual by design and must stay consistent within each file. Domain terms are Portuguese: `norma`, `artigo`, `tema`, `orgao`, `resultado`, `classifica_resultado`, `preserva_chunk_id`, `valor_normativo`. Generic technical terms are English: `driver`, `session`, `chunk`, `embedding`, `reranker`.
+- Docstrings and log/user messages are written in Portuguese (e.g., `"Erro ao executar query Cypher"` in `src/retrieval/cypher.py`). Write new docstrings and log lines in Portuguese to match the surrounding module.
+- Accents are generally omitted in identifiers and in some docstrings (`funcao`, `recuperacao`, `Configuracao`), but present in others (`configuração` in `src/config.py`). Match the file you are editing.
+
+## Code Style
+
+**Formatting:**
+- No formatter configuration is committed (no `pyproject.toml`, `setup.cfg`, `.flake8`, `.pre-commit-config.yaml`, or `ruff`/`black` settings found).
+- Follow the existing style: 4-space indentation, double quotes for strings, trailing commas in multi-line literals, and lines generally wrapped near 100 characters (a few files exceed this).
+
+**Linting:**
+- No linter config in the repo. `.codacy/codacy.yaml` exists for Codacy analysis, and `.mira.yaml` configures the Mira AI review bot in CI (`.github/workflows/mira-review.yml`, `.github/workflows/mira-push-review.yml`).
+- Suppress intentional import-order or unused-import warnings inline with `# noqa:` markers, e.g., `from src.retrieval import (  # noqa: E402` in `tests/test_hybrid_retriever.py` and `from neo4j_graphrag.retrievers import (  # noqa: F401` in `src/retrieval/hybrid.py`.
+
+**Type hints:**
+- Widely used (about 52 source files contain `->` return annotations).
+- Two styles coexist. Prefer the modern form in new code, as used in `src/config.py`, `src/retrieval/reranker.py`, and `src/enrich/norms.py`:
+  ```python
+  from __future__ import annotations
+
+  def _get_env(key: str, default: str = "") -> str: ...
+  api_key: str | None = None
+  ```
+- Older modules use `typing` generics (`Dict`, `List`, `Optional`, `Tuple`), e.g., `src/retrieval/hybrid.py`. Do not mass-rewrite these; match the module you are editing.
+- `from __future__ import annotations` appears in 16 source files; add it when using `X | None` syntax in a module that must support older runtimes.
+
+## Import Organization
+
+**Order (observed):**
+1. Standard library (`import logging`, `import os`, `import threading`, `from typing import ...`).
+2. Third-party (`import requests`, `from neo4j_graphrag.retrievers import ...`, `from dotenv import load_dotenv`).
+3. Project imports, absolute from the `src` root (`from src.constants import RELATION_WEIGHTS`, `from src.evaluation.metrics import parse_citations`).
+4. Intra-package relative imports (`from .chunks import extract_chunks_from_graph`, `from .progress import ProgressBar`).
+
+**Path aliases:**
+- No path aliases. Code is run with `src/` on the import path: `PYTHONPATH=src` (see `.github/workflows/tests.yml`).
+- Two import roots coexist and must be respected:
+  - `from src.<pkg> import ...` (the canonical form used in `src/` and most tests).
+  - `from legia_graphrag import ...` (top-level, only where a test appends `src/` to `sys.path`, e.g., `tests/test_hybrid_retriever.py`). Do not introduce new top-level imports of `legia_graphrag` in production code.
+- Use relative imports (`from .module import ...`) only within a package, as in `src/retrieval/hybrid.py`.
+
+**Barrel files:**
+- Packages expose their public surface via `__init__.py`. Import from the package, not from the private submodule, when the name is exported: `from src.retrieval import hybrid_retrieve, rerank_hybrid` (`tests/test_hybrid_retriever.py`).
+- Internal helpers (underscore-prefixed) are imported from the submodule directly, e.g., `from src.retrieval.ranking import _merge_chunks` in tests.
+
+## Error Handling
+
+**Strategy: fail soft at retrieval boundaries, fail loud in configuration and data-safety paths.**
+
+- Retrieval adapters must not convert an exception into an empty result silently. The contract (documented in `src/retrieval/hybrid.py` `_vector_search`) is: log the failure, return `None` as a distinct "failed" marker, and let the caller record `falhou`. An empty list means "search completed with no hits."
+  ```python
+  # src/retrieval/hybrid.py (_vector_search contract)
+  try:
+      with driver.session() as session:
+          ...
+  except Exception:
+      logger.exception(...)
+      return None
+  ```
+- Database helpers log with `logger.exception(...)` and return a safe default (`return []` in `src/retrieval/cypher.py`).
+- Configuration parsing never raises on bad input. `_get_env_int` and `_get_env_float` in `src/config.py` return the default on empty or malformed values.
+- Factories and validators raise typed errors for invalid configuration: `raise LLMFactoryError(...)` (`src/llm_factory.py`), `raise ValueError(...)` (`src/constants.py` lines ~120 and ~143), `raise RuntimeError(...)` (`src/embedder.py`).
+- Data-integrity guards raise domain exceptions that callers must not swallow: `RelationshipLossError` in `src/graph_ops_safety.py`.
+- Private provider errors are local classes: `class _ProviderError(Exception)` in `src/retrieval/reranker.py` is used to drive a retry/fallback cascade and never escapes the module.
+- `except Exception:` is common (about 85 occurrences). Use it only at a boundary that logs and returns a documented fallback. Do not add bare `except:`.
+
+**Never log secrets or payloads:**
+- Log messages in retrieval code deliberately exclude queries, documents, request bodies, and API keys (see the contract header in `src/retrieval/reranker.py` and `tests/test_reranker_fallback.py`). Keep this rule for new code.
+
+## Logging
+
+**Framework:** Standard library `logging`, one `logger = logging.getLogger(__name__)` per module.
+
+**Patterns:**
+- Use `logger.exception(...)` inside `except` blocks to keep the traceback.
+- Use `logger.info` for completed-stage milestones, `logger.debug` for expected configuration absence (`CONFIGURATION_REASONS` in `src/retrieval/reranker.py` is logged at DEBUG, not as an anomaly).
+- `print(...)` (about 21 files) is used in CLI scripts, `scripts/`, and `src/checkpoint.py` docstring examples. Do not use `print` for diagnostics in library modules under `src/retrieval/`, `src/enrich/`, or `src/semantic/` (use `logger`).
+- Log with %-style arguments, not f-strings, when the call is on a hot path: `log.info("reranking aplicado pelo backend %s", resultado.backend)`.
+
+## Comments
+
+**When to Comment:**
+- Section banners using `# ====` blocks separate major concerns in long modules (`src/retrieval/hybrid.py`, `src/retrieval/reranker.py`).
+- Comments explain *why* and reference the design decision or spec (e.g., `design D1 / spec hybrid-retrieval`, `Fix 6`, `APPLY-FIX-A` in tests). Preserve these references when editing.
+- Explain constants with a short Portuguese comment on the line above (`# Índice full-text de chunks no server real ...`).
+
+**Docstrings:**
+- Module docstring is standard: purpose, then a `Uso:` example block (see `src/config.py`, `src/checkpoint.py`, `src/retrieval/reranker.py`).
+- Function docstrings in Portuguese, using Google-style `Args:` / `Returns:` sections for public functions (see `_vector_search` in `src/retrieval/hybrid.py`, `src/retrieval/reranker.py`). Small helpers use a single-line docstring.
+
+**JSDoc/TSDoc:** Not applicable (Python project).
+
+## Function Design
+
+**Size:** Large orchestration functions exist (`src/retrieval/hybrid.py`, `src/enrich/cli.py`, `src/semantic/cli.py`). New logic should be extracted into named helpers in the same module, following the `_`-prefixed helper pattern.
+
+**Parameters:**
+- Keyword arguments for optional or tuning values (`top_k: int`, `alpha`, `beta`); pass `driver` and config explicitly rather than reading globals in new functions.
+- Configuration is read from the environment at construction time through `from_env()` or a `get_*_config()` function (`src/config.py`), not at import time, except for a few module-level `os.getenv` constants (`HYBRID_RETRIEVER_BACKEND` in `src/retrieval/hybrid.py`). Avoid adding more import-time env reads; tests then need to patch `os.environ` before import.
+
+**Return values:**
+- Result objects are dataclasses (`RerankResult` in `src/retrieval/reranker.py`) rather than tuples. Use `None` to mean "failed" and `[]` to mean "succeeded with no results" where that distinction matters (see the Error Handling section).
+- Status payloads are dicts with string status constants (`src/retrieval/pipeline.py`).
+
+## Module Design
+
+**Exports:** Modules expose plain functions and dataclasses. Classes are used for stateful components (`CheckpointManager`, `Reranker`, `ZeroEntropyReranker`, `CohereReranker`).
+
+**Dependency injection:** Drivers and clients are passed in (`driver` parameter in `_vector_search`), which keeps code testable with `MagicMock`.
+
+**Shared state:** Module-level mutable state is limited to registries guarded by locks, such as `_retriever_registry` and `_retriever_lock` in `src/retrieval/hybrid.py`. Any new cache must be thread-safe with `threading.Lock`.
+
+**Barrel files:** `__init__.py` re-exports the public API of `src/retrieval`, `src/enrich`, `src/semantic`, `src/graph_analysis`, and `src/evaluation`.
+
+## Where New Code Follows These Conventions
+
+- New retrieval backend or adapter: follow the failure contract in `src/retrieval/hybrid.py` (`None` on failure), add a test in the style of `tests/test_retrieval_failure_contract.py`.
+- New configuration value: add a `_get_env*` read in `src/config.py` with a safe default; do not raise on bad env input.
+- New CLI: put it in `<package>/cli.py` with an `if __name__ == "__main__":` guard, logging through `logger`.
+
+---
+
+*Convention analysis: 2026-11-27*

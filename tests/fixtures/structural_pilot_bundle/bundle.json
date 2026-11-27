@@ -1,0 +1,41 @@
+{
+  "manifest": {
+    "schema": "structural-pilot-bundle/v1",
+    "identity": {"kind": "synthetic", "corpus": "fixture:imaginary-corpus", "snapshot": "fixture:immutable-1", "capture": "fixture:capture-1", "origin": "fixture:simulated-origin", "dataset": "fixture:ordered-1", "code": "fixture:contract/v1", "protocol": "structural-noise-offline/v1", "extractor": "fixture:annotations/v1", "normalization": "fixture:collapse-whitespace/v1", "index": "fixture:index-1", "model": "fixture:model-1", "backend": "custom", "alpha": 0.6, "beta": 0.4, "top_k": 5, "theme_limit": 50, "vector_limit": 10, "vector_min": 0.55},
+    "pilot_ids": ["fixture:ordered-1:5", "fixture:ordered-1:9"],
+    "cohort_sha256": "b3b03715bf9723838d61032e5f85716b69187c4cdb8de16cfcac18b893331b1e",
+    "unit_sha256": {
+      "catalog": "1deb158afc6cf1255ff284e76be121093f38889b3e9ebcbb370bde58591deca2",
+      "cohort": "1dcf945b207c298510c429e1e4187fa31c0293a15c83ce01ca2f5d2891c989d8",
+      "queries": "e7b70f4c677576190e8f22b9773086a3ca39554a002b5aa5cfc9f68ca295f8d1",
+      "q/5/vector": "cd0bb4313b499fa106714d03662e62aae805bab63c0d8c830aa6ba0062d94f57",
+      "q/5/r/1/match": "4aa3847dccf0d23f064e0df1487be79c94833e04bf1a3b38f4ab007ec6cde57d",
+      "q/5/r/1/regulamenta": "76ae80b889dc16b8b3293bba0d5a28b121df8680354e6ff6122f557711237862",
+      "q/5/r/1/norm-article": "15e87d852669fb0ca7e24cbafdc9848a27e7e66b8cd181df293f6103b9be1a9a",
+      "q/5/r/1/chunk-article": "b1dafd2839fccdf7b3a189fb194d2e020a90c82a89a8829a1c868be74c23c661",
+      "q/5/r/2/common": "ca67a8e631d7c702e89f98d941e32b524658673b4242c5dfa7f76f00fc4fd351",
+      "q/9/vector": "77cbf8da1c2dbb47709a98f8b97d8a71bc047a0f10ed7b06ed511896fe80ddf8",
+      "q/9/r/1/common": "a56e003210455d026d207545de428eec453b7db5fbf60239246ce2208ee2e842",
+      "articles": "ab6bef137c97d6f0c8a4acf9185a8139bce3f7f6a748c0e2e8974cf39054d504",
+      "chunks/n1": "ba752a990c414267165eedda9065cf628752d96f16dcc4a26d4a24ca11447138",
+      "chunks/n2": "77cbf8da1c2dbb47709a98f8b97d8a71bc047a0f10ed7b06ed511896fe80ddf8"
+    }
+  },
+  "manifest_sha256": "29973b4cdb7329bec9f0071cb87b9eb30fcb72999545c1d31c05da67febc43ee",
+  "units": {
+    "catalog": {"state": "complete", "rows": [{"id": "n1", "reference": "Regra ficticia azul"}, {"id": "n2", "reference": "Regra ficticia verde"}]},
+    "cohort": {"state": "complete", "rows": [{"position": 2, "type": "tema", "expected": [], "exclusion": "ambiguous_reference", "adjudication": null}, {"position": 5, "type": "tema", "expected": ["n1"], "exclusion": null, "adjudication": null}, {"position": 7, "type": "artigo", "expected": ["n2"], "exclusion": null, "adjudication": null}, {"position": 9, "type": "tema", "expected": ["n2"], "exclusion": null, "adjudication": null}]},
+    "queries": {"state": "complete", "rows": [{"id": "fixture:ordered-1:5", "text": "tema dos cometas de papel", "entities": [{"kind": "tema", "value": "cometas"}, {"kind": "norma", "value": "azul"}], "terms": [], "routes": [{"kind": "tema", "parameter": "cometas"}, {"kind": "norma", "parameter": "azul"}]}, {"id": "fixture:ordered-1:9", "text": "tema dos mares de lapis", "entities": [], "terms": ["mares"], "routes": [{"kind": "semantic", "parameter": ["mares"]}]}]},
+    "q/5/vector": {"state": "complete", "rows": [{"rank": 1, "norm": "n1", "chunk": "c1", "score": 0.84, "origin": "vector"}, {"rank": 2, "norm": "n1", "chunk": "c2", "score": 0.48, "origin": "vector"}]},
+    "q/5/r/1/match": {"state": "complete", "rows": ["t1", "t2"]},
+    "q/5/r/1/regulamenta": {"state": "complete", "rows": [{"norm": "n1", "theme": "t1"}]},
+    "q/5/r/1/norm-article": {"state": "complete", "rows": [{"norm": "n1", "theme": "t1", "article": "n1:a1"}]},
+    "q/5/r/1/chunk-article": {"state": "complete", "rows": [{"norm": "n1", "theme": "t1", "article": "n1:a1", "bridge": "c1"}]},
+    "q/5/r/2/common": {"state": "complete", "rows": [{"rank": 1, "norm": "n1", "chunk": null, "score": 0.8, "origin": "norma"}]},
+    "q/9/vector": {"state": "complete", "rows": []},
+    "q/9/r/1/common": {"state": "complete", "rows": [{"rank": 1, "norm": "n2", "chunk": null, "score": 0.2, "origin": "semantic"}]},
+    "articles": {"state": "complete", "rows": ["n1:a1"]},
+    "chunks/n1": {"state": "complete", "rows": [{"id": "c1", "norm_type": "Lei", "usable": true, "content_sha256": "2f68bcc7c24cfc6b0beabf81bf7812061487ef423ddf579e23640bd5dc9f3350"}, {"id": "c2", "norm_type": "Lei", "usable": true, "content_sha256": "2f68bcc7c24cfc6b0beabf81bf7812061487ef423ddf579e23640bd5dc9f3350"}]},
+    "chunks/n2": {"state": "complete", "rows": []}
+  }
+}
