@@ -1,12 +1,22 @@
 import os
+import sys
 import tempfile
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 from src.normative_cluster import emissao
 from src.normative_cluster.diretorio import sha256_bytes
 from tests.test_normative_cluster_emissao_sintetica import X, LEXICO, COMMIT
+
+
+@pytest.fixture(autouse=True)
+def os_do_operador_isolado(monkeypatch):
+    """As falhas injetadas nao podem atingir captura nem limpeza do tempfile."""
+    proxy = SimpleNamespace(**vars(os))
+    monkeypatch.setattr(sys.modules[__name__], 'os', proxy)
+    monkeypatch.setattr(emissao, 'os', proxy)
 
 
 def test_recibo_assinatura_legada_e_identidade_keyword(tmp_path):
@@ -296,8 +306,11 @@ def test_fstat_falha_sem_vazar(contexto, monkeypatch, persistente):
     def fechar(fd):
         fechados.append(fd)
         return close(fd)
-    monkeypatch.setattr(os, 'fstat', falha)
-    monkeypatch.setattr(os, 'close', fechar)
+    # Injetar no namespace do operador, nao no os compartilhado com o pytest.
+    monkeypatch.setattr(emissao, 'os', SimpleNamespace(**{
+        **vars(os), 'fstat': falha, 'close': fechar,
+    }))
+    assert os.fstat is fstat and os.close is close
     with pytest.raises(emissao.EmissaoRecusada) as exc:
         executar(contexto)
     assert exc.value.__cause__ is erro and chamadas[0] in fechados

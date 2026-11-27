@@ -101,11 +101,15 @@ def test_cadeia_substituida_recusada(diretorio, tmp_path, monkeypatch, parte, su
 
 
 def test_fstat_falha_fecha_fd(diretorio, monkeypatch):
+    from types import SimpleNamespace
+    from src.normative_cluster import diretorio as modulo_diretorio
     diretorio.escrever("dados.txt", b"x")
     antes = len(os.listdir("/proc/self/fd"))
     def falhar(_fd):
         raise OSError("falha sintetica")
-    monkeypatch.setattr(os, "fstat", falhar)
+    original = os.fstat
+    monkeypatch.setattr(modulo_diretorio, "os", SimpleNamespace(**{**vars(os), "fstat": falhar}))
+    assert os.fstat is original
     with pytest.raises(OSError, match="falha sintetica"):
         diretorio.ler("dados.txt")
     assert len(os.listdir("/proc/self/fd")) == antes

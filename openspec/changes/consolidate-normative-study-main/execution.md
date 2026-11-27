@@ -131,3 +131,22 @@ Usuário autorizou, via orquestrador 133 (`session-send:0d5ca4d2-6af0-47e2-97e1-
 Evidência local usada na PR: 2527 passed, 0 failed, 18 skipped, 475 subtests, **73,64 s**, conforme log desta sessão. A duração 71,51 s mencionada no pedido posterior não foi medida por este worker e não substitui o resultado registrado.
 
 Push realizado e PR **#466** aberta: https://github.com/frederico-mello/legia-graphrag/pull/466, base `main`, head `openspec/consolidate-normative-study-main`. Head inicial publicado `25280b4b99af59a2be0e3f99b93c2affc216c040`; este registro de 3.1 será publicado como follow-up documental no mesmo branch. Aguardando checks no head final; 3.2 ainda pendente e 3.3 sem autorização.
+
+## Checks da PR e correções autorizadas
+
+- Head `4759faa`: run `46040962261`, `pytest` **failure**, job 4m56s. Suíte: 5 failed, 2522 passed, 18 skipped, 475 subtests passed, 129,64 s.
+- Follow-up autorizado de review no CLI: `8842b867a5b3027679ebfde07da93218f7e2fd58`, publicado, operadores analíticos lazy e regressão em subprocesso. Thread respondido e deixado ao revisor, não resolvido pelo worker.
+- Head `8842b86`: run `46044035684`, **failure**, mesmas 5 falhas; suíte 5 failed, 2523 passed, 18 skipped, 482 subtests passed, 57,43 s. A nova regressão CLI passou.
+
+As cinco falhas são NetworkX 3.7 (teste pressupunha ZeroDivisionError interno) e quatro mocks globais de fstat capturando o próprio `FDCapture.snap` do pytest 9.2.0 pós-call, antes de restauração da fixture. Causas/pilhas e correções restritas aos testes estão em `fix-normative-suite-test-harness/implementation.md`; validação integral no ambiente descartável em curso. 3.2 continua **desmarcada**; nenhuma autorização de merge foi concedida.
+
+Correção de CI concluída somente nos testes: proxy `os` nos namespaces dos operadores, preservando fechamento/não vazamento, sem interferir com captura e cleanup do framework. Teste de comunidades verifica a guarda m=0 sem depender de um detalhe do NetworkX. Reprodução dos cinco testes originais por `git archive` no ambiente descartável confirma 1 falha NetworkX e 4 falhas fstat com pilha/fase; os cinco corrigidos passam.
+
+Validação integral após correções:
+
+| Ambiente | Passed | Failed / errors | Skipped | Subtests | Duração |
+|---|---:|---:|---:|---:|---:|
+| `/tmp/ci-env`, requirements sem pins extras, pytest 9.2.0 / NetworkX 3.7 | 2528 | 0 / 0 | 18 | 485 | 59,49 s |
+| Venv original do usuário, pytest 9.0.3 / NetworkX 3.6.1 | 2528 | 0 / 0 | 18 | 485 | 92,32 s |
+
+Quatro hashes congelados permanecem idênticos aos valores anteriores, fonte stopwords também; nenhuma mudança de guarda, requirements, `.planning/`, Project/issues ou merge. 2.5 permanece marcada por sucesso das suítes; 3.2 aguarda novo run remoto. A única mudança de produção desse follow-up é a correção CLI já autorizada e publicada em `8842b86`; as cinco correções de CI não editam `src/`.

@@ -57,11 +57,18 @@ class GrafoSemArestasTest(unittest.TestCase):
         lou.assert_not_called()
         self.assertEqual(resultado.estado, ESTADO_INCONCLUSIVO)
 
-    def test_biblioteca_lanca_zero_division_sem_arestas_o_que_justifica_a_guarda(self):
-        grafo_vazio = nx.Graph()
-        grafo_vazio.add_nodes_from(["x", "y"])
-        with self.assertRaises(ZeroDivisionError):
-            nxc.modularity(grafo_vazio, [{"x"}, {"y"}], weight=None)
+    def test_guarda_sem_arestas_independe_do_comportamento_da_biblioteca(self):
+        grafo_vazio = construir_grafo_induzido(["x", "y"], [])
+        # A biblioteca pode mudar o resultado degenerado entre versoes >=3.0.
+        # O estudo nao pode consultar modularidade/Louvain com m=0.
+        for valor in (0.0, 1.0, float("nan")):
+            with self.subTest(modularidade=valor):
+                with mock.patch.object(nxc, "modularity", return_value=valor) as mod, \
+                        mock.patch.object(nxc, "louvain_communities", side_effect=ZeroDivisionError) as lou:
+                    resultado = detectar_comunidades(grafo_vazio, k_efetivo=3, k_maximo_testado=10)
+                mod.assert_not_called()
+                lou.assert_not_called()
+                self.assertEqual(resultado.estado, ESTADO_INCONCLUSIVO)
 
 
 class DetectarComunidadesTest(unittest.TestCase):

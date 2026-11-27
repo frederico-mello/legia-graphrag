@@ -219,6 +219,7 @@ def test_symlink_pai_e_pai_owner(tmp_path,monkeypatch):
 @pytest.mark.parametrize('falha',['sucesso','read','fstat','open','json'])
 def test_descritores_fechados_sem_chmod_ou_vazamento(tmp_path,monkeypatch,falha):
     import os,traceback
+    from types import SimpleNamespace
     arquivo=arquivo_ficticio(tmp_path)
     if falha=='json':arquivo.write_bytes(b'SEGREDO-CONTROLE')
     abrir,fechar,ler,inspecionar=os.open,os.close,os.read,os.fstat
@@ -234,8 +235,12 @@ def test_descritores_fechados_sem_chmod_ou_vazamento(tmp_path,monkeypatch,falha)
         if falha=='fstat' and fontes.stat.S_ISREG(inspecionar(fd).st_mode):raise OSError('SEGREDO-CONTROLE')
         return inspecionar(fd)
     def proibido(*a,**kw):pytest.fail('alteracao de permissoes')
+    # O framework tambem usa fstat em seus arquivos de captura.
+    proxy = SimpleNamespace(**vars(os))
     for nome,fn in [('open',abrir_spy),('close',fechar_spy),('read',ler_spy),('fstat',fstat_spy),('chmod',proibido),('chown',proibido)]:
-        monkeypatch.setattr(os,nome,fn)
+        setattr(proxy,nome,fn)
+    monkeypatch.setattr(fontes,'os',proxy)
+    assert os.fstat is inspecionar and os.open is abrir and os.close is fechar
     if falha=='sucesso':assert fontes.ler_arquivo(arquivo)==arquivo.read_bytes()
     else:
         with pytest.raises(fontes.FonteLeituraRecusada) as e:

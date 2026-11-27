@@ -276,9 +276,14 @@ def test_fd_sem_vazamento_e_primario_preservado(preparado,monkeypatch):
 
 def test_fstat_falho_fecha_fd(preparado,monkeypatch):
     import os
+    from types import SimpleNamespace
+    from src.normative_cluster import leitura_local
     antes=len(os.listdir('/proc/self/fd'));erro=RuntimeError('bug fstat')
     def falhar(*a):raise erro
-    monkeypatch.setattr(os,'fstat',falhar)
+    original=os.fstat
+    # _ler e importado de leitura_local; somente esse namespace recebe a falha.
+    monkeypatch.setattr(leitura_local,'os',SimpleNamespace(**{**vars(os),'fstat':falhar}))
+    assert os.fstat is original
     with pytest.raises(RuntimeError) as e:modulo().ler_preparacao_sintetica(preparado)
     assert e.value is erro and len(os.listdir('/proc/self/fd'))==antes
 

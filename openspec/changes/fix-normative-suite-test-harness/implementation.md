@@ -60,3 +60,63 @@ Operadores e exceções de comparação, vetorização, viabilidade e preparaç�
 Regressão de subprocesso inicia um interpretador novo, instala um bloqueador real de imports para sklearn/numpy/scipy/networkx/pandas (sem stubs ou módulos pré-carregados), simula metadados ausentes de scikit-learn e executa o entrypoint via `runpy`. Confere código 2 e diagnóstico sem traceback para `versoes --json`, e código 0 para as seis ajudas, sem tentar importar análise. Não depende de sklearn instalado. `test_normative_cluster_versoes.py` e `test_normative_cluster_cli.py`: **23 passed, 17 subtests passed em 0,63 s** no interpretador existente.
 
 Conforme orientação posterior, registrar evidência no thread, mas deixar sua resolução ao revisor; não resolver automaticamente.
+
+## Follow-up de CI: NetworkX 3.7 e pytest 9.2.0
+
+Runs `46040962261` e `46044035684` falharam nos mesmos 5 casos. No segundo (head `8842b86`): **5 failed, 2523 passed, 18 skipped, 482 subtests passed, 57,43 s**. Não confundir sucesso local com aprovação do head no runner.
+
+### Causa demonstrada de cada falha fstat
+
+Diagnóstico independente antes da correção: pytest **9.2.0** carregado de sua instalação existente, dependências da venv do usuário apenas em leitura; as quatro injeções originais reproduziram **4 failed e 1 error de captura subsequente, 2,14 s**. Um plugin temporário de `sys.setprofile` (fora do repositório) registrou a pilha em cada entrada dos mocks, sem substituir sua lógica. Artefatos locais: `/tmp/opencode/pr466-fstat-probe.log` e `/tmp/opencode/pr466-fstat-call-provenance-before.json`.
+
+O novo `FDCapture.snap()` em pytest 9.2.0 executa `os.fstat(self.tmpfile.fileno()).st_size` antes de ler a captura; pytest 9.0.3 não fazia essa chamada. O monkeypatch global continuava ativo no fim da fase call, antes do teardown da fixture monkeypatch. Por isso atingia também o fd de captura **6**, que não era o fd-alvo da operação. Não é inferência sobre Python ou sobre a guarda:
+
+| Teste | Injeção alcançada por `capture.py:595` | Exceção que escapou |
+|---|---|---|
+| `test_fstat_falha_sem_vazar[True]` | `falha(fd=6)`, modo persistente | `OSError: fstat falhou` |
+| `test_descritores_fechados_sem_chmod_ou_vazamento[fstat]` | `fstat_spy(fd=6)`; arquivo de captura também é regular | `OSError: SEGREDO-CONTROLE` |
+| `test_fstat_falho_fecha_fd` | `falhar(*a)` chamado por `FDCapture.snap`, fora de `_ler` | `RuntimeError: bug fstat` |
+| `test_fstat_falha_fecha_fd` | `falhar(_fd=6)` chamado por `FDCapture.snap`, fora de `DiretorioExecucao.ler` | `OSError: falha sintetica` |
+
+Pilha comum real (fase de captura pós-call, não corpo da operação nem teardown de sua fixture):
+
+```text
+mock de fstat em tests/test_normative_cluster_*.py
+_pytest/capture.py:595 FDCapture.snap
+_pytest/capture.py:712 readouterr
+_pytest/capture.py:809 read_global_capture
+_pytest/capture.py:873 item_capture
+contextlib.py:144 __exit__
+_pytest/capture.py:905 pytest_runtest_call
+```
+
+Correção somente em testes: usar `SimpleNamespace` como proxy de `os` no namespace de **emissao**, **fontes_leitura**, **leitura_local** (dono da função `_ler` importada pelo leitor) e **diretorio**, respectivamente. O `os` global permanece original, comprovado por asserções de identidade; fechamento, contagem de fds, sanitização e tratamento de resíduos continuam verificados. Não se remove asserção, captura ou teste e não se altera produção.
+
+Após a correção, o mesmo diagnóstico com pytest 9.2.0 e rastreamento produziu **5 passed em 1,94 s** (incluindo a guarda de comunidades): **11 chamadas nos mocks, todas vindas dos operadores-alvo; zero chamadas vindas de `_pytest/capture.py`**. Pilha pós-fix no arquivo `/tmp/opencode/pr466-fstat-call-provenance.json`.
+
+### Causa do teste de comunidades
+
+`networkx>=3.0` permite 3.7, instalado no runner, cujo caso sem arestas não levanta mais a exceção que o teste assumia. O teste foi substituído por verificação do contrato do estudo: modularidade e Louvain não são chamados com `m=0`, e o resultado continua inconclusivo mesmo se a biblioteca retornasse 0, 1 ou NaN. Nenhum pin/lockfile foi aplicado; RISK-05 (reprodutibilidade das dependências sem limite superior) continua decisão do usuário.
+
+### Ambiente descartável e verificação integral
+
+`python3 -m venv /tmp/ci-env` e `/tmp/ci-env/bin/python -m pip install -r requirements.txt pytest` iniciados fora do repositório, sem modificar a venv do usuário. A instalação inclui downloads CUDA transitivos de torch, sem mudar requirements para evitá-los. Resultados integrais serão registrados após a instalação e execução, sem estimar aprovação.
+
+Com as cinco correções somente em testes aplicadas, suíte integral na venv **inalterada do usuário** (`PYTHONPATH=src /home/frederico/workspace/legia-graphrag/.venv/bin/python -m pytest tests/ -q -rs`): **2528 passed, 0 failed, 18 skipped, 485 subtests passed, 8 warnings, 60,79 s** (2546 casos, exit 0). Os motivos dos 18 skips permanecem os mesmos (11 snapshot, 5 Neo4j local, 1 Neo4j/Ollama, 1 contrato ancestral externo).
+
+Verificação exploratória adicional (pytest 9.2.0 sobre dependências existentes, não apresentada como venv CI completa): os corpos dos 2528 testes passaram, mas houve 13 erros de teardown no módulo de materialização. Outros mocks globais desse mesmo módulo (`os.open`/`os.close`) atingiam a limpeza de `tempfile` antes da restauração, pelo mesmo problema de alcance da injeção. A fixture autouse **local a esse módulo** agora fornece um proxy compartilhado somente entre teste e operador de emissão. `tempfile`, captura do pytest e `os` global mantêm suas implementações reais; os testes continuam injetando e verificando os mesmos erros no operador. Essa extensão de isolamento não altera produção nem contorna cleanup. Log histórico: `/tmp/opencode/pr466-pytest92-full-diagnostic.log` (2528 passed, 18 skipped, 13 errors, 56,05 s).
+
+Após isolamento integral do módulo, duas execuções completas concorrentes confirmaram ausência também de erros de teardown:
+
+- Venv inalterada do usuário / pytest 9.0.3: **2528 passed, 0 failed, 0 errors, 18 skipped, 485 subtests, 8 warnings, 92,32 s**. Log `/tmp/opencode/pr466-user-venv-isolated.log`.
+- Diagnóstico com pytest 9.2.0 e dependências existentes: **2528 passed, 0 failed, 0 errors, 18 skipped, 485 subtests, 8 warnings, 91,24 s**. Log `/tmp/opencode/pr466-pytest92-full-isolated.log`. Esta segunda execução comprova compatibilidade do harness com o pytest novo, mas não substitui o ambiente descartável com todas as dependências atualizadas.
+
+A primeira instalação integral descartável terminou com **exit 2**, `ReadTimeoutError` de `files.pythonhosted.org`, antes de instalar os pacotes (ambiente ainda com 16 MB). Não foi execução de teste nem defeito do branch. Retentativa autorizada da mesma instalação com `--timeout 120 --retries 5`, reaproveitando cache, sem pins, índices alternativos, alteração de requirements ou da venv do usuário; log `/tmp/opencode/pr466-ci-env-install-retry.log`.
+
+A retentativa **concluiu com exit 0**. Ambiente `/tmp/ci-env` confirmado: Python 3.12.3, NetworkX **3.7**, pytest **9.2.0**, Gradio 6.32.0, NumPy 2.5.5, scikit-learn 1.9.1 e Neo4j 6.4.1. A versão patch do Python local difere da 3.12.16 do runner; não se afirma identidade completa do host.
+
+Reprodução original também nesse ambiente, sem desfazer alterações enquanto a suíte final roda: extraídos **somente os cinco módulos originais de `8842b86`** por `git archive` para diretório exclusivo em `/tmp/opencode/pr466-baseline-7XAik8`, mantendo imports da produção do worktree. Com `-x --tb=long -rA`, NetworkX reproduz `ZeroDivisionError not raised`: **1 failed em 1,07 s**. Os quatro testes fstat originais executados separadamente com `--tb=long -rA` e o plugin de perfil reproduzem **4 failed em 1,94 s**; pilhas dos quatro passam por `/tmp/ci-env/.../_pytest/capture.py:595 snap → readouterr → read_global_capture`, confirmando novamente captura pós-call, antes do teardown, não falha do código que deveria capturar a exceção. Logs `/tmp/opencode/pr466-ci-env-baseline-{x,fstat}.log` e proveniência `/tmp/opencode/pr466-ci-env-baseline-fstat-provenance.json`.
+
+Os **cinco casos corrigidos** no worktree, com o mesmo interpretador e `-x --tb=long -rA`: **5 passed em 1,68 s**. Log `/tmp/opencode/pr466-ci-env-five-fixed.log`. Suíte integral descartável iniciada com `PYTHONPATH=src /tmp/ci-env/bin/python -m pytest tests/ -q -rs`, sem filtros, resultados a seguir.
+
+**Resultado integral final no `/tmp/ci-env`: exit 0, 2546 casos = 2528 passed + 0 failed + 18 skipped; 0 errors, 485 subtests passed, 8 warnings, 59,49 s.** Log `/tmp/opencode/pr466-ci-env-full-fixed.log`. Junto à execução final da venv do usuário (2528 passed, 18 skipped, 485 subtests, 92,32 s), satisfaz a validação nas duas venvs sem instalar nada na venv do usuário. Skips e avisos mantêm os motivos já discriminados. Fica pendente apenas aprovação do novo head no `tests.yml` remoto; não declarar CI verde antes de seu resultado.
