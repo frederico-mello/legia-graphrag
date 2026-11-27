@@ -103,3 +103,23 @@ As ausências gradio/langgraph/neo4j/sklearn bloquearam a primeira tentativa com
 ### Estado após reexecução
 
 2.5 foi executada integralmente, mas permanece desmarcada quanto ao critério de sucesso por falhas (a), conforme ordem de parar e relatar sem corrigir código. Mantidas 7/12 tarefas aprovadas. 1.1 e 3.x continuam sem autorização de publicação; não há PR/check remoto. Evidências de integridade e merge anterior permanecem válidas, sem nova integração ou alteração de congelados.
+
+## Estado atual — harness corrigido sob nova autorização
+
+O usuário autorizou a change `fix-normative-suite-test-harness` no mesmo branch, sem publicação. Foram corrigidos apenas os testes: preparação de `/tmp/opencode` mesmo em runner limpo, temporários exclusivos sob a base permitida e skip explícito dos 11 casos com `NORMATIVE_SNAPSHOT` não configurado. A guarda de produção, todas as asserções sintéticas existentes e os bytes congelados ficaram intactos. Nenhum snapshot foi inventado.
+
+Regressões do helper e os dois casos OSError/ValueError reproduzidos: **8 passed em 0,06 s**. Cinco módulos de emissão: **194 passed / 11 skipped em 0,32 s**.
+
+Suíte completa real no worktree 136:
+
+```bash
+PYTHONPATH=src /home/frederico/workspace/legia-graphrag/.venv/bin/python -m pytest tests/ -q -rs
+```
+
+**Exit 0; 2545 casos: 2527 passed, 0 failed, 18 skipped; 475 subtests passed; 8 warnings; 73,64 s.** `-rs` só acrescenta motivos ao relatório, sem filtros. Ambiente igual à reexecução anterior com venv: Python 3.12.3/pytest 9.0.3, sem instalação. Log `/tmp/opencode/normative-harness-fixed-pytest.log`.
+
+Skips: 11 por NORMATIVE_SNAPSHOT ausente; 5 por “Neo4j local indisponível”; 1 em `test_vector_retriever_search` por Neo4j/Ollama; 1 histórico em `test_cadeia_substituida_recusada[modo-ancestral]` por “modo dos ancestrais externos nao integra o contrato”. Esse último é de contrato, não infraestrutura; preservado, não mascarado ou removido para cumprir artificialmente a meta de skips externos. Os 7 skips históricos continuam, somente os 11 de insumo externo são novos.
+
+**Integridade reconfirmada antes do fechamento:** v1 `17ec4a86de28075c033bdb08e59f2cd6f9575e5a8f54b94f202b43c8c5dfe261`; v2 `c02a186cc5d13ed1d7d885707b4f9523dcf9848f49c47cb1ce6f96a08056d7ba`; léxico `54941f86ac2de3369cd9cf09ebfc30c3911b930a04c926424d798c6b6560b8c7`; stopwords efetivas `9be1ef71969d341eaf98c20d1addcbd94b1e239e696637501c18ecd052fdbe51`. Fonte stopwords.py também byte-idêntico. Diff da correção em produção, CI, requirements e `.planning/` vazio.
+
+**2.5 marcada após 0 falhas: 8/12 tarefas concluídas.** Os bloqueios anteriores de 2.5 são histórico superado por esta execução, não apagado. 1.1 e 3.x permanecem pendentes; nenhuma publicação, merge remoto, arquivamento, alteração de Project/issues ou retomada da Frente B.

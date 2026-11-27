@@ -15,6 +15,7 @@ from src.normative_cluster import emissao_sintetica as adaptador
 from src.normative_cluster.emissao import Identidade, Recibo
 from src.normative_cluster.diretorio import sha256_bytes
 from tests.test_normative_cluster_emissao_sintetica import X, LEXICO, COMMIT
+from tests.normative_emissao_fixtures import snapshot_externo
 
 
 def ensaio(origem):
@@ -137,7 +138,7 @@ def test_interrupcao_limpeza_preserva_primario(tmp_path, monkeypatch, tipo):
                                   'hash', 'decisao', 'escrita', 'releitura',
                                   'x-divergente', 'lexico'])
 def test_vertical_registro_vivo(tmp_path, monkeypatch, caso):
-    snapshot = Path(os.environ['NORMATIVE_SNAPSHOT'])
+    snapshot = snapshot_externo()
     dados = snapshot.read_bytes()
     assert sha256_bytes(dados) == DIGEST
     origem = tmp_path / 'X.md'

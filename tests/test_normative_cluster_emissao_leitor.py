@@ -29,6 +29,7 @@ import pytest
 from src.normative_cluster import emissao, emissao_sintetica
 from src.normative_cluster.lexico import ARQUIVO_LEXICO
 from tests.test_normative_cluster_emissao_sintetica import X, LEXICO, COMMIT
+from tests.normative_emissao_fixtures import snapshot_externo
 
 DIGEST = '01c6f465e1bc9bf8fcd96fce776c00db649cb83882f4014b9f21256d1a7c1b02'
 SHA = '37b2ec519fa74ec48cbbd8f2720ef044788c232f'
@@ -127,15 +128,14 @@ def test_titulo_repetido_nao_interfere():
 
 
 def test_snapshot_integral():
-    caminho = os.environ.get('NORMATIVE_SNAPSHOT')
-    if not caminho or not Path(caminho).is_file():
+    snapshot = snapshot_externo()
+    if not os.environ['NORMATIVE_SNAPSHOT'] or not snapshot.is_file():
         pytest.fail(
             'Pre-condicao: NORMATIVE_SNAPSHOT deve apontar para o snapshot existente.\n'
             'Consulte a receita de preparacao no inicio de '
             'tests/test_normative_cluster_emissao_leitor.py.',
             pytrace=False,
         )
-    snapshot = Path(caminho)
     dados = snapshot.read_bytes()
     from src.normative_cluster.diretorio import sha256_bytes
     assert sha256_bytes(dados) == DIGEST

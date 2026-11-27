@@ -10,6 +10,7 @@ import pytest
 
 from src.normative_cluster import emissao_sintetica as emissao
 from src.normative_cluster.lexico_verificacao import LexicoDivergente
+from tests.normative_emissao_fixtures import tmp_path
 
 FIXTURES = Path(__file__).parent / "fixtures" / "emissao_sintetica"
 COMMIT_FICTICIO = "a" * 40

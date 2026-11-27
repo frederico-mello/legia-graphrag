@@ -9,6 +9,7 @@ import pytest
 
 from src.normative_cluster import emissao_sintetica as emissao
 from src.normative_cluster.diretorio import sha256_bytes
+from tests.normative_emissao_fixtures import tmp_path
 
 X = """| Elo | Estado |
 |---|---|
