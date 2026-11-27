@@ -9,12 +9,12 @@
 
 ### Governança e integração M0 (GOV)
 
-- [ ] **GOV-01**: A pilha do piloto estrutural offline (estudo de ruído, importador, entrada materializada, reensaio) está integrada em `main` com a suíte offline passando — *PR #456*
-- [ ] **GOV-02**: As 4 changes OpenSpec do piloto estrutural estão validadas com `--strict`, arquivadas e sincronizadas em `openspec/specs/retrieval-evaluation/spec.md` — *PR #456*
-- [ ] **GOV-03**: `docs/paper/paper.md`, `docs/presentation/slides.md`, `docs/paper/paper_metrics.md` e `data/eval/retrieval_only_validation.md` exibem o aviso de quarentena pré-auditoria com os defeitos auditados — *PR #457*
-- [ ] **GOV-04**: A governança D6 (macro-changes por marco, WIP ≤ 2 / ≤ 3, PR obrigatória com `tests.yml` + `mira-review.yml`, 3 baldes SonarQube) está versionada em `AGENTS.md`; o `mira-review.yml` está suspenso desde 2026-10-25 por falta de cota no OpenCode Go (PR #459), sendo `tests.yml` o único gate obrigatório enquanto durar a suspensão. *PRs #457 e #459*
-- [ ] **GOV-05**: `docs/ops/README.md` documenta D3 e a hibernação reversível da Frente B com as referências do arquivo local — *PR #457*
-- [ ] **GOV-06**: `openspec/changes/archive/` segue o padrão de nome com data (`2026-06-29-fix-path-injection-ingest-news`) — *PR #457*
+- [x] **GOV-01**: A pilha do piloto estrutural offline (estudo de ruído, importador, entrada materializada, reensaio) está integrada em `main` com a suíte offline passando — *PR #456 (`2e89a13`)*
+- [x] **GOV-02**: As 4 changes OpenSpec do piloto estrutural estão validadas com `--strict`, arquivadas e sincronizadas em `openspec/specs/retrieval-evaluation/spec.md` — *PR #456 (`2e89a13`)*
+- [x] **GOV-03**: `docs/paper/paper.md`, `docs/presentation/slides.md`, `docs/paper/paper_metrics.md` e `data/eval/retrieval_only_validation.md` exibem o aviso de quarentena pré-auditoria com os defeitos auditados — *PR #457 (`ceaa212`)*
+- [x] **GOV-04**: A governança D6 (macro-changes por marco, WIP ≤ 2 / ≤ 3, PR obrigatória com `tests.yml` + `mira-review.yml`, 3 baldes SonarQube) está versionada em `AGENTS.md`; o `mira-review.yml` está suspenso desde 2026-10-25 por falta de cota no OpenCode Go (PR #459), sendo `tests.yml` o único gate obrigatório enquanto durar a suspensão. *PRs #457 (`ceaa212`) e #459 (`503c5b2`)*
+- [x] **GOV-05**: `docs/ops/README.md` documenta D3 e a hibernação reversível da Frente B com as referências do arquivo local — *PR #457 (`ceaa212`)*
+- [x] **GOV-06**: `openspec/changes/archive/` segue o padrão de nome com data (`2026-06-29-fix-path-injection-ingest-news`) — *PR #457 (`ceaa212`)*
 
 ### Modelo 1 — Anatomia da Degradação Estrutural (MOD)
 
@@ -71,12 +71,12 @@ Reconhecidos, mas sem compromisso no roadmap atual.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| GOV-01 | Phase 1 | Pending |
-| GOV-02 | Phase 1 | Pending |
-| GOV-03 | Phase 1 | Pending |
-| GOV-04 | Phase 1 | Pending |
-| GOV-05 | Phase 1 | Pending |
-| GOV-06 | Phase 1 | Pending |
+| GOV-01 | Phase 1 | Complete |
+| GOV-02 | Phase 1 | Complete |
+| GOV-03 | Phase 1 | Complete |
+| GOV-04 | Phase 1 | Complete |
+| GOV-05 | Phase 1 | Complete |
+| GOV-06 | Phase 1 | Complete |
 | MOD-01 | Phase 2 | Pending |
 | MOD-02 | Reservado — retrieval (OQ 3) | Fora da Fase 2 |
 | MOD-03 | Phase 2 | Pending |

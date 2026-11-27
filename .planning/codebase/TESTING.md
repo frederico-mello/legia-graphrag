@@ -1,5 +1,5 @@
 ---
-last_mapped_commit: ffd3aefd9669be9d88dd198c9b2852a14c161b54
+last_mapped_commit: d547842
 last_mapped_at: 2026-11-27
 ---
 # Testing Patterns
@@ -9,226 +9,206 @@ last_mapped_at: 2026-11-27
 ## Test Framework
 
 **Runner:**
-- `pytest` (installed in CI with `pip install pytest`; no version pinned). Not listed in `requirements.txt`.
-- Config: no `pytest.ini`, `pyproject.toml`, `setup.cfg`, or `conftest.py` found. Defaults apply.
-- Test modules use `unittest.TestCase` classes, executed by pytest. Only `tests/test_vector_retriever.py` is a pytest-style function test (and it is skipped).
+- pytest, installed separately without a version pin in `.github/workflows/tests.yml`; not declared in `requirements.txt`.
+- Shared configuration is `tests/conftest.py`; no root pytest configuration or formatter/linter configuration is detected.
+- Both `unittest.TestCase` suites (`tests/test_hybrid_retriever.py`, `tests/test_normative_cluster_comunidades.py`) and pytest functions/fixtures/parametrization (`tests/test_normative_cluster_congelamento_v2.py`, `tests/test_structural_pilot_bundle.py`) are established patterns.
 
 **Assertion Library:**
-- `unittest` assertions (`assertEqual`, `assertIn`, `assertNotIn`, `assertIsNone`, `assertIsNotNone`, `assertRaises`, `assertGreater`). About 870 assertion calls across `tests/`.
-- Plain `assert` is not used for suite-level checks; use the `self.assert*` methods.
+- Use `self.assert*`, `self.subTest`, `assertRaises` in existing unittest suites (`tests/test_normative_cluster_comunidades.py`).
+- Use plain `assert`, `pytest.raises`, `pytest.fail` and `pytest.mark.parametrize` in pytest modules (`tests/test_normative_cluster_emissao_sintetica.py`). Neither style is exclusive.
 
 **Run Commands:**
 ```bash
-PYTHONPATH=src python -m pytest tests/ -q          # Run all tests (matches CI in .github/workflows/tests.yml)
-PYTHONPATH=src python -m pytest tests/test_reranker_fallback.py -v   # Run one module
-PYTHONPATH=src python -m pytest tests/test_hybrid_retriever.py::TestExtractEntities::test_extract_article   # Run one test
-PYTHONPATH=src python -m unittest tests.test_hybrid_retriever        # Alternative runner
+# Full CI command; run only in a disposable/approved working environment:
+PYTHONPATH=src python -m pytest tests/ -q
+# Focused modules (inspect output paths/preconditions before execution):
+PYTHONPATH=src python -m pytest tests/test_normative_cluster_comunidades.py -q
+PYTHONPATH=src python -m pytest tests/test_structural_pilot_bundle.py -q
+PYTHONPATH=src python -m pytest tests/test_normative_cluster_congelamento_v2.py -q
 ```
-- Watch mode: not configured.
-- Coverage: no coverage tool configured or invoked in CI.
+- Watch mode: not configured in `.github/workflows/tests.yml`.
+- Coverage: not configured in `.github/workflows/tests.yml`; no suite was executed for this mapping.
 
 **CI:**
-- `.github/workflows/tests.yml` runs on push to `main`/`master`, on every pull request, and on manual dispatch. Python 3.12, `pip install -r requirements.txt` and `pip install pytest`, then `PYTHONPATH=src python -m pytest tests/ -q`.
+- `.github/workflows/tests.yml` runs Python 3.12 on Ubuntu on pull requests, main/master pushes and manual dispatch; installs `requirements.txt`, then pytest, then runs the complete suite.
+- `requirements.txt` uses mostly lower bounds, including `networkx>=3.0`, and `neo4j-graphrag==1.19.*`; no dependency lockfile is detected. Pip caching is not a reproducible dependency lock.
+- NetworkX 3.7 is admitted by that range. Historical Tests run `46044035684` installed 3.7 and failed the assertion that zero-edge modularity raises `ZeroDivisionError`, written against the recorded 3.6.1 behavior. Read-only CI log inspection confirmed the incident (see RISK-05 in `.planning/codebase/CONCERNS.md`); no local install or suite run was performed for this mapping. The test was subsequently corrected; dependency drift remains unresolved.
+- Current zero-edge regression tests do not require NetworkX to raise `ZeroDivisionError`: they prove neither modularity nor Louvain is called, even if mocked modularity returns finite values or NaN (`tests/test_normative_cluster_comunidades.py`). The 3.6.1 exception discussion in `src/normative_cluster/comunidades.py` is explanatory historical context, not the current test oracle.
+- The required PR gate is Tests while Mira is suspended, according to `AGENTS.md` and `docs/ops/README.md`. Workflow YAML presence does not prove Mira is enabled; suspension/quota status here is documented operational evidence, not a live GitHub check.
 
 ## Test File Organization
 
 **Location:**
-- All tests live in a single top-level directory `tests/` (separate from source). Not co-located with `src/`.
-- `tests/__init__.py` exists, so tests can import each other as a package when needed.
+- Separate top-level package `tests/`, with `tests/__init__.py` and `tests/conftest.py`.
+- Static offline materials live in `tests/fixtures/emissao_sintetica/`, `tests/fixtures/structural_pilot_bundle/`, and `tests/fixtures/structural_pilot_rehearsal/`.
+- Shared helpers are `tests/normative_cluster_fakes.py` and `tests/normative_emissao_fixtures.py`.
 
 **Naming:**
-- Files: `test_<area>.py`, where the area names the production concern (`test_hybrid_retriever.py`, `test_llm_factory.py`, `test_semantic_verify_and_safeguard.py`, `test_corpus_stats.py`).
-- Classes: `Test<Subject>` (e.g., `TestExtractEntities`, `TestExtractYearTokens`, `TestEmbedderDimensions`).
-- Methods: `test_<behavior>` in `snake_case`, often with a Portuguese descriptive docstring: `"""Tema 'olimpiadas' deve ser reconhecido (Fix 6)."""`.
+- Use `tests/test_<concern>.py`; normative cases use `tests/test_normative_cluster_<concern>.py`.
+- Test names describe behaviors in Portuguese or English to match the module (`tests/test_normative_cluster_emissao_sintetica.py`, `tests/test_structural_pilot_bundle.py`).
+- Class naming is not exclusively `Test*`: `GrafoSemArestasTest` is a unittest class collected in `tests/test_normative_cluster_comunidades.py`.
 
 **Structure:**
-```
+```text
 tests/
-├── __init__.py
-├── test_agent.py
-├── test_communities_precondition.py
-├── test_context_labels.py
-├── test_corpus_stats.py
-├── test_embedder_config.py
-├── test_evaluation_metrics.py
-├── test_hybrid_backends_contract.py
-├── test_hybrid_retriever.py
-├── test_llm_factory.py
-├── test_pipeline_error_safety.py
-├── test_reranker_fallback.py
-├── test_retrieval_failure_contract.py
-├── test_semantic_verify_and_safeguard.py
-├── test_theme_retrieval_queries.py
-├── test_turn_evidence.py
-├── test_ui.py
-└── test_vector_retriever.py        # integration, skipped
+├── conftest.py
+├── normative_cluster_fakes.py
+├── normative_emissao_fixtures.py
+├── fixtures/
+│   ├── emissao_sintetica/
+│   ├── structural_pilot_bundle/
+│   └── structural_pilot_rehearsal/
+├── test_normative_cluster_congelamento_v2.py
+├── test_normative_cluster_emissao_versionada.py
+├── test_structural_noise_study.py
+├── test_structural_pilot_bundle.py
+└── test_evaluation_metrics.py
 ```
-17 test modules (`tests/test_*.py`), 427 test functions (counted on 2026-11-27).
+- Static inspection finds 80 `tests/test_*.py` modules and 1,608 `def test_*` definitions. This is not a pytest-collected case count: parametrization, skips and optional imports change runtime collection.
 
 ## Test Structure
 
-**Module preamble (required pattern):**
-Tests must set required environment variables before importing `src`, because `src/legia_graphrag.py` and related modules read `NEO4J_PASSWORD` and `OPENROUTER_API_KEY` at import time. Two idioms are used:
-
-```python
-# Idiom A: setdefault at module top (tests/test_hybrid_retriever.py)
-import os, sys
-_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-os.environ.setdefault("NEO4J_PASSWORD", "test")
-os.environ.setdefault("OPENROUTER_API_KEY", "test")
-sys.path.append(os.path.join(_ROOT, "src"))
-from src.retrieval import hybrid_retrieve  # noqa: E402
-
-# Idiom B: patch.dict around imports (tests/test_turn_evidence.py, tests/test_retrieval_failure_contract.py)
-with patch.dict(os.environ, {"NEO4J_PASSWORD": "test", "OPENROUTER_API_KEY": "test"}):
-    from src.retrieval.pipeline import run_graph_pipeline
-```
-- Put `# noqa: E402` on imports that follow environment setup.
-- Use `_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))` for repo-relative paths.
-
 **Suite Organization:**
 ```python
-class TestExtractEntities(unittest.TestCase):
-    """Testes para extracao de entidades"""
+# tests/test_normative_cluster_congelamento_v2.py
+@pytest.fixture(autouse=True)
+def referencia_inativa_da_fixture(monkeypatch):
+    for nome in cg.CAMPOS_ATIVACAO_V2:
+        monkeypatch.delattr(cg, nome, raising=False)
 
-    def test_extract_article(self):
-        """Testa extracao de artigo"""
-        query = "O que diz o artigo 5?"
-        entities = extract_entities(query)
-        self.assertIn("artigo:5", entities)
-
-    def test_no_entities(self):
-        """Testa query sem entidades identificaveis"""
-        self.assertEqual(entities, [])
+@pytest.mark.parametrize('nome', CAMPOS)
+def test_metadado_parcial_recusa(monkeypatch, nome):
+    monkeypatch.setattr(cg, nome, None, raising=False)
+    with pytest.raises(cg.CongelamentoDivergente):
+        cg.bloco_congelamento()
 ```
+- The fixture deliberately models pre-activation in memory. Production v2 metadata is present in `src/normative_cluster/congelamento.py`; these tests do not imply production v2 is inactive.
+- Use fixture copies and restore module state through `monkeypatch`, not edits to `src/normative_cluster/congelado/`.
 
 **Setup / teardown:**
-- `setUp` / `tearDown` for per-test state, e.g., `tests/test_embedder_config.py` (swaps `sys.modules` entries for `dotenv` and `neo4j_graphrag` with `MagicMock` and removes `src.embedder` so the module re-imports fresh; `tearDown` pops them again).
-- `setUpClass` for expensive shared setup (`tests/test_agent.py`, `tests/test_ui.py`).
-- Environment isolation helper: build a clean env with `patch.dict(os.environ, base, clear=True)` (see `clean_env` in `tests/test_reranker_fallback.py`). Remove config keys listed in an `ENV_KEYS` list before each test so developer machines do not leak settings.
+- `tests/conftest.py` autouse fixture `base_dos_testes_de_emissao` enters `base_de_prova` only for filenames starting with `test_normative_cluster_emissao`; unrelated tests simply yield.
+- `tests/normative_emissao_fixtures.py` creates `/tmp/opencode` if absent and removes only the empty base it created. It never recursively deletes shared contents.
+- Its `tmp_path` is an explicitly imported local fixture override using `TemporaryDirectory(prefix="pytest-emissao-", dir=raiz)`. It is not a global replacement for pytest's `tmp_path`.
+- Legacy retrieval tests set synthetic environment defaults before imports or use `patch.dict` around imports (`tests/test_hybrid_retriever.py`, `tests/test_turn_evidence.py`). Pure normative/structural tests do not require this preamble.
+- Keep environment isolation through `patch.dict(..., clear=True)` where appropriate (`tests/test_reranker_fallback.py`).
 
 **Patterns:**
-- Assert on returned values and status constants, not on log text, unless the log is the contract.
-- Contract tests assert that secrets, query text, and payloads do not appear in logs or return values (`tests/test_reranker_fallback.py`, `tests/test_retrieval_failure_contract.py`).
-- Documentation-as-test: some tests read repository docs and assert required sections are present (`DOC_FLUXO.read_text(encoding="utf-8")` in `tests/test_turn_evidence.py`). Update these tests when the documented content changes.
+- Assert contracts and refusal-before-side-effect ordering, not just successful outputs (`tests/test_normative_cluster_emissao_versionada.py`, `tests/test_normative_cluster_leitura_segura.py`).
+- Exercise absent, duplicate, malformed and partially configured states with parametrization (`tests/test_normative_cluster_congelamento_v2.py`).
+- Preserve sensitive-data non-disclosure assertions (`tests/test_reranker_fallback.py`, `tests/test_normative_cluster_nomes_sensiveis.py`).
+- Repository documentation can be executable input to assertions (`tests/test_turn_evidence.py`); review file writes and paths before running the entire suite during documentation-only tasks.
 
 ## Mocking
 
-**Framework:** `unittest.mock` (`MagicMock`, `patch`, `patch.dict`). No `pytest-mock` or `monkeypatch` pattern dominates (`monkeypatch` and `tmp_path` appear in fewer than 5 places).
+**Framework:** pytest `monkeypatch` plus `unittest.mock`, selected to match the module.
 
 **Patterns:**
-
-Patch a function at the module where it is looked up:
 ```python
-with patch("src.graph_analysis._get_driver", side_effect=ConnectionError("neo4j fora do ar")):
-    from src.ui import build_ui
+# tests/test_structural_pilot_bundle.py
+def test_static_fixture_preserves_inputs_without_network_or_replay(monkeypatch):
+    def forbidden(*args, **kwargs):
+        pytest.fail("offline import attempted network access")
+    monkeypatch.setattr(socket, "socket", forbidden)
+    monkeypatch.setattr(socket, "create_connection", forbidden)
+    # Load the static bundle with the separately pinned origin receipts.
 ```
-
-Mock an HTTP response with a helper factory:
-```python
-def fake_response(status=200, data=None, json_error=False):
-    resp = MagicMock()
-    resp.status_code = status
-    if json_error:
-        resp.json.side_effect = ValueError("json invalido")
-    ...
-    return resp
-```
-
-Replace a sleep to make retry/backoff tests fast. `src/retrieval/reranker.py` defines `_sleep = time.sleep` specifically so tests patch `reranker._sleep`.
-
-Replace an unavailable third-party module before import (optional dependencies or heavy packages):
-```python
-sys.modules["neo4j_graphrag"] = MagicMock()
-sys.modules.pop("src.embedder", None)   # force fresh import
-```
-
-Fake drivers are small hand-written classes, not MagicMock, when session behavior matters:
-```python
-class _DriverComFalha:
-    """Driver cujo session() levanta ConnectionError (reproducao do review)."""
-    def session(self):
-        raise ConnectionError(DETALHE_INTERNO)
-```
-Other fakes in `tests/test_corpus_stats.py` track calls (`self.assertGreater(driver.sessions, 0)`).
+- Patch where the dependency is looked up (`tests/test_reranker_fallback.py`); patch `_sleep` for retry tests instead of waiting.
+- `tests/test_normative_cluster_emissao_sintetica.py` forbids `subprocess.Popen` and empties PATH to prove synthetic emission does not invoke Git/processes.
+- `tests/test_normative_cluster_emissao_versionada.py` instruments file operations to test failures during fstat, close, reread and partial writes. Keep sentinels asserting preexisting artifacts survive.
+- `tests/normative_cluster_fakes.py` re-exports `FakeDriver`, `ServiceUnavailable` and `TransactionError` from `src/normative_cluster/driver_sintetico.py`; `grafo_com` uses `dataclasses.replace`.
 
 **What to Mock:**
-- Network clients and HTTP calls (`requests`, LLM and embedding providers, Cohere and ZeroEntropy endpoints).
-- Neo4j driver and sessions. Tests do not require a live database.
-- Optional or heavy third-party modules (`dotenv`, `neo4j_graphrag`, `gradio`) when the import is not what is under test.
-- `time.sleep` (via the module's `_sleep` indirection) in retry logic.
+- Neo4j, HTTP, LLM/embedding services and sleeps for retrieval unit tests (`tests/test_retrieval_failure_contract.py`, `tests/test_reranker_fallback.py`).
+- Module freeze references and fixture paths, never the real frozen repository bytes (`tests/test_normative_cluster_congelamento_v2.py`).
+- Socket/process entry points as failure sentinels for offline contracts (`tests/test_structural_pilot_bundle.py`, `tests/test_normative_cluster_emissao_sintetica.py`).
 
 **What NOT to Mock:**
-- Pure functions in `src/retrieval/ranking.py`, `src/retrieval/entities.py`, `src/evaluation/metrics.py`, `src/config.py` parsing helpers. Test them directly with real inputs.
-- The failure contract itself. Adapter tests should let real exceptions propagate into the adapter and assert the `None` / status outcome.
+- Pure metrics, graph construction, schemas, hashing and serialization under test (`tests/test_evaluation_metrics.py`, `tests/test_normative_cluster_grafo.py`, `tests/test_structural_pilot_bundle.py`).
+- Artifact filesystem semantics: use real temporary files, symlinks, modes and adversarial changes, then instrument only the failure boundary (`tests/test_normative_cluster_leitura_segura.py`, `tests/test_normative_cluster_escrita_segura.py`).
+- Do not turn invalid provenance into an accepted synthetic receipt just to exercise the success path (`tests/test_structural_pilot_bundle.py`).
 
 ## Fixtures and Factories
 
 **Test Data:**
-- Inline literal values per test. Queries and expected entities are written in Portuguese, e.g., `"Artigo 10 da lei 5.728/2024 sobre pos-graduacao"`.
-- Shared constants at module top: `MENSAGEM`, `DETALHE_INTERNO`, `TERMS` in `tests/test_retrieval_failure_contract.py`; `PRIMARY_URL`, `COHERE_URL` in `tests/test_reranker_fallback.py`.
-- Full Python-based factories are not used. Build dicts inline with the same keys as production chunks (`"id"`, `"texto"`, `"score"`, `"source"`, `"norma_tipo"`, `"norma_id"`).
+```python
+# tests/test_structural_pilot_bundle.py
+@pytest.fixture
+def material():
+    return tuple(
+        json.loads((FIXTURE / f"{name}.json").read_text())
+        for name in ("bundle", "origin")
+    )
+```
+- The fixture bundle and origin receipt JSON are imaginary local materials, not empirical evidence (`tests/test_structural_pilot_bundle.py`).
+- `validate` writes mutated copies under `tmp_path` and invokes `load_bundle` with a separately pinned receipts SHA-256; `_reseal` and `_attest_rows` model deliberate mutations for structural checks, not operational authorization.
+- `tests/test_structural_noise_study.py` builds `Study`, `GraphFixture`, `QueryInput`, `Source` and `Candidate` objects from small inline data; preserves paired-arm cases for empty results, upstream failure, rank-only effects and shared/exclusive evidence.
+- Normative helpers provide small synthetic graphs and false read-only environment values (`tests/normative_cluster_fakes.py`). Do not substitute live environment credentials.
 
 **Location:**
-- No fixtures directory. Test data is inside each test module. Large evaluation data lives under `data/eval/` and is not used as test input.
+- Static materials: `tests/fixtures/`; reusable Python factories: `tests/normative_cluster_fakes.py`, `tests/normative_emissao_fixtures.py`.
+- Emission tests also embed small synthetic rules/lexicon bytes directly (`tests/test_normative_cluster_emissao_sintetica.py`).
+- External snapshot acquisition is not a fixture factory: `snapshot_externo` only reads the explicit `NORMATIVE_SNAPSHOT` path (`tests/normative_emissao_fixtures.py`).
 
 ## Coverage
 
-**Requirements:** None enforced. No coverage threshold or coverage tool in CI.
+**Requirements:** No percentage threshold or coverage job is enforced by `.github/workflows/tests.yml`.
 
 **View Coverage:**
 ```bash
-PYTHONPATH=src python -m pytest tests/ --cov=src --cov-report=term-missing   # requires pytest-cov, not installed in CI
+# Optional, requires separately installed pytest-cov; not the CI gate:
+PYTHONPATH=src python -m pytest tests/ --cov=src --cov-report=term-missing
 ```
+- No coverage percentage, green-suite claim or current skip total is inferred from static inspection.
+- Metrics have direct tests in `tests/test_evaluation_metrics.py`; structural contracts have dedicated input/retrieval/study/bundle/rehearsal tests. These do not prove the live `EvaluationHarness` orchestration/provider path is covered end to end (`src/evaluation/harness.py`, `src/evaluation/runner.py`).
 
 ## Test Types
 
 **Unit Tests:**
-- Majority of the suite. Pure logic (entity extraction, ranking, dedup, config parsing, metrics) and adapter failure behavior with mocks.
-- Example: `tests/test_hybrid_retriever.py`, `tests/test_evaluation_metrics.py`, `tests/test_llm_factory.py`.
+- Retrieval parsing/ranking/failure/configuration contracts (`tests/test_hybrid_retriever.py`, `tests/test_retrieval_failure_contract.py`, `tests/test_llm_factory.py`).
+- Normative audit, graph, vectorization, clustering, comparison and freeze guards (`tests/test_normative_cluster_auditoria.py`, `tests/test_normative_cluster_comunidades.py`, `tests/test_normative_cluster_vetorizacao.py`, `tests/test_normative_cluster_congelamento_v2.py`).
+- Safety regressions cover confined roots, names, enumeration, CSV provenance, malformed JSON, symlinks, races and publication behavior (`tests/test_normative_cluster_raiz_segura.py`, `tests/test_normative_cluster_enumeracao_segura.py`, `tests/test_normative_cluster_proveniencia_csv.py`, `tests/test_normative_cluster_leitura_local.py`).
 
 **Integration Tests:**
-- Present but skipped by default. `tests/test_vector_retriever.py` uses a module-level `pytestmark = pytest.mark.skip(reason=...)` because it needs an authenticated Neo4j and a local Ollama. Run it manually with infrastructure up (`python -m pytest tests/test_vector_retriever.py -v -s`).
-- Conditional skips for optional packages: `@unittest.skipUnless(importlib.util.find_spec("gradio") is not None, "...")` in `tests/test_corpus_stats.py`. Use this pattern for tests that need an optional dependency.
+- Offline vertical integration is real integration without live services (`tests/test_normative_cluster_agrupamentos_vertical.py`, `tests/test_normative_cluster_emissao_integracao_nucleo.py`, `tests/test_structural_pilot_rehearsal.py`).
+- `tests/test_vector_retriever.py` is module-skipped for authenticated Neo4j/local Ollama requirements. Its own instructions require removing the skip for manual infrastructure testing; selecting the file alone does not override it.
+- `tests/test_normative_cluster_acesso.py` conditionally skips Neo4j-dependent cases when the package is unavailable; `tests/test_corpus_stats.py` has an optional-Gradio skip.
+- `snapshot_externo` skips when `NORMATIVE_SNAPSHOT` is absent. A configured nonexistent/invalid path is not silently fabricated or skipped (`tests/test_normative_emissao_fixtures.py`, `tests/test_normative_cluster_emissao_leitor.py`).
+- Platform/configuration skips include disabled Python integer limits and unsuitable external ancestor permissions (`tests/test_normative_cluster_leitura_local.py`, `tests/test_normative_cluster_leitura_segura.py`). Report these as precondition limits, not successful validation.
 
 **E2E Tests:**
-- Not in `tests/`. End-to-end ablation and smoke runs are scripts: `scripts/smoke_e2e.py`, `scripts/smoke_test_retrieval.py`, `scripts/run_e2e_ablation.py`, `scripts/run_retrieval_eval.py`. They need live services and are not run in CI.
+- Synthetic CLI chain and TTY tests exist in `tests/`: `tests/test_normative_cluster_cadeia_cli_e2e.py`, `tests/test_normative_cluster_cli_tty.py`, `tests/test_normative_cluster_autorizacao_tty.py`.
+- Live smoke/evaluation scripts are distinct: `scripts/smoke_e2e.py`, `scripts/run_e2e_ablation.py`, `scripts/run_retrieval_eval.py`, `scripts/run_evaluation.py`. They can use services, incur API calls and write outputs; they are not substitutes for offline pytest contracts.
 
 ## Common Patterns
 
 **Async Testing:**
-- Not used. The codebase is synchronous (threads via `threading`, not `asyncio`). Do not add async tests unless the production code becomes async.
+- The inspected harness is synchronous with `ThreadPoolExecutor` (`src/evaluation/harness.py`), not an asyncio test harness. Match its synchronous interfaces.
 
 **Error Testing:**
 ```python
-# Expected exception
-with self.assertRaises(LLMFactoryError):
-    get_llm(...)
+# tests/test_normative_cluster_congelamento_v2.py
+with pytest.raises(cg.CongelamentoDivergente):
+    cg.bloco_congelamento()
 
-# Adapter failure becomes a marked outcome, not an empty list
-driver = _DriverComFalha()
-result = hybrid._vector_search(driver, "idx", [0.1, 0.2], top_k=5)
-self.assertIsNone(result)
-
-# Retry is limited and transient-only
-self.assertEqual(provider.calls, 3)
+# tests/test_normative_cluster_comunidades.py
+with mock.patch.object(nxc, "modularity",
+                       side_effect=AssertionError("não deve ser chamada")) as mod:
+    resultado = detectar_comunidades(grafo, k_efetivo=3, k_maximo_testado=10)
+mod.assert_not_called()
 ```
-
-**Config-driven tests:**
-```python
-with clean_env(ZEROENTROPY_API_KEY="k"):
-    rr = ZeroEntropyReranker.from_env()
-    self.assertEqual(rr.max_attempts, 3)
-```
+- Empty-edge graphs must return inconclusive/no partition/no modularity without calling NetworkX community algorithms (`src/normative_cluster/comunidades.py`).
+- Frozen-reference tests cover absent/altered copies, symlinks, invalid timestamps/commit/hash/version/path, partial activation and no fallback; live-document reads are forbidden (`tests/test_normative_cluster_congelamento_v2.py`).
+- Artifact readers are synthetic and explicitly limited: retained bytes and hashes do not authenticate L1, deep-freeze returned dictionaries, impose RAM limits or prove historical privileges (`src/normative_cluster/leitura_local.py`, `src/normative_cluster/leitor_preparacao.py`).
 
 ## Writing New Tests
 
-1. Add the file as `tests/test_<area>.py` and reuse the module preamble (environment `setdefault` plus `sys.path` for `src`).
-2. Use `unittest.TestCase`, one class per subject, with a Portuguese docstring per class and per test.
-3. Mock the Neo4j driver, HTTP clients, and LLM providers. Patch `time.sleep` or `module._sleep` for backoff.
-4. Isolate environment variables with `patch.dict(os.environ, ..., clear=True)` when the code reads config.
-5. Assert on status constants and `None` vs `[]` distinctions for retrieval results.
-6. Run `PYTHONPATH=src python -m pytest tests/ -q` locally before pushing; CI runs the full suite on every PR.
+1. Add a focused `tests/test_<concern>.py`; follow the surrounding pytest or unittest idiom, not a universal legacy preamble.
+2. Keep generated artifacts in approved temporary directories; import the emission `tmp_path` helper when its confinement contract applies (`tests/normative_emissao_fixtures.py`).
+3. Add refusal-before-read/write/network assertions alongside the successful case; retain sentinel files and test cleanup ownership.
+4. Distinguish historical references from active state: production v2 is active, while tests can model inactive/partial states in memory (`src/normative_cluster/congelamento.py`, `tests/test_normative_cluster_congelamento_v2.py`).
+5. Keep empirical authorization separate from synthetic coverage. D3's GPG-authenticated L1/signature/fingerprint adapter tests and two-process deterministic Stage 1 replays are open work (`openspec/changes/stage1-normative-degradation/tasks.md`).
+6. Do not execute the hibernated Frente B to satisfy a test or close Stage 1 checkboxes. `docs/ops/README.md` records the pause; `openspec/changes/stage1-normative-degradation/tasks.md` is the active, unexecuted implementation plan. Missing authorized L1 blocks empirical execution, not independent offline test preparation.
+7. Before a full run, inspect output paths and external preconditions; for scope-limited documentation mapping use static inspection and report that no suite was run.
 
 ---
 

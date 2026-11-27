@@ -1,5 +1,5 @@
 ---
-last_mapped_commit: ffd3aefd9669be9d88dd198c9b2852a14c161b54
+last_mapped_commit: d547842
 last_mapped_at: 2026-11-27
 ---
 <!-- refreshed: 2026-11-27 -->
@@ -42,6 +42,8 @@ last_mapped_at: 2026-11-27
 
 ## Pattern Overview
 
+**Scope boundary:** The online application, synthetic structural-retrieval experiment and normative pipeline are distinct execution paths. The existing normative implementation is reusable code, not delivery of the authenticated Stage 1 study. `openspec/changes/stage1-normative-degradation/tasks.md` keeps its integration and empirical tasks open.
+
 **Overall:** Layered pipeline with two offline stages (ingest/enrich, evaluation) and one online stage (retrieval + generation). The online stage exists in two equivalent forms: a linear LCEL-style pipeline and a LangGraph agent.
 
 **Key Characteristics:**
@@ -53,6 +55,30 @@ last_mapped_at: 2026-11-27
 - Environment-driven configuration: secrets and endpoints come from env vars via `src/constants.py::require_env` and `src/config.py::_get_env*`. Retrieval defaults (α/β weights, backend selection `HYBRID_RETRIEVER_BACKEND`) are also env-driven.
 
 ## Layers
+
+**Normative study (isolated offline domain):**
+- Location: `src/normative_cluster/`; entry: `src/normative_cluster/__main__.py::main`.
+- Keep domain rules in the package rather than importing live enrichment or retrieval. `src/normative_cluster/extrator.py` contains an isolated citation parser with explicit corrections rather than importing `src/evaluation/metrics.py`; `src/normative_cluster/stopwords.py` copies the effective legacy list rather than importing `src/enrich/keywords.py` and its infrastructure side effects.
+- Public operational consumers are deliberately synthetic: `src/normative_cluster/leitura_local.py::ler_retrato_sintetico` and `src/normative_cluster/leitor_preparacao.py::ler_preparacao_sintetica` retain validated bytes and check schemas, hashes and alignment. Neither authenticates a real source. They assume trusted local inputs, lack RAM ceilings and hostile-writer snapshot guarantees, and return shallow-frozen structures.
+- `src/normative_cluster/acesso.py` owns read access; `src/normative_cluster/fontes_leitura.py` selects an explicitly supplied configuration source. `src/normative_cluster/autorizacao_tty.py` and `src/normative_cluster/exportacao_operacional.py` isolate consent, driver ownership and sanitized failure categories. The real-export path exists but does not authorize its own use or unlock synthetic-only downstream consumers.
+
+**Structural retrieval experiment (fixture-only):**
+- `src/evaluation/structural_inputs.py` freezes dataset/cohort/protocol inputs; `access_gate` always rejects non-synthetic execution with `offline_build_no_real_reader`.
+- `src/evaluation/structural_pilot_bundle.py::load_bundle` validates fixture-profile bundles against an independently obtained receipt digest; `freeze_bundle` retains immutable evidence. A digest is not a GPG trust boundary.
+- `src/evaluation/structural_pilot_rehearsal.py::FixtureReader` implements named fixture reads, not Cypher/Neo4j. `produce` captures and seals evidence; `admit` enters through the public importer/study; `rehearse` exercises the offline flow.
+- `src/evaluation/structural_retrieval.py` prepares common candidates and paired ranking arms through `replay_pair` / `replay_materialized_pair`. `src/evaluation/structural_study.py` owns cohort-bound pilot/full synthetic gates and descriptive paired reports, not inference of real-study authorization.
+- Keep this question-based replay separate from norm-based Stage 1 in `openspec/changes/stage1-normative-degradation/`.
+
+## Component Responsibilities
+
+| Component | Responsibility | File |
+|-----------|----------------|------|
+| Snapshot contract | Normalize snapshot records, serialize and verify consistency | `src/normative_cluster/contrato.py` |
+| Execution directory | Confinement, exclusive creation, safe serialization, hashes and publication | `src/normative_cluster/diretorio.py` |
+| Identity/text audit | Header identity, collisions, exclusions and usable corpus | `src/normative_cluster/auditoria.py`, `src/normative_cluster/identidade.py`, `src/normative_cluster/texto.py` |
+| Relation evidence | Citation extraction, windows, voice/cardinality decisions and provenance | `src/normative_cluster/relacoes.py`, `src/normative_cluster/extrator.py`, `src/normative_cluster/tabela.py` |
+| Fixed rules | Frozen rule references, parameters, lexicon and stopwords | `src/normative_cluster/congelamento.py`, `src/normative_cluster/parametros.py`, `src/normative_cluster/lexico.py`, `src/normative_cluster/stopwords.py` |
+| Persisted comparison | Validate preparation, run analytic stages without TF-IDF refit and publish products | `src/normative_cluster/comparacao_operacional.py` |
 
 **Entry / Presentation:**
 - Purpose: Parse commands, start the Gradio UI, drive batch scripts.
@@ -113,6 +139,47 @@ last_mapped_at: 2026-11-27
 - `src/constants.py`: env access (`require_env`), Neo4j identifier validation (`validate_neo4j_label`, `validate_neo4j_property`), relation weights.
 
 ## Data Flow
+
+### Normative Snapshot and Audit
+
+1. `src/normative_cluster/__main__.py::main` dispatches `versoes`, `congelamento`, `exportar`, `preparar-relacoes`, `avaliar-viabilidade`, `preparar-vetores` and `comparar-agrupamentos`. This is independent of `main.py`.
+2. Synthetic export builds `gerar_grafo_sintetico` (`src/normative_cluster/retrato_sintetico.py`) and `FakeDriver` (`src/normative_cluster/driver_sintetico.py`), passed through `AcessoLeitura`. Real export requires explicit credential modality and two TTY gates before configuration/SDK access (`src/normative_cluster/__main__.py::_exportar_real_protegido`).
+3. `src/normative_cluster/exportacao.py::exportar_retrato` checks freezing, reserves an exclusive output directory, collects in one read transaction, builds records, runs C1–C10 contract checks, writes temporary products, rereads hashes and publishes a manifest. Failure is not an accepted snapshot.
+4. Opt-in synthetic `--auditoria` uses the same validated records through `src/normative_cluster/auditoria.py::auditar_normas`, adding `auditoria.csv` and `resumo_auditoria.json`. It is identity/text audit, not human judgment.
+5. `src/normative_cluster/identidade.py::ler_cabecalho` reads the bounded chunk-0 header; `chave_canonica` does not invent missing years. `src/normative_cluster/texto.py::selecionar_texto` prefers full text, then ordered chunks. Audit preserves accumulated exclusions and collisions rather than guessing identity or using ementa as full text.
+
+### Normative Relations, Graph and Vector Preparation
+
+1. `src/normative_cluster/preparacao_relacoes.py::preparar_relacoes` accepts only a validated synthetic snapshot, derives records and emits integral JSONL, consultation CSV and separate local inputs.
+2. `src/normative_cluster/relacoes.py::derivar_registros` produces one record per source relation with closed decisions/reasons. Evidence combines `src/normative_cluster/janelas.py` original-text windows, `src/normative_cluster/extrator.py`, `src/normative_cluster/detectores.py`, frozen `src/normative_cluster/lexico.py` and `src/normative_cluster/tabela.py`. Keep original character offsets distinct from normalized matching coordinates.
+3. `src/normative_cluster/pares.py` consolidates unordered search pairs and captured/uncaptured frames. `src/normative_cluster/indicadores.py` requires applicable human judgments and scope before calculating frame-level Wilson intervals; synthetic fixtures are not human review or corpus-wide recall.
+4. `src/normative_cluster/grafo.py::construir_grafo_induzido` preserves relation records, assigns graph situations and constructs a simple undirected unweighted graph. Include all `U_corpus` nodes before counting isolates; `U_cmp` contains non-isolates. Opposite directions and different relation types collapse to one simple edge with deterministic representative selection.
+5. `src/normative_cluster/viabilidade_local.py::avaliar_retrato` publishes a preliminary synthetic diagnosis, not permission to run the study. `src/normative_cluster/agrupamento.py::avaliar_viabilidade` requires at least 30 comparison nodes and 10 simple edges.
+6. `src/normative_cluster/preparacao_vetores.py::preparar_vetores` audits/derives, fixes the corpus, calls `src/normative_cluster/vetorizacao.py::vetorizar` once on usable corpus texts, excludes zero rows, rebuilds graph/universes and slices comparison rows without refitting IDF. It writes CSRJSON matrices, vocabulary, universes, exclusions, post-zero viability and manifest with alignment/hash checks.
+7. `src/normative_cluster/leitor_preparacao.py::ler_preparacao_sintetica` validates persisted products before returning; it does not fit, rerun text history or infer original years from matrices.
+
+### Normative Partitions and Characterization
+
+1. `src/normative_cluster/comparacao_operacional.py::comparar_preparacao` consumes the persisted synthetic preparation without TF-IDF refit; viability/inconclusive states stop unavailable analytic stages.
+2. `src/normative_cluster/agrupamento.py::selecionar_k` fits KMeans with fixed seed/n_init; chooses k by cosine silhouette on the fixed sample, breaking ties toward smaller k. Do not select k using ARI, NMI or community counts.
+3. `src/normative_cluster/comunidades.py::detectar_comunidades` uses fixed-parameter Louvain with no weights and reports topology/components/granularity. The zero-edge guard precedes library modularity and yields null modularity.
+4. `src/normative_cluster/comparacao.py::comparar_particoes` aligns identical ID sets, computes contingency and informative ARI/arithmetic NMI. Constant/all-singleton partitions are non-informative and the main result is inconclusive; do not turn library-perfect scores into empirical agreement.
+5. `src/normative_cluster/caracterizacao.py` supplies automatic TF-IDF terms, available years and traceable links, with granularity before metrics and human verification pending. Persisted comparison cannot reconstruct years or reconfirm original text evidence.
+6. Operational output is six products plus manifest: `config.json`, `normas_atribuidas.csv`, `contingencia.csv`, `metricas.json`, `caracterizacao.json`, `resumo.md` (`src/normative_cluster/comparacao_operacional.py::PRODUTOS`). Exit 0 means validated delivery, including inconclusive delivery, not empirical success.
+
+### Freezing and Emission
+
+- `src/normative_cluster/congelamento.py::bloco_congelamento` checks frozen copies, effective stopwords and lexicon content/hash. `src/normative_cluster/congelado/regras_v1.md` is historical; `src/normative_cluster/congelado/regras_v2.md` is active through explicit complete v2 metadata in `congelamento.py`. A copy alone does not activate v2; partial/divergent v2 references fail closed without v1 fallback.
+- `src/normative_cluster/emissao.py` validates prepared-document preconditions without activation. `src/normative_cluster/emissao_sintetica.py::ensaiar_emissao` confines rehearsal to disposable temporary material and simulated checking.
+- `src/normative_cluster/emissao_versionada.py::materializar_versionada` validates and materializes the closed versioned mechanism; `preparar_ativacao` returns checked metadata. Neither executes Git nor activates runtime constants. Keep emission receipts distinct from manual authorization and from the active metadata already present in `congelamento.py`.
+
+### Authenticated L1 Boundary and Planning State
+
+- `docs/ops/README.md` defines the exclusive D3 study read route: dump L0 → ephemeral read-only container + C2 facade → GPG-signed L1. The existing real-export CLI is not an alternative authorized Stage 1 route.
+- The authenticated L1 verifier/trusted issuer fingerprint, L1 adapter, integrated norm-based analysis and bit-identical cross-process bundles are open work in `openspec/changes/stage1-normative-degradation/tasks.md`. Do not relabel `ler_retrato_sintetico`, `ler_preparacao_sintetica` or fixture bundle receipts as authenticated empirical readers.
+- `.planning/PROJECT.md`, `.planning/REQUIREMENTS.md`, `.planning/ROADMAP.md` and `.planning/STATE.md` hold scope, requirements, phases and continuity. Their Stage 1 unit is the norm in frozen `U_corpus`, not the 54 retrieval questions; the 8,764-ID base is not automatically the final usable corpus. This map inventories implementation, not completion of their unchecked requirements.
+- `openspec/changes/study-normative-text-communities/` remains present with mixed/open tasks and frozen rules; `docs/ops/README.md` declares reversible Front B hibernation. Existing code and historical task notes do not imply its empirical/human gates are closed.
+- Completed implementation records are in `openspec/changes/archive/2026-11-27-study-structural-noise-legal-retrieval/`, `openspec/changes/archive/2026-11-27-prepare-structural-noise-pilot-bundle/`, `openspec/changes/archive/2026-11-27-add-materialized-structural-pilot-input/`, `openspec/changes/archive/2026-11-27-rehearse-structural-pilot-offline/`, `openspec/changes/archive/2026-11-27-consolidate-normative-study-main/` and `openspec/changes/archive/2026-11-27-fix-normative-suite-test-harness/`.
 
 ### Primary Request Path (CLI `query`, hybrid mode)
 
@@ -201,6 +268,10 @@ last_mapped_at: 2026-11-27
 - `src/enrich/cli.py::main` and `src/semantic/cli.py::main` take argparse namespaces, so they can be run standalone or via `main.py`.
 
 ## Architectural Constraints
+
+- **Study authority:** Preserve the authenticated-L1 boundary and frozen bytes; implementation availability does not grant consent, human judgments or academic approval (`openspec/changes/stage1-normative-degradation/tasks.md`, `docs/ops/README.md`).
+- **Operational governance:** `docs/ops/README.md` centralizes Avell gates and hibernation; its section 3 documents suspended Mira workflows. While suspended, `.github/workflows/tests.yml` is the mandatory PR gate, not an assumed successful Mira check.
+- **Offline resources:** Local synthetic readers retain full bytes without a RAM ceiling and assume trusted filesystem inputs (`src/normative_cluster/leitura_local.py`, `src/normative_cluster/leitor_preparacao.py`). Do not advertise adversarial-input isolation or fsync guarantees.
 
 - **Threading:** Gradio serves requests from its worker threads. `src/legia_graphrag.py` imports `threading` and guards shared driver and reranker state; the reranker and driver are process-wide singletons.
 - **Global state:** `src/legia_graphrag.py` (module-level `NEO4J_URI`, `NEO4J_PASSWORD`, `VECTOR_INDEX_NAME`, driver singleton); `src/retrieval/reranker.py` (`get_reranker` singleton); `src/config.py` (cached configs cleared by `clear_caches`); `src/rate_limiter.py` (query limiter singleton).
