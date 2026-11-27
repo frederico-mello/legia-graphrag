@@ -1,0 +1,35 @@
+# Proposal
+
+## Why
+
+Em **27/11/2026**, a pesquisadora decidiu manter o título da proposta enviada ao professor: **“Diagnóstico e Mitigação de Ruído Estrutural em GraphRAG Jurídico: Um Estudo Controlado de Recuperação de Legislação”**. O artigo tem duas perguntas de pesquisa:
+
+- **RQ1**: diagnóstico da estrutura das normas. É o Estágio 1, especificado em `openspec/changes/stage1-normative-degradation/`.
+- **RQ2**: estudo controlado de recuperação e mitigação de ruído estrutural. Passa a ser o **MOD-02**, que antes estava apenas reservado (Open Question 3).
+
+O protocolo da RQ2 já existe e foi arquivado com a #456 em `openspec/changes/archive/2026-11-27-study-structural-noise-legal-retrieval/` (`proposal.md`, `design.md` D1–D5, `implementation.md`). O harness offline correspondente está em `main` (`src/evaluation/structural_study.py` e módulos irmãos). Esta change transforma o protocolo em marco entregável do Estágio 2. Ela fixa o pré-registro das hipóteses antes de qualquer resultado real e condiciona a execução no corpus real a uma autorização futura explícita.
+
+## What Changes
+
+- Especificar o **MOD-02** como Estágio 2 do Modelo 1: ablação pareada A/B da via indireta `DISCUTE_SOBRE` no ramo `Tema` de `src/retrieval/cypher.py`, sem geração de respostas, reutilizando o harness `src/evaluation/structural_study` (com `structural_inputs`, `structural_retrieval`, `structural_pilot_bundle` e `structural_pilot_rehearsal`) sem reimplementá-lo.
+- Manter sem alteração os parâmetros do protocolo arquivado: braço A com as duas vias e braço B sem a via indireta apenas nesse ponto; α=0,6/β=0,4; k=5 chunks; ordenação comum antes do `LIMIT 50`; gabarito `data/raw/testes-rag-annotated.csv` (SHA-256 `30fb935760d703dc685ee130ed648f89ce365cc686ead0043bab86b289864019`); 54 legislativas `in_scope` como quadro inicial; piloto com até 6 temáticas elegíveis na ordem do CSV; análise descritiva pareada por pergunta.
+- Exigir que o gate de acesso use o **fluxo D3** (`docs/ops/README.md`, §1) em modo somente leitura. Sem autorização futura explícita, o único resultado possível é a **demonstração de mecanismo em fixture sintética**.
+- Acrescentar o **pré-registro** (`preregistration.md`, de 2026-11-27): hipóteses H1.1, H1.2, H2a, H2b e H2c com previsão, resultado incompatível, resultado indeterminado e rival; estimando; controle procedimental; contagens por grupo; ausência de teste de significância; multiplicidade declarada; registro de desvios. Também separa as observações já vistas (O1–O4), que são exploratórias e não servem como previsão.
+- Atualizar `.planning/` (REQUIREMENTS, ROADMAP, PROJECT, STATE): MOD-02 especificado, nova fase após a Fase 2 sem datas, OQ 3 respondida para o Estágio 2.
+
+## Capabilities
+
+### New Capabilities
+
+Nenhuma.
+
+### Modified Capabilities
+
+- `retrieval-evaluation`: acrescenta os requisitos do estudo controlado da RQ2 como marco do Estágio 2: pré-registro congelado antes dos resultados, estimando e controle procedimental, classificação do escopo do resultado (empírico autorizado ou só mecanismo em fixture) e registro de desvios. Os requisitos já sincronizados da ablação pareada (seções “Ablação pareada de expansão temática direta” a “Trilha de candidatos e relatório de efeitos pareados”) permanecem como estão e são referenciados, não duplicados.
+
+## Impact
+
+- Código: nenhum código de produção muda. Uma futura etapa Apply só poderá acrescentar ao harness de avaliação a verificação do controle procedimental e a emissão do pré-registro congelado no manifesto. `src/retrieval/` e o contrato `theme-retrieval` não mudam.
+- Dados: nenhum acesso a Neo4j, L0 ou L1, e nenhuma chamada de LLM nesta entrega. A execução real depende de autorização futura explícita e dos pacotes D3.
+- Estágio 1: a hipótese H1.2 pré-registra como **análise exploratória adicional** um nulo por permutação de rótulos que preserva os tamanhos. Esse teste estende a spec de `stage1-normative-degradation`. Esta change **não** a edita: o ajuste fica como pendência daquela change.
+- Fora de escopo: datas, prioridades e estágios além do Estágio 2; revisão humana (2.7–2.9); avaliação de respostas geradas; publicação de resultados; uso da afirmação histórica de “99,5% de arestas inválidas”, que está em quarentena.

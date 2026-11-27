@@ -22,9 +22,9 @@
 - [ ] **MOD-03**: O Estágio 1 analisa a estrutura das normas do `U_corpus` congelado, não perguntas: zero chamada de LLM e duas execuções sobre os mesmos pacotes L1 com hashes de resultados idênticos; ARI/NMI respeitam o estado inconclusivo de D5 — *decisão da pesquisadora de 27/11/2026; `regras.md` D5/D11/D13*
 - [ ] **MOD-04**: Com a norma como unidade, as medições já apuradas de composição de `:Norma` e esparsidade normativa da Frente B entram como evidência estrutural do Modelo 1, reaproveitadas e não remedidas — *PR #457, `docs/ops/README.md` §2; decisão de 27/11/2026*
 
-**MOD-02 — reservado para estágio de avaliação de retrieval, não especificado (Open Question 3).** Fora do escopo da Fase 2; as 54 perguntas não são sua unidade.
+- [ ] **MOD-02**: Estágio 2 (RQ2): estudo controlado de recuperação e mitigação do ruído estrutural, por ablação pareada A/B da via indireta `DISCUTE_SOBRE` no ramo `Tema` de `src/retrieval/cypher.py`. O estudo reusa o harness `src/evaluation/structural_study` sem reimplementá-lo e fixa α=0,6/β=0,4, k=5, ordenação comum antes do `LIMIT 50`, o gabarito `data/raw/testes-rag-annotated.csv` (SHA-256 `30fb9357…`), as 54 legislativas `in_scope` e um piloto de até 6 temáticas. A análise é descritiva, pareada por pergunta e segue o pré-registro de 2026-11-27. A execução real fica condicionada a autorização futura explícita, com gate somente leitura via D3; sem ela, o resultado é só mecanismo em fixture — *change `openspec/changes/stage2-controlled-retrieval-ablation/`; protocolo arquivado da #456; decisão da pesquisadora de 27/11/2026 (título mantido; OQ 3 respondida para o Estágio 2)*
 
-> Estágios seguintes, entregáveis e critérios de "pronto" do Modelo 1 **não estão especificados** no repositório (Open Question 3).
+> Estágios além do Estágio 2, seus entregáveis e critérios de "pronto" **não estão especificados** no repositório.
 
 ### Frente B — `study-normative-text-communities` (NORM)
 
@@ -78,7 +78,7 @@ Reconhecidos, mas sem compromisso no roadmap atual.
 | GOV-05 | Phase 1 | Complete |
 | GOV-06 | Phase 1 | Complete |
 | MOD-01 | Phase 2 | Pending |
-| MOD-02 | Reservado — retrieval (OQ 3) | Fora da Fase 2 |
+| MOD-02 | Phase 2.1 | Pending (especificado; execução real condicionada a autorização) |
 | MOD-03 | Phase 2 | Pending |
 | MOD-04 | Phase 2 | Pending |
 | NORM-01 | Phase 3 | Pending |
@@ -95,13 +95,13 @@ Reconhecidos, mas sem compromisso no roadmap atual.
 **Notas de rastreabilidade:**
 - Phase 3 (NORM-01..04) está **bloqueada/aguardando decisão** (Open Question 1, D10); o mapeamento reflete os itens do Project 35, não uma decisão de retomada.
 - Phases 4 e 5 (RISK-01..06) são fases **propostas**: o agrupamento é temático e não implica prioridade nem marco (Open Questions 4 e 6).
-- Phase 2 cobre apenas o Estágio 1 do Modelo 1 (Open Question 3).
+- Phase 2 cobre o Estágio 1 (RQ1); Phase 2.1 cobre o Estágio 2 (RQ2, MOD-02). Nenhum estágio além desses está especificado.
 
 **Coverage:**
-- Requisitos ativos: 19; MOD-02 reservado fora da Fase 2 (OQ 3).
-- Mapped to phases: 19 (Phase 1: 6, Phase 2: 3, Phase 3: 4, Phase 4: 3, Phase 5: 3)
+- Requisitos ativos: 20
+- Mapped to phases: 20 (Phase 1: 6, Phase 2: 3, Phase 2.1: 1, Phase 3: 4, Phase 4: 3, Phase 5: 3)
 - Unmapped ativos: 0 ✓
 
 ---
 *Requirements defined: 2026-11-27*
-*Last updated: 2026-11-27 after roadmap creation (traceability filled)*
+*Last updated: 2026-11-27 — MOD-02 especificado (Estágio 2, change `stage2-controlled-retrieval-ablation`)*

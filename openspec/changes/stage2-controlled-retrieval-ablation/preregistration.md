@@ -1,0 +1,108 @@
+# Pré-registro — Diagnóstico e Mitigação de Ruído Estrutural em GraphRAG Jurídico: Um Estudo Controlado de Recuperação de Legislação
+
+- **Data do pré-registro:** 2026-11-27
+- **Decisão de origem:** a pesquisadora decidiu em 27/11/2026 manter o título da proposta enviada ao professor. RQ1 corresponde ao Estágio 1 (`openspec/changes/stage1-normative-degradation/`) e RQ2 ao Estágio 2/MOD-02 (esta change).
+- **Protocolo de referência da RQ2:** `openspec/changes/archive/2026-11-27-study-structural-noise-legal-retrieval/` (D1–D5, `implementation.md`), com os parâmetros fixados em `design.md` (E1) desta change.
+- **Congelamento:** antes de qualquer execução real, o SHA-256 deste arquivo é registrado no manifesto. Depois disso, mudanças só entram pela tabela de desvios (seção 7).
+
+## 1. Declaração sobre resultados vistos
+
+Até 2026-11-27, **nenhum resultado real da RQ1 ou da RQ2 foi visto**. Não houve leitura de pacotes L1/L0, do Neo4j ou do retrato real para nenhum dos dois estágios, nem chamada de LLM para este estudo. As únicas saídas observadas do harness `src/evaluation/structural_study` vêm de fixtures sintéticas dos testes. Elas demonstram o mecanismo e não são resultados empíricos. As observações históricas já conhecidas estão listadas na seção 2 e não são usadas como previsão.
+
+## 2. Observações já vistas (exploratórias, não usadas como previsão)
+
+Estas observações foram vistas antes do pré-registro. Elas motivam o estudo, mas **não** contam como confirmação de nenhuma hipótese e não são reexecutadas como resultado deste estudo.
+
+| ID | Observação | Fonte |
+|---|---|---|
+| O1 | No retrato bruto da Frente B, 159 de 8.764 normas numéricas (1,8%) tinham relação `REVOGA`/`ALTERA` não autorrelativa; universo comparável `U_cmp = 74` (0,87% do universo elegível). | `docs/ops/README.md`, §2 |
+| O2 | 66,9% dos nós `:Norma` têm prefixo não normativo `not-`/`pag-`/`grad-`. | `docs/ops/README.md`, §2; `.planning/PROJECT.md` → Context |
+| O3 | Pós-restauração: 42.720 arestas `DISCUTE_SOBRE` criadas por substring do nome do tema, 28 `Tema`, 134 `REVOGA` e 5 `ALTERA`. O ramo `Tema` concatena as vias direta e indireta sem `ORDER BY` antes de `LIMIT 50`, e a expansão de “pesquisa” satura o limite. | `data/eval/graph_state_post_restore.md` |
+| O4 | Ablação de α com 1 réplica: F1 retrieval-only monotônico até α=1,0; timeouts de cerca de 603 s nos modos `hybrid`/`graph`. | `docs/paper/paper_metrics.md` (em quarentena pré-auditoria) |
+
+**Quarentena:** a afirmação histórica de “99,5% de arestas inválidas” (`data/eval/graph_integrity.md` e documentos derivados) **não deve ser usada** como evidência, motivação ou comparação neste estudo.
+
+## 3. RQ1 — hipóteses do Estágio 1
+
+O contrato de execução é o de `stage1-normative-degradation`: norma como unidade, `U_corpus`/`U_cmp` congelados, D3, $0 LLM, D5. Esta seção apenas pré-registra a interpretação.
+
+### H1.1 — Origem da esparsidade normativa
+
+- **Tipo de afirmação:** diagnóstica e descritiva. Atribui a origem plausível da esparsidade de `ALTERA`/`REVOGA`; não é causal.
+- **Operacionalização:** sobre o `U_corpus` utilizável dos pacotes L1, aplicar `relacoes.derivar_registros` (`src/normative_cluster/relacoes.py`, regras congeladas v2, sem alteração) ao texto das normas e comparar os registros aceitos com as arestas presentes no grafo induzido. Reportar quatro contagens: (i) derivado e presente; (ii) derivado e ausente do grafo; (iii) presente e não derivado; (iv) recusas por `motivo`, no conjunto fechado de códigos e na precedência das regras. As recusas de identidade (destino não resolvido, ambíguo ou fora do universo) são separadas das demais.
+- **Rivais:**
+  - (a) **esparsidade real**: o corpus contém poucas relações de alteração/revogação entre normas do universo;
+  - (b) **artefato de extração na ingestão**: as relações existem no texto, mas a ingestão não as criou;
+  - (c) **falha de resolução de identidade**: as citações existem, mas não se resolvem para IDs canônicos do universo.
+- **Previsão (por rival):** (a) prevê (ii) próximo de zero e recusas que não se concentram em identidade; (b) prevê (ii) maior que (i); (c) prevê que as recusas de identidade sejam a classe de recusa mais frequente.
+- **Resultado incompatível:** com (a), (ii) ≥ (i); com (c), recusas de identidade não são a classe de recusa mais frequente. Sem revisão humana, **nenhum** resultado do extrator é incompatível com (b): o extrator pode apoiar (b) positivamente, mostrando relações derivadas ausentes do grafo, mas não pode refutá-lo.
+- **Resultado indeterminado:** (ii) baixo **não** distingue (a) de (b), porque o extrator congelado tem baixo recall conhecido e a ausência de derivação pode ser falha do extrator. Sem revisão humana, essa separação é indeterminada, e a revisão humana (2.7–2.9) está fora do escopo. Também é indeterminado quando o gate D3 do Estágio 1 falha ou o pacote L1 é recusado.
+- **Rival principal a declarar no relatório:** baixo recall do extrator, que torna (a)×(b) indistinguíveis.
+
+### H1.2 — Concordância entre agrupamento textual e comunidades normativas
+
+- **Tipo de afirmação:** descritiva, de associação entre partições; não é causal nem jurídica.
+- **Operacionalização (primária, pela spec do Estágio 1):** ARI e NMI entre a partição TF-IDF + k-means e a partição Louvain sobre o mesmo `U_cmp`, com o estado D5. Reportar também a distribuição dos tamanhos das comunidades, incluindo o número de comunidades com 2 nós, e a advertência de granularidade.
+- **Rivais:**
+  - (a) **estrutura temática**: as comunidades normativas acompanham grupos textuais; ARI claramente > 0;
+  - (b) **artefato de granularidade**: muitas comunidades de 2 nós, NMI inflado pela granularidade e ARI ≈ 0. O histórico informado é de 70/91 com modularidade 0,91; `docs/implementation-log.md` registra 91 comunidades e modularidade 0,910. É contexto já visto, não confirmação;
+  - (c) **inconclusivo por D5**: `|U_cmp| < 30`, menos de 10 arestas simples elegíveis ou partições degeneradas.
+- **Previsão (por rival):** (a) ARI > 0 sem advertência de granularidade, com a maioria das comunidades acima de 2 nós; (b) a maioria (> 50%) das comunidades tem 2 nós e NMI é alto enquanto ARI ≈ 0; (c) D5 impede o cálculo.
+- **Resultado incompatível:** com (a), ARI ≤ 0 ou advertência de granularidade; com (b), ARI claramente > 0 com a maioria das comunidades acima de 2 nós; com (c), D5 satisfeito.
+- **Resultado indeterminado:** D5 satisfeito, mas com padrão misto, por exemplo ARI pequeno e positivo com granularidade alta. Nesse caso o relatório descreve os números e não escolhe um rival.
+- **ANÁLISE EXPLORATÓRIA ADICIONAL — nulo por permutação:** permutar os rótulos de uma partição sobre o mesmo `U_cmp`, preservando os tamanhos dos grupos, e reportar onde ARI e NMI observados caem na distribuição nula, como percentil descritivo e não como teste de significância. Sob (b), o NMI observado fica acima do nulo, enquanto o ARI fica dentro da faixa central. Número de permutações e semente: proposta de 1.000 permutações e seed 42, a fixar no ajuste da change do Estágio 1 antes de qualquer execução. **Esta análise estende a spec de `stage1-normative-degradation` e exige ajuste naquela change, que esta change não edita.** Se o resultado primário e o exploratório divergirem, ambos são reportados e o primário governa.
+
+## 4. RQ2 — hipóteses do Estágio 2 (MOD-02)
+
+**Unidade:** pergunta legislativa elegível do quadro de 54 `in_scope`, pareada por ID (versão do CSV + posição lógica 1-based). **Grupos:** exposto (ao menos um par alcançável pela via indireta no ramo tratado de A, antes do limite) e não exposto, classificados sem consultar métricas. **Métricas:** precisão e recall das normas canônicas anotadas nos 5 chunks finais (D5). **Estimando:** seção 5.
+
+### H2a — Ruído por deslocamento
+
+- **Rótulo:** hipótese **informada por O3**, não é previsão cega.
+- **Tipo de afirmação:** contraste controlado dentro do sistema. O efeito vem de desligar a via indireta sob o protocolo fixado e não generaliza para o roteador de produção nem para outros corpora.
+- **Operacionalização:** no grupo exposto, a média por pergunta de B−A em precisão, mais as contagens de melhora/empate/piora.
+- **Previsão:** no grupo exposto, B ≥ A em precisão: média de ΔP ≥ 0 e melhora ≥ piora.
+- **Resultado incompatível:** média de ΔP < 0 **e** piora > melhora no grupo exposto.
+- **Resultado indeterminado:** sinais divergentes entre a média e as contagens; todos os pares empatados (ver H2c); menos de 2 pares expostos válidos; gate de acesso ou de piloto não atingido (resultado só em fixture).
+- **Rival:** a via indireta traz normas anotadas que a direta não alcança, o que faz B < A em precisão; ou o deslocamento no `LIMIT 50` não chega ao top-5 e produz empates.
+
+### H2b — Perda de cobertura
+
+- **Tipo de afirmação:** contraste controlado dentro do sistema, como em H2a.
+- **Operacionalização:** no grupo exposto, a média por pergunta de B−A em recall, mais as contagens de melhora/empate/piora.
+- **Previsão:** B < A em recall no grupo exposto: média de ΔR < 0 e piora > melhora.
+- **Resultado incompatível:** média de ΔR > 0 **e** melhora > piora no grupo exposto.
+- **Resultado indeterminado:** média de ΔR = 0, ou sinais divergentes entre a média e as contagens; todos os pares empatados (ver H2c); menos de 2 pares expostos válidos; gate não atingido.
+- **Rival:** as normas exclusivas da via indireta não estão no gabarito (“não anotada” não equivale a irrelevante), e por isso a sua perda não altera o recall; ou a via direta já cobre as normas anotadas.
+
+### H2c — Efeito indetectável neste desenho
+
+- **Tipo de afirmação:** de viabilidade e detectabilidade do desenho; não é afirmação sobre ausência de efeito.
+- **Operacionalização:** resultado do gate do piloto (até 6 temáticas; ≥ 2 mesmas consultas com contribuição exclusiva indireta **e** mudança no top-5) e, se houver rodada completa, o número de perguntas expostas válidas com delta não nulo em alguma métrica. Só 14 perguntas do quadro são temáticas.
+- **Previsão:** é plausível que o gate do piloto falhe ou que poucos pares expostos tenham delta não nulo. Nesse caso o resultado fica restrito a mecanismo em fixture ou a descrição sem efeito detectável.
+- **Resultado incompatível:** o gate passa **e** a rodada completa tem ao menos 2 perguntas expostas válidas com delta não nulo.
+- **Resultado indeterminado:** sem autorização ou sem pacotes D3, o gate de acesso falha antes do piloto, e H2c não é confirmada nem refutada empiricamente (só mecanismo em fixture).
+- **Rival:** o efeito existe, mas o gabarito não exaustivo e o truncamento em k=5 o escondem.
+
+## 5. Estimando, controle e apresentação (RQ2)
+
+- **Estimando:** média, entre as perguntas válidas, de B−A em precisão e em recall das normas anotadas, no retrato congelado. **Vale só para este sistema e este protocolo** (rota experimental, ordenação comum antes do `LIMIT 50`, α=0,6/β=0,4, k=5, gabarito com SHA-256 `30fb9357…`). Reportado no total, por grupo exposto/não exposto e por tipo (`tema`, `artigo`, demais), com o piloto separado e o recorte sem os IDs do piloto.
+- **Controle procedimental:** nas perguntas não expostas, B−A = 0 **exatamente** (frações exatas) em precisão e recall. Qualquer desvio é erro de protocolo: a rodada não é interpretada e o caso vai para a seção 7.
+- **Contagens:** melhora/empate/piora por métrica, **separadas** por grupo exposto e não exposto, com denominadores (quadro, elegíveis, exclusões por motivo, pares válidos e falhos). Falha não é contada como zero.
+- **Sem teste de significância:** nenhum valor-p, intervalo inferencial, bootstrap inferencial ou correção post hoc. A análise é descritiva e pareada por pergunta.
+- **Escopo do resultado:** sem autorização futura explícita e gate D3 aprovado, o relatório recebe o rótulo `synthetic_offline_mechanism_only` e não permite inferência sobre a UNESP.
+
+## 6. Multiplicidade declarada
+
+- **Contrastes primários da RQ2 (2):** ΔP no grupo exposto (H2a) e ΔR no grupo exposto (H2b).
+- **Descrições secundárias:** as mesmas 2 métricas no total, no grupo não exposto (controle), por tipo (3 tipos) e com e sem os IDs do piloto, além do piloto separado. São no máximo 2 × (1 total + 2 grupos + 3 tipos) × 2 recortes = 24 médias descritivas, mais o piloto. São apresentadas na íntegra, sem seleção posterior.
+- **RQ1:** H1.1 com quatro contagens e as recusas por motivo; H1.2 com ARI e NMI, mais o nulo exploratório.
+- **Consequência:** como não há inferência, não se aplica correção. Nenhuma das comparações acima será chamada de “significativa”, e resultados nulos e trade-offs são relatados em todas.
+
+## 7. Registro de desvios
+
+Todo desvio deste pré-registro ou do protocolo é registrado **antes** de interpretar o resultado afetado. Resultado afetado por desvio não registrado não é interpretado.
+
+| Data | Desvio | Motivo | Responsável | Impacto nos resultados |
+|---|---|---|---|---|
+| — | Nenhum desvio registrado até 2026-11-27. | — | — | — |
