@@ -7,6 +7,9 @@ ele acompanha uma pergunta do chat até a resposta e explica os diagramas sem
 exigir conhecimento de programação. Este README continua sendo a referência para
 instalação, comandos e avaliação.
 
+> [!NOTE]
+> **Aviso de quarentena acadêmica e governança (M0):** Os rascunhos atuais em [`docs/paper/`](docs/paper/paper.md), [`docs/presentation/slides.md`](docs/presentation/slides.md) e [`data/eval/retrieval_only_validation.md`](data/eval/retrieval_only_validation.md) estão marcados como **pré-auditoria / obsoletos** enquanto o programa converge para o **Modelo 1 (*Anatomia da Degradação Estrutural*, `n=54 in_scope`, Estágio 1 `$0` LLM)**. As regras de engenharia/OpenSpec estão em [`AGENTS.md`](AGENTS.md) e os runbooks operacionais (incluindo D3 e a hibernação reversível da Frente B) em [`docs/ops/README.md`](docs/ops/README.md).
+
 ## O que é
 
 Legia GraphRAG indexa ~26k normas da UNESP em um grafo Neo4j (~280k nós, ~700k relacionamentos) e responde perguntas em português combinando:
@@ -149,7 +152,9 @@ data/
 
 docs/
 ├── guia-leigo/         # Guia de leitura em linguagem simples, com diagramas e glossário
-├── paper/              # Artigo (8 páginas, em desenvolvimento)
+├── ops/                # Runbooks operacionais, decisão D3 e hibernação da Frente B
+├── paper/              # Artigo (em quarentena pré-auditoria; ver aviso em docs/paper/paper.md)
+├── presentation/       # Slides (em quarentena pré-auditoria; ver aviso em docs/presentation/slides.md)
 ├── adrs/               # 7 ADRs (decisões arquiteturais)
 ├── architecture.md     # Diagrama de alto nível
 ├── graph-schema.md     # Schema do grafo Neo4j
@@ -180,8 +185,9 @@ Resultados experimentais em [`data/eval/results/`](data/eval/results/):
 
 ## Paper e Apresentação
 
-- Artigo (8 páginas, SBC): `docs/paper/` (em desenvolvimento)
-- Apresentação: `docs/presentation/` (em desenvolvimento)
+- Artigo (8 páginas, SBC): `docs/paper/` **(em quarentena pré-auditoria — ver [`docs/paper/paper.md`](docs/paper/paper.md))**
+- Apresentação: `docs/presentation/` **(em quarentena pré-auditoria — ver [`docs/presentation/slides.md`](docs/presentation/slides.md))**
+- Governança e operações: [`AGENTS.md`](AGENTS.md) e [`docs/ops/README.md`](docs/ops/README.md)
 
 ## Reprodutibilidade
 
