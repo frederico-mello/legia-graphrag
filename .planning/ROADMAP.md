@@ -19,7 +19,7 @@ Nenhum prazo, prioridade ou escopo foi inventado. Onde o repositório é silenci
 **Leitura da numeração:** a Fase 1 está concluída e o próximo passo é planejar a Fase 2; a Fase 3 está hibernada, com D10 em aberto; as Fases 4 e 5 são **propostas**. A numeração é só posição de listagem: não afirma ordem de execução nem prioridade entre as Fases 4 e 5, nem entre elas e os marcos M1–M4 (Open Questions 4 e 6).
 
 - [x] **Phase 1: Governança e integração M0** - Concluída em 2026-11-27: #456 (`2e89a13`), #457 (`ceaa212`) e #459 (`503c5b2`) integrados em `main`
-- [ ] **Phase 2: Modelo 1 — Estágio 1 determinístico** - Estágio 1 a `$0` LLM sobre a amostra limpa `n=54 in_scope`, lendo o grafo só pelo fluxo D3
+- [ ] **Phase 2: Modelo 1 — Estágio 1 determinístico** - Estrutura das normas do `U_corpus` congelado, zero chamada de LLM, leitura só por D3; não as 54 perguntas
 - [ ] **Phase 3: Frente B — comunidades de texto normativo (hibernada)** - Tasks abertas da change `study-normative-text-communities` (itens #452–#455 do Project 35); Open Question 1 respondida pelo #457; D10 continua em aberto
 - [ ] **Phase 4: Endurecimento da UI de consulta (proposta)** - Limite de requisições por usuário, autenticação por padrão e sanitização de consulta (RISK-01..03)
 - [ ] **Phase 5: Confiabilidade e reprodutibilidade da base de código (proposta)** - Guarda prévia de operações destrutivas (`DETACH DELETE`, `DROP DATABASE`), falhas visíveis, artefatos fora do versionamento, lockfile e testes/CI com Neo4j (RISK-04..06)
@@ -42,17 +42,18 @@ Nenhum prazo, prioridade ou escopo foi inventado. Onde o repositório é silenci
 *Fonte: PRs #456 (`2e89a13`), #457 (`ceaa212`) e #459 (`503c5b2`), mergeados em 2026-11-27; `PROJECT.md` → Active → Marco M0.*
 
 ### Phase 2: Modelo 1 — Estágio 1 determinístico
-**Goal**: A pesquisadora executa o Estágio 1 do Modelo 1 (*Anatomia da Degradação Estrutural*) de forma determinística, a `$0` LLM, sobre a amostra limpa `n=54 in_scope`, lendo o grafo exclusivamente pelo fluxo D3 e reaproveitando as medições já apuradas de composição de `:Norma` e esparsidade normativa. **Somente o Estágio 1 está especificado**: estágios seguintes, entregáveis e critérios de "pronto" não existem no repositório (Open Question 3) e por isso não há fase para eles.
+**Goal**: Analisar a estrutura das normas, não as 54 perguntas, sobre o `U_corpus` congelado: base de 8.764 normas de identificador numérico, excluídos `not-`/`pag-`/`grad-` e documentos com texto igual à ementa, conforme D11/D13 de `openspec/changes/study-normative-text-communities/regras.md`. Os 8.764 são o universo numérico antes da exclusão por texto; reportar denominadores e exclusões, sem apresentar esse total como corpus utilizável final. Decisão da pesquisadora em 27/11/2026. Só o Estágio 1 está definido; estágios seguintes de avaliação de retrieval não existem como especificação (OQ 3).
 **Depends on**: Phase 1 (concluída; o enquadramento aprovado e o fluxo D3 estão em `docs/paper/paper.md` e `docs/ops/README.md`, entregues em `main` pelo PR #457)
-**Requirements**: MOD-01, MOD-02, MOD-03, MOD-04
+**Requirements**: MOD-01, MOD-03, MOD-04. MOD-02 reservado para avaliação de retrieval não especificada (OQ 3), fora desta fase.
 **Success Criteria** (what must be TRUE):
   1. A leitura do grafo para o estudo passa apenas pelo fluxo D3 (dump L0 → contêiner efêmero somente leitura com fachada C2 → pacotes L1 assinados com GPG) e a instância principal do Neo4j não é mutada (MOD-01)
-  2. A avaliação roda somente sobre as 54 perguntas `in_scope`; as 27 perguntas fora de escopo não aparecem nos resultados (MOD-02)
-  3. O Estágio 1 roda a partir dos pacotes L1 sem nenhuma chamada a LLM (`$0`) e duas execuções sobre os mesmos pacotes produzem o mesmo resultado (MOD-03)
+  2. O universo congelado registra normas como unidade, IDs numéricos, exclusões D11/D13 e denominadores verificáveis; perguntas não compõem a unidade de análise.
+  3. Zero chamada de LLM (`$0`); duas execuções sobre os mesmos pacotes L1 produzem hashes de resultados idênticos (MOD-03).
   4. As medições de composição de `:Norma` e de esparsidade normativa da Frente B aparecem como evidência estrutural do Modelo 1, reaproveitadas (já apuradas) e não remedidas (MOD-04)
+  5. ARI/NMI respeitam D5: estado inconclusivo se `|U_cmp| < 30` ou houver menos de 10 arestas elegíveis, com motivo registrado; partições degeneradas não são evidência de concordância.
 **Plans**: TBD
 
-*Fonte: PR #457 (`docs/paper/paper.md`, `docs/ops/README.md` §1 e §2). A relação com o estudo de ruído estrutural do PR #456 ("é o Estágio 1?") é a Open Question 7 e não é decidida aqui. Rastreamento: issue #462 (criada em 2026-11-27).*
+*Fonte: decisão da pesquisadora em 27/11/2026; PR #457 e regras D5/D11/D13. OQ 7 respondida: #456 NÃO é o Estágio 1, pois mede ablação pareada de retrieval por tema. Rastreamento: #462.*
 
 ### Phase 3: Frente B — comunidades de texto normativo (hibernada)
 **Goal**: Concluir as tasks abertas da change OpenSpec `study-normative-text-communities` (marco mínimo da Frente B): portão de decisões, acesso somente leitura com retrato congelado, auditoria de dados e agrupamento textual com comunidades, comparação e validação. **Status: hibernada desde 2026-11-27, reversível, conforme #457 (`ceaa212`). Open Question 1 RESPONDIDA.** Os 4 itens do Project 35 (#452–#455) estão em "A Fazer", conferidos em 2026-11-27, sem alteração de datas. D10 (alinhamento com a professora) continua **EM ABERTO**.
@@ -111,12 +112,12 @@ Cada requisito v1 está mapeado a exatamente uma fase.
 | Fase | Requisitos | Quantidade |
 |------|------------|------------|
 | Phase 1 | GOV-01, GOV-02, GOV-03, GOV-04, GOV-05, GOV-06 | 6 |
-| Phase 2 | MOD-01, MOD-02, MOD-03, MOD-04 | 4 |
+| Phase 2 | MOD-01, MOD-03, MOD-04 | 3 |
 | Phase 3 | NORM-01, NORM-02, NORM-03, NORM-04 | 4 |
 | Phase 4 | RISK-01, RISK-02, RISK-03 | 3 |
 | Phase 5 | RISK-04, RISK-05, RISK-06 | 3 |
 
-**Total: 20/20 requisitos mapeados; 0 órfãos; 0 duplicados.**
+**Total: 19/19 requisitos ativos mapeados; 0 órfãos; 0 duplicados. MOD-02 reservado para retrieval não especificado (OQ 3), fora da Fase 2.**
 
 ## Open Questions
 
@@ -126,16 +127,16 @@ Lacunas registradas e respostas verificadas após o M0. Referência histórica: 
 |------|---------|--------------|----------------------|
 | OQ 1 | RESPONDIDA pelo #457: Frente B hibernada desde 2026-11-27, reversível | Phase 3 | Trabalho preservado no branch local; #452–#455 em "A Fazer". Datas históricas mantidas como "alvo, não compromisso", sem reprogramação |
 | OQ 2 | D10 (alinhamento com a professora sobre o recorte mínimo) segue aberto; é condição para retomar a Frente B | Phase 3 | Registrado em NORM-01 e na fase; não decidido |
-| OQ 3 | Estágios, entregáveis e critério de "pronto" do Modelo 1 além do Estágio 1 não estão especificados | Phase 2 | Só o Estágio 1 tem fase; nenhum estágio posterior foi inventado |
+| OQ 3 | PARCIALMENTE RESPONDIDA em 27/11/2026: Estágio 1 definido sobre estrutura das normas; estágios seguintes não existem como especificação | Phase 2 | MOD-02 reservado para retrieval; nenhum estágio posterior inventado |
 | OQ 4 | Conteúdo e datas dos marcos M1–M4 não estão definidos | Todas | Só M0 foi associado a uma fase (Phase 1); as demais fases não são atribuídas a marco |
 | OQ 5 | Resolvida pelos merges em 2026-11-27: #456 (`2e89a13`) antes de #457 (`ceaa212`) | Phase 1, Phase 3 | Fase 1 concluída; hibernação documentada em `main`, sem pendência de merge |
 | OQ 6 | Quais riscos do CONCERNS.md entram no balde "P0 Segurança" da D6 e em qual marco | Phase 4, Phase 5 | Fases rotuladas "(proposta)", sem ordem; o agrupamento é só temático |
-| OQ 7 | O estudo de ruído estrutural do PR #456 é o Estágio 1 do Modelo 1? | Phase 1, Phase 2 | Fases separadas; relação não afirmada |
+| OQ 7 | RESPONDIDA em 27/11/2026: #456 NÃO é o Estágio 1 | Phase 1, Phase 2 | #456 mede ablação pareada de retrieval por tema, não a estrutura das normas |
 
 **Lacunas levantadas por este roadmap** (já incluídas em `PROJECT.md` → Open Questions como itens 8–10):
 
 - **OQ 8:** NORM-01 cita "credencial de leitura", e o PR #457 declara o RBAC vivo para leitura do grafo substituído por D3 (`PROJECT.md` → Out of Scope). Não está claro se a credencial do §0 continua existindo ou se é absorvida pelo fluxo D3 (MOD-01). Não decidido.
-- **OQ 9:** O texto das tasks §0–§4 (0.5, 0.6, 1.2, 1.3, 2.x, 3.1, 4.x) está na change do repositório `frederico-mello/study-normative-text-communities` e no archive local, não neste checkout. Os critérios da Phase 3 foram derivados apenas do texto dos requisitos NORM-01..04; podem precisar de refinamento ao planejar.
+- **OQ 9 — aberta:** #466 (`bcff67c`) publicou as tasks §0–§4 neste checkout; a ausência documental foi superada. O refinamento dos critérios da Phase 3 ao planejar continua pendente, sem conclusão empírica.
 - **OQ 10:** MOD-04 reaproveita medições preservadas no branch local `archive/normative-study-paused-2026-11-27`. A tag `archive-normative-study-2026-11-27` citada anteriormente não foi publicada no `origin` (verificação em 2026-11-27). O repositório não define como entram no Modelo 1 (referência, cópia ou reexecução). Não decidido.
 
 **Decisão estrutural deste roadmap (reversível):** os 4 itens do Project 35 (NORM-01..04) foram agrupados numa única Phase 3, porque correspondem a uma única change OpenSpec (uma macro-change na D6) e a granularidade é `standard`. Se for preferível uma fase por item (#452–#455), a divisão pode ser feita depois com `/gsd-phase`.

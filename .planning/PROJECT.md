@@ -36,7 +36,7 @@ Medições de recuperação reproduzíveis e auditáveis sobre o corpus normativ
 - [ ] Quarentena acadêmica de `docs/paper/`, `docs/presentation/` e `data/eval/retrieval_only_validation.md`; governança D6 em `AGENTS.md`; `docs/ops/` com D3 e hibernação da Frente B; normalização de `openspec/changes/archive/` (PR #457)
 
 **Programa principal — Modelo 1 (*Anatomia da Degradação Estrutural*):**
-- [ ] Enquadramento aprovado: amostra limpa `n=54 in_scope`, Estágio 1 determinístico a `$0` LLM (PR #457: `docs/paper/paper.md`, `docs/ops/README.md`). Escopo detalhado ainda não especificado em change OpenSpec — ver Open Questions.
+- [ ] Estágio 1 definido pela pesquisadora em 27/11/2026: degradação estrutural significa **estrutura das normas**, não as 54 perguntas. Unidade norma no `U_corpus` congelado (base de 8.764 IDs numéricos, exclusões D11/D13); D3 exclusivo, zero chamadas de LLM, duas execuções dos mesmos L1 com hashes idênticos, ARI/NMI inconclusivos conforme D5 e reaproveitamento das medições da Frente B. Próximo passo: planejar Fase 2; execução não concluída.
 - [ ] Fluxo único de leitura do grafo D3: `Dump L0 → Contêiner Efêmero RO + Fachada C2 → Pacotes L1 Assinados GPG` (PR #457, `docs/ops/README.md`)
 
 **Frente B — change `study-normative-text-communities` (itens #452–#455 em 'A Fazer' no GitHub Project 35; hibernação reversível desde 2026-11-27, PR #457 `ceaa212`):**
@@ -84,7 +84,7 @@ Medições de recuperação reproduzíveis e auditáveis sobre o corpus normativ
 |----------|-----------|---------|
 | D3: fluxo único de leitura Dump L0 → contêiner RO + fachada C2 → pacotes L1 GPG | Auditável e reproduzível; substitui RBAC vivo | — Pending (PR #457) |
 | D6: governança por marcos, WIP e PR obrigatória | Eliminar dispersão de micro-changes | — Pending (PR #457) |
-| Modelo 1 como programa principal | Concentrar esforço após auditoria; amostra limpa n=54 | — Pending |
+| Modelo 1: Estágio 1 sobre estrutura das normas (27/11/2026) | Unidade norma, não as 54 perguntas; MOD-02 reservado para retrieval | Decidido pela pesquisadora; planejar Fase 2 |
 | Hibernação reversível da Frente B (2026-11-27) | Eliminar dispersão paralela | — Pending (PR #457) |
 | D9: avaliador único na Frente B | Não há dois avaliadores; limitação declarada | ⚠️ Revisit |
 | D11: universo de 8.764 normas numéricas; D13: excluir texto igual à ementa | Confirmados pela pesquisadora em 08/11/2026 | ✓ Good |
@@ -95,13 +95,13 @@ Medições de recuperação reproduzíveis e auditáveis sobre o corpus normativ
 
 1. **RESPONDIDA — Frente B hibernada:** PR #457 (`ceaa212`), em `main`, declara a hibernação reversível desde 2026-11-27. Os itens #452–#455 do Project 35 estão em 'A Fazer'. As datas 2026-11-11 e 2026-11-17 permanecem como "alvo, não compromisso", sem reprogramação; não foram alteradas no quadro.
 2. **D10 — alinhamento com a professora** sobre o recorte mínimo da Frente B segue em aberto; é condição para retomar a Frente B.
-3. **Escopo do Modelo 1:** não há change OpenSpec nem documento que detalhe estágios, entregáveis e critérios além de "n=54 in_scope, Estágio 1 a $0 LLM". Quais são os estágios e o que define "pronto"?
+3. **PARCIALMENTE RESPONDIDA — escopo do Modelo 1 (27/11/2026):** Estágio 1 definido sobre estrutura das normas, com critérios na Fase 2 do roadmap. Estágios seguintes não existem como especificação; MOD-02 fica reservado para estágio de avaliação de retrieval, não especificado. Não inventar estágios nem critérios posteriores.
 4. **Marcos M1–M4:** a governança D6 cita M0…M4, mas o repositório não define o conteúdo nem as datas de M1–M4.
 5. **RESOLVIDA — Ordem de merge de #456 e #457:** merges de 2026-11-27, #456 (`2e89a13`) antes de #457 (`ceaa212`); a hibernação da Frente B já está em `main`.
 6. **Riscos do CONCERNS.md:** quais entram no balde "P0 Segurança" da D6 e em qual marco?
-7. **Destino do estudo de ruído estrutural (PR #456)** em relação ao Modelo 1 — é o Estágio 1?
+7. **RESPONDIDA (27/11/2026):** o estudo de ruído estrutural (#456) **NÃO é o Estágio 1**, pois mede ablação pareada de retrieval por tema, não a estrutura das normas.
 8. **Credencial de leitura da Frente B × D3:** NORM-01 cita a credencial de leitura (D6 da Frente B), mas o RBAC vivo foi substituído por D3. A credencial permanece ou é absorvida pelo fluxo D3 (MOD-01)? *(levantada no roadmap, N1)*
-9. **Texto das tasks da Frente B fora de `main`:** as tasks §0–§4 estão só no branch `frederico-mello/study-normative-text-communities` e no arquivo local; os critérios da Fase 3 podem precisar de refinamento no plan-phase. *(N2)*
+9. **Refinamento dos critérios da Fase 3 — aberta:** as tasks §0–§4 agora estão em `main` pela PR #466 (`bcff67c`), eliminando a ausência documental anterior; o refinamento no plan-phase continua pendente, sem declarar tarefas empíricas concluídas. *(N2)*
 10. **Como MOD-04 reaproveita as medições da Frente B:** referência, cópia ou reexecução a partir do branch local `archive/normative-study-paused-2026-11-27`? Continua em aberto. A tag `archive-normative-study-2026-11-27` não foi publicada no `origin` e não é referência remota de preservação. *(N3)*
 
 ## Evolution
