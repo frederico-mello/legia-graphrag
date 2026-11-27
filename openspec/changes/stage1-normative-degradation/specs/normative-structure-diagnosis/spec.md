@@ -1,0 +1,81 @@
+# Spec Delta
+
+## Purpose
+
+Diagnosticar a estrutura das normas no Estágio 1 do Modelo 1, preservando o universo congelado, a proveniência D3 e a reprodução offline sem chamadas generativas.
+
+## ADDED Requirements
+
+### Requirement: Universo normativo auditável
+O sistema SHALL usar norma como unidade de análise, partir das 8.764 normas numéricas congeladas e aplicar D11/D13 e as regras congeladas de identidade/texto para fixar U_corpus utilizável e U_cmp. SHALL registrar listas ordenadas, exclusões e denominadores sem substituir normas por perguntas de retrieval.
+
+#### Scenario: Formação dos universos
+- **WHEN** a entrada congelada é auditada
+- **THEN** os prefixos `not-`, `pag-` e `grad-` ficam fora do universo e são contados
+- **AND** texto igual à ementa é excluído de U_corpus e U_cmp com motivo D13
+- **AND** são preservadas a contagem base 8.764, a contagem utilizável após filtros e a cobertura U_cmp/U_corpus utilizável
+- **AND** identidade inválida, colisões e texto ausente permanecem auditáveis, sem flexibilizar as regras
+
+#### Scenario: Base incompatível
+- **WHEN** os identificadores do pacote não correspondem ao universo congelado esperado
+- **THEN** a execução recusa a entrada com diagnóstico, sem aceitar outro retrato silenciosamente
+
+### Requirement: Entrada exclusiva pelo fluxo D3
+O sistema SHALL aceitar para execução empírica somente pacotes L1 com assinatura GPG válida de emissor confiável e hashes íntegros, provenientes de dump L0 → contêiner efêmero RO + fachada C2. SHALL executar a análise offline sem conexão direta ou mutação da origem.
+
+#### Scenario: Pacote autenticado
+- **WHEN** o operador fornece L1 do fluxo D3
+- **THEN** a assinatura, identidade do emissor contra a confiança configurada, hashes e vínculo com L0/C2 são verificados antes da análise
+- **AND** a proveniência é registrada sem credenciais
+
+#### Scenario: Entrada não confiável
+- **WHEN** falta assinatura, ela é inválida, o emissor não é confiável ou algum hash diverge
+- **THEN** a análise é recusada antes de produzir resultados empíricos
+- **AND** não há fallback para credencial viva, pacote sintético ou consulta à origem
+
+### Requirement: Diagnóstico automático sem modelo generativo
+O sistema SHALL produzir diagnóstico de composição e esparsidade normativa, partições textuais e estruturais e caracterização automática a $0 LLM. SHALL preservar parâmetros congelados e evidência rastreável sem inferir validade jurídica, efeito causal ou qualidade de retrieval.
+
+#### Scenario: Execução normativa
+- **WHEN** uma entrada L1 válida é processada
+- **THEN** a saída contém auditoria, grafo elegível, universos, exclusões, partições quando viáveis e caracterização rastreável
+- **AND** nenhuma chamada a modelo generativo ou serviço de embeddings é realizada
+- **AND** vínculos são rotulados como hipóteses automáticas sem julgamento humano
+
+### Requirement: Inconclusão antes de métricas não informativas
+O sistema SHALL aplicar D5 antes de calcular ARI/NMI: |U_cmp| < 30, menos de 10 arestas simples elegíveis ou partição degenerada tornam o resultado principal inconclusivo, sem ARI/NMI numéricos. Comparações SHALL exigir conjuntos idênticos de identificadores.
+
+#### Scenario: Limiares insuficientes
+- **WHEN** U_cmp tem 29 normas ou o grafo tem 9 arestas simples elegíveis
+- **THEN** o resultado principal é inconclusivo com motivo e ARI/NMI ausentes ou nulos, nunca zero substituto
+
+#### Scenario: Degenerescência
+- **WHEN** uma partição é vazia, constante ou inteiramente unitária, ou não existe k avaliável
+- **THEN** nenhum ARI/NMI é produzido e o resultado principal é inconclusivo
+- **AND** grafo sem arestas tem modularidade nula, não zero
+
+#### Scenario: Comparação válida
+- **WHEN** os limiares são satisfeitos e ambas as partições são informativas no mesmo U_cmp
+- **THEN** ARI e NMI são acompanhados de cobertura, número de grupos e advertência de granularidade
+- **AND** conjuntos diferentes são recusados, não alinhados por posição
+
+### Requirement: Reensaio com identidade de bytes
+O sistema SHALL produzir os mesmos hashes de todas as saídas determinísticas em duas execuções sobre os mesmos L1, configuração e ambiente fixado. SHALL emitir manifesto com versões, parâmetros, hashes de entradas, congelados e saídas; metadados variáveis de auditoria SHALL ficar separados dos produtos determinísticos.
+
+#### Scenario: Dois reensaios independentes
+- **WHEN** os mesmos L1 são processados duas vezes em diretórios distintos no ambiente fixado
+- **THEN** cada produto e o manifesto determinístico têm SHA-256 idêntico, sem tolerância numérica ou equivalência apenas de rótulos
+- **AND** o manifesto registra regras ativas v2, referência histórica v1, stopwords, léxico, versão do código e dependências
+- **AND** datas de execução e caminhos locais não alteram esses bytes
+
+#### Scenario: Divergência ou congelado alterado
+- **WHEN** um hash de saída diverge entre reensaios ou um congelado difere da referência
+- **THEN** o aceite de reprodutibilidade falha com diagnóstico, sem reescrever congelados ou mascarar divergências
+
+### Requirement: Fronteira científica do Estágio 1
+O sistema SHALL manter fora deste estágio as 54 perguntas in_scope, ablação de retrieval por tema, sorteio 2.7, julgamentos 2.8/2.9 e publicação em quarentena. SHALL registrar a decisão de 27/11/2026 e não tratar conclusão técnica como autorização de publicação ou retomada integral da Frente B.
+
+#### Scenario: Entrega do diagnóstico
+- **WHEN** o relatório do Estágio 1 é emitido
+- **THEN** declara que #456 não é este estágio (Open Question 7: não) e reserva as 54 perguntas à avaliação de retrieval em estágio não especificado (Open Question 3)
+- **AND** não sorteia, não simula julgamentos, não decide D10 e não publica o artigo
