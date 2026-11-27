@@ -7,6 +7,8 @@
 > - **Topologia e figuras incompatíveis**: alegações de power-law (`α≈2.1–2.5`), PageRank, modularidade `0.4–0.6`, clusters temáticos e figuras (`degree_distribution.png`, `communities_2d.png`) não existem ou contradizem `data/eval/graph_stats.json` (`91` comunidades, modularidade `0.9098`, `70` comunidades de tamanho `2`, `top_temas: []` e `top_keywords: []`) e o grafo pós-restore (`338.350` nós / `531.659` relacionamentos; `66,9%` dos `:Norma` sendo `not-`/`pag-`/`grad-`).
 >
 > **Novo enquadramento aprovado**: **Modelo 1 — *Anatomia da Degradação Estrutural***, sobre amostra limpa **`n=54 in_scope`**, com **Estágio 1 determinístico a `$0` LLM** (ver [`docs/ops/README.md`](../ops/README.md) e [`AGENTS.md`](../../AGENTS.md)).
+>
+> Revisão bibliográfica de 2026-11-27: §1 (lacuna), §2 e referências corrigidos; o restante do rascunho continua em quarentena.
 
 # GraphRAG Jurídico: Impacto da Estrutura de Grafo no Retrieval de Legislação
 
@@ -18,7 +20,7 @@
 
 Sistemas de Retrieval-Augmented Generation (RAG) tornaram-se o paradigma dominante para perguntas e respostas (Q&A) sobre documentos institucionais. No domínio jurídico, no entanto, a legislação é intrinsecamente relacional: normas alteram, revogam, regulamentam e substituem outras normas, formando uma rede de citações e dependências. Sistemas RAG puramente vetoriais tratam cada documento como um ponto isolado em espaço semântico, ignorando essa estrutura relacional.
 
-GraphRAG surge como alternativa ao incorporar explicitamente a topologia do grafo de conhecimento no processo de retrieval. Sistemas como Microsoft GraphRAG (Edge et al., 2024) e LightRAG (Guo et al., 2024) demonstraram ganhos em tarefas de Q&A sobre corpora heterogêneos. Contudo, há uma lacuna na literatura: **não existem estudos empíricos que avaliem, de forma controlada, o impacto quantitativo da estrutura de grafo no retrieval de legislação brasileira**.
+GraphRAG surge como alternativa ao incorporar explicitamente a topologia do grafo de conhecimento no processo de retrieval. Sistemas como Microsoft GraphRAG (Edge et al., 2024) e LightRAG (Guo et al., 2025) demonstraram ganhos em tarefas de Q&A sobre corpora heterogêneos. Trabalhos recentes já aplicam grafos de conhecimento ao RAG sobre normas brasileiras, com arestas de alteração e revogação (Oliveira et al., 2025; de Martim, 2025) — e também sobre resoluções da CEMIG (Oliveira et al., 2026) —, e avaliam RAG e recuperação sobre normas institucionais e coleções jurídicas brasileiras com comparações pareadas entre configurações (Sousa et al., 2026; Soriano et al., 2026). Fora do Brasil, a literatura documenta que o benefício do GraphRAG é condicional (Xiang et al., 2025; Han et al., 2026), que a qualidade e a completude do grafo afetam o desempenho (Zheng et al., 2025; Zhou et al., 2026) e que a expansão estrutural pode introduzir ruído em torno de artigos-hub (Karimi et al., 2026). Contudo, **não localizamos, dentro da busca documentada (OpenAlex, Crossref, arXiv, ACL Anthology e Semantic Scholar parcial, em 27/11/2026), estudo que isole uma via estrutural de origem heurística no retrieval GraphRAG de legislação brasileira e meça seu efeito por ablação pareada por consulta, com protocolo pré-registrado, retrato congelado e registro explícito de normas recuperadas não anotadas**. Também não localizamos caracterização da esparsidade das relações de alteração e revogação nesse tipo de corpus combinada à comparação entre agrupamento textual e comunidades do grafo normativo, com ARI/NMI comparados a um nulo por permutação com tamanhos preservados. Este trabalho busca contribuir para essa interseção, sem pretender que ela seja inexplorada fora do escopo da busca.
 
 Este artigo apresenta um estudo comparativo entre três modos de retrieval (vetorial puro, híbrido e grafo puro), aplicados a um sistema GraphRAG real sobre o corpus legislativo da UNESP (~284 mil nós, ~686 mil relacionamentos). A pergunta de pesquisa (RQ) é:
 
@@ -28,11 +30,11 @@ As contribuições deste trabalho são: (1) um harness de avaliação reproduzí
 
 ## §2 Trabalhos Relacionados e Estado da Arte
 
-**Retrieval-Augmented Generation.** O conceito de RAG foi formalizado por Lewis et al. (2020), combinando um retrievers de passagens com um gerador seq2seq. Gao et al. (2024) oferecem um survey abrangente das variantes de RAG, incluindo estratégias de chunking, indexação e fusão de resultados.
+**Retrieval-Augmented Generation.** O conceito de RAG foi formalizado por Lewis et al. (2020), combinando um retriever de passagens com um gerador seq2seq. Gao et al. (2023) oferecem um survey abrangente das variantes de RAG, incluindo estratégias de chunking, indexação e fusão de resultados.
 
-**GraphRAG.** Microsoft Research propôs o GraphRAG (Edge et al., 2024), que constrói um grafo de conhecimento a partir do corpus e gera sumários por comunidade para responder perguntas globais. LightRAG (Guo et al., 2024) adota abordagem dual-level (entidades e relações) com baixa latência. HippoRAG (Gutiérrez et al., 2024) combina OpenIE com PageRank para retrieval estrutural. Nenhum desses sistemas, contudo, foi avaliado no domínio jurídico brasileiro.
+**GraphRAG.** Microsoft Research propôs o GraphRAG (Edge et al., 2024), que constrói um grafo de conhecimento a partir do corpus e gera sumários por comunidade para responder perguntas globais. LightRAG (Guo et al., 2025) adota abordagem dual-level (entidades e relações) com baixa latência. HippoRAG (Gutiérrez et al., 2024) combina OpenIE com PageRank para retrieval estrutural. No domínio jurídico brasileiro, o J-KGRAG (Oliveira et al., 2025) constrói um grafo de conhecimento com arestas de alteração e revogação extraídas por LLM sobre atos normativos do TCE-GO e compara RAG ingênuo e KGRAG, e de Martim (2025) propõe um Graph RAG ontológico e temporal para normas, com estudo de caso na Constituição; a lacuna que este trabalho aborda é, portanto, mais estreita (§1): isolar, por ablação pareada por consulta, uma via estrutural de origem heurística.
 
-**Recuperação de Informação Jurídica.** Redes de citação em direito foram estudadas por Cross e Spriggs (2010), que demonstraram que decisões judiciais formam redes scale-free com pequeno mundo. No contexto brasileiro, há trabalhos em IR jurídico [referência em quarentena — verificar fonte], mas a integração com GraphRAG permanece inexplorada.
+**Recuperação de Informação Jurídica.** A análise de redes de citação em direito é uma tradição estabelecida: Fowler et al. (2007) constroem a rede completa das opiniões majoritárias da Suprema Corte dos EUA e dos casos que as citam (1791–2005) e usam os padrões de citação para derivar escores de importância jurídica dos precedentes, validados pela correlação com o comportamento futuro de citação de outras cortes. No contexto brasileiro, Vitório et al. (2024) constroem um corpus de relevance feedback para recuperação de informação jurídica no cenário real da Câmara dos Deputados; Soriano et al. (2026) avaliam a recuperação em cinco coleções jurídicas brasileiras com bootstrap pareado, testes de permutação e correção de Holm, tratando a relevância não julgada como ameaça à validade; e Bueno et al. (2024) disponibilizam o Quati, conjunto de dados de recuperação de informação em português brasileiro construído com falantes nativos (não restrito ao domínio jurídico).
 
 **Análise de Redes Complexas.** A caracterização topológica de redes reais segue a tradição de Newman (2010). A detecção de comunidades via Louvain (Blondel et al., 2008) e a análise de distribuição de grau (Clauset et al., 2009) são ferramentas consolidadas para entender a estrutura de redes de citação.
 
@@ -122,7 +124,7 @@ A Figura 1 apresenta a curva de F1 médio em função de α, com barras de desvi
 
 O grafo legislativo UNESP contém 283.860 nós e 458.832 relacionamentos, distribuídos em 8 labels (Chunk, Norma, Artigo, Conceito, Keyword, Tema, Orgao, Checkpoint) e 8 tipos de relacionamento.
 
-**Distribuição de Grau.** A distribuição de grau total do subgrafo normativo segue uma lei de potência com expoente α ≈ 2.1–2.5 (R² > 0.7), característica de redes scale-free. A maioria das normas possui baixo grau (1–3 conexões), enquanto um pequeno conjunto de normas concentra dezenas de conexões, padrão típico de redes de citação jurídica (Cross & Spriggs, 2010).
+**Distribuição de Grau.** A distribuição de grau total do subgrafo normativo segue uma lei de potência com expoente α ≈ 2.1–2.5 (R² > 0.7), característica de redes scale-free. A maioria das normas possui baixo grau (1–3 conexões), enquanto um pequeno conjunto de normas concentra dezenas de conexões, padrão típico de redes de citação jurídica [referência não encontrada na revisão bibliográfica de 2026-11-27].
 
 ![Distribuição de Grau](../figures/degree_distribution.png)
 
@@ -166,18 +168,29 @@ O código-fonte, dados e resultados estão disponíveis em:
 
 ## Referências
 
-1. Lewis, P., et al. (2020). Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks. *NeurIPS*.
-2. Gao, Y., et al. (2024). Retrieval-Augmented Generation for Large Language Models: A Survey. *arXiv:2312.10997*.
-3. Edge, D., et al. (2024). From Local to Global: A Graph RAG Approach to Query-Focused Summarization. *arXiv:2404.16130*.
-4. Guo, Z., et al. (2024). LightRAG: Simple and Fast Retrieval-Augmented Generation. *arXiv:2410.05779*.
-5. Gutiérrez, B. J., et al. (2024). HippoRAG: Neurobiologically Inspired Long-Term Memory for Large Language Models. *arXiv:2405.14831*.
-6. Chen, J., et al. (2024). BGE-M3: Multi-Lingual, Multi-Function, Multi-Granularity Text Embedding. *arXiv:2402.03216*.
-7. Cross, F. B., & Spriggs, J. F. (2010). Citation Networks in Law. *Journal of Legal Studies*.
-8. Newman, M. E. J. (2010). *Networks: An Introduction*. Oxford University Press.
-9. Clauset, A., Shalizi, C. R., & Newman, M. E. J. (2009). Power-law distributions in empirical data. *SIAM Review*, 51(4), 661–703.
-10. Blondel, V. D., et al. (2008). Fast unfolding of communities in large networks. *Journal of Statistical Mechanics*, P10008.
-11. Page, L., et al. (1999). The PageRank Citation Ranking: Bringing Order to the Web. *Stanford InfoLab*.
-12. Brandes, U. (2001). A faster algorithm for betweenness centrality. *Journal of Mathematical Sociology*, 25(2), 163–177.
-13. [referência em quarentena — verificar fonte] *(entrada `silva2023legalir` comentada em `docs/paper/refs.bib` após auditoria bibliográfica).*
-14. Neo4j. (2024). neo4j-graphrag-python library. *GitHub: neo4j/neo4j-graphrag-python*.
-15. LangChain. (2024). LangGraph: Multi-Agent Orchestration Framework. *langchain-ai/langgraph*.
+1. Blondel, V. D., Guillaume, J.-L., Lambiotte, R., & Lefebvre, E. (2008). Fast unfolding of communities in large networks. *Journal of Statistical Mechanics: Theory and Experiment*, 2008(10), P10008. doi:10.1088/1742-5468/2008/10/P10008. <!-- blondel2008fast -->
+2. Brandes, U. (2001). A faster algorithm for betweenness centrality. *The Journal of Mathematical Sociology*, 25(2), 163–177. doi:10.1080/0022250X.2001.9990249. <!-- brandes2001faster -->
+3. Bueno, M., et al. (2024). Quati: A Brazilian Portuguese Information Retrieval Dataset from Native Speakers. In *Anais do XV STIL*, 236–246. doi:10.5753/stil.2024.245426. <!-- bueno2024quati -->
+4. Chen, J., et al. (2024). M3-Embedding: Multi-Linguality, Multi-Functionality, Multi-Granularity Text Embeddings Through Self-Knowledge Distillation. In *Findings of ACL 2024*, 2318–2335. doi:10.18653/v1/2024.findings-acl.137. <!-- chen2024m3 -->
+5. Clauset, A., Shalizi, C. R., & Newman, M. E. J. (2009). Power-Law Distributions in Empirical Data. *SIAM Review*, 51(4), 661–703. doi:10.1137/070710111. <!-- clauset2009power -->
+6. de Martim, H. (2025). An Ontology-Driven Graph RAG for Legal Norms: A Hierarchical, Temporal, and Deterministic Approach. *Frontiers in Artificial Intelligence and Applications*. IOS Press. doi:10.3233/FAIA251598. <!-- martim2025ontology -->
+7. Edge, D., et al. (2024). From Local to Global: A Graph RAG Approach to Query-Focused Summarization. *arXiv:2404.16130*. <!-- edge2024from -->
+8. Fowler, J. H., Johnson, T. R., Spriggs, J. F., Jeon, S., & Wahlbeck, P. J. (2007). Network Analysis and the Law: Measuring the Legal Importance of Precedents at the U.S. Supreme Court. *Political Analysis*, 15(3), 324–346. doi:10.1093/pan/mpm011. <!-- fowler2007network -->
+9. Gao, Y., et al. (2023). Retrieval-Augmented Generation for Large Language Models: A Survey. *arXiv:2312.10997*. <!-- gao2023retrieval -->
+10. Guo, Z., Xia, L., Yu, Y., Ao, T., & Huang, C. (2025). LightRAG: Simple and Fast Retrieval-Augmented Generation. In *Findings of EMNLP 2025*, 10746–10761. doi:10.18653/v1/2025.findings-emnlp.568. <!-- guo2025lightrag -->
+11. Gutiérrez, B. J., et al. (2024). HippoRAG: Neurobiologically Inspired Long-Term Memory for Large Language Models. In *Advances in Neural Information Processing Systems 37*, 59532–59569. doi:10.52202/079017-1902. <!-- gutierrez2024hipporag -->
+12. Han, H., et al. (2026). RAG vs. GraphRAG: A Systematic Evaluation and Key Insights. In *Proceedings of the 32nd ACM SIGKDD Conference*, 8966–8977. doi:10.1145/3770855.3817575. <!-- han2026rag -->
+13. Karimi, M., Safayani, M., & Basiri, A. (2026). TUSI: A Citation-Grounded Graph-Based Benchmark for Retrieval-Augmented Generation in Persian Legal Question Answering. *arXiv:2611.21823*. <!-- karimi2026tusi -->
+14. LangChain. (2024). LangGraph: Multi-Agent Orchestration Framework. *langchain-ai/langgraph*. *(verificação parcial em 2026-11-27: só a existência do repositório)* <!-- langchain2024langgraph -->
+15. Lewis, P., et al. (2020). Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks. *NeurIPS*. *arXiv:2005.11401*. <!-- lewis2020retrieval -->
+16. Neo4j. (2024). neo4j-graphrag-python library. *GitHub: neo4j/neo4j-graphrag-python*. *(verificação parcial em 2026-11-27: só a existência do repositório)* <!-- neo4j2024graphrag -->
+17. Newman, M. E. J. (2010). *Networks: An Introduction*. Oxford University Press. doi:10.1093/acprof:oso/9780199206650.001.0001. <!-- newman2010networks -->
+18. Oliveira, V. T., Lima, M. R., Teles, S., & Dias, E. S. (2025). J-KGRAG: A Hybrid Retrieval-Augmented Generation Architecture for Legal Norm Understanding with Knowledge Graphs. In *Anais do XXII Latinoware*, 202–209. doi:10.5753/latinoware.2025.16269. <!-- oliveira2025j -->
+19. Oliveira, V. T. de, et al. (2026). Retrieval-Augmented Generation and Knowledge Graphs in Portuguese-Language Legal Documents. In *Proceedings of PROPOR 2026, Vol. 1*, 1–10. ACL Anthology 2026.propor-1.1 *(sem DOI)*. <!-- oliveira2026retrieval -->
+20. Page, L., et al. (1999). The PageRank Citation Ranking: Bringing Order to the Web. *Stanford InfoLab*. *(verificação parcial em 2026-11-27: relatório técnico sem DOI)* <!-- page1999pagerank -->
+21. Soriano, F., et al. (2026). Retrieval for Legal AI: Complementarity and Cross-Collection Interference in Brazilian Legal Collections. In *Proceedings of the NLLP Workshop 2026*, 350–360. doi:10.18653/2026.nllp-1.31. <!-- soriano2026retrieval -->
+22. Sousa, A. R. de, et al. (2026). Retrieval-Augmented Generation for Question Answering over Brazilian Portuguese Institutional Normative Documents. In *Anais do XXIII ENIAC*, 2265–2276. doi:10.5753/eniac.2026.31559. <!-- sousa2026retrieval -->
+23. Vitório, D., et al. (2024). Building a relevance feedback corpus for legal information retrieval in the real-case scenario of the Brazilian Chamber of Deputies. *Language Resources and Evaluation*, 59(2), 1257–1277. doi:10.1007/s10579-024-09767-3. <!-- vitorio2024building -->
+24. Xiang, Z., et al. (2025). When to use Graphs in RAG: A Comprehensive Analysis for Graph Retrieval-Augmented Generation. *arXiv:2506.05690*. <!-- xiang2025when -->
+25. Zheng, Y., et al. (2025). Less is More: Denoising Knowledge Graphs For Retrieval Augmented Generation. *arXiv:2510.14271*. <!-- zheng2025less -->
+26. Zhou, D., et al. (2026). Evaluating Knowledge Graph Based Retrieval Augmented Generation Methods under Knowledge Incompleteness. In *Proceedings of IRIS-AI 2025*. doi:10.65236/iris-ai/proceedings/2025/article/1. <!-- zhou2026evaluating -->
