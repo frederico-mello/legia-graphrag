@@ -150,3 +150,9 @@ Validação integral após correções:
 | Venv original do usuário, pytest 9.0.3 / NetworkX 3.6.1 | 2528 | 0 / 0 | 18 | 485 | 92,32 s |
 
 Quatro hashes congelados permanecem idênticos aos valores anteriores, fonte stopwords também; nenhuma mudança de guarda, requirements, `.planning/`, Project/issues ou merge. 2.5 permanece marcada por sucesso das suítes; 3.2 aguarda novo run remoto. A única mudança de produção desse follow-up é a correção CLI já autorizada e publicada em `8842b86`; as cinco correções de CI não editam `src/`.
+
+## Gate remoto aprovado
+
+Head de código `e049f41316ea4980483c2f9b188250fe076d7021`: workflow Tests (`tests.yml`), run `46049808525`, único check `pytest` **success** em **4m06s** (18:29:10Z–18:33:16Z). Runner: **2528 passed, 0 failed, 18 skipped, 485 subtests passed, 8 warnings, 61,72 s**. https://github.com/frederico-mello/legia-graphrag/actions/runs/46049808525/job/140678037544.
+
+3.2 marcada com evidência verificável, perfazendo 11/12 tarefas da consolidação. Este fechamento é somente documental e terá seu check reconfirmado após push; não altera testes nem produção. **3.3 permanece desmarcada: merge NÃO autorizado.** PR #466 segue OPEN, mergedAt null, sem arquivamento ou atualização pós-merge. Thread de review respondido, resolução deixada ao revisor conforme última instrução.

@@ -20,7 +20,7 @@ Execução local autorizada pelo orquestrador em 27/11/2026 para 1.2–1.4 e 2.1
 ## 3. Publicação e verificação de integração
 
 - [x] 3.1 Com autorização 1.1 vigente e verificações 2 concluídas, publicar branch e abrir PR de consolidação para `main`; verificar base/head e escopo no diff. Evidência: push de `openspec/consolidate-normative-study-main` e PR **#466**, https://github.com/frederico-mello/legia-graphrag/pull/466, base `main`, head este branch. Autorização posterior de 27/11 substitui a orientação inicial de eventual PR documental empilhada. Merge permanece não autorizado.
-- [ ] 3.2 Verificar `tests.yml` aprovado no head final da PR e registrar evidência; não exigir Mira suspenso ou SonarQube como gates adicionais.
+- [x] 3.2 Verificar `tests.yml` aprovado no head final da PR e registrar evidência; não exigir Mira suspenso ou SonarQube como gates adicionais. Evidência do head de código `e049f41316ea4980483c2f9b188250fe076d7021`: run `46049808525`, workflow Tests (`tests.yml`), único check `pytest` success em 4m06s (18:29:10–18:33:16 UTC). Suíte no runner: 2528 passed, 0 failed, 18 skipped, 485 subtests, 8 warnings, 61,72 s. Este fechamento documental será publicado no mesmo branch e seu check deve ser reconfirmado antes de qualquer merge, que continua não autorizado.
 - [ ] 3.3 Obter autorização de merge e integrar somente após 3.2; verificar commit resultante em main e preservação dos hashes/bytes congelados, dos arquivos de `.planning/` e do estado documental reconciliado.
 
 ## Workflow follow-up

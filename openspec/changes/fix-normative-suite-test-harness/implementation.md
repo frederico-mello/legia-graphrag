@@ -120,3 +120,9 @@ Reprodução original também nesse ambiente, sem desfazer alterações enquanto
 Os **cinco casos corrigidos** no worktree, com o mesmo interpretador e `-x --tb=long -rA`: **5 passed em 1,68 s**. Log `/tmp/opencode/pr466-ci-env-five-fixed.log`. Suíte integral descartável iniciada com `PYTHONPATH=src /tmp/ci-env/bin/python -m pytest tests/ -q -rs`, sem filtros, resultados a seguir.
 
 **Resultado integral final no `/tmp/ci-env`: exit 0, 2546 casos = 2528 passed + 0 failed + 18 skipped; 0 errors, 485 subtests passed, 8 warnings, 59,49 s.** Log `/tmp/opencode/pr466-ci-env-full-fixed.log`. Junto à execução final da venv do usuário (2528 passed, 18 skipped, 485 subtests, 92,32 s), satisfaz a validação nas duas venvs sem instalar nada na venv do usuário. Skips e avisos mantêm os motivos já discriminados. Fica pendente apenas aprovação do novo head no `tests.yml` remoto; não declarar CI verde antes de seu resultado.
+
+## Resultado remoto confirmado
+
+Commit `e049f41316ea4980483c2f9b188250fe076d7021` publicado na PR #466. **Run `46049808525` do workflow Tests (`tests.yml`) concluído com success**: único check `pytest`, iniciado 18:29:10Z, concluído 18:33:16Z, **4m06s**. URL: https://github.com/frederico-mello/legia-graphrag/actions/runs/46049808525/job/140678037544.
+
+Log real do runner: **2528 passed, 0 failed, 18 skipped, 485 subtests passed, 8 warnings, 61,72 s**. O tempo da suíte não é a duração total do job. Nenhum outro check apareceu nesse SHA. Correções de review/CI e verificação nas duas venvs concluídas; este registro e os checkboxes são follow-up documental sem código, cujo CI será reconfirmado. Resolução do thread continua com o revisor e merge não está autorizado.
