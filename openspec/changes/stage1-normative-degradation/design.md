@@ -6,7 +6,7 @@ Ver `proposal.md` para a motivação e a decisão da pesquisadora de **27/11/202
 
 O código já está em main. Entretanto, `leitura_local.py`, `leitor_preparacao.py`, `preparacao_relacoes.py`, `preparacao_vetores.py`, `viabilidade_local.py` e `comparacao_operacional.py` têm fronteiras sintéticas explícitas. Existência desses módulos não comprova execução empírica nem autenticação GPG. Esta change planeja somente a integração mínima necessária, sem duplicar algoritmos ou levantar guardas por renomear dados reais como sintéticos.
 
-O Project 35 foi consultado em 27/11/2026: M0 concluído; Fase 2 ainda descrita com n=54 e OQ7 aberta. Esse texto é anterior à decisão aqui fixada; não é fonte do recorte novo e não é alterado nesta entrega. Não há dependência dos arquivos `.planning` que outro worker atualiza.
+Após o merge do PR #467 em main (`f884096`), `.planning/REQUIREMENTS.md` reserva MOD-02 para avaliação de retrieval em estágio não especificado (OQ 3), `.planning/ROADMAP.md` reescopa a Fase 2 para a estrutura das normas, e `.planning/PROJECT.md`/`STATE.md` registram OQ 7 respondida como “não” e OQ 3 parcialmente respondida. Esses registros corroboram a decisão da pesquisadora de 27/11/2026; esta change não os altera nem depende de edição concorrente. O quadro remoto foi consultado apenas para acompanhamento, sem atualização nesta entrega.
 
 ## Goals / Non-Goals
 
@@ -87,9 +87,9 @@ Alternativa rejeitada: publicar ARI/NMI parciais ou perfeitos de partições con
 
 ## Migration Plan
 
-Entrega atual: artifacts, validação estrita e commit local, sem execução. Futuro Apply: testar fronteira L1 offline, compor APIs existentes, validar D5 e hashes; somente com pacotes D3 disponibilizados e autorização própria executar o diagnóstico. Sem migração de banco ou alteração de congelados. Reversão da futura integração desabilita o novo caminho, preservando entradas e recibos; não apaga evidências nem modifica a origem.
+Entrega atual: artifacts, validação estrita, commits e PR documental autorizada, sem execução ou merge nesta sessão. Futuro Apply: testar fronteira L1 offline, compor APIs existentes, validar D5 e hashes; somente com pacotes D3 disponibilizados e autorização própria executar o diagnóstico. Sem migração de banco ou alteração de congelados. Reversão da futura integração desabilita o novo caminho, preservando entradas e recibos; não apaga evidências nem modifica a origem.
 
 ## Open Questions
 
-- **Open Question 3:** em qual estágio futuro ocorrerá a avaliação de retrieval com as 54 perguntas `in_scope`? Continua não especificado e não bloqueia este contrato.
+- **Open Question 3 — parcialmente respondida:** o Estágio 1 está definido sobre a estrutura das normas. Em qual estágio futuro ocorrerá a avaliação de retrieval com as 54 perguntas `in_scope` continua não especificado e não bloqueia este contrato.
 - **Open Question 7:** respondida pela pesquisadora em **27/11/2026: não**. #456 mede ablação pareada de retrieval por tema e não é o Estágio 1. Registro de decisão fechada, não pendência a reabrir.

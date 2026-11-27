@@ -35,5 +35,5 @@ Dependências: 1 → 2 → 3 → 4 → 5. Pacotes D3 disponíveis/autorizados s�
 
 ## Workflow follow-up
 
-- Esta sessão entrega somente os artifacts, `openspec validate stage1-normative-degradation --strict` e commit local, sem push/PR/merge; não executar este checklist agora.
+- Esta sessão entrega somente os artifacts, `openspec validate stage1-normative-degradation --strict`, commits e PR documental autorizada após #467; aguardar `tests.yml` e reportar, sem merge. Não executar este checklist agora.
 - Futuro Apply depende de autorização própria e mantém a governança do repositório. Planejamento completo não significa estudo executado, Frente B retomada ou artigo liberado.
