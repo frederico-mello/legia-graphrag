@@ -1,13 +1,13 @@
 # Tasks
 
-Estas tarefas descrevem execução futura, não autorizada por esta proposta. A entrega atual termina nos artefatos locais validados e commitados. Evidências de 27/11 estão em `design.md`; não refazer a investigação concluída.
+Execução local autorizada pelo orquestrador em 27/11/2026 para 1.2–1.4 e 2.1–2.5; a autorização não cobre publicação. Evidências de 27/11 estão em `design.md`; não refazer a investigação concluída.
 
 ## 1. Portões e preparação
 
-- [ ] 1.1 Registrar autorização explícita de publicação (push/PR) antes de qualquer publicação; verificar registro inequívoco do autorizador e escopo. Ausência de autorização mantém publicação bloqueada.
-- [ ] 1.2 Conferir capacidade D6 antes de iniciar integração; registrar contagem de até 2 macro-changes e 3 worktrees, reutilizando o existente sem descartar trabalho alheio.
-- [ ] 1.3 Registrar refs da execução, incluindo base synthetic-next `6084b15`, e manifesto de v1, v2, léxico e stopwords extraído dessa base; verificar caminhos, SHA-256, bytes e correspondência com constantes/manifestos existentes. Não alterar arquivos congelados.
-- [ ] 1.4 Registrar que esta consolidação não retoma Frente B; verificar #457 como hibernada, D10 pendente somente para 4.6 e exclusões 2.7/2.8/2.9 mantidas. Se alguma ação exigir retomada, bloqueá-la até levantamento explícito da hibernação.
+- [ ] 1.1 Registrar autorização explícita de publicação (push/PR) antes de qualquer publicação; verificar registro inequívoco do autorizador e escopo. **Bloqueada: autorização inexistente; execução autorizada é somente local, sem push/PR/merge remoto.**
+- [x] 1.2 Conferir capacidade D6 antes de iniciar integração; registrar contagem de até 2 macro-changes e 3 worktrees, reutilizando o existente sem descartar trabalho alheio. Verificação: `openspec list --json` lista 2 changes locais (consolidação e estudo hibernado); `ao session ls -p legia-graphrag --all --json` registra somente este worker como engenharia `working/active`, com orquestrador 133 `idle`. Logo 1 macro-change e 1 worktree de engenharia em execução (2 worktrees contando o orquestrador), dentro de D6. `git worktree list --porcelain` contém 74 registros históricos, não 74 trabalhos simultaneamente ativos; nenhuma worktree foi criada, encerrada ou removida.
+- [x] 1.3 Registrar refs da execução, incluindo base synthetic-next `6084b15`, e manifesto de v1, v2, léxico e stopwords extraído dessa base; verificar caminhos, SHA-256, bytes e correspondência com constantes/manifestos existentes. Não alterar arquivos congelados. Verificação: manifesto em `execution.md`, três arquivos iguais às constantes; stopwords efetivas com 189 entradas/1136 bytes e hash igual à constante, distinguindo o SHA-256 do arquivo-fonte.
+- [x] 1.4 Registrar que esta consolidação não retoma Frente B; verificar #457 como hibernada, D10 pendente somente para 4.6 e exclusões 2.7/2.8/2.9 mantidas. Se alguma ação exigir retomada, bloqueá-la até levantamento explícito da hibernação. Verificação: `git show origin/main:docs/ops/README.md` §2 confirma hibernação em 27/11, arquivo reversível e D10 aberta; evidência #457/`ceaa212` aceita conforme missão, sem reabertura da investigação. D10 continua bloqueando apenas 4.6; sorteio e julgamentos 2.7/2.8/2.9 continuam excluídos. Integração e testes locais não retomam execução empírica.
 
 ## 2. Integração mecânica e reconciliação
 
