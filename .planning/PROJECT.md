@@ -66,7 +66,7 @@ Medições de recuperação reproduzíveis e auditáveis sobre o corpus normativ
 - **Estado do código:** mapeado em `.planning/codebase/` (commit `4bce6af`, base `ffd3aef`). Python 3.12, LangChain/LangGraph, Neo4j 2026.04 enterprise, Gradio; suíte pytest offline.
 - **Auditoria acadêmica (PR #457):** os resultados salvos somam `n=81` (27 fora de escopo), 1 réplica na ablação, só 3 perguntas `norm_ref` in-scope; tabelas do artigo vazias contradizem conclusões H1–H3; topologia alegada não bate com `data/eval/graph_stats.json`. Grafo pós-restore: 338.350 nós / 531.659 relações; 66,9% dos `:Norma` são `not-`/`pag-`/`grad-`.
 - **Frente B:** retrato `captura-2026-11-26f`, universo comparável `U_cmp = 74` (0,87%); trabalho preservado no branch local `archive/normative-study-paused-2026-11-27` (`HIBERNATION_INDEX.md`). A tag `archive-normative-study-2026-11-27` citada anteriormente não foi publicada no `origin` e não é referência remota de preservação. Medições de composição de `:Norma` e esparsidade são reaproveitadas no Modelo 1.
-- **Governança D6 (PR #457):** macro-changes por marco (M0, M1, …), WIP ≤ 2 macro-changes / ≤ 3 worktrees, PR obrigatória em `main` com `tests.yml` + `mira-review.yml`, portões Avell em `docs/ops/`.
+- **Governança D6 (PRs #457 e #459):** macro-changes por marco (M0, M1, …), WIP ≤ 2 macro-changes / ≤ 3 worktrees, PR obrigatória em `main` e portões Avell em `docs/ops/`. O `mira-review.yml` está **SUSPENSO** desde 2026-10-25 por falta de cota no OpenCode Go; enquanto durar a suspensão, `tests.yml` é o único gate obrigatório. A exigência do Mira volta quando os workflows forem reativados.
 - **Dívida técnica:** ver `.planning/codebase/CONCERNS.md`.
 
 ## Constraints
