@@ -2,12 +2,14 @@
 
 import json
 import socket
+from dataclasses import asdict, replace
 from hashlib import sha256
 from pathlib import Path
 
 import pytest
 
 from src.evaluation import structural_retrieval
+from src.evaluation.structural_inputs import Access, Manifest, ProtocolError, Snapshot, digest
 from src.evaluation.structural_pilot_bundle import (
     CONTENT_PROFILE, RECEIPT_SCHEMA_V2, SCHEMA_V2, BundleError, describe_chunk_content,
     freeze_bundle, load_bundle,
@@ -458,6 +460,92 @@ def test_v2_import_and_evidence_without_text_ranking_or_network(material_v2, tmp
     for path in paths:
         path.write_text("not the frozen capture", encoding="utf-8")
     assert evidence.validated_package() == package
+
+
+def test_v2_bundle_maps_to_public_prepared_input_without_matching_or_ranking(
+    material_v2, tmp_path, monkeypatch,
+):
+    def forbidden(*args, **kwargs):
+        pytest.fail("pure mapping touched fixture matching, replay, ranking or network")
+
+    monkeypatch.setattr(socket, "socket", forbidden)
+    monkeypatch.setattr(socket, "create_connection", forbidden)
+    for name in ("_expand", "_compare", "_rank", "replay_pair"):
+        monkeypatch.setattr(structural_retrieval, name, forbidden)
+
+    package, origin = material_v2
+    query, semantic_query = _rows(package, "queries")
+    # The third invocation has its own result and a parameter that is not
+    # valid Python regex. A matched key alone must not create a hit.
+    query["entities"].append({"kind": "tema", "value": "["})
+    query["routes"].append({"kind": "tema", "parameter": "["})
+    for operation, rows in (
+        ("match", ["t3"]), ("regulamenta", []), ("norm-article", []), ("chunk-article", []),
+    ):
+        unit = f"q/5/r/3/{operation}"
+        package["units"][unit] = {"state": "complete", "rows": rows}
+        origin["receipts"][unit] = {
+            "operation": f"{operation}/v2",
+            "parameters": {"id": query["id"], "route": 3, "parameter": "["},
+            "window": {"limit": None},
+            "state": "complete",
+        }
+        _attest_rows(origin, package, unit)
+    _attest_rows(origin, package, "queries")
+    _reseal(package)
+
+    bundle_path, receipts_path = (tmp_path / name for name in ("bundle.json", "origin.json"))
+    for path, payload in zip((bundle_path, receipts_path), material_v2, strict=True):
+        path.write_text(json.dumps(payload), encoding="utf-8")
+    pin = _digest(origin)
+    evidence = freeze_bundle(bundle_path, receipts_path=receipts_path, trusted_receipts_sha256=pin)
+    identity = package["manifest"]["identity"]
+    snapshot = Snapshot(*(identity[key] for key in ("corpus", "snapshot", "index", "model")))
+    manifest = Manifest(snapshot, "f" * 40)  # fictitious revision, separate from the bundle profile
+
+    prepare = structural_retrieval.prepare_materialized
+    prepared = prepare(manifest, evidence, query["id"])
+    assert evidence.receipts_sha256 == pin
+    assert evidence.validated_package()["manifest"] == package["manifest"]
+    assert prepared.snapshot_sha256 == evidence.sha256
+    assert prepared.manifest_sha256 == digest(asdict(manifest))
+    assert prepared.input_kind == "materialized_pilot"
+    assert (prepared.query.id, prepared.query.normalized_query) == (query["id"], query["text"])
+    assert tuple(map(asdict, prepared.query.entities)) == tuple(query["entities"])
+    assert [(r.name, r.parameter) for r in prepared.routes] == [
+        ("direct:tema", "cometas"), ("direct:norma", "azul"), ("direct:tema", "["),
+    ]
+    assert prepared.route_errors == (None, None, None)
+    assert prepared.matches == (("t1", "t2"), (), ("t3",))
+    assert prepared.profile[1:] == ((), ())
+    assert {(h.norm, h.theme, h.origin, h.article, h.bridge_chunk) for h in prepared.profile[0]} == {
+        ("n1", "t1", "REGULAMENTA", "", ""),
+        ("n1", "t1", "DISCUTE_SOBRE:HAS_ARTIGO:Norma", "n1:a1", ""),
+        ("n1", "t1", "DISCUTE_SOBRE:HAS_ARTIGO:Chunk:BELONGS_TO", "n1:a1", "c1"),
+    }
+    candidate = structural_retrieval.Candidate
+    assert prepared.query.vector.candidates == (
+        candidate("n1", 0.84, "vector", "c1"), candidate("n1", 0.48, "vector", "c2"),
+    )
+    assert (prepared.routes[1].common,) == prepared.query.direct
+    assert prepared.query.direct[0].candidates == (candidate("n1", 0.8, "norma"),)
+    assert prepared.routes[0].common is prepared.routes[2].common is prepared.query.semantic is None
+
+    semantic = prepare(manifest, evidence, semantic_query["id"])
+    assert semantic.query.semantic_terms == ("mares",) and semantic.query.vector.candidates == ()
+    assert semantic.matches == semantic.profile == ((),)
+    route, = semantic.routes
+    assert (route.name, route.parameter, route.common) == ("semantic", ("mares",), semantic.query.semantic)
+    assert semantic.query.semantic.candidates == (candidate("n2", 0.2, "semantic"),)
+
+    other_snapshot = replace(manifest, snapshot=replace(snapshot, snapshot_id="fixture:other"))
+    with pytest.raises(ProtocolError, match="snapshot identity mismatch"):
+        prepare(other_snapshot, evidence, query["id"])
+    real = replace(manifest, snapshot=replace(snapshot, kind="real"))
+    simulated_access = Access("fake approval", snapshot.snapshot_id, True, True)
+    for entry in (prepare, structural_retrieval.replay_materialized_pair):
+        with pytest.raises(ProtocolError, match="^offline_build_no_real_reader$"):
+            entry(real, evidence, query["id"], access=simulated_access)
 
 
 @pytest.mark.parametrize(("case", "diagnostic"), [

@@ -131,8 +131,9 @@ determina se o pacote é coerente com essa evidência fornecida e com o
 contrato. Não determina a origem de texto arbitrário nem pode impedir alguém de
 forjar uma nova âncora fictícia fora da fronteira de confiança. Não reetiquete
 dados reais. O método lê os dois caminhos já indicados, não resolve referências
-externas, não autoriza acesso e não executa ranking ou replay. Não há integração
-com o comparador nem alteração de seu gate sintético.
+externas, não autoriza acesso e não executa ranking ou replay. Esta fixture v1
+é apenas para importação; a entrada pública do comparador exige v2 e mantém
+o gate sintético.
 
 ## Duas decisões no relatório futuro
 
@@ -152,49 +153,58 @@ em função do resultado. A rodada completa exige autorização separada, limiar
 atingido e o mesmo retrato; cobrir apenas o piloto não basta. Nenhuma linha da
 tabela relata evento ou execução real.
 
-## Revisão do comparador e integração pendente
+## Revisões do comparador e compatibilidade sintética
 
-A revisão local verificada do comparador é
-`91139c6977f1d4985ce88839ad8ad3b27ce30db2`, árvore
-`df74da7b43f4ce11506b836856dad28ad3d5f80f`, com pai
-`ffd3aefd9669be9d88dd198c9b2852a14c161b54`. É o `HEAD` da branch
-`openspec/study-structural-noise-legal-retrieval` na worktree limpa
-`legia-graphrag-108`. `git show` e `git ls-tree` confirmaram os três módulos
-`src/evaluation/structural_{inputs,retrieval,study}.py` e os testes do
-comparador na revisão. A base deste importador não mudou.
+Em `91139c6977f1d4985ce88839ad8ad3b27ce30db2` (árvore
+`df74da7b43f4ce11506b836856dad28ad3d5f80f`, pai
+`ffd3aefd9669be9d88dd198c9b2852a14c161b54`), o comparador público usava
+regex sobre `GraphFixture`, exigia texto de chunk e insumos de toda a coorte
+elegível. Isso impedia um mapeamento puro. A base de planejamento `ffd3aef`
+não identifica a implementação.
 
-O comparador confirma `structural-noise-offline/v1`, `custom`, α=0,6, β=0,4,
-top-5, limite temático 50, limite vetorial 10 e mínimo vetorial 0,55.
-O `QueryInput` tem posições para consulta, entidades, termos, vetor e fontes
-comuns materializadas. Um mapeamento separado seria necessário para usar o
-pacote no comparador, mas só mapear essas entradas comuns não basta:
+A reavaliação da 3.2 de `prepare-structural-noise-pilot-bundle` partiu da
+branch limpa `integration/structural-pilot-bundle-compat`, com HEAD
+`5268f0af4f58fefdbf95097cf71390e6e1910051`, árvore
+`d67185f7398d812cf13156a5df3bb2caecfadccf` e pai
+`73dac2e79b54f0529482bb88338daac6a77db7d0`. Nessa revisão, a entrada pública
+v2 já resolve o bloqueio: `freeze_bundle` valida e sela a evidência;
+`prepare_materialized` confere a identidade e mapeia a consulta admitida,
+sem refazer o casamento nem executar ranking; `Study.from_materialized`
+preserva a coorte e executa apenas a seleção do piloto, com descritores sem
+texto e revalidação por replay público. Não houve alteração funcional.
 
-- `replay_pair(manifest, graph, query)` não recebe resultados temáticos
-  materializados. `_prepare` produz `Prepared` internamente chamando `_expand`,
-  que usa regex Python nos nomes da `GraphFixture`. `Prepared.profile` guarda
-  hits, não todos os temas casados (um tema sem pares não aparece no perfil).
-- `Study` requer um `QueryInput` por pergunta elegível, não só pelo piloto.
-  `run_pilot` e a validação de pares no relatório (`_index`) chamam
-  `replay_pair` novamente. Chamar `_arm` diretamente com um `Prepared`
-  fabricado não atende ao fluxo público com gate e validação de pares.
-- A projeção e a deduplicação do comparador usam `Chunk.text`. O pacote
-  minimizado guarda indicação de conteúdo utilizável e fingerprints, não os
-  textos. Substituir textos por valores artificiais não é uma entrada
-  suportada nem preserva a identidade do retrato do comparador.
+Em `tests/test_structural_pilot_bundle.py`, o teste novo verifica o selo e
+a identidade do manifesto, o vetor ordenado ainda com a linha abaixo do
+mínimo, as fontes comuns direta e semântica, e a agenda temática por
+ordinal/parâmetro (inclusive um parâmetro inválido como regex Python).
+Preserva temas casados sem pares e as três proveniências com artigo/chunk
+ponte onde aplicável. Guardas no teste impedem casamento de fixture, replay
+de fixture, ranking e rede durante o preparo. O preparo e o replay recusam
+o rótulo `real` com `offline_build_no_real_reader`, mesmo com `Access`
+simulado completo. As regressões do estudo verificam paridade A/B e do
+relatório, a recusa de rodada completa e a revalidação canônica. A
+reavaliação não estende replay ao legado v1 nem autoriza uso real.
 
-A tarefa 3.2 fica bloqueada: é necessária uma interface explícita e
-autorizada do comparador que consuma materializações por invocação e aceite
-uma representação de conteúdo fiel ao protocolo sem refazer o casamento.
-Também precisa tratar o escopo somente piloto sem exigir insumos inexistentes.
-Nenhum mapeamento parcial, mudança de protocolo ou contorno do gate foi feito.
-O gate continua recusando replay não sintético com
-`offline_build_no_real_reader`, inclusive com autorização simulada.
+Verificação local (Bash, somente fixtures):
 
-Na revisão isolada sob `/tmp/opencode`, passaram 22 regressões fictícias de
-`test_structural_noise_{inputs,retrieval,study}.py`, incluindo a recusa do
-gate. O caso `test_versioned_csv_static_audit` foi excluído e o CSV não foi
-materializado. Nenhum código foi trazido para esta worktree.
-# Evolução sintética: pacote e recibos v2
+```bash
+export PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OPENSPEC_TELEMETRY=0 DO_NOT_TRACK=1
+unshare -Urn -- python3 -m pytest -q -p no:cacheprovider tests/test_structural_pilot_bundle.py
+unshare -Urn -- python3 -m pytest -q -p no:cacheprovider \
+  tests/test_structural_noise_{inputs,retrieval,study}.py tests/test_structural_pilot_bundle.py \
+  -k 'not test_versioned_csv_static_audit'
+ruff check --no-cache src/evaluation/structural_{inputs,retrieval,study,pilot_bundle}.py \
+  tests/test_structural_noise_{inputs,retrieval,study}.py tests/test_structural_pilot_bundle.py
+for change in study-structural-noise-legal-retrieval prepare-structural-noise-pilot-bundle \
+  add-materialized-structural-pilot-input; do unshare -Urn -- openspec validate "$change" --strict; done
+git diff --check
+```
+
+Resultado: **68 aprovados** na suíte do pacote; **125 aprovados e 1
+desmarcado** nas quatro suítes (o caso do CSV real). Ruff, as três
+validações OpenSpec estritas e `git diff --check` passaram.
+
+## Evolução sintética: pacote e recibos v2
 
 O contrato v1 continua aceito por `load_bundle`, sem reinterpretar
 `content_sha256`. O comparador materializado exige `structural-pilot-bundle/v2`
