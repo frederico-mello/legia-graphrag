@@ -123,3 +123,9 @@ Skips: 11 por NORMATIVE_SNAPSHOT ausente; 5 por “Neo4j local indisponível”;
 **Integridade reconfirmada antes do fechamento:** v1 `17ec4a86de28075c033bdb08e59f2cd6f9575e5a8f54b94f202b43c8c5dfe261`; v2 `c02a186cc5d13ed1d7d885707b4f9523dcf9848f49c47cb1ce6f96a08056d7ba`; léxico `54941f86ac2de3369cd9cf09ebfc30c3911b930a04c926424d798c6b6560b8c7`; stopwords efetivas `9be1ef71969d341eaf98c20d1addcbd94b1e239e696637501c18ecd052fdbe51`. Fonte stopwords.py também byte-idêntico. Diff da correção em produção, CI, requirements e `.planning/` vazio.
 
 **2.5 marcada após 0 falhas: 8/12 tarefas concluídas.** Os bloqueios anteriores de 2.5 são histórico superado por esta execução, não apagado. 1.1 e 3.x permanecem pendentes; nenhuma publicação, merge remoto, arquivamento, alteração de Project/issues ou retomada da Frente B.
+
+## Autorização posterior de publicação — 27/11/2026
+
+Usuário autorizou, via orquestrador 133 (`session-send:0d5ca4d2-6af0-47e2-97e1-77a008117098`), push do branch `openspec/consolidate-normative-study-main` e abertura de PR diretamente para `main`. 1.1 marcada; esta é a PR de consolidação, substituindo a orientação inicial de eventual PR documental empilhada. **Merge não autorizado**: não marcar 3.3, não arquivar nem atualizar acompanhamento pós-merge. Registros anteriores de publicação bloqueada são históricos.
+
+Evidência local usada na PR: 2527 passed, 0 failed, 18 skipped, 475 subtests, **73,64 s**, conforme log desta sessão. A duração 71,51 s mencionada no pedido posterior não foi medida por este worker e não substitui o resultado registrado.
