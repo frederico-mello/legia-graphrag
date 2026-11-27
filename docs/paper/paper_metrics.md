@@ -1,7 +1,10 @@
-> [!WARNING] QUARENTENA — PRÉ-AUDITORIA / OBSOLETO
+> [!WARNING]
+> **QUARENTENA — PRÉ-AUDITORIA / OBSOLETO**
 > Estas métricas agregadas são **pré-auditoria** e **não devem ser usadas como evidência de publicação**. Defeitos objetivos auditados:
 > - **Amostra contaminada e réplicas divergentes**: `ablation` e `retrieval_only` usam **`n=81`** (`54 in_scope` + `27` perguntas fora de escopo: `12 wiki`, `10 site`, `5 outros`) com apenas **1 réplica** na ablação (`486` runs), e há apenas **3 perguntas `norm_ref` in-scope**.
 > - **Timeouts e contradição com os rascunhos**: `hybrid` (`lat_p50=603.09s`) e `graph` (`lat_p95=604.51s`) sofrem timeouts de ~10 min, enquanto `retrieval_only` é monotônico rumo a `α=1.0` — em contradição com as conclusões dos rascunhos cujas tabelas (§5.1 e Slide 8) ainda constam como `"a preencher"` e cuja topologia/figuras são incompatíveis com `data/eval/graph_stats.json`.
+>
+> **Atenção — arquivo gerado**: `scripts/aggregate_paper_metrics.py` (`write_paper_metrics`) sobrescreve este arquivo por inteiro; uma nova execução apagaria este aviso de quarentena, que deve então ser restaurado manualmente.
 >
 > **Novo enquadramento aprovado**: **Modelo 1 — *Anatomia da Degradação Estrutural***, sobre amostra limpa **`n=54 in_scope`**, com **Estágio 1 determinístico a `$0` LLM** (ver [`docs/ops/README.md`](../ops/README.md) e [`AGENTS.md`](../../AGENTS.md)).
 

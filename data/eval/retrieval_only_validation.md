@@ -1,4 +1,5 @@
-> [!WARNING] QUARENTENA — PRÉ-AUDITORIA / OBSOLETO
+> [!WARNING]
+> **QUARENTENA — PRÉ-AUDITORIA / OBSOLETO**
 > Este relatório de validação é **pré-auditoria** e está **obsoleto**. Defeitos objetivos auditados:
 > - **Amostra contaminada e réplicas divergentes**: a avaliação cobre **`n=81`** (`54 in_scope` + `27` perguntas fora de escopo: `12 wiki`, `10 site`, `5 outros`), com apenas **1 réplica** na ablação (`486` runs) e apenas **3 perguntas `norm_ref` in-scope**.
 > - **Interpretação invertida e contradições**: a conclusão de que "α=0.6 está próximo do ótimo; híbrido > vetor puro em recall" é contrariada pelos dados consolidados em `docs/paper/paper_metrics.md` (`α=1.0` supera `α=0.6` tanto em F1 quanto em recall no `retrieval_only`), enquanto as tabelas §5.1/Slide 8 seguem `"a preencher"` e a topologia/figuras dos rascunhos são incompatíveis com `data/eval/graph_stats.json`.

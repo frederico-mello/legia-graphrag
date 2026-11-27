@@ -1,4 +1,5 @@
-> [!WARNING] QUARENTENA — PRÉ-AUDITORIA / OBSOLETO
+> [!WARNING]
+> **QUARENTENA — PRÉ-AUDITORIA / OBSOLETO**
 > Esta apresentação é **pré-auditoria** e **não deve ser apresentada, distribuída ou citada** no estado atual. Defeitos objetivos auditados:
 > - **Amostra contaminada e réplicas divergentes**: `n=81` com `27` perguntas fora de escopo (`12 wiki`, `10 site`, `5 outros`) e apenas **1 réplica** na ablação (`486` runs, não `3` réplicas / `972` runs).
 > - **Subgrupo `norm_ref` insuficiente**: apenas **3 perguntas `norm_ref` in-scope** (inviabilizando H2).
