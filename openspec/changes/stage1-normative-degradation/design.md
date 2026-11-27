@@ -1,0 +1,95 @@
+# Design
+
+## Context
+
+Ver `proposal.md` para a motivação e a decisão da pesquisadora de **27/11/2026**. Referências normativas: `openspec/changes/study-normative-text-communities/regras.md` (D1/D2/D5/D11/D13, universos, evidência e cadeia de congelamento), suas cópias imutáveis em `src/normative_cluster/congelado/`, e **D3 operacional** de `docs/ops/README.md`, seção 1. Esta D3 operacional não é a D3 histórica de representação textual das regras.
+
+O código já está em main. Entretanto, `leitura_local.py`, `leitor_preparacao.py`, `preparacao_relacoes.py`, `preparacao_vetores.py`, `viabilidade_local.py` e `comparacao_operacional.py` têm fronteiras sintéticas explícitas. Existência desses módulos não comprova execução empírica nem autenticação GPG. Esta change planeja somente a integração mínima necessária, sem duplicar algoritmos ou levantar guardas por renomear dados reais como sintéticos.
+
+Após o merge do PR #467 em main (`f884096`), `.planning/REQUIREMENTS.md` reserva MOD-02 para avaliação de retrieval em estágio não especificado (OQ 3), `.planning/ROADMAP.md` reescopa a Fase 2 para a estrutura das normas, e `.planning/PROJECT.md`/`STATE.md` registram OQ 7 respondida como “não” e OQ 3 parcialmente respondida. Esses registros corroboram a decisão da pesquisadora de 27/11/2026; esta change não os altera nem depende de edição concorrente. O quadro remoto foi consultado apenas para acompanhamento, sem atualização nesta entrega.
+
+## Goals / Non-Goals
+
+**Goals:** fechar o contrato de um marco único de diagnóstico estrutural normativo; distinguir base congelada, população utilizável e população comparável; integrar L1 autenticado às APIs existentes; garantir igualdade de bytes e inconclusão honesta.
+
+**Non-Goals:** não implementar nesta sessão. Na futura execução, não usar retrieval como proxy da estrutura, não criar vínculos por similaridade, não corrigir a origem, não retomar integralmente a Frente B. Sorteio 2.7, julgamentos 2.8/2.9, D10, provisionar Neo4j descartável, alterar congelados, avaliar as 54 perguntas e publicar o artigo em quarentena permanecem excluídos.
+
+## Decisions
+
+### 1. Universo congelado com denominadores explícitos
+
+Usar a lista congelada das **8.764 normas com `id_norma` numérico** como base D11, e não 26.485 nós `:Norma`, nem 54 perguntas. Aplicar as regras existentes sem modificá-las: prefixos não normativos são auditados e excluídos; D13 exclui texto igual à ementa; identidade/cabeçalho, colisões e texto ausente seguem a auditoria congelada.
+
+No vocabulário do código, `auditoria.ResultadoAuditoria.u_corpus` é o conjunto **utilizável após exclusões**, não uma promessa de 8.764 sobreviventes. Registrar separadamente `base_numerica_n=8764`, IDs/hashes da base, `u_corpus` utilizável, excluídos por motivo e `u_cmp` pós-vetor-zero. As 70 exclusões por texto igual à ementa e os 8.694 textos utilizáveis são observações históricas, não valores a forçar após os demais filtros. Listas e contagens devem fechar com o pacote congelado. Pacote divergente é recusado, não “corrigido” para reproduzir contagens.
+
+`U_cmp` contém apenas normas ligadas por aresta elegível no grafo induzido final, com texto vetorizável; a cobertura principal é `|U_cmp|/|U_corpus utilizável|`, acompanhada da base 8.764. Não generalizar ARI/NMI a U_corpus.
+
+Alternativa rejeitada: usar perguntas `in_scope` ou todos os nós `:Norma`; ambas mudariam a unidade decidida e o denominador.
+
+### 2. D3 é a única fronteira de leitura
+
+Consumir L1 já emitido por **dump L0 → contêiner efêmero RO + fachada C2 → pacotes L1 assinados GPG**, conforme `docs/ops/README.md`, seção 1. Produção/disponibilização operacional de L0/C2/L1 é dependência externa, não tarefa de provisionamento deste estágio.
+
+Na integração futura, verificar assinatura GPG com chave pública/fingerprint de emissor explicitamente confiável pelo operador (não aceitar chave só porque veio no pacote), hashes, inventário, identificador de L0 e proveniência C2 antes de materializar a entrada analítica. Registrar fingerprint e hashes, nunca credenciais/chaves privadas. Sem procedência, parar. Nenhuma conexão ao Neo4j original, tentativa de escrita, conta RBAC viva como fallback ou projeção GDS.
+
+Alternativa rejeitada: reusar a CLI de exportação real diretamente contra a origem; os gates históricos de acesso não substituem D3.
+
+### 3. Reuso por etapa, sem nova implementação dos algoritmos
+
+Todos os caminhos abaixo são relativos a `src/normative_cluster/`.
+
+| Etapa | Módulos reais e uso previsto |
+|---|---|
+| Exportação/contrato | `exportacao.exportar_retrato`, `contrato.py` (registros, serialização JSONL, snapshot e checks), `diretorio.py` (hashes/saídas protegidas). Reusar o contrato de `manifest.json`, `normas.jsonl`, `relacoes_normativas.jsonl`, `relacoes_tema.jsonl` na materialização L1; não chamar o acesso à origem. |
+| Congelamento | `congelamento.bloco_congelamento`, `congelado/regras_v1.md`, `congelado/regras_v2.md`, `stopwords.py`, `lexico_verificacao.py` e `lexico.py`. Conferir bytes e referências ativas antes de analisar; v1 é histórica e v2 ativa, sem fallback permissivo. `emissao.py`/`emissao_versionada.py` são procedimentos existentes de emissão, não tarefas a repetir. |
+| Auditoria | `auditoria.auditar_normas`, `identidade.py` e `texto.py`: composição por prefixo, cabeçalho do chunk 0, índice/colisões, seleção de texto, exclusões e fechamento dos denominadores. |
+| Relações/evidência | `relacoes.derivar_registros`, `extrator.py`, `detectores.py`, `janelas.py` e `lexico.py`: resolver identidades e recuperar evidência pelas regras congeladas, com motivos e fila de recusas. `preparacao_relacoes.py` serve de referência de orquestração sintética, não leitor L1 pronto. |
+| Grafo induzido | `grafo.construir_grafo_induzido`: somente `ALTERA`/`REVOGA` elegíveis, extremos dentro de U_corpus, sem autorrelações, simples, não direcionado e não ponderado; preservar direção e proveniência nos registros auditados. Arestas simples, não menções ou registros duplicados, contam para D5. |
+| Vetorização | `vetorizacao.py`, `texto.py`, `stopwords.py`, `parametros.py`: um fit TF-IDF no corpus utilizável, `full_text` com fallback chunks, tokens 2+, n-gramas (1,2), min_df=1, max_df=1.0, L2 e float64. Excluir vetores zero de ambas as partições e fixar U_cmp final sem ciclo de refit. `preparacao_vetores.py` fornece serialização CSR e desenho pós-zero existente. |
+| Agrupamento textual | `agrupamento.avaliar_viabilidade` e `selecionar_k`: k-means seed 42, n_init=10, k=2..min(10,n−1), maior silhouette cosseno, empate pelo menor k; amostra interna fixa de até 2.000 IDs para silhouette. Essa amostra computacional não é o sorteio humano 2.7 nem usa as 54 perguntas. |
+| Comunidades | `comunidades.detectar_comunidades`: NetworkX Louvain, resolution=1.0, seed=42, weight=None; modularidade no mesmo grafo, guardada antes da chamada se não houver arestas; classificação de degenerescência. |
+| Comparação | `comparacao.comparar_particoes`: mapas ID→rótulo, mesmos IDs de U_cmp, ARI/NMI aritmético somente quando informativos; tamanhos, grupos e contingência. `comparacao_operacional.py` é referência da composição/validação dos produtos, ainda sintética. |
+| Caracterização | `caracterizacao.caracterizar`, `estado_resultado_principal` e `renderizar_relatorio`: universo/viabilidade, advertência de granularidade, métricas e casos por ID; top termos TF-IDF, vínculos e anos apenas quando disponíveis. Evidência automática não é validação jurídica/humana. |
+| Ambiente | `versoes.coletar_versoes` e `parametros.PARAMETROS_DO_ESTUDO`: registrar versões e parâmetros efetivos; não só valores declarados. |
+
+A adaptação futura deverá manter separados os leitores sintéticos e a entrada empírica autenticada, preservando seus contratos e testes. APIs algorítmicas recebem os mesmos tipos já existentes, depois da verificação L1. TF-IDF, k-means e Louvain **não são LLM**: nenhum gerador, API de embeddings ou inferência generativa entra no fluxo.
+
+Alternativa rejeitada: reimplementar clustering/comparação ou usar `src/graph_analysis/` com fallback GDS; introduziria outro contrato e risco de projeção na origem.
+
+### 4. Reprodutibilidade por bytes, não apenas equivalência estatística
+
+Os wrappers existentes usam `exec_id`, relógio e ambiente sintético em produtos. Não basta executá-los duas vezes e comparar rótulos com tolerância. A integração futura separará:
+
+- **Bundle determinístico:** auditoria, universos/listas, exclusões, grafo, vocabulário/CSR, seleção k, partições, contingência, métricas/estado e caracterização/resumo. Ordem estável de IDs/arestas/grupos e serialização canônica existente. Dados ausentes continuam ausentes. Identidade lógica derivada dos L1 e configuração; sem caminho absoluto ou relógio corrente nos bytes.
+- **Manifesto determinístico:** schema, decisão 2026-11-27, SHA do código, identidade/hash de L0/L1, hashes das assinaturas recebidas, fingerprint confiável, versões efetivas Python/dependências numéricas, parâmetros, seed/threads/backend, hashes das regras v1 histórica/v2 ativa, stopwords e léxico, e SHA-256 de cada produto. O manifesto não contém seu próprio hash; o checksum do manifesto fica em arquivo separado.
+- **Recibo operacional separado:** horário real, diretório e identificador local da tentativa; não faz parte das saídas determinísticas comparadas. Não gerar nova assinatura GPG como saída comparável em cada reensaio: verificar as assinaturas dos mesmos L1.
+
+Fixar ambiente numérico (versões, plataforma/BLAS e threads, incluindo limites de paralelismo) no ensaio. Rodar dois processos em diretórios distintos sobre os mesmos L1/configuração; comparar **todos** os hashes de produtos e manifesto, sem tolerância. Diferença é falha de aceite, mesmo se ARI coincidir. Não prometer identidade de floats entre arquiteturas/versões diferentes.
+
+Alternativa rejeitada: retirar diferenças silenciosamente depois do cálculo ou aceitar igualdade aproximada. Metadados variáveis são separados por contrato antes da serialização.
+
+### 5. Resultado inconclusivo é entrega válida, não sucesso científico parcial
+
+Aplicar D5 no U_cmp pós-zero: menos de 30 normas ou 10 arestas simples elegíveis impede ARI/NMI. Partições vazias, constantes ou todas unitárias e ausência de k avaliável também tornam o resultado principal inconclusivo. Modularidade sem arestas é `None`, nunca zero; conjuntos de IDs distintos são erro de contrato. Reportar motivo, cobertura e limitações mesmo sem métricas.
+
+As medições históricas de composição/esparsidade da Frente B (incluindo `captura-2026-11-26f`, U_cmp=74 reportado em `docs/ops/README.md`, seção 2) entram com data/proveniência como contexto, não como resultados automaticamente reexecutados em L1. Não escolher k por ARI/NMI, densificar o grafo ou remover isolados para obter resultado desejado. A granularidade é advertida antes das métricas; baixa concordância não prova degradação causal nem erro jurídico.
+
+Alternativa rejeitada: publicar ARI/NMI parciais ou perfeitos de partições constantes como resultado principal.
+
+## Risks / Trade-offs
+
+- L1/assinaturas/proveniência indisponíveis → bloquear somente execução empírica; preparar integração e testes offline futuros sem acessar a origem.
+- U_cmp pequeno e seleção por conectividade → reportar cobertura e inconclusão, sem extrapolação às 8.764 normas.
+- Leitores sintéticos não suportam entrada empírica → adaptar a fronteira explicitamente; nunca adulterar flags `sintetico` nem declarar caminho pronto.
+- Flutuações numéricas de BLAS/threads → fixar ambiente e provar hashes; divergência permanece falha visível.
+- Texto operacional legado ainda menciona n=54 → decisão datada nesta change prevalece para seu escopo; correções de outros documentos pertencem a trabalho separado.
+- Sem revisão humana → resultados são hipóteses/diagnóstico automático; não estimar precisão/recall jurídico nem completar a Frente B por inferência.
+
+## Migration Plan
+
+Entrega atual: artifacts, validação estrita, commits e PR documental autorizada, sem execução ou merge nesta sessão. Futuro Apply: testar fronteira L1 offline, compor APIs existentes, validar D5 e hashes; somente com pacotes D3 disponibilizados e autorização própria executar o diagnóstico. Sem migração de banco ou alteração de congelados. Reversão da futura integração desabilita o novo caminho, preservando entradas e recibos; não apaga evidências nem modifica a origem.
+
+## Open Questions
+
+- **Open Question 3 — parcialmente respondida:** o Estágio 1 está definido sobre a estrutura das normas. Em qual estágio futuro ocorrerá a avaliação de retrieval com as 54 perguntas `in_scope` continua não especificado e não bloqueia este contrato.
+- **Open Question 7:** respondida pela pesquisadora em **27/11/2026: não**. #456 mede ablação pareada de retrieval por tema e não é o Estágio 1. Registro de decisão fechada, não pendência a reabrir.
