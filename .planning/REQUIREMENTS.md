@@ -1,0 +1,82 @@
+# Requirements: Legia GraphRAG
+
+**Defined:** 2026-11-27
+**Core Value:** Medições de recuperação reproduzíveis e auditáveis sobre o corpus normativo — nenhuma conclusão é publicada sem evidência reproduzível que a sustente.
+
+> **Regra de origem:** cada requisito cita a evidência que o sustenta (PR, change OpenSpec, issue ou `.planning/codebase/CONCERNS.md`). Nenhum prazo, prioridade ou escopo foi inventado. Requisitos marcados **(proposto)** vêm do CONCERNS.md e ainda não têm decisão de prioridade ou marco. Lacunas estão em `PROJECT.md` → *Open Questions*.
+
+## v1 Requirements
+
+### Governança e integração M0 (GOV)
+
+- [ ] **GOV-01**: A pilha do piloto estrutural offline (estudo de ruído, importador, entrada materializada, reensaio) está integrada em `main` com a suíte offline passando — *PR #456*
+- [ ] **GOV-02**: As 4 changes OpenSpec do piloto estrutural estão validadas com `--strict`, arquivadas e sincronizadas em `openspec/specs/retrieval-evaluation/spec.md` — *PR #456*
+- [ ] **GOV-03**: `docs/paper/paper.md`, `docs/presentation/slides.md`, `docs/paper/paper_metrics.md` e `data/eval/retrieval_only_validation.md` exibem o aviso de quarentena pré-auditoria com os defeitos auditados — *PR #457*
+- [ ] **GOV-04**: A governança D6 (macro-changes por marco, WIP ≤ 2 / ≤ 3, PR obrigatória com `tests.yml` + `mira-review.yml`, 3 baldes SonarQube) está versionada em `AGENTS.md` — *PR #457*
+- [ ] **GOV-05**: `docs/ops/README.md` documenta D3 e a hibernação reversível da Frente B com as referências do arquivo local — *PR #457*
+- [ ] **GOV-06**: `openspec/changes/archive/` segue o padrão de nome com data (`2026-06-29-fix-path-injection-ingest-news`) — *PR #457*
+
+### Modelo 1 — Anatomia da Degradação Estrutural (MOD)
+
+- [ ] **MOD-01**: A leitura do grafo para o estudo segue o fluxo D3: dump L0 → contêiner efêmero somente leitura com fachada C2 → pacotes L1 assinados com GPG, sem mutar a instância principal — *PR #457, `docs/ops/README.md` §1*
+- [ ] **MOD-02**: A avaliação usa a amostra limpa `n=54 in_scope` (sem as 27 perguntas fora de escopo) — *PR #457, quarentena em `docs/paper/paper.md`*
+- [ ] **MOD-03**: O Estágio 1 do Modelo 1 roda de forma determinística a `$0` LLM a partir dos pacotes L1 — *PR #457*
+- [ ] **MOD-04**: As medições já apuradas de composição de `:Norma` e esparsidade normativa da Frente B entram como evidência estrutural do Modelo 1 — *PR #457, `docs/ops/README.md` §2*
+
+> Estágios seguintes, entregáveis e critérios de "pronto" do Modelo 1 **não estão especificados** no repositório (Open Question 3).
+
+### Frente B — `study-normative-text-communities` (NORM)
+
+*Change OpenSpec em `frederico-mello/study-normative-text-communities` e preservada em `archive-normative-study-2026-11-27`; 4 itens 'Em Andamento' no GitHub Project 35. Status ativo × hibernado: Open Question 1. Datas abaixo são as do quadro e, segundo o `proposal.md`, "alvos do plano de estudo, não compromisso de execução".*
+
+- [ ] **NORM-01**: Portão de decisões e credencial de leitura concluído — tasks §0 abertas 0.5 e 0.6 (emissão da v2 congelada das regras); D10 permanece aberto e não é decidido aqui — *issue #452; quadro: 2026-11-11*
+- [ ] **NORM-02**: Acesso somente leitura e retrato congelado — tasks §1 abertas 1.2 e 1.3 — *issue #453; quadro: 2026-11-11*
+- [ ] **NORM-03**: Auditoria de dados, relações e revisão humana — tasks §2 abertas 2.1, 2.2 e 2.6–2.9, com avaliador único (D9) declarado como limitação — *issue #454; quadro: 2026-11-11*
+- [ ] **NORM-04**: Agrupamento textual (TF-IDF + k-means), comunidades (Louvain/NetworkX), comparação (ARI, NMI, tabela de contingência) e validação — tasks abertas 3.1, 4.1 e 4.3–4.7 — *issue #455; quadro: 2026-11-17*
+
+### Riscos do CONCERNS.md (RISK) — propostos
+
+- [ ] **RISK-01** *(proposto)*: O limite de requisições da UI é por usuário e não se perde ao reiniciar o processo (hoje `client_id` é fixo `"gradio-user"` e o estado fica em memória, `src/ui.py`)
+- [ ] **RISK-02** *(proposto)*: A UI exige autenticação por padrão e `--share` não expõe a UI sem login (`main.py`)
+- [ ] **RISK-03** *(proposto)*: `sanitize_query` roda uma vez por consulta e a detecção de injeção não depende só de blocklist regex case-sensitive em inglês (`src/ui.py`)
+- [ ] **RISK-04** *(proposto)*: Operações `DETACH DELETE` têm guarda prévia (não só contagem após o fato) e os `except` amplos/silenciosos registram a falha (`src/graph_ops_safety.py`, análise de grafo)
+- [ ] **RISK-05** *(proposto)*: Artefatos gerados (`data/eval/results/`, `graphify-out/`, `.task_orchestrator/*.db*`) saem do versionamento e as dependências ficam fixadas com lockfile (`requirements.txt`)
+- [ ] **RISK-06** *(proposto)*: Scripts de escrita no grafo e o pipeline de enriquecimento têm testes, e a CI tem um serviço Neo4j para testes de integração
+
+## v2 Requirements
+
+Reconhecidos, mas sem compromisso no roadmap atual.
+
+### Frente B — extensões dependentes de D10
+
+- **NORM-V2-01**: Classificação supervisionada e regras de associação no estudo normativo — fora do marco mínimo até o alinhamento D10 (`proposal.md`)
+- **NORM-V2-02**: Análise de pares — depende de decisão explícita (`proposal.md`)
+
+### Dívida técnica pós-M4
+
+- **DEBT-V2-01**: Restante das ~400 issues SonarQube `[SQ:*]` fora dos baldes P0 e *Clean as You Code* — adiado para depois de M4, fora do Project 35 (D6)
+
+## Out of Scope
+
+| Feature | Reason |
+|---------|--------|
+| Mutação do grafo de origem no estudo | Proibida pelo `proposal.md` da Frente B e por D3 |
+| Coleta externa / envio de textos a serviços externos no estudo | Proibido sem nova autorização (`proposal.md`) |
+| Citar ou submeter o rascunho atual do artigo e dos slides | Em quarentena pré-auditoria (PR #457) |
+| RBAC vivo para leitura do grafo | Substituído por D3 (PR #457) |
+| Louvain via GDS no estudo normativo | A projeção GDS escreve no catálogo da instância original (`proposal.md`, divergência declarada) |
+
+## Traceability
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| (preenchido pelo roadmapper) | | |
+
+**Coverage:**
+- v1 requirements: 20 total
+- Mapped to phases: 0 (pendente do roadmap)
+- Unmapped: 20 ⚠️
+
+---
+*Requirements defined: 2026-11-27*
+*Last updated: 2026-11-27 after initial definition*
