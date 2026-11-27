@@ -22,7 +22,7 @@ Nenhum prazo, prioridade ou escopo foi inventado. Onde o repositório é silenci
 - [ ] **Phase 2: Modelo 1 — Estágio 1 determinístico** - Estágio 1 a `$0` LLM sobre a amostra limpa `n=54 in_scope`, lendo o grafo só pelo fluxo D3
 - [ ] **Phase 3: Frente B — comunidades de texto normativo (bloqueada/aguardando decisão)** - Tasks abertas da change `study-normative-text-communities` (itens #452–#455 do Project 35); retomada depende da Open Question 1 e de D10
 - [ ] **Phase 4: Endurecimento da UI de consulta (proposta)** - Limite de requisições por usuário, autenticação por padrão e sanitização de consulta (RISK-01..03)
-- [ ] **Phase 5: Confiabilidade e reprodutibilidade da base de código (proposta)** - Guarda prévia de `DETACH DELETE`, falhas visíveis, artefatos fora do versionamento, lockfile e testes/CI com Neo4j (RISK-04..06)
+- [ ] **Phase 5: Confiabilidade e reprodutibilidade da base de código (proposta)** - Guarda prévia de operações destrutivas (`DETACH DELETE`, `DROP DATABASE`), falhas visíveis, artefatos fora do versionamento, lockfile e testes/CI com Neo4j (RISK-04..06)
 
 ## Phase Details
 
@@ -76,14 +76,14 @@ Itens do quadro (GitHub Project 35). As datas são as do quadro e, segundo o `pr
 *Fonte: change `study-normative-text-communities` (repositório `frederico-mello/study-normative-text-communities`; trabalho preservado no branch local `archive/normative-study-paused-2026-11-27` e na tag `archive-normative-study-2026-11-27`). Fora do marco mínimo e não mapeados: classificação supervisionada, regras de associação e análise de pares (v2, dependem de D10).*
 
 ### Phase 4: Endurecimento da UI de consulta (proposta)
-**Goal**: **(proposta — sem decisão de prioridade; origem: `.planning/codebase/CONCERNS.md`).** Usuários da UI Gradio têm limite de requisições por usuário que sobrevive a reinícios, a UI exige login por padrão e a sanitização de consulta é uma única passada menos dependente de blocklist regex. Se este grupo entra no balde "P0 Segurança" da D6, e em qual marco, é a Open Question 6.
+**Goal**: **(proposta — sem decisão de prioridade; origem: `.planning/codebase/CONCERNS.md`).** Usuários da UI Gradio têm limite de requisições por usuário que sobrevive a reinícios, a UI exige login por padrão e a sanitização de consulta testa os padrões no texto já sem caracteres de controle (o que torna segura uma única chamada), sem rejeitar texto legítimo. Se este grupo entra no balde "P0 Segurança" da D6, e em qual marco, é a Open Question 6.
 **Depends on**: Nothing (nenhuma dependência técnica declarada; estar após as fases comprometidas não implica prioridade)
 **Requirements**: RISK-01, RISK-02, RISK-03
 **Success Criteria** (what must be TRUE):
   1. Dois usuários consultando a UI ao mesmo tempo têm limites de requisição independentes: um usuário esgotar a cota não bloqueia o outro (RISK-01)
   2. Reiniciar o processo da UI não zera o limite já consumido (RISK-01)
   3. Iniciar a UI sem credenciais configuradas, ou com `--share`, não deixa a UI acessível sem login (RISK-02)
-  4. Cada consulta passa por `sanitize_query` uma única vez, e a detecção de injeção cobre casos que a blocklist atual não cobre (caixa diferente, português) (RISK-03)
+  4. `sanitize_query` testa os padrões no texto já sem caracteres de controle, e por isso uma única chamada por consulta rejeita `DE\x00LETE`. A chamada duplicada em `src/ui.py` só é removida depois dessa mudança, e os testes de `tests/test_ui.py:683-695` continuam passando. Texto legítimo com palavras bloqueadas ("remove", em qualquer caixa) não é rejeitado, e a detecção cobre variantes em português e a caixa dos padrões de tag `<system>`/`[system]` (RISK-03)
 **Plans**: TBD
 **UI hint**: yes
 
@@ -94,7 +94,7 @@ Itens do quadro (GitHub Project 35). As datas são as do quadro e, segundo o `pr
 **Depends on**: Nothing (nenhuma dependência técnica declarada; estar após as fases comprometidas não implica prioridade)
 **Requirements**: RISK-04, RISK-05, RISK-06
 **Success Criteria** (what must be TRUE):
-  1. Uma operação `DETACH DELETE` tem guarda **antes** de executar, e não apenas contagem de relações depois do fato (RISK-04)
+  1. Toda operação destrutiva (`DETACH DELETE` ou `DROP DATABASE`) tem confirmação ou guarda **antes** de executar, e não apenas contagem de relações depois do fato, inclusive `scripts/utils/recreate_neo4j_db.py` e `scripts/utils/clear_neo4j.py` (RISK-04)
   2. Quando um `except` amplo captura uma falha (por exemplo na análise de grafo), a falha é registrada em vez de engolida em silêncio (RISK-04)
   3. `data/eval/results/`, `graphify-out/` e `.task_orchestrator/*.db*` não estão mais versionados no git (RISK-05)
   4. Uma instalação limpa usa dependências fixadas por lockfile, não os intervalos abertos de `requirements.txt` (RISK-05)

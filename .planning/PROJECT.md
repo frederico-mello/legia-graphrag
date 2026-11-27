@@ -26,7 +26,6 @@ Medições de recuperação reproduzíveis e auditáveis sobre o corpus normativ
 - ✓ Guarda de operações destrutivas no grafo por contagem antes/depois (`src/graph_ops_safety.py`; spec `graph-ops-safety`) — existing
 - ✓ Resolução segura de caminhos (spec `safe-path-resolution`) — existing
 - ✓ Avaliação de recuperação e harness rápido (specs `retrieval-evaluation`, `fast-retrieval-eval`), estatísticas de corpus e análise de grafo (specs `corpus-statistics`, `graph-analysis`) — existing
-- ✓ Piloto estrutural offline (estudo de ruído, importador, entrada materializada, reensaio) — integrado pelo PR #456 (aberto, ainda não em `main`)
 
 ### Active
 
@@ -49,8 +48,8 @@ Medições de recuperação reproduzíveis e auditáveis sobre o corpus normativ
 **Riscos do CONCERNS.md — PROPOSTOS (sem decisão de prioridade):**
 - [ ] (proposto) Limite de requisições por usuário e persistente, em vez de global/in-memory (`src/ui.py`)
 - [ ] (proposto) Autenticação da UI por padrão e uso seguro de `--share` (`main.py`)
-- [ ] (proposto) Sanitização de consulta sem chamada duplicada e menos dependente de blocklist regex (`src/ui.py`)
-- [ ] (proposto) Reduzir `except` amplos/silenciosos e reforçar guarda prévia de `DETACH DELETE`
+- [ ] (proposto) Sanitização que testa os padrões no texto já sem caracteres de controle, para que uma só chamada seja segura, sem rejeitar texto legítimo com palavras bloqueadas (`src/utils/sanitize.py`, `src/ui.py`)
+- [ ] (proposto) Reduzir `except` amplos/silenciosos e dar guarda prévia a operações destrutivas (`DETACH DELETE` e `DROP DATABASE`, incluindo `scripts/utils/recreate_neo4j_db.py`)
 - [ ] (proposto) Retirar artefatos gerados do versionamento e fixar dependências com lockfile
 - [ ] (proposto) Cobrir com testes os scripts de escrita no grafo e o pipeline de enriquecimento; Neo4j na CI
 

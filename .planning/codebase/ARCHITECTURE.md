@@ -48,7 +48,7 @@ last_mapped_at: 2026-11-27
 - Command-driven CLI: `main.py` builds an `argparse` parser in `build_parser()` and dispatches each subcommand via `args.func(args)`. Subcommands (`migrate`, `repopulate`, `enrich`, `semantic`, `embeddings`, `query`, `ui`, `status`, `clear`) are implemented as `cmd_*` functions in `main.py`.
 - Heavy imports are deferred: each `cmd_*` function imports its `src/` module inside the function body (e.g. `from src.ui import build_ui` in `cmd_ui`, `from src.legia_graphrag import query_with_agent` in `cmd_query`). Keep this pattern when adding commands so `python main.py status` does not load Gradio or LangGraph.
 - Idempotent, checkpointed ingestion: `src/checkpoint.py` (`CheckpointManager`) records progress so stages can resume; `main.py` wires it through `_setup_checkpoint_and_early_exit`.
-- Destructive-operation guard: writes that can delete relationships go through `src/graph_ops_safety.py` (`destructive_guard`, `RelationshipLossError`), which compares relationship counts before and after.
+- Destructive-operation guard: `src/graph_ops_safety.py` (`destructive_guard`, `RelationshipLossError`) compares relationship counts before and after a write. It detects loss but does not prevent it, and it is **not applied everywhere**: `main.py clear`, `scripts/utils/clear_neo4j.py` and `scripts/utils/wipe_neo4j.py` use it, while `scripts/utils/recreate_neo4j_db.py` runs `DROP DATABASE neo4j` with no guard and no confirmation (see `CONCERNS.md` → Destructive graph operations).
 - Provider abstraction: LLM, keyword LLM, and embeddings are built only through factories (`src/llm_factory.py`, `src/embeddings_factory.py`) and config accessors in `src/config.py` (`get_llm`, `get_keyword_llm`, `get_embeddings`). Callers never instantiate provider SDK clients directly.
 - Environment-driven configuration: secrets and endpoints come from env vars via `src/constants.py::require_env` and `src/config.py::_get_env*`. Retrieval defaults (α/β weights, backend selection `HYBRID_RETRIEVER_BACKEND`) are also env-driven.
 
@@ -143,7 +143,7 @@ last_mapped_at: 2026-11-27
 2. `main.py repopulate` → `scripts/repopulate_normas.py::RepopulatePipeline`, verified by `_cmd_repopulate_verify`.
 3. `main.py embeddings` → `src/embedder.py` writes vectors (`_run_ementa_embedding`, `_run_chunk_embedding`, `_run_tema_embedding`).
 4. `main.py enrich` → `src/enrich/cli.py::main`; `main.py semantic` → `src/semantic/cli.py::main`.
-5. Each stage records progress in `CheckpointManager`; destructive steps pass through `destructive_guard`.
+5. Each stage records progress in `CheckpointManager`; destructive steps should pass through `destructive_guard`, but not every destructive script does (see the guard note under Key Characteristics).
 
 **State Management:**
 - Query state: per-call dicts (`graph_metadata`, `RetrievalState`). Chat state lives in Gradio session state.

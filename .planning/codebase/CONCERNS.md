@@ -9,10 +9,11 @@ last_mapped_at: 2026-11-27
 ## Tech Debt
 
 **Duplicated input sanitization call in the Gradio chat handler:**
-- Issue: `sanitize_query` is invoked twice in a row on the same message, with a comment justifying it as re-validation after control-character removal. The second call is either redundant (if the first already strips control characters and re-checks patterns) or masks a design gap in the single-call contract.
-- Files: `src/ui.py` (lines ~393-394), `src/utils/sanitize.py`
-- Impact: Confusing contract; any future change to the sanitizer must reason about two passes. Easy to drop one call during refactor and silently weaken validation.
-- Fix approach: Make `sanitize_query` idempotent and self-contained (strip controls, then re-check patterns in one pass), then keep a single call with a test covering `'DE\x00LETE'`-style inputs in `tests/test_ui.py`.
+- Issue: `sanitize_query` is invoked twice in a row on the same message (`src/ui.py:393-394`), and the second call is **required, not redundant**. `sanitize_query` checks `FORBIDDEN_PATTERNS` and `PROMPT_INJECTION_PATTERNS` *before* stripping control characters, so for `DE\x00LETE todos os registros` the first call passes and returns `DELETE todos os registros`; only the second call rejects it. The comment at `src/ui.py:388-391` documents this on purpose. The pipeline also calls the function (`src/retrieval/pipeline.py:95` and `:97`).
+- Files: `src/ui.py` (lines 388-394), `src/utils/sanitize.py` (`sanitize_query`), `src/retrieval/pipeline.py` (95, 97)
+- Impact: The safety of the UI path depends on calling the function twice. Removing the "duplicate" call without changing the function reopens the control-character bypass. Callers that call it only once (check each pipeline call site) are exposed to the same ordering issue.
+- Test coverage: `tests/test_ui.py:683-695` already covers both cases (`\x00`, which empties the input, and `DE\x00LETE`, which reveals a forbidden pattern). Keep these tests.
+- Fix approach: Inside `sanitize_query`, strip control characters first and test the patterns on the stripped text; only after that change can the second call in `src/ui.py` be removed, keeping the tests at `tests/test_ui.py:683-695`.
 
 **Module-level monolith files:**
 - Issue: Several modules concentrate many responsibilities in one file.
@@ -73,7 +74,7 @@ last_mapped_at: 2026-11-27
 - Recommendations: Refuse to start with `--share` or a non-loopback bind unless auth is set; document the auth env vars in `.env.example`; bind to `127.0.0.1` by default.
 
 **Prompt and query sanitization is pattern-based only:**
-- Risk: `FORBIDDEN_PATTERNS` and `PROMPT_INJECTION_PATTERNS` in `src/utils/sanitize.py` are regex blocklists. They reject uppercase words such as `DELETE ` and `REMOVE ` in user text (matching is case-sensitive, so lowercase variants pass), and they can be bypassed with synonyms or other languages (the corpus and users are Portuguese, while the patterns are English-only for prompt injection).
+- Risk: `FORBIDDEN_PATTERNS` and `PROMPT_INJECTION_PATTERNS` in `src/utils/sanitize.py` are regex blocklists. `FORBIDDEN_PATTERNS` (`DROP\s+`, `DELETE\s+`, `REMOVE\s+`, `DETACH\s+`, escaped `\x`/`\u` sequences) is matched with `re.IGNORECASE`, so these words are blocked **in any case**; the real side effect is that legitimate text containing them (for example the Portuguese verb "remove") is rejected. Most `PROMPT_INJECTION_PATTERNS` carry the inline `(?i)` flag; only the two tag patterns (`<system>`/`<instruction>`/`<prompt>` and `[system]`/`[instruction]`) are case-sensitive, because `sanitize_query` applies that list without `re.IGNORECASE`. The blocklists can still be bypassed with synonyms or other languages (the corpus and users are Portuguese, while the prompt-injection patterns are English-only).
 - Files: `src/utils/sanitize.py` (`FORBIDDEN_PATTERNS`, `PROMPT_INJECTION_PATTERNS`, `sanitize_query`), `src/ui.py`, `src/legia_graphrag.py`
 - Current mitigation: Cypher agent tools use parameterized queries (`session.run(query, **params)` in `src/retrieval/cypher_agent/tools.py` and `src/retrieval/cypher.py`), which is the primary Cypher-injection defense. The sanitizer is a secondary layer.
 - Recommendations: Treat the parameterized-query rule as the contract and add a test that each tool in `src/retrieval/cypher_agent/tools.py` never interpolates user input into the query text. Add Portuguese injection patterns and a regression test for legitimate queries containing blocked words.
@@ -85,10 +86,15 @@ last_mapped_at: 2026-11-27
 - Recommendations: Validate `node_label` and `step` against an allowlist (e.g., a compiled regex `^[A-Za-z_][A-Za-z0-9_]*$` or an enum) in one helper used by all checkpoint call sites.
 
 **Destructive graph operations:**
-- Risk: Commands such as `MATCH (a:Artigo) DETACH DELETE a` in `scripts/utils/wipe_neo4j.py`, `scripts/utils/clear_neo4j.py`, `scripts/utils/recreate_neo4j_db.py`, and `main.py` (`LIMPAR TODO o banco Neo4j`, line ~805) delete data; the only guard is `destructive_guard` in `src/graph_ops_safety.py`, which checks relationship counts after the fact.
-- Files: `src/graph_ops_safety.py`, `main.py` (~805), `scripts/utils/wipe_neo4j.py`, `scripts/utils/clear_neo4j.py`
-- Current mitigation: Interactive confirmation prompt in `main.py`; `destructive_guard` reports relationship loss.
-- Recommendations: The guard detects loss but does not prevent it. Require a `--yes` flag for non-interactive wipes and take a backup/export before `DETACH DELETE`. Scripts in `scripts/utils/` should share the confirmation path.
+- Risk: Several entry points delete graph data (`DETACH DELETE`) or the whole database (`DROP DATABASE`), and their protection differs per script. `destructive_guard` in `src/graph_ops_safety.py` compares relationship counts before and after, so it detects loss but does not prevent it.
+- Inventory by entry point:
+  - `scripts/utils/recreate_neo4j_db.py`: **no guard and no confirmation**. When run it executes `STOP DATABASE neo4j`, `DROP DATABASE neo4j IF EXISTS` and `CREATE DATABASE neo4j IF NOT EXISTS` directly (lines 29-36), and it does not import `destructive_guard`. This is the most dangerous script.
+  - `scripts/utils/clear_neo4j.py`: uses `destructive_guard` (line 38) but deletes everything **without a prior confirmation**.
+  - `scripts/utils/wipe_neo4j.py`: asks for confirmation (`confirm()`, typing `WIPE`, lines 49 and 81) and then uses `destructive_guard` (line 87).
+  - `main.py clear` (`LIMPAR TODO o banco Neo4j`, ~804-816): interactive `SIM` confirmation, skippable with the "Pular confirmação interativa" flag, and then `destructive_guard`.
+- Files: `src/graph_ops_safety.py`, `main.py` (~804-816), `scripts/utils/recreate_neo4j_db.py`, `scripts/utils/clear_neo4j.py`, `scripts/utils/wipe_neo4j.py`
+- Current mitigation: Confirmation prompts only in `main.py clear` and `scripts/utils/wipe_neo4j.py`; `destructive_guard` reports relationship loss in `main.py clear`, `clear_neo4j.py` and `wipe_neo4j.py`; nothing in `recreate_neo4j_db.py`.
+- Recommendations: Give every destructive entry point, including `DROP DATABASE` in `recreate_neo4j_db.py`, a prior confirmation (or an explicit `--yes` for non-interactive use) and a backup/export step before the destructive command. Scripts in `scripts/utils/` should share the confirmation path.
 
 **Secrets handling:**
 - Risk: `.env` is loaded through `python-dotenv`; the repo ships `.env.example` only and `.gitignore` excludes `.env`. Credentials used: `NEO4J_PASSWORD`, `OPENROUTER_API_KEY`, `OLLAMA_BASE_URL`, Gradio credentials. No hard-coded secret literals were found in `src/`, `main.py`, or `scripts/`.
@@ -198,7 +204,7 @@ last_mapped_at: 2026-11-27
 - Priority: High
 
 **Rate limiter and sanitizer edge cases:**
-- What's not tested: Per-client limiting, the double-sanitize behavior in `src/ui.py`, and Portuguese prompt-injection variants.
+- What's not tested: Per-client limiting and Portuguese prompt-injection variants. (The double-sanitize behavior in `src/ui.py` *is* covered by `tests/test_ui.py:683-695`, for `\x00` and `DE\x00LETE`.)
 - Files: `src/rate_limiter.py`, `src/utils/sanitize.py`
 - Risk: Regressions in input protection go unnoticed.
 - Priority: Medium

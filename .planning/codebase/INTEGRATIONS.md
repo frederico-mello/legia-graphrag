@@ -82,7 +82,7 @@ last_mapped_at: 2026-11-27
 
 **Application auth (UI):**
 - Gradio basic auth, enabled when both `GRADIO_USER` and `GRADIO_PASSWORD` are set (`main.py`, around lines 659-663). Otherwise the UI is unauthenticated.
-- Per-session rate limiting: `src/rate_limiter.py`, tuned by `RATE_LIMIT_WINDOW` and `RATE_LIMIT_MAX`.
+- Process-wide, in-memory rate limiting (not per session): `src/rate_limiter.py`, tuned by `RATE_LIMIT_WINDOW` and `RATE_LIMIT_MAX`. `src/ui.py:403` keys the limiter by `os.getenv("GRADIO_CLIENT_ID", "gradio-user")`, a single value per process, so all users share one quota.
 - Query length cap: `MAX_QUERY_LENGTH`.
 
 **Service auth:**
