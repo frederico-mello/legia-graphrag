@@ -38,6 +38,22 @@ Todo o trabalho em andamento e estados sujos das worktrees da Frente B foram pre
 - **Tag anotada local**: `archive-normative-study-2026-11-27`
 - **Escopo preservado**: `wt104` (`openspec/calibracao-offline-104` @ `aa081bd`), `wt106` (`ao/study-audit/root` @ `48d9930`), `wt107` (`openspec/study-4-1-sintetica` @ `d470ec9`), `wt14` (`openspec/add-offline-normative-cluster-comparison` @ `52a6e22`) e `main` local (`52a6e22`).
 
+**Commits base preservados em refs dedicadas.** O commit órfão da tag acima guarda arquivos copiados, patches, status, manifesto e checksums, mas **não** os commits base sobre os quais os patches se aplicam (a retomada em `HIBERNATION_INDEX.md` começa com `git worktree add ... <SHA_BASE>`). Para que esses SHAs não dependam das branches de trabalho (que podem ser apagadas numa limpeza e, após expirar o reflog, ter os commits descartados pelo `git gc`), cada base tem uma tag anotada local própria:
+
+| Worktree | Tag anotada local | Commit base |
+|---|---|---|
+| `wt104` | `archive-normative-study-2026-11-27-base-wt104` | `aa081bde93505ca4de7794eca605aa1fb9ecd5fc` |
+| `wt106` | `archive-normative-study-2026-11-27-base-wt106` | `48d99307bcf559f3a81dba0a574499fb8e7f42e0` |
+| `wt107` | `archive-normative-study-2026-11-27-base-wt107` | `d470ec946c909c15926a5f17caab402e8397f31a` |
+| `wt14` / `main` local | `archive-normative-study-2026-11-27-base-wt14` | `52a6e22c1ef2ee062bbbb392cb9b44191f9671e2` |
+
+A restauração **depende** dessas quatro tags e da tag `archive-normative-study-2026-11-27` existirem no clone local: todas são locais (não publicadas no remoto), portanto não devem ser apagadas, e a perda do clone local implica perda do arquivo. Use a tag da base como `<SHA_BASE>` e confira antes de restaurar:
+
+```bash
+git tag -l 'archive-normative-study-2026-11-27*'
+git rev-parse 'archive-normative-study-2026-11-27-base-wt104^{commit}'   # deve ser aa081bde…
+```
+
 Para inspecionar o manifesto completo (`HIBERNATION_INDEX.md`), patches e checksums (`SHA256SUMS.txt`) antes de uma eventual retomada (condicionada ao fechamento explícito de D10):
 
 ```bash
