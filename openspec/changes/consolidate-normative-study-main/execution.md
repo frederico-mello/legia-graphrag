@@ -129,3 +129,5 @@ Skips: 11 por NORMATIVE_SNAPSHOT ausente; 5 por “Neo4j local indisponível”;
 Usuário autorizou, via orquestrador 133 (`session-send:0d5ca4d2-6af0-47e2-97e1-77a008117098`), push do branch `openspec/consolidate-normative-study-main` e abertura de PR diretamente para `main`. 1.1 marcada; esta é a PR de consolidação, substituindo a orientação inicial de eventual PR documental empilhada. **Merge não autorizado**: não marcar 3.3, não arquivar nem atualizar acompanhamento pós-merge. Registros anteriores de publicação bloqueada são históricos.
 
 Evidência local usada na PR: 2527 passed, 0 failed, 18 skipped, 475 subtests, **73,64 s**, conforme log desta sessão. A duração 71,51 s mencionada no pedido posterior não foi medida por este worker e não substitui o resultado registrado.
+
+Push realizado e PR **#466** aberta: https://github.com/frederico-mello/legia-graphrag/pull/466, base `main`, head `openspec/consolidate-normative-study-main`. Head inicial publicado `25280b4b99af59a2be0e3f99b93c2affc216c040`; este registro de 3.1 será publicado como follow-up documental no mesmo branch. Aguardando checks no head final; 3.2 ainda pendente e 3.3 sem autorização.
