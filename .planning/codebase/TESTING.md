@@ -63,7 +63,7 @@ tests/
 ├── test_ui.py
 └── test_vector_retriever.py        # integration, skipped
 ```
-Sixteen test modules, about 430 test functions.
+17 test modules (`tests/test_*.py`), 427 test functions (counted on 2026-11-27).
 
 ## Test Structure
 

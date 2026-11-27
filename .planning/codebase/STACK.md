@@ -19,7 +19,7 @@ last_mapped_at: 2026-11-27
 
 **Environment:**
 - CPython 3.12 (per CI). No `.python-version`, `pyproject.toml`, `setup.py`, or Dockerfile is present.
-- Entry point: `python main.py` with subcommands (`migrate`, `repopulate`, `embeddings`, `enrich`, `semantic`, `status`, and the default Gradio UI launch) defined in `main.py`.
+- Entry point: `python main.py <subcommand>`, with subcommands `migrate`, `repopulate`, `enrich`, `semantic`, `embeddings`, `query`, `ui`, `status` and `clear` defined in `main.py`. The Gradio UI opens with `python main.py ui`; with no subcommand the program only prints the help and exits (`main.py`, `main()`).
 
 **Package Manager:**
 - pip, driven by `requirements.txt` (unpinned lower bounds, except `neo4j-graphrag==1.19.*`).
@@ -97,7 +97,7 @@ last_mapped_at: 2026-11-27
 - `sentence-transformers` may download model weights on first use.
 
 **Production:**
-- No deployment manifest is tracked (no Dockerfile, compose file, or IaC). The app runs as a local Gradio server (`python main.py --port ...`, optional `--share`) backed by external Neo4j and OpenSearch services.
+- No deployment manifest is tracked (no Dockerfile, compose file, or IaC). The app runs as a local Gradio server (`python main.py ui`, with optional `--port` and `--share`) backed by external Neo4j and OpenSearch services.
 - CI: GitHub Actions (`.github/workflows/tests.yml` on `ubuntu-latest`, Python 3.12).
 
 ---

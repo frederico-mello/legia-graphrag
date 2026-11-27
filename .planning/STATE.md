@@ -66,7 +66,7 @@ None yet.
 - **Phase 1:** a ordem de merge de #456 e #457 não está definida (Open Question 5).
 - **Phase 2:** escopo do Modelo 1 além do Estágio 1 não especificado (Open Question 3); relação entre o piloto do PR #456 e o Estágio 1 em aberto (Open Question 7).
 - **Phases 4 e 5:** quais riscos entram no balde "P0 Segurança" da D6, e em qual marco, não está decidido (Open Question 6). Conteúdo e datas de M1–M4 não estão definidos (Open Question 4).
-- Lacunas novas N1–N3 estão listadas em ROADMAP.md → Open Questions (credencial de leitura × D3; texto das tasks da change fora deste checkout; como MOD-04 traz as medições do archive).
+- As lacunas levantadas pelo roadmap são as Open Questions 8–10 de PROJECT.md, também descritas em ROADMAP.md → Open Questions (credencial de leitura × D3; texto das tasks da change fora deste checkout; como MOD-04 traz as medições do archive).
 
 ## Deferred Items
 

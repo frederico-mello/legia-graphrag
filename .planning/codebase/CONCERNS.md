@@ -82,8 +82,8 @@ last_mapped_at: 2026-11-27
 **Dynamic Cypher labels and property names built with f-strings:**
 - Risk: Labels and property names are interpolated into Cypher (`f"MATCH (n:{self.node_label} {{id: $id}}) REMOVE n.{step}"`). Values are parameterized, so the injection surface is limited to whatever feeds `node_label` and `step`.
 - Files: `src/checkpoint.py` (lines ~97-249), `src/enrich/cli.py` (lines ~95-141), `src/semantic/similarity.py` (~73), `src/enrich/site_news.py` (~482, ~487)
-- Current mitigation: Labels and steps are currently internal constants.
-- Recommendations: Validate `node_label` and `step` against an allowlist (e.g., a compiled regex `^[A-Za-z_][A-Za-z0-9_]*$` or an enum) in one helper used by all checkpoint call sites.
+- Current mitigation: `src/checkpoint.py` (`CheckpointManager`) already validates both: `__init__` passes the label through `validate_neo4j_label` (whitelist in `src/constants.py`), and `_validate_step` rejects any step not in `self.steps` before it is interpolated (called at lines 109 and 123). `src/enrich/site_news.py` maps the chunk type through the fixed `CHUNK_LABELS` dictionary after rejecting unknown types. `src/enrich/cli.py` interpolates the module constant `CHECKPOINT_NODE` and the step names without calling these validators; there the labels and steps are internal constants.
+- Recommendations: Reuse `validate_neo4j_label` and the `_validate_step` check (or a shared helper) in the call sites outside `src/checkpoint.py`, starting with `src/enrich/cli.py`, so the protection does not depend on the inputs staying constant.
 
 **Destructive graph operations:**
 - Risk: Several entry points delete graph data (`DETACH DELETE`) or the whole database (`DROP DATABASE`), and their protection differs per script. `destructive_guard` in `src/graph_ops_safety.py` compares relationship counts before and after, so it detects loss but does not prevent it.
@@ -211,7 +211,7 @@ last_mapped_at: 2026-11-27
 - Priority: Medium
 
 **Scale of the suite:**
-- The suite has 18 test modules with ~427 test functions, all under `tests/`. `src/graph_analysis/visualize.py` and `src/migrate_opensearch/` have no dedicated test file; `src/semantic/` is covered only by `tests/test_semantic_verify_and_safeguard.py`.
+- The suite has 17 test modules (`tests/test_*.py`) with 427 test functions, all under `tests/`. `src/graph_analysis/visualize.py` and `src/migrate_opensearch/` have no dedicated test file; `src/semantic/` is covered only by `tests/test_semantic_verify_and_safeguard.py`.
 - Priority: Medium
 
 ---

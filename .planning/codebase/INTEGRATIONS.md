@@ -108,7 +108,7 @@ last_mapped_at: 2026-11-27
 ## CI/CD & Deployment
 
 **Hosting:**
-- Not deployed by repo configuration. Runs locally or on a developer machine as a Gradio app (`python main.py`).
+- Not deployed by repo configuration. Runs locally or on a developer machine as a Gradio app (`python main.py ui`; without a subcommand, `main.py` only prints the help).
 
 **CI Pipeline:**
 - GitHub Actions:

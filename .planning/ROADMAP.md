@@ -119,7 +119,7 @@ Cada requisito v1 está mapeado a exatamente uma fase.
 
 ## Open Questions
 
-Lacunas que o repositório não resolve. Foram registradas, não decididas. Referência: `PROJECT.md` → Open Questions (itens 1–7).
+Lacunas que o repositório não resolve. Foram registradas, não decididas. Referência: `PROJECT.md` → Open Questions (itens 1–10).
 
 | Ref. | Questão | Fase afetada | Como o roadmap trata |
 |------|---------|--------------|----------------------|
@@ -131,11 +131,11 @@ Lacunas que o repositório não resolve. Foram registradas, não decididas. Refe
 | OQ 6 | Quais riscos do CONCERNS.md entram no balde "P0 Segurança" da D6 e em qual marco | Phase 4, Phase 5 | Fases rotuladas "(proposta)", sem ordem; o agrupamento é só temático |
 | OQ 7 | O estudo de ruído estrutural do PR #456 é o Estágio 1 do Modelo 1? | Phase 1, Phase 2 | Fases separadas; relação não afirmada |
 
-**Lacunas novas deste roadmap** (ainda não estão em `PROJECT.md` → Open Questions; sugeridas para inclusão):
+**Lacunas levantadas por este roadmap** (já incluídas em `PROJECT.md` → Open Questions como itens 8–10):
 
-- **N1:** NORM-01 cita "credencial de leitura", e o PR #457 declara o RBAC vivo para leitura do grafo substituído por D3 (`PROJECT.md` → Out of Scope). Não está claro se a credencial do §0 continua existindo ou se é absorvida pelo fluxo D3 (MOD-01). Não decidido.
-- **N2:** O texto das tasks §0–§4 (0.5, 0.6, 1.2, 1.3, 2.x, 3.1, 4.x) está na change do repositório `frederico-mello/study-normative-text-communities` e no archive local, não neste checkout. Os critérios da Phase 3 foram derivados apenas do texto dos requisitos NORM-01..04; podem precisar de refinamento ao planejar.
-- **N3:** MOD-04 reaproveita medições que, segundo `PROJECT.md`, estão preservadas no branch local `archive/normative-study-paused-2026-11-27` e na tag `archive-normative-study-2026-11-27`. O repositório não define como entram no Modelo 1 (referência, cópia ou reexecução). Não decidido.
+- **OQ 8:** NORM-01 cita "credencial de leitura", e o PR #457 declara o RBAC vivo para leitura do grafo substituído por D3 (`PROJECT.md` → Out of Scope). Não está claro se a credencial do §0 continua existindo ou se é absorvida pelo fluxo D3 (MOD-01). Não decidido.
+- **OQ 9:** O texto das tasks §0–§4 (0.5, 0.6, 1.2, 1.3, 2.x, 3.1, 4.x) está na change do repositório `frederico-mello/study-normative-text-communities` e no archive local, não neste checkout. Os critérios da Phase 3 foram derivados apenas do texto dos requisitos NORM-01..04; podem precisar de refinamento ao planejar.
+- **OQ 10:** MOD-04 reaproveita medições que, segundo `PROJECT.md`, estão preservadas no branch local `archive/normative-study-paused-2026-11-27` e na tag `archive-normative-study-2026-11-27`. O repositório não define como entram no Modelo 1 (referência, cópia ou reexecução). Não decidido.
 
 **Decisão estrutural deste roadmap (reversível):** os 4 itens do Project 35 (NORM-01..04) foram agrupados numa única Phase 3, porque correspondem a uma única change OpenSpec (uma macro-change na D6) e a granularidade é `standard`. Se for preferível uma fase por item (#452–#455), a divisão pode ser feita depois com `/gsd-phase`.
 
