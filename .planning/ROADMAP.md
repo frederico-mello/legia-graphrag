@@ -52,7 +52,7 @@ Nenhum prazo, prioridade ou escopo foi inventado. Onde o repositório é silenci
   4. As medições de composição de `:Norma` e de esparsidade normativa da Frente B aparecem como evidência estrutural do Modelo 1, reaproveitadas (já apuradas) e não remedidas (MOD-04)
 **Plans**: TBD
 
-*Fonte: PR #457 (`docs/paper/paper.md`, `docs/ops/README.md` §1 e §2). A relação com o estudo de ruído estrutural do PR #456 ("é o Estágio 1?") é a Open Question 7 e não é decidida aqui.*
+*Fonte: PR #457 (`docs/paper/paper.md`, `docs/ops/README.md` §1 e §2). A relação com o estudo de ruído estrutural do PR #456 ("é o Estágio 1?") é a Open Question 7 e não é decidida aqui. Rastreamento: issue #462 (criada em 2026-11-27).*
 
 ### Phase 3: Frente B — comunidades de texto normativo (hibernada)
 **Goal**: Concluir as tasks abertas da change OpenSpec `study-normative-text-communities` (marco mínimo da Frente B): portão de decisões, acesso somente leitura com retrato congelado, auditoria de dados e agrupamento textual com comunidades, comparação e validação. **Status: hibernada desde 2026-11-27, reversível, conforme #457 (`ceaa212`). Open Question 1 RESPONDIDA.** Os 4 itens do Project 35 (#452–#455) estão em "A Fazer", conferidos em 2026-11-27, sem alteração de datas. D10 (alinhamento com a professora) continua **EM ABERTO**.
@@ -88,7 +88,7 @@ Itens do quadro (GitHub Project 35). As datas são as do quadro e, segundo o `pr
 **Plans**: TBD
 **UI hint**: yes
 
-*Fonte: `.planning/codebase/CONCERNS.md` (Known Bugs, Security Considerations, Tech Debt); `src/ui.py`, `main.py`, `src/utils/sanitize.py`.*
+*Fonte: `.planning/codebase/CONCERNS.md` (Known Bugs, Security Considerations, Tech Debt); `src/ui.py`, `main.py`, `src/utils/sanitize.py`. Rastreamento: issue #463 (criada em 2026-11-27).*
 
 ### Phase 5: Confiabilidade e reprodutibilidade da base de código (proposta)
 **Goal**: **(proposta — sem decisão de prioridade; origem: `.planning/codebase/CONCERNS.md`).** Operações destrutivas no grafo têm guarda prévia, falhas deixam de ser engolidas silenciosamente, artefatos gerados saem do versionamento, as dependências ficam fixadas por lockfile e os scripts de escrita e o enriquecimento passam a ter testes, com Neo4j disponível na CI. Serve ao valor central (medições reproduzíveis), mas não há decisão sobre prioridade ou marco (Open Question 6).
@@ -102,7 +102,7 @@ Itens do quadro (GitHub Project 35). As datas são as do quadro e, segundo o `pr
   5. Os scripts de escrita no grafo e o pipeline de enriquecimento têm testes, e a CI roda testes de integração contra um serviço Neo4j (RISK-06)
 **Plans**: TBD
 
-*Fonte: `.planning/codebase/CONCERNS.md` (Tech Debt, Security Considerations, Dependencies at Risk, Test Coverage Gaps); `src/graph_ops_safety.py`, `requirements.txt`, `.github/workflows/tests.yml`.*
+*Fonte: `.planning/codebase/CONCERNS.md` (Tech Debt, Security Considerations, Dependencies at Risk, Test Coverage Gaps); `src/graph_ops_safety.py`, `requirements.txt`, `.github/workflows/tests.yml`. Rastreamento: issue #464 (criada em 2026-11-27).*
 
 ## Coverage
 
