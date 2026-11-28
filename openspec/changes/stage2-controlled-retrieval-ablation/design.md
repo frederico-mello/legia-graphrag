@@ -4,7 +4,7 @@
 
 O protocolo de origem é a change arquivada `openspec/changes/archive/2026-11-27-study-structural-noise-legal-retrieval/` (#456). As decisões D1–D5 dessa change foram sincronizadas em `openspec/specs/retrieval-evaluation/spec.md` e são a referência normativa deste estágio. O harness offline em `main` está em `src/evaluation/structural_study.py` (`Study`, `run_pilot`, `describe`, `run_synthetic_complete`) e se apoia em `structural_inputs.py` (`load_versioned_dataset`, `access_gate`, `Manifest`), `structural_retrieval.py` (adaptador do ramo Tema e braços), `structural_pilot_bundle.py` e `structural_pilot_rehearsal.py`. O modo de uso está em `implementation.md` da change arquivada.
 
-A decisão da pesquisadora de 27/11/2026 mantém o título da proposta e divide o artigo em RQ1 (Estágio 1, `stage1-normative-degradation`) e RQ2 (este Estágio 2, MOD-02). Antes dela, a Open Question 3 deixava o estágio de retrieval sem especificação. Esta change responde à OQ 3 **somente** para o Estágio 2.
+A decisão do pesquisador de 27/11/2026 mantém o título da proposta e divide o artigo em RQ1 (Estágio 1, `stage1-normative-degradation`) e RQ2 (este Estágio 2, MOD-02). Antes dela, a Open Question 3 deixava o estágio de retrieval sem especificação. Esta change responde à OQ 3 **somente** para o Estágio 2.
 
 ## Goals / Non-Goals
 
@@ -53,7 +53,7 @@ Qualquer desvio do pré-registro ou do protocolo, como mudança de rota, exclus�
 
 ### E6. Relação com o Estágio 1
 
-H1.1 e H1.2 pertencem à RQ1. São pré-registradas aqui para que o artigo tenha um registro único e datado. O contrato de execução continua em `stage1-normative-degradation`. O nulo por permutação de H1.2 (1.000 permutações, seed 42, tamanhos preservados, mesmo `U_cmp`) é o critério de decisão da hipótese desde o refinamento de 2026-11-27, aprovado pela pesquisadora antes de qualquer dado. Seu contrato de execução foi acrescentado a `stage1-normative-degradation` na mesma PR.
+H1.1 e H1.2 pertencem à RQ1. São pré-registradas aqui para que o artigo tenha um registro único e datado. O contrato de execução continua em `stage1-normative-degradation`. O nulo por permutação de H1.2 (1.000 permutações, seed 42, tamanhos preservados, mesmo `U_cmp`) é o critério de decisão da hipótese desde o refinamento de 2026-11-27, aprovado pelo pesquisador antes de qualquer dado. Seu contrato de execução foi acrescentado a `stage1-normative-degradation` na mesma PR.
 
 ## Risks / Trade-offs
 
@@ -68,5 +68,5 @@ Não há migração. Esta entrega contém somente artefatos documentais. Um futu
 
 ## Open Questions
 
-- **OQ 3:** respondida para o Estágio 2 pela decisão da pesquisadora de 27/11/2026, que mantém o título; MOD-02 é a RQ2. Nenhum estágio além deste foi definido.
+- **OQ 3:** respondida para o Estágio 2 pela decisão do pesquisador de 27/11/2026, que mantém o título; MOD-02 é a RQ2. Nenhum estágio além deste foi definido.
 - **Nulo por permutação (H1.2):** resolvido na mesma PR pelo refinamento aprovado em 2026-11-27 e incorporado a `stage1-normative-degradation`.

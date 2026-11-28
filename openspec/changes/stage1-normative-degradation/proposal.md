@@ -2,7 +2,7 @@
 
 ## Why
 
-A decisão da pesquisadora de **27/11/2026** fixa “degradação estrutural” como a **estrutura das normas**, não o desempenho das 54 perguntas de retrieval. O Estágio 1 do Modelo 1 precisa de um contrato próprio, determinístico e $0 LLM, reaproveitando o pipeline normativo já em main sem retomar a revisão humana da Frente B.
+A decisão do pesquisador de **27/11/2026** fixa “degradação estrutural” como a **estrutura das normas**, não o desempenho das 54 perguntas de retrieval. O Estágio 1 do Modelo 1 precisa de um contrato próprio, determinístico e $0 LLM, reaproveitando o pipeline normativo já em main sem retomar a revisão humana da Frente B.
 
 ## What Changes
 

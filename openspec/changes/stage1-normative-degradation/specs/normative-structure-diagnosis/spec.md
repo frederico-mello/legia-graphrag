@@ -76,6 +76,15 @@ Quando a comparação é válida pelo D5, o sistema SHALL calcular um nulo por p
 - **WHEN** os mesmos L1, configuração e ambiente fixado são reprocessados
 - **THEN** o produto do nulo tem SHA-256 idêntico entre os reensaios e consta do manifesto com seed, número de permutações, gerador e versão
 
+### Requirement: Concordância entre extratores, descritiva
+O sistema SHALL reportar `concordancia_extratores = (i) / ((i) + (iii))` entre os registros de `relacoes.derivar_registros` e as arestas `ALTERA`/`REVOGA` do grafo induzido **só de forma descritiva**, sem limiar nem regra de decisão, e SHALL declarar a fonte comum dos dois extratores como ameaça à validade.
+
+#### Scenario: Concordância reportada sem decisão
+- **WHEN** as contagens (i), (ii) e (iii) da H1.1 são produzidas
+- **THEN** o produto registra `concordancia_extratores` com numerador (i, derivado e presente) e denominador ((i) + (iii), em que (iii) é presente e não derivado), ou a marca de indefinida quando (i) + (iii) = 0
+- **AND** nenhum valor de `concordancia_extratores` é usado para favorecer a esparsidade real em relação ao artefato de extração: sem revisão humana, esse contraste fica indeterminado
+- **AND** o relatório declara a fonte comum como ameaça à validade: as arestas do grafo (`src/enrich/patterns.py`) e o extrator do estudo (`src/normative_cluster/detectores.py`) são ambos regex sobre o mesmo texto, de modo que a razão mede concordância entre extratores, e não recall, e erros correlacionados a inflam
+
 ### Requirement: Reensaio com identidade de bytes
 O sistema SHALL produzir os mesmos hashes de todas as saídas determinísticas em duas execuções sobre os mesmos L1, configuração e ambiente fixado. SHALL emitir manifesto com versões, parâmetros, hashes de entradas, congelados e saídas; metadados variáveis de auditoria SHALL ficar separados dos produtos determinísticos.
 

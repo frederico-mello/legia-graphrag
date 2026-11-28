@@ -56,6 +56,20 @@ O relatório SHALL apresentar como estimando a média por pergunta de B−A em p
 - **THEN** o relatório mostra a média de A, de B e de B−A por métrica, no total e por grupo exposto e não exposto, com os denominadores
 - **AND** mostra contagens de melhora/empate/piora por grupo, sem valor-p, intervalo inferencial ou correção post hoc
 
+### Requirement: Robustez da interpretação do grupo exposto
+O relatório SHALL decompor, para cada pergunta exposta, o ΔP em Δ|R∩G| e Δ|R∖G| (B−A), em que R são as normas canônicas recuperadas nos 5 chunks finais e G as normas anotadas. SHALL reportar as contagens de melhora, empate e piora também agregadas por Tema distinto exposto, com o número de Temas distintos, e SHALL declarar que o número efetivo de casos independentes se aproxima do número de Temas distintos expostos.
+
+#### Scenario: Decomposição do ganho de precisão
+- **WHEN** o relatório apresenta ΔP para as perguntas expostas
+- **THEN** cada pergunta exposta traz Δ|R∩G| e Δ|R∖G| (B−A) ao lado de ΔP
+- **AND** se todo ΔP > 0 do grupo exposto vier de perguntas com Δ|R∩G| = 0 (ganho só pela saída de normas não anotadas), a H2a é registrada como indeterminada, porque “não anotada” não equivale a irrelevante
+
+#### Scenario: Agregação por Tema exposto
+- **WHEN** as contagens de melhora/empate/piora do grupo exposto são sumarizadas
+- **THEN** o relatório também as apresenta agregadas por Tema distinto exposto, com o número de Temas distintos
+- **AND** declara que perguntas do mesmo Tema compartilham os mesmos pares tema–artigo indiretos e que o número efetivo de casos independentes se aproxima do número de Temas distintos expostos
+- **AND** se todo o sinal do grupo exposto vier de um único Tema, o resultado é registrado como indeterminado para generalização dentro do corpus
+
 ### Requirement: Registro de desvios
 Todo desvio do pré-registro ou do protocolo SHALL ser registrado com data, motivo, responsável e impacto antes da interpretação do resultado afetado.
 
