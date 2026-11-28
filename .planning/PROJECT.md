@@ -2,7 +2,7 @@
 
 ## What This Is
 
-Sistema GraphRAG de perguntas e respostas sobre a legislação da UNESP e, ao mesmo tempo, plataforma de estudo empírico sobre o impacto da estrutura de grafo na recuperação de documentos jurídicos (`README.md`). Indexa ~26k nós `:Norma` em Neo4j e responde em português combinando busca vetorial (BAAI/bge-m3), padrões Cypher estruturais e combinação híbrida α/β, via CLI (`main.py`) e UI Gradio (`src/ui.py`). O público é a pessoa pesquisadora (estudo de Mineração de Dados / artigo acadêmico) e usuários de consulta normativa.
+Sistema GraphRAG de perguntas e respostas sobre a legislação da UNESP e, ao mesmo tempo, plataforma de estudo empírico sobre o impacto da estrutura de grafo na recuperação de documentos jurídicos (`README.md`). Indexa ~26k nós `:Norma` em Neo4j e responde em português combinando busca vetorial (BAAI/bge-m3), padrões Cypher estruturais e combinação híbrida α/β, via CLI (`main.py`) e UI Gradio (`src/ui.py`). O público é o pesquisador (estudo de Mineração de Dados / artigo acadêmico) e usuários de consulta normativa.
 
 ## Core Value
 
@@ -36,7 +36,7 @@ Medições de recuperação reproduzíveis e auditáveis sobre o corpus normativ
 <!-- Compromissos atuais com evidência. Nada aqui foi inventado; riscos do CONCERNS.md entram como PROPOSTOS. -->
 
 **Programa principal — Modelo 1 (*Anatomia da Degradação Estrutural*):**
-- [ ] Estágio 1 definido pela pesquisadora em 27/11/2026: degradação estrutural significa **estrutura das normas**, não as 54 perguntas. Unidade norma no `U_corpus` congelado (base de 8.764 IDs numéricos, exclusões D11/D13); D3 exclusivo, zero chamadas de LLM, duas execuções dos mesmos L1 com hashes idênticos, ARI/NMI inconclusivos conforme D5 e reaproveitamento das medições da Frente B. Próximo passo: planejar Fase 2; execução não concluída.
+- [ ] Estágio 1 definido pelo pesquisador em 27/11/2026: degradação estrutural significa **estrutura das normas**, não as 54 perguntas. Unidade norma no `U_corpus` congelado (base de 8.764 IDs numéricos, exclusões D11/D13); D3 exclusivo, zero chamadas de LLM, duas execuções dos mesmos L1 com hashes idênticos, ARI/NMI inconclusivos conforme D5 e reaproveitamento das medições da Frente B. Próximo passo: planejar Fase 2; execução não concluída.
 - [ ] Estágio 2 (RQ2, MOD-02): estudo controlado de recuperação e mitigação do ruído estrutural, com ablação pareada A/B da via indireta `DISCUTE_SOBRE` no ramo `Tema`. Reusa o harness `src/evaluation/structural_study` e o protocolo da #456 arquivada, com pré-registro de 2026-11-27. A execução real só ocorre com autorização futura explícita via D3; sem ela, o resultado é mecanismo em fixture. Especificado em `openspec/changes/stage2-controlled-retrieval-ablation/`; não executado.
 - [ ] Fluxo único de leitura do grafo D3: `Dump L0 → Contêiner Efêmero RO + Fachada C2 → Pacotes L1 Assinados GPG` (PR #457, `docs/ops/README.md`)
 
@@ -85,11 +85,11 @@ Medições de recuperação reproduzíveis e auditáveis sobre o corpus normativ
 |----------|-----------|---------|
 | D3: fluxo único de leitura Dump L0 → contêiner RO + fachada C2 → pacotes L1 GPG | Auditável e reproduzível; substitui RBAC vivo | — Pending (PR #457) |
 | D6: governança por marcos, WIP e PR obrigatória | Eliminar dispersão de micro-changes | — Pending (PR #457) |
-| Modelo 1: Estágio 1 sobre estrutura das normas (27/11/2026) | Unidade norma, não as 54 perguntas | Decidido pela pesquisadora; planejar Fase 2 |
-| Manter o título da proposta ao professor, "Diagnóstico e Mitigação de Ruído Estrutural em GraphRAG Jurídico: Um Estudo Controlado de Recuperação de Legislação" (27/11/2026) | O artigo tem RQ1 (Estágio 1) e RQ2 (Estágio 2 = MOD-02, estudo controlado de recuperação) | Decidido pela pesquisadora; MOD-02 especificado (Fase 2.1), execução real condicionada a autorização |
+| Modelo 1: Estágio 1 sobre estrutura das normas (27/11/2026) | Unidade norma, não as 54 perguntas | Decidido pelo pesquisador; planejar Fase 2 |
+| Manter o título da proposta ao professor, "Diagnóstico e Mitigação de Ruído Estrutural em GraphRAG Jurídico: Um Estudo Controlado de Recuperação de Legislação" (27/11/2026) | O artigo tem RQ1 (Estágio 1) e RQ2 (Estágio 2 = MOD-02, estudo controlado de recuperação) | Decidido pelo pesquisador; MOD-02 especificado (Fase 2.1), execução real condicionada a autorização |
 | Hibernação reversível da Frente B (2026-11-27) | Eliminar dispersão paralela | — Pending (PR #457) |
 | D9: avaliador único na Frente B | Não há dois avaliadores; limitação declarada | ⚠️ Revisit |
-| D11: universo de 8.764 normas numéricas; D13: excluir texto igual à ementa | Confirmados pela pesquisadora em 08/11/2026 | ✓ Good |
+| D11: universo de 8.764 normas numéricas; D13: excluir texto igual à ementa | Confirmados pelo pesquisador em 08/11/2026 | ✓ Good |
 
 ## Open Questions
 
@@ -97,7 +97,7 @@ Medições de recuperação reproduzíveis e auditáveis sobre o corpus normativ
 
 1. **RESPONDIDA — Frente B hibernada:** PR #457 (`ceaa212`), em `main`, declara a hibernação reversível desde 2026-11-27. Os itens #452–#455 do Project 35 estão em 'A Fazer'. As datas 2026-11-11 e 2026-11-17 permanecem como "alvo, não compromisso", sem reprogramação; não foram alteradas no quadro.
 2. **D10 — alinhamento com a professora** sobre o recorte mínimo da Frente B segue em aberto; é condição para retomar a Frente B.
-3. **RESPONDIDA para o Estágio 2 — escopo do Modelo 1 (27/11/2026):** a pesquisadora manteve o título da proposta ao professor. O Estágio 1 (RQ1) trata da estrutura das normas (Fase 2); o Estágio 2 (RQ2) é o MOD-02, estudo controlado de recuperação e mitigação (Fase 2.1, change `stage2-controlled-retrieval-ablation`). Nenhum estágio além do Estágio 2 foi definido; não inventar estágios nem critérios posteriores.
+3. **RESPONDIDA para o Estágio 2 — escopo do Modelo 1 (27/11/2026):** o pesquisador manteve o título da proposta ao professor. O Estágio 1 (RQ1) trata da estrutura das normas (Fase 2); o Estágio 2 (RQ2) é o MOD-02, estudo controlado de recuperação e mitigação (Fase 2.1, change `stage2-controlled-retrieval-ablation`). Nenhum estágio além do Estágio 2 foi definido; não inventar estágios nem critérios posteriores.
 4. **Marcos M1–M4:** a governança D6 cita M0…M4, mas o repositório não define o conteúdo nem as datas de M1–M4.
 5. **RESOLVIDA — Ordem de merge de #456 e #457:** merges de 2026-11-27, #456 (`2e89a13`) antes de #457 (`ceaa212`); a hibernação da Frente B já está em `main`.
 6. **Riscos do CONCERNS.md:** quais entram no balde "P0 Segurança" da D6 e em qual marco?
