@@ -7,7 +7,7 @@ Diagnosticar a estrutura das normas no Estágio 1 do Modelo 1, preservando o uni
 ## ADDED Requirements
 
 ### Requirement: Universo normativo auditável
-O sistema SHALL usar norma como unidade de análise, partir das 8.764 normas numéricas congeladas e aplicar D11/D13 e as regras congeladas de identidade/texto para fixar U_corpus utilizável e U_cmp. SHALL registrar listas ordenadas, exclusões e denominadores sem substituir normas por perguntas de retrieval.
+O sistema SHALL usar norma como unidade de análise e aplicar D11/D13 e as regras congeladas de identidade/texto para fixar U_corpus utilizável e U_cmp. O perfil pré-registrado SHALL partir das 8.764 normas numéricas congeladas. O sistema SHALL registrar listas ordenadas, exclusões e denominadores sem substituir normas por perguntas de retrieval.
 
 #### Scenario: Formação dos universos
 - **WHEN** a entrada congelada é auditada
@@ -20,8 +20,8 @@ O sistema SHALL usar norma como unidade de análise, partir das 8.764 normas num
 - **WHEN** os identificadores do pacote não correspondem ao universo congelado esperado
 - **THEN** a execução recusa a entrada com diagnóstico, sem aceitar outro retrato silenciosamente
 
-### Requirement: Entrada exclusiva pelo fluxo D3
-O sistema SHALL aceitar para execução empírica somente pacotes L1 com assinatura GPG válida de emissor confiável e hashes íntegros, provenientes de dump L0 → contêiner efêmero RO + fachada C2. SHALL executar a análise offline sem conexão direta ou mutação da origem.
+### Requirement: Entrada pré-registrada exclusiva pelo fluxo D3
+O sistema SHALL aceitar para execução pré-registrada somente pacotes L1 com assinatura GPG válida de emissor confiável e hashes íntegros, provenientes de dump L0 → contêiner efêmero RO + fachada C2. SHALL executar a análise offline sem conexão direta ou mutação da origem.
 
 #### Scenario: Pacote autenticado
 - **WHEN** o operador fornece L1 do fluxo D3
@@ -32,6 +32,19 @@ O sistema SHALL aceitar para execução empírica somente pacotes L1 com assinat
 - **WHEN** falta assinatura, ela é inválida, o emissor não é confiável ou algum hash diverge
 - **THEN** a análise é recusada antes de produzir resultados empíricos
 - **AND** não há fallback para credencial viva, pacote sintético ou consulta à origem
+
+### Requirement: Entrada exploratória do backup de conveniência
+O sistema SHALL expor entrada explícita para o ensaio de conveniência de 18/11/2026, ancorada no SHA-256 do tar fornecido pelo pesquisador. SHALL verificar confinamento, inventário, hashes, esquema, snapshot, contagens e congelados antes de analisar a materialização local. SHALL registrar a lista ordenada, a contagem e o SHA-256 da base D11 derivada e a proveniência do backup. SHALL rotular os artefatos como exploratórios.
+
+#### Scenario: Entrada exploratória verificada
+- **WHEN** o operador fornece o retrato local e fixa o hash do seu envelope fora do pacote
+- **THEN** o diagnóstico conserva os filtros e parâmetros congelados e registra o universo derivado da cópia local
+- **AND** a saída declara a natureza exploratória e a ausência de atestação D3
+
+#### Scenario: Pacote divergente ou perfil incompatível
+- **WHEN** divergem a identidade do backup, o envelope, o payload, os congelados ou a referência derivada
+- **THEN** a execução é recusada antes da análise
+- **AND** o pacote exploratório é recusado pelo leitor pré-registrado
 
 ### Requirement: Diagnóstico automático sem modelo generativo
 O sistema SHALL produzir diagnóstico de composição e esparsidade normativa, partições textuais e estruturais e caracterização automática a $0 LLM. SHALL preservar parâmetros congelados e evidência rastreável sem inferir validade jurídica, efeito causal ou qualidade de retrieval.
@@ -73,7 +86,7 @@ Quando D5 é satisfeito, o sistema SHALL calcular um nulo por permutação de r�
 - **THEN** o nulo por permutação não é calculado e o produto registra sua ausência com o mesmo motivo D5, nunca valores substitutos
 
 #### Scenario: Reprodutibilidade do nulo
-- **WHEN** os mesmos L1, configuração e ambiente fixado são reprocessados
+- **WHEN** a mesma entrada validada, configuração e ambiente fixado são reprocessados
 - **THEN** o produto do nulo tem SHA-256 idêntico entre os reensaios e consta do manifesto com seed, número de permutações, gerador e versão
 
 ### Requirement: Concordância entre extratores, descritiva
@@ -86,10 +99,10 @@ O sistema SHALL reportar `concordancia_extratores = (i) / ((i) + (iii))` entre o
 - **AND** o relatório declara a fonte comum como ameaça à validade: as arestas do grafo (`src/enrich/patterns.py`) e o extrator do estudo (`src/normative_cluster/detectores.py`) são ambos regex sobre o mesmo texto, de modo que a razão mede concordância entre extratores, e não recall, e erros correlacionados a inflam
 
 ### Requirement: Reensaio com identidade de bytes
-O sistema SHALL produzir os mesmos hashes de todas as saídas determinísticas em duas execuções sobre os mesmos L1, configuração e ambiente fixado. SHALL emitir manifesto com versões, parâmetros, hashes de entradas, congelados e saídas; metadados variáveis de auditoria SHALL ficar separados dos produtos determinísticos.
+O sistema SHALL produzir os mesmos hashes de todas as saídas determinísticas em duas execuções sobre a mesma entrada validada, configuração e ambiente fixado. SHALL emitir manifesto com versões, parâmetros, hashes de entradas, congelados e saídas; metadados variáveis de auditoria SHALL ficar separados dos produtos determinísticos.
 
 #### Scenario: Dois reensaios independentes
-- **WHEN** os mesmos L1 são processados duas vezes em diretórios distintos no ambiente fixado
+- **WHEN** a mesma entrada validada é processada duas vezes em diretórios distintos no ambiente fixado
 - **THEN** cada produto e o manifesto determinístico têm SHA-256 idêntico, sem tolerância numérica ou equivalência apenas de rótulos
 - **AND** o manifesto registra regras ativas v2, referência histórica v1, stopwords, léxico, versão do código e dependências
 - **AND** datas de execução e caminhos locais não alteram esses bytes

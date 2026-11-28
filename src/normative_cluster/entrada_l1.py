@@ -110,6 +110,37 @@ def _conferir_congelados() -> tuple[dict, Lexico]:
     }, lexico
 
 
+def _ler_retrato(fd: int, meta: object, *, ambiente: str, snapshot_id: str | None = None):
+    retrato_bytes = _bytes_conferidos(fd, MANIFESTO_RETRATO, meta)
+    retrato = _json(retrato_bytes)
+    _exigir(isinstance(retrato, dict) and retrato.get("schema_version") == SCHEMA_VERSION
+            and retrato.get("estado") == "concluido" and retrato.get("ambiente") == ambiente
+            and _corresponde(re.compile(r"snap-[0-9a-f]{16}"), retrato.get("snapshot_id"))
+            and (snapshot_id is None or retrato["snapshot_id"] == snapshot_id), "envelope_retrato", "l1")
+    congelados, lexico = _conferir_congelados()
+    ref = retrato.get("congelamento")
+    _exigir(isinstance(ref, dict) and all(ref.get(k) == congelados[k]
+            for k in ("regras", "stopwords_efetivas", "lexico")), "referencia_congelamento", "l1")
+    arquivos = retrato.get("arquivos")
+    _exigir(isinstance(arquivos, dict) and set(arquivos) == set(ARQUIVOS_DADOS), "inventario_l1", "l1")
+    buffers = {nome: _bytes_conferidos(fd, nome, arquivos[nome]) for nome in ARQUIVOS_DADOS}
+    dados = {}
+    for nome, buffer in buffers.items():
+        linhas = buffer.splitlines()
+        total = arquivos[nome].get("registros")
+        _exigir(_inteiro(total) and len(linhas) == total, "quantidade_jsonl", "l1")
+        dados[nome] = [_json(linha) for linha in linhas]
+    registros = _schema_dados(*(dados[nome] for nome in ARQUIVOS_DADOS))
+    _invariantes(retrato, registros)
+    registros.snapshot_id = retrato["snapshot_id"]
+    ids = tuple(sorted(n["id_norma"] for n in registros.normas if classificar_id(n["id_norma"]) == CLASSE_NUMERICO))
+    hashes = {
+        "manifesto_retrato_sha256": sha256_bytes(retrato_bytes),
+        "payload_sha256": {nome: sha256_bytes(buffer) for nome, buffer in buffers.items()},
+    }
+    return registros, ids, congelados, lexico, hashes, retrato
+
+
 def ler_l1(pacote: Path, *, chave_publica: Path, fingerprint: str, base_sha256: str, perfil: str) -> EntradaL1:
     """Verifica os bytes assinados, o retrato e a referência D11 externa antes de retornar registros."""
     _exigir(perfil in _AMBIENTES and _corresponde(_SHA256, base_sha256), "configuracao_l1", "l1")
@@ -127,38 +158,18 @@ def ler_l1(pacote: Path, *, chave_publica: Path, fingerprint: str, base_sha256: 
         _exigir(isinstance(m, dict) and m.get("schema_version") == "1" and m.get("perfil") == perfil,
                 "envelope_l1", "l1")
         _proveniencia_l0_c2(m)
-        retrato_bytes = _bytes_conferidos(fd, MANIFESTO_RETRATO, m.get("manifesto_retrato"))
-        retrato = _json(retrato_bytes)
-        _exigir(isinstance(retrato, dict) and retrato.get("schema_version") == SCHEMA_VERSION
-                and retrato.get("estado") == "concluido" and retrato.get("ambiente") == _AMBIENTES[perfil]
-                and retrato.get("snapshot_id") == m["c2"]["snapshot_id"], "envelope_retrato", "l1")
-        congelados, lexico = _conferir_congelados()
-        ref = retrato.get("congelamento")
-        _exigir(isinstance(ref, dict) and all(ref.get(k) == congelados[k]
-                for k in ("regras", "stopwords_efetivas", "lexico")), "referencia_congelamento", "l1")
-        arquivos = retrato.get("arquivos")
-        _exigir(isinstance(arquivos, dict) and set(arquivos) == set(ARQUIVOS_DADOS), "inventario_l1", "l1")
-        buffers = {nome: _bytes_conferidos(fd, nome, arquivos[nome]) for nome in ARQUIVOS_DADOS}
+        registros, ids, congelados, lexico, hashes, _ = _ler_retrato(
+            fd, m.get("manifesto_retrato"), ambiente=_AMBIENTES[perfil], snapshot_id=m["c2"]["snapshot_id"],
+        )
     finally:
         _fechar(fd)
 
-    dados = {}
-    for nome, buffer in buffers.items():
-        linhas = buffer.splitlines()
-        total = arquivos[nome].get("registros")
-        _exigir(_inteiro(total) and len(linhas) == total, "quantidade_jsonl", "l1")
-        dados[nome] = [_json(linha) for linha in linhas]
-    registros = _schema_dados(*(dados[nome] for nome in ARQUIVOS_DADOS))
-    _invariantes(retrato, registros)
-    registros.snapshot_id = retrato["snapshot_id"]
-    ids = tuple(sorted(n["id_norma"] for n in registros.normas if classificar_id(n["id_norma"]) == CLASSE_NUMERICO))
     _exigir((perfil == "fixture" or len(ids) == BASE_D11)
             and sha256_bytes(serializar_json(ids)) == base_sha256, "base_numerica_d11", "l1")
     return EntradaL1(registros, lexico, ids, {
         "perfil": perfil, "l0": m["l0"], "c2": m["c2"],
         "l1_sha256": sha256_bytes(envelope), "assinatura_sha256": sha256_bytes(assinatura),
-        "manifesto_retrato_sha256": sha256_bytes(retrato_bytes),
         "fingerprint_primario": fingerprint, "fingerprint_assinante": assinante,
         "base_numerica_sha256": base_sha256,
-        "payload_sha256": {nome: sha256_bytes(buffer) for nome, buffer in buffers.items()},
+        **hashes,
     }, congelados)
