@@ -30,11 +30,22 @@ Duas cópias de trabalho independentes do mesmo banco fictício passaram no `neo
 - A descrição de `server.databases.read_only` embutida no `neo4j-configuration-2026.10.1.jar` especifica que o parâmetro impede consultas de escrita nos bancos listados. O servidor reportou `read-only` para `neo4j` e recusou `CREATE` na fixture com `WriteOnReadOnlyAccessDatabase`.
 - Uma terceira fixture, com `db.memory.pagecache.warmup.enable=false`, eliminou as 53 alterações de perfis e preservou as contagens e o hash do envelope. Os 24 arquivos restantes continuaram mudando. A configuração padrão foi preservada. Um volume montado em modo somente leitura poderia impedir fisicamente as escritas, mas sua capacidade de iniciar o servidor não foi verificada. Usar uma cópia descartável que aceite o checkpoint depende de decisão expressa do pesquisador. A fixture, criada com 2026.10.1, não estabelece a compatibilidade do store real de 2026.04.0.
 
-O store real permanece fechado. A tarefa 6.3 aguarda a decisão sobre as escritas observadas na fixture.
+O pesquisador autorizou na conversa as escritas de manutenção do Neo4j exclusivamente na cópia descartável. O store de referência deve ser preservado. Recuperação ou migração do banco `neo4j` interrompe a materialização. A execução do ensaio continua a cargo do pesquisador.
+
+## Entrada materializada e conferida
+
+A tarefa 6.3 foi concluída em uma cópia descartável, em namespace com apenas loopback e com licença `evaluation`. O `database check` e C1–C12 passaram. O formato `block-block-1.1`, a última transação `677161` e o estado `recoveryRequired=false` coincidiram antes e depois do ciclo. O log do banco `neo4j` não indicou recuperação ou migração, e os hashes do store de referência conferiram com seu recibo.
+
+- Diretório privado: `/var/tmp/rq1-resultados.LWzQLdUf`.
+- Pacote: `/var/tmp/rq1-resultados.LWzQLdUf/entrada/normative-cluster-comparison/exploratorio-rq1-backup-20261118`.
+- SHA-256 de `exploratorio-rq1-entrada.json`: `ca2d3bca6290cdd47a1064a7fb3e7eacb1cd9b44c34892579998700807682432`. O arquivo `entrada-conferida.txt` guarda o hash e o caminho do pacote.
+- Base D11 derivada: 8.764 IDs, SHA-256 `566cc5a8571b28d533a71eac30ad11386a9a460e59f0b435f2ab6896ef1d1142`.
+
+O envelope, o manifesto e os três arquivos materializados tiveram seus hashes conferidos. A execução do ensaio e do reensaio permanece a cargo do pesquisador.
 
 ## Comandos para o pesquisador
 
-Use Bash neste computador, com os caminhos preparados acima. O `neo4j-admin` exige o aceite da licença Enterprise antes de iniciar uma instância nova. Use `--aceitar-licenca evaluation`, conforme o aceite registrado. A senha inicial da instância nova é trocada dentro do namespace, e uma conta `reader` descartável é criada em `system`. Nenhuma credencial da origem é solicitada.
+A entrada acima já está pronta. O bloco de materialização documenta o procedimento caso seja necessário gerar outra entrada. Use Bash neste computador. O `neo4j-admin` exige o aceite da licença Enterprise antes de iniciar uma instância nova. Use `--aceitar-licenca evaluation`, conforme o aceite registrado. A senha inicial da instância nova é trocada dentro do namespace, e uma conta `reader` descartável é criada em `system`. Nenhuma credencial da origem é solicitada.
 
 ### Materializar e conferir a entrada
 
@@ -81,9 +92,17 @@ printf 'Cópia em %s, recibo %s\n' "$rq1_base" "$rq1_store_sha"
 
 ### Rodar o ensaio e o reensaio
 
-Após a materialização, use o mesmo shell e o mesmo retrato para as duas execuções. O hash anotado em `entrada-conferida.txt` fixa os bytes do envelope, que vincula o backup, a cópia do store, o retrato e a base D11 derivada. Cada execução usa um processo novo sem interface de rede externa.
+Use a entrada já conferida para as duas execuções. O hash anotado em `entrada-conferida.txt` fixa os bytes do envelope, que vincula o backup, a cópia do store, o retrato e a base D11 derivada. Cada execução usa um processo novo sem interface de rede externa.
 
 ```bash
+set -euo pipefail
+umask 077
+cd /home/frederico/.ao/data/worktrees/legia-graphrag/legia-graphrag-165
+rq1_py=/home/frederico/workspace/legia-graphrag/.venv/bin/python
+rq1_run=/var/tmp/rq1-resultados.LWzQLdUf
+read -r rq1_entrada_sha rq1_pacote < "$rq1_run/entrada-conferida.txt"
+[[ "$rq1_entrada_sha" == ca2d3bca6290cdd47a1064a7fb3e7eacb1cd9b44c34892579998700807682432 && -d "$rq1_pacote" ]]
+
 rq1_offline() {
   unshare --user --map-root-user --net \
     env -i PATH=/usr/bin:/bin LANG=C.UTF-8 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
