@@ -1,6 +1,6 @@
 # Tasks
 
-Plano de implementação **futura** do marco único Estágio 1 do Modelo 1, conforme decisão da pesquisadora de **27/11/2026**. Nenhuma tarefa abaixo foi executada nesta sessão de Propose. Referências: `design.md` e `specs/normative-structure-diagnosis/spec.md`.
+Plano de implementação **futura** do marco único Estágio 1 do Modelo 1, conforme decisão do pesquisador de **27/11/2026**. Nenhuma tarefa abaixo foi executada nesta sessão de Propose. Referências: `design.md` e `specs/normative-structure-diagnosis/spec.md`.
 
 Dependências: 1 → 2 → 3 → 4 → 5. Pacotes D3 disponíveis/autorizados são pré-condição somente da execução empírica em 5.2; sua ausência não impede preparar/testar a integração offline. Não provisionar Neo4j, acessar origem ou executar o estudo para preencher checkboxes.
 

@@ -2,7 +2,7 @@
 
 ## Why
 
-Em **27/11/2026**, a pesquisadora decidiu manter o título da proposta enviada ao professor: **“Diagnóstico e Mitigação de Ruído Estrutural em GraphRAG Jurídico: Um Estudo Controlado de Recuperação de Legislação”**. O artigo tem duas perguntas de pesquisa:
+Em **27/11/2026**, o pesquisador decidiu manter o título da proposta enviada ao professor: **“Diagnóstico e Mitigação de Ruído Estrutural em GraphRAG Jurídico: Um Estudo Controlado de Recuperação de Legislação”**. O artigo tem duas perguntas de pesquisa:
 
 - **RQ1**: diagnóstico da estrutura das normas. É o Estágio 1, especificado em `openspec/changes/stage1-normative-degradation/`.
 - **RQ2**: estudo controlado de recuperação e mitigação de ruído estrutural. Passa a ser o **MOD-02**, que antes estava apenas reservado (Open Question 3).
@@ -31,5 +31,5 @@ Nenhuma.
 
 - Código: nenhum código de produção muda. Uma futura etapa Apply só poderá acrescentar ao harness de avaliação a verificação do controle procedimental e a emissão do pré-registro congelado no manifesto. `src/retrieval/` e o contrato `theme-retrieval` não mudam.
 - Dados: nenhum acesso a Neo4j, L0 ou L1, e nenhuma chamada de LLM nesta entrega. A execução real depende de autorização futura explícita e dos pacotes D3.
-- Estágio 1: pelo refinamento aprovado pela pesquisadora em 2026-11-27, antes de qualquer dado, a H1.2 usa como critério de decisão um nulo por permutação de rótulos que preserva os tamanhos (1.000 permutações, seed 42, mesmo `U_cmp`). A mesma PR ajusta `stage1-normative-degradation` para incluir esse nulo e não muda o resto daquela change.
+- Estágio 1: pelo refinamento aprovado pelo pesquisador em 2026-11-27, antes de qualquer dado, a H1.2 usa como critério de decisão um nulo por permutação de rótulos que preserva os tamanhos (1.000 permutações, seed 42, mesmo `U_cmp`). A mesma PR ajusta `stage1-normative-degradation` para incluir esse nulo e não muda o resto daquela change.
 - Fora de escopo: datas, prioridades e estágios além do Estágio 2; revisão humana (2.7–2.9); avaliação de respostas geradas; publicação de resultados; uso da afirmação histórica de “99,5% de arestas inválidas”, que está em quarentena.

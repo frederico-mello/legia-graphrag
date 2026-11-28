@@ -2,11 +2,11 @@
 
 ## Context
 
-Ver `proposal.md` para a motivação e a decisão da pesquisadora de **27/11/2026**. Referências normativas: `openspec/changes/study-normative-text-communities/regras.md` (D1/D2/D5/D11/D13, universos, evidência e cadeia de congelamento), suas cópias imutáveis em `src/normative_cluster/congelado/`, e **D3 operacional** de `docs/ops/README.md`, seção 1. Esta D3 operacional não é a D3 histórica de representação textual das regras.
+Ver `proposal.md` para a motivação e a decisão do pesquisador de **27/11/2026**. Referências normativas: `openspec/changes/study-normative-text-communities/regras.md` (D1/D2/D5/D11/D13, universos, evidência e cadeia de congelamento), suas cópias imutáveis em `src/normative_cluster/congelado/`, e **D3 operacional** de `docs/ops/README.md`, seção 1. Esta D3 operacional não é a D3 histórica de representação textual das regras.
 
 O código já está em main. Entretanto, `leitura_local.py`, `leitor_preparacao.py`, `preparacao_relacoes.py`, `preparacao_vetores.py`, `viabilidade_local.py` e `comparacao_operacional.py` têm fronteiras sintéticas explícitas. Existência desses módulos não comprova execução empírica nem autenticação GPG. Esta change planeja somente a integração mínima necessária, sem duplicar algoritmos ou levantar guardas por renomear dados reais como sintéticos.
 
-Após o merge do PR #467 em main (`f884096`), `.planning/REQUIREMENTS.md` reserva MOD-02 para avaliação de retrieval em estágio não especificado (OQ 3), `.planning/ROADMAP.md` reescopa a Fase 2 para a estrutura das normas, e `.planning/PROJECT.md`/`STATE.md` registram OQ 7 respondida como “não” e OQ 3 parcialmente respondida. Esses registros corroboram a decisão da pesquisadora de 27/11/2026; esta change não os altera nem depende de edição concorrente. O quadro remoto foi consultado apenas para acompanhamento, sem atualização nesta entrega.
+Após o merge do PR #467 em main (`f884096`), `.planning/REQUIREMENTS.md` reserva MOD-02 para avaliação de retrieval em estágio não especificado (OQ 3), `.planning/ROADMAP.md` reescopa a Fase 2 para a estrutura das normas, e `.planning/PROJECT.md`/`STATE.md` registram OQ 7 respondida como “não” e OQ 3 parcialmente respondida. Esses registros corroboram a decisão do pesquisador de 27/11/2026; esta change não os altera nem depende de edição concorrente. O quadro remoto foi consultado apenas para acompanhamento, sem atualização nesta entrega.
 
 ## Goals / Non-Goals
 
@@ -78,7 +78,7 @@ Alternativa rejeitada: publicar ARI/NMI parciais ou perfeitos de partições con
 
 ### 6. Nulo por permutação de rótulos (critério de decisão da H1.2)
 
-Refinamento aprovado pela pesquisadora em **2026-11-27**, antes de qualquer dado, registrado no pré-registro de `openspec/changes/stage2-controlled-retrieval-ablation/preregistration.md`. Quando D5 é satisfeito, permutar 1.000 vezes os rótulos da partição TF-IDF + k-means sobre os IDs de U_cmp em ordem estável, com gerador determinístico de seed 42. A partição Louvain fica fixa. A permutação preserva os tamanhos dos grupos e o conjunto de IDs. Cada permutação passa por `comparacao.comparar_particoes` ou pelas mesmas funções de ARI/NMI aritmético. O produto contém os 1.000 pares (ARI, NMI), P2,5 e P97,5 de cada métrica, o método de percentil fixado e a posição dos valores observados. Os percentis são descritivos, não teste de significância: não há valor-p. Nos estados D5 inconclusivos, o nulo não é calculado, e sua ausência é registrada com o mesmo motivo. O produto entra no bundle determinístico da decisão 4, com SHA-256 no manifesto (seed, número de permutações, gerador e versão), e precisa ter hash idêntico nos dois reensaios.
+Refinamento aprovado pelo pesquisador em **2026-11-27**, antes de qualquer dado, registrado no pré-registro de `openspec/changes/stage2-controlled-retrieval-ablation/preregistration.md`. Quando D5 é satisfeito, permutar 1.000 vezes os rótulos da partição TF-IDF + k-means sobre os IDs de U_cmp em ordem estável, com gerador determinístico de seed 42. A partição Louvain fica fixa. A permutação preserva os tamanhos dos grupos e o conjunto de IDs. Cada permutação passa por `comparacao.comparar_particoes` ou pelas mesmas funções de ARI/NMI aritmético. O produto contém os 1.000 pares (ARI, NMI), P2,5 e P97,5 de cada métrica, o método de percentil fixado e a posição dos valores observados. Os percentis são descritivos, não teste de significância: não há valor-p. Nos estados D5 inconclusivos, o nulo não é calculado, e sua ausência é registrada com o mesmo motivo. O produto entra no bundle determinístico da decisão 4, com SHA-256 no manifesto (seed, número de permutações, gerador e versão), e precisa ter hash idêntico nos dois reensaios.
 
 Alternativa rejeitada: permutar sem preservar tamanhos ou recalcular o nulo com outra semente; a primeira não controla a granularidade e a segunda quebra a identidade de bytes.
 
@@ -98,4 +98,4 @@ Entrega atual: artifacts, validação estrita, commits e PR documental autorizad
 ## Open Questions
 
 - **Open Question 3 — parcialmente respondida:** o Estágio 1 está definido sobre a estrutura das normas. Em qual estágio futuro ocorrerá a avaliação de retrieval com as 54 perguntas `in_scope` continua não especificado e não bloqueia este contrato.
-- **Open Question 7:** respondida pela pesquisadora em **27/11/2026: não**. #456 mede ablação pareada de retrieval por tema e não é o Estágio 1. Registro de decisão fechada, não pendência a reabrir.
+- **Open Question 7:** respondida pelo pesquisador em **27/11/2026: não**. #456 mede ablação pareada de retrieval por tema e não é o Estágio 1. Registro de decisão fechada, não pendência a reabrir.

@@ -56,6 +56,28 @@ O relatório SHALL apresentar como estimando a média por pergunta de B−A em p
 - **THEN** o relatório mostra a média de A, de B e de B−A por métrica, no total e por grupo exposto e não exposto, com os denominadores
 - **AND** mostra contagens de melhora/empate/piora por grupo, sem valor-p, intervalo inferencial ou correção post hoc
 
+### Requirement: Robustez da interpretação do grupo exposto
+O relatório SHALL decompor, para cada pergunta exposta, o ΔP em Δ|R∩G| e Δ|R∖G| (B−A), em que R são as normas canônicas recuperadas nos 5 chunks finais e G as normas anotadas. SHALL agregar as contagens de melhora, empate e piora por componente temático, pela regra de atribuição fixada no pré-registro, e SHALL declarar o número de componentes como estimativa do número efetivo de casos independentes.
+
+#### Scenario: Decomposição do ganho de precisão
+- **WHEN** o relatório apresenta ΔP para as perguntas expostas
+- **THEN** cada pergunta exposta traz Δ|R∩G| e Δ|R∖G| (B−A) ao lado de ΔP
+- **AND** se todo ΔP > 0 do grupo exposto vier de perguntas com Δ|R∩G| = 0 (ganho só pela saída de normas não anotadas), a H2a é registrada como indeterminada, porque “não anotada” não equivale a irrelevante
+
+#### Scenario: Agregação por Tema exposto
+- **WHEN** as contagens de melhora/empate/piora do grupo exposto são sumarizadas
+- **THEN** cada pergunta exposta tem E(q), o conjunto ordenado dos IDs de `Tema` com pares de origem indireta no perfil do braço A antes do `LIMIT 50`, unido sobre todas as rotas `direct:tema` e calculado sem consultar métricas
+- **AND** as perguntas cujos E(q) se intersectam formam componentes temáticos conexos, e cada pergunta entra uma única vez no seu componente
+- **AND** o relatório apresenta, por métrica, as contagens e a direção de cada componente (melhora se melhora > piora, piora se piora > melhora, misto se melhora = piora > 0, empate se todas empatam), com o número de componentes, de Temas distintos e de perguntas multitema
+- **AND** declara que perguntas do mesmo Tema compartilham os mesmos pares tema–artigo indiretos e que o número efetivo de casos independentes se aproxima do número de componentes temáticos
+- **AND** se todas as perguntas expostas com delta ≠ 0 na métrica da hipótese estiverem em um único componente, o resultado é registrado como indeterminado para generalização dentro do corpus
+
+#### Scenario: Pergunta multitema
+- **WHEN** uma pergunta exposta tem |E(q)| ≥ 2, por um padrão que casa vários `Tema` ou por várias rotas `direct:tema`
+- **THEN** seu delta é contado uma única vez, no componente que contém todos os Temas de E(q), e nunca em cada Tema nem só no último ramo executado
+- **AND** na tabela descritiva por Tema ela aparece marcada como multitema em cada um de seus Temas, sem papel de decisão
+- **AND** um componente com perguntas que melhoram e pioram em igual número é classificado como misto, sem que suas perguntas sejam reclassificadas
+
 ### Requirement: Registro de desvios
 Todo desvio do pré-registro ou do protocolo SHALL ser registrado com data, motivo, responsável e impacto antes da interpretação do resultado afetado.
 
