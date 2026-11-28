@@ -110,7 +110,7 @@ O estudo SHALL admitir a coorte suplementar `data/raw/testes-rag-tema-11.csv` (S
 
 #### Scenario: Condicionamento a H0_inv e fallback descritivo quando invariância não é justificável
 - **WHEN** a coorte suplementar B-11 é interpretada sob o desenho determinístico A/B e seleção deliberada de perguntas (sem randomização que torne trocas $A \leftrightarrow B$ equiprováveis)
-- **THEN** o relatório declara explicitamente que média zero ($\mathbb{E}[\bar{d}_c] = 0$) não implica simetria nem invariância conjunta, que pools de candidatos podem sobrepor-se entre componentes mesmo com $E(q)$ e $G$ disjuntos, e que a calibração da seção 8.4 se restringe exclusivamente ao gerador sintético simulado
+- **THEN** o relatório declara explicitamente que média zero ($\mathbb{E}[\bar{d}_c] = 0$) não implica simetria nem invariância conjunta, que pools de candidatos podem sobrepor-se entre componentes mesmo com $E(q)$ e $G$ disjuntos, e que a calibração da seção 8.4 (estimativas externas não verificadas; não constituem calibração estabelecida) se restringe exclusivamente ao gerador sintético simulado
 - **AND** se o diagnóstico pré-registrado revelar sobreposição substancial de pools de candidatos entre componentes distintos ou assimetria estrutural incompatível com $H_0^{\text{inv}}$, os valores-p da enumeração $2^{C_{\text{val}}}$ são rebaixados a análise de sensibilidade descritiva sem declaração formal de significância, prevalecendo exclusivamente a síntese descritiva pareada e `R2_B2`
 
 #### Scenario: Perda de perguntas, componentes parciais e piso fail-closed na coorte B-11
