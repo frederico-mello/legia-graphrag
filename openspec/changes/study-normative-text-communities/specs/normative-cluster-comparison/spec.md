@@ -203,9 +203,9 @@ O estudo SHALL produzir quadros e registros reproduzíveis para auditoria humana
 - **WHEN** o fluxo vai sortear qualquer quadro de auditoria
 - **THEN** exige avaliador confirmado e tamanho final de amostra registrados antes do sorteio, e sem avaliador registrado o sorteio não é executado
 
-#### Scenario: Avaliadora única também autora das decisões
-- **WHEN** a própria pessoa pesquisadora, que definiu as decisões e os critérios, julga os itens como avaliadora única
-- **THEN** os registros e o relatório declaram a ausência de separação entre autora do critério e avaliadora, sem apresentar o julgamento como validação por avaliador externo independente
+#### Scenario: Avaliador único também autor das decisões
+- **WHEN** o próprio pesquisador, que definiu as decisões e os critérios, julga os itens como avaliador único
+- **THEN** os registros e o relatório declaram a ausência de separação entre autor do critério e avaliador, sem apresentar o julgamento como validação por avaliador externo independente
 - **AND** não calculam concordância entre avaliadores inexistentes nem tratam volume, consistência interna ou experiência como eliminação dessa limitação
 
 #### Scenario: Erros suspeitos e relações existentes

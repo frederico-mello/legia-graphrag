@@ -28,7 +28,7 @@ Nenhum prazo, prioridade ou escopo foi inventado. Onde o repositório é silenci
 ## Phase Details
 
 ### Phase 1: Governança e integração M0
-**Goal**: A pesquisadora tem em `main` a pilha do piloto estrutural offline (PR #456) e a governança acadêmica e operacional do PR #457 (quarentena pré-auditoria, D6, D3 e hibernação reversível da Frente B), com as changes OpenSpec concluídas arquivadas.
+**Goal**: O pesquisador tem em `main` a pilha do piloto estrutural offline (PR #456) e a governança acadêmica e operacional do PR #457 (quarentena pré-auditoria, D6, D3 e hibernação reversível da Frente B), com as changes OpenSpec concluídas arquivadas.
 **Status**: Concluída em 2026-11-27 (GOV-01..GOV-06). Evidência: #456 (`2e89a13`), #457 (`ceaa212`) e #459 (`503c5b2`, suspensão do Mira).
 **Depends on**: Nothing (first phase)
 **Requirements**: GOV-01, GOV-02, GOV-03, GOV-04, GOV-05, GOV-06
@@ -43,7 +43,7 @@ Nenhum prazo, prioridade ou escopo foi inventado. Onde o repositório é silenci
 *Fonte: PRs #456 (`2e89a13`), #457 (`ceaa212`) e #459 (`503c5b2`), mergeados em 2026-11-27; `PROJECT.md` → Active → Marco M0.*
 
 ### Phase 2: Modelo 1 — Estágio 1 determinístico
-**Goal**: Analisar a estrutura das normas, não as 54 perguntas, sobre o `U_corpus` congelado: base de 8.764 normas de identificador numérico, excluídos `not-`/`pag-`/`grad-` e documentos com texto igual à ementa, conforme D11/D13 de `openspec/changes/study-normative-text-communities/regras.md`. Os 8.764 são o universo numérico antes da exclusão por texto; reportar denominadores e exclusões, sem apresentar esse total como corpus utilizável final. Decisão da pesquisadora em 27/11/2026. O Estágio 2 (RQ2, MOD-02) está especificado na Phase 2.1; nenhum estágio além deste foi definido (OQ 3).
+**Goal**: Analisar a estrutura das normas, não as 54 perguntas, sobre o `U_corpus` congelado: base de 8.764 normas de identificador numérico, excluídos `not-`/`pag-`/`grad-` e documentos com texto igual à ementa, conforme D11/D13 de `openspec/changes/study-normative-text-communities/regras.md`. Os 8.764 são o universo numérico antes da exclusão por texto; reportar denominadores e exclusões, sem apresentar esse total como corpus utilizável final. Decisão do pesquisador em 27/11/2026. O Estágio 2 (RQ2, MOD-02) está especificado na Phase 2.1; nenhum estágio além deste foi definido (OQ 3).
 **Depends on**: Phase 1 (concluída; o enquadramento aprovado e o fluxo D3 estão em `docs/paper/paper.md` e `docs/ops/README.md`, entregues em `main` pelo PR #457)
 **Requirements**: MOD-01, MOD-03, MOD-04. MOD-02 (Estágio 2) está na Phase 2.1.
 **Success Criteria** (what must be TRUE):
@@ -54,10 +54,10 @@ Nenhum prazo, prioridade ou escopo foi inventado. Onde o repositório é silenci
   5. ARI/NMI respeitam D5: estado inconclusivo se `|U_cmp| < 30` ou houver menos de 10 arestas elegíveis, com motivo registrado; partições degeneradas não são evidência de concordância.
 **Plans**: TBD
 
-*Fonte: decisão da pesquisadora em 27/11/2026; PR #457 e regras D5/D11/D13. OQ 7 respondida: #456 NÃO é o Estágio 1, pois mede ablação pareada de retrieval por tema. Rastreamento: #462.*
+*Fonte: decisão do pesquisador em 27/11/2026; PR #457 e regras D5/D11/D13. OQ 7 respondida: #456 NÃO é o Estágio 1, pois mede ablação pareada de retrieval por tema. Rastreamento: #462.*
 
 ### Phase 2.1: Modelo 1 — Estágio 2: estudo controlado de recuperação (MOD-02)
-**Goal**: Responder à RQ2 do artigo "Diagnóstico e Mitigação de Ruído Estrutural em GraphRAG Jurídico: Um Estudo Controlado de Recuperação de Legislação" (título mantido por decisão da pesquisadora em 27/11/2026). O estudo estima, no retrato congelado e apenas para este sistema, a média por pergunta de B−A em precisão e recall das normas anotadas quando se desliga só a via indireta `DISCUTE_SOBRE` no ramo `Tema`. A spec está em `openspec/changes/stage2-controlled-retrieval-ablation/`, com pré-registro de 2026-11-27, e o protocolo é o da #456 arquivada (D1–D5).
+**Goal**: Responder à RQ2 do artigo "Diagnóstico e Mitigação de Ruído Estrutural em GraphRAG Jurídico: Um Estudo Controlado de Recuperação de Legislação" (título mantido por decisão do pesquisador em 27/11/2026). O estudo estima, no retrato congelado e apenas para este sistema, a média por pergunta de B−A em precisão e recall das normas anotadas quando se desliga só a via indireta `DISCUTE_SOBRE` no ramo `Tema`. A spec está em `openspec/changes/stage2-controlled-retrieval-ablation/`, com pré-registro de 2026-11-27, e o protocolo é o da #456 arquivada (D1–D5).
 **Depends on**: Phase 1 (harness `src/evaluation/structural_study` em `main` pela #456). Fica posicionada depois da Fase 2 (RQ1 → RQ2); nenhuma outra dependência técnica foi declarada. A execução real depende de autorização futura explícita e dos pacotes L1 do fluxo D3. Sem datas.
 **Requirements**: MOD-02
 **Success Criteria** (what must be TRUE):
@@ -68,7 +68,7 @@ Nenhum prazo, prioridade ou escopo foi inventado. Onde o repositório é silenci
   5. Sem autorização explícita e gate somente leitura via D3, o resultado é rotulado apenas como demonstração de mecanismo em fixture, sem inferência sobre a UNESP
 **Plans**: TBD
 
-*Fonte: decisão da pesquisadora em 27/11/2026; change `stage2-controlled-retrieval-ablation` (proposal, design E1–E6, `preregistration.md`); protocolo arquivado `openspec/changes/archive/2026-11-27-study-structural-noise-legal-retrieval/`. O nulo por permutação de H1.2 é critério de decisão e foi incorporado a `stage1-normative-degradation` (refinamento aprovado em 2026-11-27).*
+*Fonte: decisão do pesquisador em 27/11/2026; change `stage2-controlled-retrieval-ablation` (proposal, design E1–E6, `preregistration.md`); protocolo arquivado `openspec/changes/archive/2026-11-27-study-structural-noise-legal-retrieval/`. O nulo por permutação de H1.2 é critério de decisão e foi incorporado a `stage1-normative-degradation` (refinamento aprovado em 2026-11-27).*
 
 ### Phase 3: Frente B — comunidades de texto normativo (hibernada)
 **Goal**: Concluir as tasks abertas da change OpenSpec `study-normative-text-communities` (marco mínimo da Frente B): portão de decisões, acesso somente leitura com retrato congelado, auditoria de dados e agrupamento textual com comunidades, comparação e validação. **Status: hibernada desde 2026-11-27, reversível, conforme #457 (`ceaa212`). Open Question 1 RESPONDIDA.** Os 4 itens do Project 35 (#452–#455) estão em "A Fazer", conferidos em 2026-11-27, sem alteração de datas. D10 (alinhamento com a professora) continua **EM ABERTO**.
@@ -143,7 +143,7 @@ Lacunas registradas e respostas verificadas após o M0. Referência histórica: 
 |------|---------|--------------|----------------------|
 | OQ 1 | RESPONDIDA pelo #457: Frente B hibernada desde 2026-11-27, reversível | Phase 3 | Trabalho preservado no branch local; #452–#455 em "A Fazer". Datas históricas mantidas como "alvo, não compromisso", sem reprogramação |
 | OQ 2 | D10 (alinhamento com a professora sobre o recorte mínimo) segue aberto; é condição para retomar a Frente B | Phase 3 | Registrado em NORM-01 e na fase; não decidido |
-| OQ 3 | RESPONDIDA para o Estágio 2 em 27/11/2026: a pesquisadora mantém o título; RQ1 = Estágio 1 (estrutura das normas), RQ2 = Estágio 2 (MOD-02, estudo controlado de recuperação) | Phase 2, Phase 2.1 | MOD-02 especificado na Phase 2.1; nenhum estágio além do Estágio 2 inventado |
+| OQ 3 | RESPONDIDA para o Estágio 2 em 27/11/2026: o pesquisador mantém o título; RQ1 = Estágio 1 (estrutura das normas), RQ2 = Estágio 2 (MOD-02, estudo controlado de recuperação) | Phase 2, Phase 2.1 | MOD-02 especificado na Phase 2.1; nenhum estágio além do Estágio 2 inventado |
 | OQ 4 | Conteúdo e datas dos marcos M1–M4 não estão definidos | Todas | Só M0 foi associado a uma fase (Phase 1); as demais fases não são atribuídas a marco |
 | OQ 5 | Resolvida pelos merges em 2026-11-27: #456 (`2e89a13`) antes de #457 (`ceaa212`) | Phase 1, Phase 3 | Fase 1 concluída; hibernação documentada em `main`, sem pendência de merge |
 | OQ 6 | Quais riscos do CONCERNS.md entram no balde "P0 Segurança" da D6 e em qual marco | Phase 4, Phase 5 | Fases rotuladas "(proposta)", sem ordem; o agrupamento é só temático |
