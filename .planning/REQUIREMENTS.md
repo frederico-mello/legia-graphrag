@@ -22,7 +22,15 @@
 - [ ] **MOD-03**: O Estágio 1 analisa a estrutura das normas do `U_corpus` congelado, não perguntas: zero chamada de LLM e duas execuções sobre os mesmos pacotes L1 com hashes de resultados idênticos; ARI/NMI respeitam o estado inconclusivo de D5 — *decisão do pesquisador de 27/11/2026; `regras.md` D5/D11/D13*
 - [ ] **MOD-04**: Com a norma como unidade, as medições já apuradas de composição de `:Norma` e esparsidade normativa da Frente B entram como evidência estrutural do Modelo 1, reaproveitadas e não remedidas — *PR #457, `docs/ops/README.md` §2; decisão de 27/11/2026*
 
+> **Estado em 2026-11-28 (MOD-01, MOD-03, MOD-04) — implementado e verificado em fixtures; execução pré-registrada pendente.** As caixas permanecem desmarcadas porque a task 5.2 de `openspec/changes/stage1-normative-degradation/tasks.md` está aberta e a cadeia D3 não está provisionada. Evidência em `main` (PRs #481 `c5f0d6f` e #483 `7e882af`):
+> - **MOD-01:** a fronteira L1 autenticada (assinatura GPG, fingerprint confiável do emissor, hashes e proveniência L0/C2, recusa antes da análise e sem fallback à origem) está implementada e testada com fixtures assinadas (tasks 1.1–1.3). Nenhum pacote L1 real do fluxo D3 foi lido.
+> - **MOD-03:** zero LLM e ausência de rede no caminho analítico estão provados por sentinelas (task 4.3), e dois reensaios offline em processos e diretórios distintos produzem hashes idênticos **sobre pacotes de teste** (task 5.1). Falta a mesma prova sobre pacotes L1 reais (task 5.2).
+> - **MOD-04:** o relatório e a caracterização do Estágio 1 trazem as medições da Frente B como contexto histórico datado, por referência a `docs/ops/README.md` §2 e marcadas como não reexecutadas (task 5.3). Só há saída sobre fixtures; a entrega empírica depende da task 5.2.
+> - O ensaio exploratório local de 28/11/2026 (perfil de conveniência, independente de D3, não confirmatório) **não** conta como evidência para estes requisitos nem preenche a task 5.2. Registro: `openspec/changes/stage1-normative-degradation/ensaio-exploratorio-rq1.md`.
+
 - [ ] **MOD-02**: Estágio 2 (RQ2): estudo controlado de recuperação e mitigação do ruído estrutural, por ablação pareada A/B da via indireta `DISCUTE_SOBRE` no ramo `Tema` de `src/retrieval/cypher.py`. O estudo reusa o harness `src/evaluation/structural_study` sem reimplementá-lo e fixa α=0,6/β=0,4, k=5, ordenação comum antes do `LIMIT 50`, o gabarito `data/raw/testes-rag-annotated.csv` (SHA-256 `30fb9357…`), as 54 legislativas `in_scope` e um piloto de até 6 temáticas. A análise é descritiva, pareada por pergunta e segue o pré-registro de 2026-11-27. A execução real fica condicionada a autorização futura explícita, com gate somente leitura via D3; sem ela, o resultado é só mecanismo em fixture — *change `openspec/changes/stage2-controlled-retrieval-ablation/`; protocolo arquivado da #456; decisão do pesquisador de 27/11/2026 (título mantido; OQ 3 respondida para o Estágio 2)*
+
+> **Estado em 2026-11-28 (MOD-02) — implementado e verificado em fixtures; execução pré-registrada pendente.** As PRs #479 (`46205ee`) e #480 (`683f94f`) revisaram a seção 8 do pré-registro e registraram a coorte suplementar B-11 (`data/raw/testes-rag-tema-11.csv`) como desvio pré-dados; a PR #482 (`43fcbec`) entregou as tasks 1.1–1.3 e 2.1–2.4 de `openspec/changes/stage2-controlled-retrieval-ablation/tasks.md`. A caixa permanece desmarcada porque as tasks 3.1 (piloto real) e 3.2 (rodada completa) estão abertas: dependem de autorização explícita e de pacotes L1 do fluxo D3. Sem elas, o resultado é só mecanismo em fixture.
 
 > Estágios além do Estágio 2, seus entregáveis e critérios de "pronto" **não estão especificados** no repositório.
 
@@ -77,10 +85,10 @@ Reconhecidos, mas sem compromisso no roadmap atual.
 | GOV-04 | Phase 1 | Complete |
 | GOV-05 | Phase 1 | Complete |
 | GOV-06 | Phase 1 | Complete |
-| MOD-01 | Phase 2 | Pending |
-| MOD-02 | Phase 2.1 | Pending (especificado; execução real condicionada a autorização) |
-| MOD-03 | Phase 2 | Pending |
-| MOD-04 | Phase 2 | Pending |
+| MOD-01 | Phase 2 | Pending (fronteira L1 implementada em fixtures; leitura real via D3 pendente — task 5.2) |
+| MOD-02 | Phase 2.1 | Pending (implementado em fixtures — tasks 1.1–1.3 e 2.1–2.4; execução real pendente — tasks 3.1/3.2) |
+| MOD-03 | Phase 2 | Pending (implementado em fixtures; reensaio sobre L1 real pendente — task 5.2) |
+| MOD-04 | Phase 2 | Pending (contexto histórico integrado em fixtures; entrega empírica pendente — task 5.2) |
 | NORM-01 | Phase 3 | Pending |
 | NORM-02 | Phase 3 | Pending |
 | NORM-03 | Phase 3 | Pending |
@@ -96,6 +104,7 @@ Reconhecidos, mas sem compromisso no roadmap atual.
 - Phase 3 (NORM-01..04) está **bloqueada/aguardando decisão** (Open Question 1, D10); o mapeamento reflete os itens do Project 35, não uma decisão de retomada.
 - Phases 4 e 5 (RISK-01..06) são fases **propostas**: o agrupamento é temático e não implica prioridade nem marco (Open Questions 4 e 6).
 - Phase 2 cobre o Estágio 1 (RQ1); Phase 2.1 cobre o Estágio 2 (RQ2, MOD-02). Nenhum estágio além desses está especificado.
+- MOD-01..MOD-04 seguem "Pending" em 2026-11-28: a integração offline entrou em `main` (#481, #482, #483), mas a execução pré-registrada depende de pacotes L1 do fluxo D3, ainda não provisionado, e de autorização explícita.
 
 **Coverage:**
 - Requisitos ativos: 20
@@ -104,4 +113,4 @@ Reconhecidos, mas sem compromisso no roadmap atual.
 
 ---
 *Requirements defined: 2026-11-27*
-*Last updated: 2026-11-27 — MOD-02 especificado (Estágio 2, change `stage2-controlled-retrieval-ablation`)*
+*Last updated: 2026-11-28 — estado de MOD-01..MOD-04 após os merges #479–#483; nenhuma caixa marcada (2026-11-27: MOD-02 especificado, Estágio 2, change `stage2-controlled-retrieval-ablation`)*
