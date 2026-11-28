@@ -87,7 +87,7 @@ Todo desvio do pré-registro ou do protocolo SHALL ser registrado com data, moti
 - **AND** resultados afetados por desvio não registrado não são interpretados
 
 ### Requirement: Coorte suplementar B-11 com regra R2_B2 e permutação exata por componente
-O estudo SHALL admitir a coorte suplementar `data/raw/testes-rag-tema-11.csv` (SHA-256 `b9acf0ea4b4403a7caaccc720eb9536c3b65f853888de93f6f20993a452ec223`) com piloto D4 em 6 `Tema` distintos, regra `R2_B2` para H2a e permutação exata nos $C_{\text{val}}$ componentes válidos ($7 \le C_{\text{val}} \le 11$, fail-closed se $C_{\text{val}} < 7$) com Bonferroni $\alpha_{\text{Bonf}} = 0{,}025$, preservando a coorte de 54 `in_scope` e `src/retrieval/`.
+O estudo SHALL admitir a coorte suplementar `data/raw/testes-rag-tema-11.csv` (SHA-256 `b9acf0ea4b4403a7caaccc720eb9536c3b65f853888de93f6f20993a452ec223`) com piloto em 6 `Tema`, regra `R2_B2` e enumeração de sinais em $C_{\text{val}}$ componentes ($7 \le C_{\text{val}} \le 11$, fail-closed se $< 7$) sob $\alpha_{\text{Bonf}} = 0{,}025$, condicionada a $H_0^{\text{inv}}$ com fallback descritivo, preservando a coorte de 54 `in_scope` e `src/retrieval/`.
 
 #### Scenario: Congelamento e piloto estratificado da coorte suplementar B-11
 - **WHEN** a coorte suplementar B-11 é carregada a partir de `data/raw/testes-rag-tema-11.csv`
@@ -103,9 +103,15 @@ O estudo SHALL admitir a coorte suplementar `data/raw/testes-rag-tema-11.csv` (S
 
 #### Scenario: Teste exato de permutação de sinais com Bonferroni exclusivo da coorte B-11
 - **WHEN** os resultados da coorte suplementar B-11 são sumarizados para H2a e H2b com $7 \le C_{\text{val}} \le 11$ componentes válidos não vazios (caso nominal $C_{\text{val}} = 11$)
-- **THEN** o relatório executa a enumeração exata e determinística (sem semente aleatória) das $2^{C_{\text{val}}}$ inversões de sinais ($2^{11} = 2.048$ no caso nominal) sobre as médias de componente $\bar{d}_c = \frac{1}{m_c} \sum_{q \in c} d_q$ exclusivamente para os 2 contrastes inferenciais primários: $\Delta|R\cap G|$ em H2a e $\Delta R$ em H2b
-- **AND** aplica correção de Bonferroni bilateral $\alpha_{\text{Bonf}} = 0{,}05 / 2 = 0{,}025$ (piso $p_{\min}(C_{\text{val}}) = 2 / 2^{C_{\text{val}}}$, de $0{,}000977$ em $C_{\text{val}} = 11$ até $0{,}015625$ em $C_{\text{val}} = 7$)
+- **THEN** o relatório computa e declara o diagnóstico pré-registrado de acoplamento entre componentes (sem consultar métricas: fração de pares de componentes distintos com sobreposição de normas nos pools top-50 temáticos e top-5 finais em A/B, índice de Jaccard por par e inspeção descritiva de assimetria de $\bar{d}_c$)
+- **AND** executa a enumeração computacionalmente exata e determinística (sem semente aleatória) das $2^{C_{\text{val}}}$ inversões de sinais ($2^{11} = 2.048$ no caso nominal) sob a distribuição de referência explícita $H_0^{\text{inv}}$ de invariância conjunta às inversões independentes de sinais, sobre $\bar{d}_c = \frac{1}{m_c} \sum_{q \in c} d_q$ exclusivamente para os 2 contrastes primários: $\Delta|R\cap G|$ em H2a e $\Delta R$ em H2b
+- **AND** avalia contra $\alpha_{\text{Bonf}} = 0{,}05 / 2 = 0{,}025$ bilateral (piso $p_{\min}(C_{\text{val}}) = 2 / 2^{C_{\text{val}}}$, de $0{,}000977$ em $C_{\text{val}} = 11$ até $0{,}015625$ em $C_{\text{val}} = 7$) rotulando explicitamente todo valor-p como condicional a $H_0^{\text{inv}}$
 - **AND** reporta $C_{\text{val}}$, $m_c$ por componente, ΔP por componente e os valores-p direcionais apenas de forma descritiva/complementar, mantendo a coorte primária histórica de 54 `in_scope` sem nenhum valor-p
+
+#### Scenario: Condicionamento a H0_inv e fallback descritivo quando invariância não é justificável
+- **WHEN** a coorte suplementar B-11 é interpretada sob o desenho determinístico A/B e seleção deliberada de perguntas (sem randomização que torne trocas $A \leftrightarrow B$ equiprováveis)
+- **THEN** o relatório declara explicitamente que média zero ($\mathbb{E}[\bar{d}_c] = 0$) não implica simetria nem invariância conjunta, que pools de candidatos podem sobrepor-se entre componentes mesmo com $E(q)$ e $G$ disjuntos, e que a calibração da seção 8.4 se restringe exclusivamente ao gerador sintético simulado
+- **AND** se o diagnóstico pré-registrado revelar sobreposição substancial de pools de candidatos entre componentes distintos ou assimetria estrutural incompatível com $H_0^{\text{inv}}$, os valores-p da enumeração $2^{C_{\text{val}}}$ são rebaixados a análise de sensibilidade descritiva sem declaração formal de significância, prevalecendo exclusivamente a síntese descritiva pareada e `R2_B2`
 
 #### Scenario: Perda de perguntas, componentes parciais e piso fail-closed na coorte B-11
 - **WHEN** exclusões de elegibilidade (`structural_inputs.freeze_cohort`, como `reference_not_in_catalog`), falhas de par ou fusões de componentes conexos por perguntas multitema alteram o número efetivo de componentes válidos não vazios $C_{\text{val}}$
