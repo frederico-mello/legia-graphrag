@@ -13,7 +13,7 @@ progress:
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-11-27)
+See: .planning/PROJECT.md (updated 2026-11-28)
 
 **Core value:** Medições de recuperação reproduzíveis e auditáveis sobre o corpus normativo — nenhuma conclusão é publicada sem evidência reproduzível que a sustente.
 **Current focus:** Phases 2 e 2.1 (Modelo 1, Estágios 1 e 2) com a integração offline em `main` desde 2026-11-28; a execução pré-registrada de ambas aguarda pacotes L1 do fluxo D3 e autorização explícita. Phase 1 concluída em `main`

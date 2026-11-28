@@ -36,7 +36,7 @@ Medições de recuperação reproduzíveis e auditáveis sobre o corpus normativ
 <!-- Compromissos atuais com evidência. Nada aqui foi inventado; riscos do CONCERNS.md entram como PROPOSTOS. -->
 
 **Programa principal — Modelo 1 (*Anatomia da Degradação Estrutural*):**
-- [ ] Estágio 1 definido pelo pesquisador em 27/11/2026: degradação estrutural significa **estrutura das normas**, não as 54 perguntas. Unidade norma no `U_corpus` congelado (base de 8.764 IDs numéricos, exclusões D11/D13); D3 exclusivo, zero chamadas de LLM, duas execuções dos mesmos L1 com hashes idênticos, ARI/NMI inconclusivos conforme D5 e reaproveitamento das medições da Frente B. Próximo passo: planejar Fase 2; execução não concluída.
+- [ ] Estágio 1 definido pelo pesquisador em 27/11/2026: degradação estrutural significa **estrutura das normas**, não as 54 perguntas. Unidade norma no `U_corpus` congelado (base de 8.764 IDs numéricos, exclusões D11/D13); D3 exclusivo, zero chamadas de LLM, duas execuções dos mesmos L1 com hashes idênticos, ARI/NMI inconclusivos conforme D5 e reaproveitamento das medições da Frente B. Integração offline em `main` desde 28/11/2026 (#481, #483), verificada em fixtures; execução pré-registrada não concluída: a task 5.2 aguarda a cadeia D3 e autorização explícita.
 - [ ] Estágio 2 (RQ2, MOD-02): estudo controlado de recuperação e mitigação do ruído estrutural, com ablação pareada A/B da via indireta `DISCUTE_SOBRE` no ramo `Tema`. Reusa o harness `src/evaluation/structural_study` e o protocolo da #456 arquivada, com pré-registro de 2026-11-27. A execução real só ocorre com autorização futura explícita via D3; sem ela, o resultado é mecanismo em fixture. Especificado em `openspec/changes/stage2-controlled-retrieval-ablation/`; não executado.
 - [ ] Fluxo único de leitura do grafo D3: `Dump L0 → Contêiner Efêmero RO + Fachada C2 → Pacotes L1 Assinados GPG` (PR #457, `docs/ops/README.md`)
 
@@ -85,7 +85,7 @@ Medições de recuperação reproduzíveis e auditáveis sobre o corpus normativ
 |----------|-----------|---------|
 | D3: fluxo único de leitura Dump L0 → contêiner RO + fachada C2 → pacotes L1 GPG | Auditável e reproduzível; substitui RBAC vivo | — Pending (PR #457) |
 | D6: governança por marcos, WIP e PR obrigatória | Eliminar dispersão de micro-changes | — Pending (PR #457) |
-| Modelo 1: Estágio 1 sobre estrutura das normas (27/11/2026) | Unidade norma, não as 54 perguntas | Decidido pelo pesquisador; planejar Fase 2 |
+| Modelo 1: Estágio 1 sobre estrutura das normas (27/11/2026) | Unidade norma, não as 54 perguntas | Decidido pelo pesquisador; integração offline em `main` desde 28/11/2026, task 5.2 pendente (cadeia D3 e autorização) |
 | Manter o título da proposta ao professor, "Diagnóstico e Mitigação de Ruído Estrutural em GraphRAG Jurídico: Um Estudo Controlado de Recuperação de Legislação" (27/11/2026) | O artigo tem RQ1 (Estágio 1) e RQ2 (Estágio 2 = MOD-02, estudo controlado de recuperação) | Decidido pelo pesquisador; MOD-02 especificado (Fase 2.1), execução real condicionada a autorização |
 | Hibernação reversível da Frente B (2026-11-27) | Eliminar dispersão paralela | — Pending (PR #457) |
 | D9: avaliador único na Frente B | Não há dois avaliadores; limitação declarada | ⚠️ Revisit |
@@ -124,4 +124,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-11-27 — título mantido; OQ 3 respondida para o Estágio 2 (MOD-02)*
+*Last updated: 2026-11-28 — ajuste mínimo: integração offline das Phases 2 e 2.1 em `main`; execução pré-registrada pendente (5.2 e 3.1/3.2). Anterior: 2026-11-27 — título mantido; OQ 3 respondida para o Estágio 2 (MOD-02)*
