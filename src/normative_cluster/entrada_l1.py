@@ -70,6 +70,8 @@ def _verificar_assinatura(envelope: bytes, assinatura: bytes, chave: Path, finge
     # VALIDSIG inclui o fingerprint da subchave assinante e, no último campo, o da chave primária.
     campos = validas[0]
     _exigir(len(campos) == 12 and _corresponde(_FINGERPRINT, campos[2]), "status_gpg", "l1")
+    # Classe 00 autentica bytes; classe 01 normaliza as quebras de linha antes de verificar.
+    _exigir(campos[10] == "00", "assinatura_deve_ser_binaria", "l1")
     _exigir(campos[-1] == fingerprint, "emissor_nao_confiavel", "l1")
     return campos[2]
 

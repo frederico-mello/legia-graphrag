@@ -114,7 +114,7 @@ A autorização específica de 5.2 permanece um requisito operacional.
 
 O contrato L1 v1 contém os seguintes arquivos.
 
-- `l1.json` e `l1.json.sig` formam o envelope e sua assinatura GPG destacada
+- `l1.json` e `l1.json.sig` formam o envelope e sua assinatura GPG binária destacada
   sobre os bytes exatos. O envelope tem `schema_version: "1"`, `perfil`,
   `l0: {id, sha256}`, `c2: {id, modo, l0_sha256, snapshot_id}` e
   `manifesto_retrato: {bytes, sha256}`. C2 declara `modo: "efemero_ro"` e

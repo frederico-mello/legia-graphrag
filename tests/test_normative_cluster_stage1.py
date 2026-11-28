@@ -15,7 +15,7 @@ import neo4j
 import pytest
 from sklearn.feature_extraction.text import TfidfVectorizer
 
-from tests.stage1_l1_fixtures import assinar, criar_emissor, pacote_fixture, reassinar
+from tests.stage1_l1_fixtures import assinar, criar_emissor, gpg, pacote_fixture, reassinar
 from src.normative_cluster import agrupamento, comparacao, congelamento, diagnostico_normativo, stage1
 from src.normative_cluster.diretorio import serializar_json, sha256_bytes
 from src.normative_cluster.entrada_l1 import ler_l1
@@ -93,6 +93,7 @@ def test_d3_recusa_pacote_assinado_com_base_pequena(l1, chave, tmp_path):
 
 @pytest.mark.parametrize("alteracao,verificacao", [
     ("sem_assinatura", "assinatura_ausente"), ("assinatura_invalida", "assinatura_invalida"),
+    ("assinatura_texto", "assinatura_deve_ser_binaria"),
     ("emissor", "emissor_nao_confiavel"), ("payload", "hash_normas.jsonl"),
     ("envelope", "assinatura_invalida"), ("manifesto", "hash_manifest.json"), ("snapshot", "snapshot"),
     ("proveniencia", "proveniencia_c2"), ("base", "base_numerica_d11"), ("perfil", "envelope_l1"),
@@ -110,6 +111,9 @@ def test_recusas_antes_da_analise(chave, l1, tmp_path, monkeypatch, alteracao, v
         (pacote / "l1.json.sig").unlink()
     elif alteracao == "assinatura_invalida":
         (pacote / "l1.json.sig").write_bytes(b"assinatura invalida")
+    elif alteracao == "assinatura_texto":
+        gpg(chave[0], "--yes", "--local-user", chave[2], "--textmode", "--detach-sign",
+            "--output", str(pacote / "l1.json.sig"), str(envelope))
     elif alteracao == "emissor":
         args["fingerprint"] = "A" * 40
     elif alteracao == "payload":
