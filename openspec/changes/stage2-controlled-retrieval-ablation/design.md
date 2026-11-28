@@ -27,8 +27,9 @@ Os braços, cortes e escores são exatamente os de D1–D5 arquivados:
 | Corte temático | deduplicação por par `(Norma, Tema)` e ordenação comum por ID canônico da norma e chave estável do tema **antes** do `LIMIT 50` | D2 |
 | Saída | k=5 chunks, desempate por ID estável e projeção para normas canônicas únicas | D2/D5 |
 | Gabarito | `data/raw/testes-rag-annotated.csv`, SHA-256 `30fb935760d703dc685ee130ed648f89ce365cc686ead0043bab86b289864019`; 127 registros; 54 legislativas `in_scope` (14 `tema`, 5 `artigo`) | D3 |
-| Piloto | até 6 primeiras temáticas elegíveis na ordem do CSV; avanço com ≥ 2 mesmas consultas com contribuição exclusiva indireta **e** mudança no top-5 | D4 |
-| Análise | precisão e recall por norma canônica, deltas B−A, melhora/empate/piora, médias macro por pergunta, grupos por exposição e tipo | D5 |
+| Gabarito suplementar (B-11) | `data/raw/testes-rag-tema-11.csv`, SHA-256 `b9acf0ea4b4403a7caaccc720eb9536c3b65f853888de93f6f20993a452ec223`; 30 perguntas (22 expostas em 11 `Tema` alcançáveis em `_COMMON_THEMES` com `\|E(q)\|=1` e 22 normas distintas + 8 controles `CTRL-01..CTRL-08`; `estudos` excluído pré-dados para manter `src/retrieval/` intacto) | Desvio pré-dados B-11 |
+| Piloto | Coorte primária: até 6 primeiras temáticas elegíveis na ordem do CSV. Coorte suplementar B-11: 6 pilotos estratificados em 6 `Tema` distintos (`PES-01`, `NOR-01`, `FUN-01`, `LIC-01`, `REC-01`, `ATE-01`); avanço com ≥ 2 mesmas consultas com contribuição exclusiva indireta **e** mudança no top-5 | D4 / B-11 |
+| Análise | Precisão e recall por norma canônica, deltas B−A, melhora/empate/piora, médias macro por pergunta, grupos por exposição e tipo; coorte B-11 acrescenta regra `R2_B2` e permutação exata $2^{11}$ nos 11 componentes | D5 / B-11 |
 
 A implementação futura chama as APIs do harness. Não copia o adaptador nem cria outro caminho de ranking. Qualquer acréscimo fica confinado a `src/evaluation/` e aos testes.
 
@@ -42,10 +43,10 @@ A leitura do retrato real só pode acontecer por `dump L0 → contêiner efêmer
 
 ### E4. Estimando e controle procedimental
 
-- **Estimando:** média, entre as perguntas válidas, de B−A em precisão e em recall das normas anotadas, no retrato congelado, válida apenas para este sistema e este protocolo. É reportada no total e por grupo exposto/não exposto e por tipo, como o harness já faz (`_groups`).
-- **Controle procedimental:** nas perguntas não expostas (nenhum par alcançável pela via indireta no ramo tratado de A, antes do limite), os braços recebem os mesmos insumos. Por isso B−A deve ser **exatamente 0** em precisão e recall, comparado em frações exatas. Qualquer desvio é um erro de protocolo, invalida a rodada e não pode ser interpretado como efeito.
+- **Estimando:** média, entre as perguntas válidas, de B−A em precisão e em recall das normas anotadas, no retrato congelado, válida apenas para este sistema e este protocolo, reportada separadamente para a coorte primária (`30fb9357…`) e para a coorte suplementar B-11 (`b9acf0ea…`) no total e por grupo exposto/não exposto e por tipo, como o harness já faz (`_groups`).
+- **Controle procedimental:** nas perguntas não expostas (coorte primária e os 8 controles `CTRL-01..CTRL-08` da coorte suplementar B-11), os braços recebem os mesmos insumos. Por isso B−A deve ser **exatamente 0** em precisão e recall, comparado em frações exatas. Qualquer desvio é um erro de protocolo, invalida a rodada e não pode ser interpretado como efeito.
 - **Contagens:** melhora/empate/piora por métrica, separadas por grupo exposto e não exposto.
-- **Inferência:** nenhuma estatística de significância, intervalo inferencial ou correção post hoc. A multiplicidade é declarada no pré-registro. A leitura é descritiva.
+- **Inferência por coorte:** na coorte primária de 54 `in_scope`, nenhuma estatística de significância, intervalo inferencial ou correção post hoc (leitura 100% descritiva). Na coorte suplementar B-11 (`C = 11` componentes), aplicam-se a regra operacional descritiva reforçada `R2_B2` para H2a e o teste exato determinístico de permutação de sinais (`2^11 = 2.048` inversões, sem seed) com Bonferroni $\alpha_{\text{Bonf}} = 0{,}025$ bilateral para os 2 contrastes primários sobre médias de componente de $\Delta|R\cap G|$ (H2a, mantendo $\Delta P$ descritivo) e $\Delta R$ (H2b).
 
 ### E5. Desvios
 
@@ -58,14 +59,15 @@ H1.1 e H1.2 pertencem à RQ1. São pré-registradas aqui para que o artigo tenha
 ## Risks / Trade-offs
 
 - Só 14 perguntas temáticas e um gabarito não exaustivo → H2c é explícita; o piloto pode falhar e restringir o resultado à fixture.
-- Análise de poder, MDE e detectabilidade pré-dados (seção 8 de `preregistration.md`) mostra exposição estática concentrada em poucos `Tema`, baixa sensibilidade com `n_exposto` reduzido e teto estrutural de 12 `Tema` com `DISCUTE_SOBRE > 0` em O3 → reforça H2c como desfecho provável sob o quadro atual e fundamenta a leitura descritiva sem valor-p, sem alterar parâmetros da RQ2.
+- Análise de poder, MDE e detectabilidade pré-dados (seção 8 de `preregistration.md`) mostra exposição estática concentrada em poucos `Tema` no CSV original (`documentos`, $C=1$), justificando a coorte suplementar pré-registrada da Variante B-11 (`data/raw/testes-rag-tema-11.csv`, SHA-256 `b9acf0ea4b4403a7caaccc720eb9536c3b65f853888de93f6f20993a452ec223`, $C=11, m=2, n=22$ expostas + 8 controles, sem tocar em `src/retrieval/` nem na coorte original de 54).
+- Duas normas de 2025 na coorte B-11 (`Por 48/2025` em `CRE-02` e `Res 13/2025` em `DIR-02`, ambas fora do piloto D4) → seguem estritamente a regra pré-registrada `reference_not_in_catalog` sem substituição pós-dados caso ausentes no corte L1 autorizado.
 - Ordem do `LIMIT` de produção não reproduzível → a ordenação comum circunscreve a conclusão ao protocolo, sem equivalência com a produção.
 - O3 já é conhecida → H2a é rotulada como hipótese informada por O3, não como previsão cega.
 - Autorização ou pacotes D3 indisponíveis → o marco é entregue como mecanismo em fixture, sem inferência empírica.
 
 ## Migration Plan
 
-Não há migração. Esta entrega contém somente artefatos documentais. Um futuro Apply acrescenta ao harness o controle procedimental e o hash do pré-registro. A execução real exige uma autorização separada.
+Não há migração. Esta entrega contém somente artefatos documentais e o congelamento do dataset suplementar `data/raw/testes-rag-tema-11.csv`. Um futuro Apply acrescenta ao harness em `src/evaluation/` (e seus testes em `tests/`) o controle procedimental, o hash do pré-registro e o suporte ao perfil suplementar B-11 (`R2_B2` e permutação exata $2^{11}$). A execução real exige uma autorização separada.
 
 ## Open Questions
 

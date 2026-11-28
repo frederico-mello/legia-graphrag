@@ -44,7 +44,7 @@ O estudo SHALL manter um pré-registro datado com hipóteses, operacionalizaçõ
 - **AND** a afirmação em quarentena de 99,5% de arestas inválidas não é usada
 
 ### Requirement: Estimando e controle procedimental pareados
-O relatório SHALL apresentar como estimando a média por pergunta de B−A em precisão e em recall das normas anotadas, no retrato congelado e válida só para este sistema. SHALL verificar que B−A é exatamente zero, em frações exatas, nas perguntas não expostas. SHALL apresentar contagens de melhora, empate e piora separadas por grupo exposto e não exposto, sem teste de significância.
+O relatório SHALL apresentar como estimando a média por pergunta de B−A em precisão e em recall das normas anotadas, no retrato congelado e válida só para este sistema. SHALL verificar que B−A é exatamente zero, em frações exatas, nas perguntas não expostas. Na coorte primária histórica de 54 `in_scope`, SHALL apresentar contagens de melhora, empate e piora separadas por grupo exposto e não exposto, sem teste de significância.
 
 #### Scenario: Controle procedimental violado
 - **WHEN** alguma pergunta não exposta apresenta B−A diferente de zero em precisão ou recall
@@ -52,7 +52,7 @@ O relatório SHALL apresentar como estimando a média por pergunta de B−A em p
 - **AND** o caso é registrado na tabela de desvios com data, motivo e responsável
 
 #### Scenario: Síntese descritiva por grupo
-- **WHEN** os pares válidos são sumarizados
+- **WHEN** os pares válidos da coorte primária histórica de 54 `in_scope` são sumarizados
 - **THEN** o relatório mostra a média de A, de B e de B−A por métrica, no total e por grupo exposto e não exposto, com os denominadores
 - **AND** mostra contagens de melhora/empate/piora por grupo, sem valor-p, intervalo inferencial ou correção post hoc
 
@@ -85,3 +85,24 @@ Todo desvio do pré-registro ou do protocolo SHALL ser registrado com data, moti
 - **WHEN** uma exclusão, rota, parâmetro ou correção difere do pré-registrado
 - **THEN** uma linha de desvio é adicionada antes de interpretar o resultado afetado
 - **AND** resultados afetados por desvio não registrado não são interpretados
+
+### Requirement: Coorte suplementar B-11 com regra R2_B2 e permutação exata por componente
+O estudo SHALL admitir a coorte suplementar pré-registrada `data/raw/testes-rag-tema-11.csv` (SHA-256 `b9acf0ea4b4403a7caaccc720eb9536c3b65f853888de93f6f20993a452ec223`) com piloto D4 estratificado em 6 `Tema` distintos, regra `R2_B2` para H2a e permutação exata de sinais nos 11 componentes com Bonferroni $\alpha_{\text{Bonf}} = 0{,}025$ exclusiva dessa coorte, preservando intactas a coorte primária de 54 `in_scope` e `src/retrieval/`.
+
+#### Scenario: Congelamento e piloto estratificado da coorte suplementar B-11
+- **WHEN** a coorte suplementar B-11 é carregada a partir de `data/raw/testes-rag-tema-11.csv`
+- **THEN** o manifesto verifica o SHA-256 `b9acf0ea4b4403a7caaccc720eb9536c3b65f853888de93f6f20993a452ec223`, as 22 perguntas expostas ($m = 2$ por tema nos 11 temas com `|E(q)| = 1` e 22 normas distintas, excluindo `estudos` antes dos dados para preservar `src/retrieval/`) e os 8 controles não expostos (`CTRL-01..CTRL-08` com `B−A = 0` exato)
+- **AND** seleciona os 6 pilotos D4 estratificados em 6 `Tema` distintos (`PES-01`, `NOR-01`, `FUN-01`, `LIC-01`, `REC-01`, `ATE-01`) sob o limiar de ≥ 2 consultas com contribuição exclusiva indireta e mudança no top-5
+- **AND** aplica a regra pré-registrada `reference_not_in_catalog` às normas de 2025 (`Por 48/2025` em `CRE-02` e `Res 13/2025` em `DIR-02`, fora do piloto) sem substituição pós-dados caso ausentes no corte L1 autorizado
+- **AND** preserva inalterados `data/raw/testes-rag-annotated.csv` (54 `in_scope`, 100% descritivo e sem valor-p) e todo o diretório `src/retrieval/`
+
+#### Scenario: Regra operacional descritiva R2_B2 para H2a na coorte suplementar
+- **WHEN** os pares expostos da coorte suplementar B-11 são avaliados para H2a
+- **THEN** a previsão operacional `R2_B2` exige cumulativamente média de ΔP ≥ 0, `melhora ≥ piora`, saldo líquido global ∑Δ|R∩G| > 0, pelo menos 2 componentes temáticos com saldo líquido positivo em Δ|R∩G| (`C_hit+ ≥ 2`) e maioria direcional por componente (`C_hit+ > C_hit-`)
+- **AND** se a média de ΔP > 0 sem satisfazer `R2_B2`, H2a é registrada como indeterminada
+
+#### Scenario: Teste exato de permutação de sinais com Bonferroni exclusivo da coorte B-11
+- **WHEN** os resultados da coorte suplementar B-11 são sumarizados para H2a e H2b
+- **THEN** o relatório executa a enumeração exata e determinística (sem semente aleatória) das $2^{11} = 2.048$ inversões de sinais sobre as médias de componente $\bar{d}_c$ exclusivamente para os 2 contrastes inferenciais primários: $\Delta|R\cap G|$ em H2a e $\Delta R$ em H2b
+- **AND** aplica correção de Bonferroni bilateral $\alpha_{\text{Bonf}} = 0{,}05 / 2 = 0{,}025$ (menor valor-p possível $= 2 / 2.048 = 0{,}000977$)
+- **AND** reporta ΔP por componente e os valores-p direcionais apenas de forma descritiva/complementar, mantendo a coorte primária histórica de 54 `in_scope` sem nenhum valor-p
