@@ -4,9 +4,9 @@ Plano de uma **futura** etapa Apply do Estágio 2 (MOD-02). Nenhuma tarefa abaix
 
 ## 1. Pré-registro e manifesto
 
-- [ ] 1.1 Registrar no manifesto do harness (`src/evaluation/structural_inputs.Manifest`, sem alterar os campos existentes) o SHA-256 de `preregistration.md` e recusar a comparação quando o arquivo divergir; verificar em fixture com hash correto, ausente e divergente.
-- [ ] 1.2 Verificar em teste que o manifesto do Estágio 2 fixa A/B, α=0,6/β=0,4, k=5, ordenação comum antes de `LIMIT 50`, o SHA-256 `30fb9357…` do gabarito primário, o quadro de 54 legislativas e os IDs do piloto. Qualquer divergência sem linha de desvio bloqueia a execução.
-- [ ] 1.3 Adicionar suporte futuro no manifesto/coorte de `src/evaluation/` ao perfil suplementar B-11 (`data/raw/testes-rag-tema-11.csv`, SHA-256 `b9acf0ea4b4403a7caaccc720eb9536c3b65f853888de93f6f20993a452ec223`, 22 expostas em 11 temas alcançáveis com `|E(q)|=1` + 8 controles `CTRL-01..CTRL-08`, piloto estratificado `PES-01`, `NOR-01`, `FUN-01`, `LIC-01`, `REC-01`, `ATE-01`), preservando intactos o gabarito primário e `src/retrieval/`.
+- [x] 1.1 Registrar no manifesto do harness (`src/evaluation/structural_inputs.Manifest`, sem alterar os campos existentes) o SHA-256 de `preregistration.md` e recusar a comparação quando o arquivo divergir; verificar em fixture com hash correto, ausente e divergente.
+- [x] 1.2 Verificar em teste que o manifesto do Estágio 2 fixa A/B, α=0,6/β=0,4, k=5, ordenação comum antes de `LIMIT 50`, o SHA-256 `30fb9357…` do gabarito primário, o quadro de 54 legislativas e os IDs do piloto. Qualquer divergência sem linha de desvio bloqueia a execução.
+- [x] 1.3 Adicionar suporte futuro no manifesto/coorte de `src/evaluation/` ao perfil suplementar B-11 (`data/raw/testes-rag-tema-11.csv`, SHA-256 `b9acf0ea4b4403a7caaccc720eb9536c3b65f853888de93f6f20993a452ec223`, 22 expostas em 11 temas alcançáveis com `|E(q)|=1` + 8 controles `CTRL-01..CTRL-08`, piloto estratificado `PES-01`, `NOR-01`, `FUN-01`, `LIC-01`, `REC-01`, `ATE-01`), preservando intactos o gabarito primário e `src/retrieval/`.
 
 ## 2. Controle procedimental e relatório
 

@@ -20,6 +20,24 @@ PROTOCOL = "structural-noise-offline/v1"
 AUDITED_BASE = "ffd3aefd9669be9d88dd198c9b2852a14c161b54"
 ALPHA, BETA, TOP_K = 0.6, 0.4, 5
 THEME_LIMIT, VECTOR_LIMIT, VECTOR_MIN = 50, 2 * TOP_K, 0.55
+ARMS = ("A=REGULAMENTA+indirect DISCUTE_SOBRE (norm and chunk return paths); "
+        "B=A minus indirect DISCUTE_SOBRE in the Tema branch only, before dedup and limit")
+
+# Stage 2 (RQ2/MOD-02) preregistration, frozen on 2026-11-27. Any edit to the
+# file (including a deviation row in its section 7) must update this hash.
+STAGE2_CHANGE = "stage2-controlled-retrieval-ablation"
+PREREGISTRATION_SHA256 = "3f46f4e1442fb2f73b0a29875802171f7c3b5f426cea1704e0dab59941fa2358"
+
+# Supplementary cohort of the preregistered Variant B-11; the primary answer
+# key above stays untouched.
+B11_SHA256 = "b9acf0ea4b4403a7caaccc720eb9536c3b65f853888de93f6f20993a452ec223"
+B11_PATH = Path(__file__).resolve().parents[2] / "data/raw/testes-rag-tema-11.csv"
+B11_COUNTS = (30, 30, 23, 1)
+B11_THEMES = ("pesquisa", "normas", "ensino", "documentos", "funcionamento", "credenciamento",
+              "licenciatura", "bolsa", "diretrizes", "reconhecimento", "atestado")
+B11_PILOT_SLOTS = ("PES-01", "NOR-01", "FUN-01", "LIC-01", "REC-01", "ATE-01")
+B11_CONTROL_SLOTS = tuple(f"CTRL-{i:02}" for i in range(1, 9))
+B11_CONTROL_THEME = "nenhum_controle"
 
 
 def digest(obj) -> str:
@@ -67,6 +85,14 @@ def access_gate(snapshot: Snapshot, access: Access = Access()) -> tuple[str, ...
     )
 
 
+def preregistration_path() -> Path:
+    """The live change file or, once the change is archived, its single archived copy."""
+    changes = Path(__file__).resolve().parents[2] / "openspec/changes"
+    live = changes / STAGE2_CHANGE / "preregistration.md"
+    archived = sorted((changes / "archive").glob(f"*-{STAGE2_CHANGE}/preregistration.md"))
+    return archived[0] if not live.is_file() and len(archived) == 1 else live
+
+
 @dataclass(frozen=True)
 class Manifest:
     snapshot: Snapshot
@@ -84,6 +110,8 @@ class Manifest:
     theme_order: str = "canonical_norm_id,stable_theme_key;before_limit;no_origin_priority"
     legacy_theme_order: str = "LIMIT 50 without ORDER BY"
     other_routes: str = "frozen materialized graph candidates; no extra cap"
+    arms: str = ARMS
+    preregistration_sha256: str = PREREGISTRATION_SHA256
 
     def __post_init__(self):
         if not re.fullmatch(r"[0-9a-f]{40}", self.implementation_commit):
@@ -99,9 +127,21 @@ class Manifest:
                 raise ProtocolError(f"unfrozen protocol setting: {name}")
 
 
+def require_preregistration(manifest: Manifest, path: Path | None = None) -> None:
+    """Refuse when the preregistration file is absent or differs from the manifest hash."""
+    try:
+        data = (path or preregistration_path()).read_bytes()
+    except OSError as error:
+        raise ProtocolError("preregistration file unavailable; comparison refused") from error
+    if (not manifest.preregistration_sha256
+            or hashlib.sha256(data).hexdigest() != manifest.preregistration_sha256):
+        raise ProtocolError("preregistration file diverges from the manifest hash; comparison refused")
+
+
 def require_comparable(a: Manifest, b: Manifest, inputs_a: str, inputs_b: str) -> None:
     if a != b or not inputs_a or inputs_a != inputs_b:
         raise ProtocolError("manifest or frozen input hash mismatch")
+    require_preregistration(a)
 
 
 @dataclass(frozen=True)
@@ -124,15 +164,33 @@ class Question:
 
 
 @dataclass(frozen=True)
+class Slot:
+    """Preregistered design role of one supplementary (B-11) question."""
+
+    position: int
+    name: str
+    theme: str  # target Tema; empty for an unexposed control
+    pilot: bool
+
+    @property
+    def control(self) -> bool:
+        return not self.theme
+
+
+@dataclass(frozen=True)
 class Dataset:
     sha256: str
     rows: tuple[Question, ...]
+    slots: tuple[Slot, ...] = ()  # only the supplementary profile declares slots
 
     @property
     def counts(self) -> tuple[int, int, int, int]:
         legislative = [row for row in self.rows if row.legislative]
         types = Counter(row.kind for row in legislative)
         return len(self.rows), len(legislative), types["tema"], types["artigo"]
+
+
+_SLOT_COLUMNS = frozenset(("slot_id", "tema_alvo", "piloto_d4"))
 
 
 def parse_dataset(data: bytes) -> Dataset:
@@ -142,9 +200,12 @@ def parse_dataset(data: bytes) -> Dataset:
     required = {"Pergunta", "Embasamento", "categoria", "tipo", "in_scope"}
     if not required.issubset(reader.fieldnames or ()):
         raise ProtocolError("invalid CSV header")
-    rows = []
+    design = _SLOT_COLUMNS & set(reader.fieldnames)
+    if design and design != _SLOT_COLUMNS:
+        raise ProtocolError("invalid supplementary CSV header")
+    rows, slots = [], []
     for position, row in enumerate(reader, 1):
-        if None in row or any(row[name] is None for name in required):
+        if None in row or any(row[name] is None for name in required | design):
             raise ProtocolError(f"invalid CSV record {position}")
         scope = row["in_scope"].strip().lower()
         if scope not in {"true", "false"}:
@@ -153,13 +214,48 @@ def parse_dataset(data: bytes) -> Dataset:
             position, version, row["Pergunta"], row["Embasamento"],
             row["categoria"].strip(), row["tipo"].strip(), scope == "true",
         ))
-    return Dataset(version, tuple(rows))
+        if design:
+            name, theme, pilot = (row[key].strip() for key in ("slot_id", "tema_alvo", "piloto_d4"))
+            if not name or not theme or pilot not in {"sim", "nao"}:
+                raise ProtocolError(f"invalid supplementary slot at record {position}")
+            slots.append(Slot(position, name, "" if theme == B11_CONTROL_THEME else theme,
+                              pilot == "sim"))
+    return Dataset(version, tuple(rows), tuple(slots))
 
 
 def load_versioned_dataset() -> Dataset:
     dataset = parse_dataset(CSV_PATH.read_bytes())
     if dataset.sha256 != CSV_SHA256 or dataset.counts != CSV_COUNTS:
         raise ProtocolError("versioned CSV hash or counts do not match the audited base")
+    return dataset
+
+
+def require_supplementary_design(dataset: Dataset) -> None:
+    """Static B-11 frame: 22 exposed (2 per reachable Tema, 22 distinct norms) + 8 controls."""
+    slots = dataset.slots
+    exposed = [slot for slot in slots if not slot.control]
+    themes = Counter(slot.theme for slot in exposed)
+    basis = {row.position: row.basis for row in dataset.rows}
+    norms = [frozenset(_ref_key(kind, number, int(year))
+                       for kind, number, year in _REF.findall(_fold(basis[slot.position])))
+             for slot in exposed]
+    if not (
+        len(slots) == len(dataset.rows) and all(row.legislative for row in dataset.rows)
+        and len({slot.name for slot in slots}) == len(slots)
+        and tuple(slot.name for slot in slots if slot.control) == B11_CONTROL_SLOTS
+        and themes == dict.fromkeys(B11_THEMES, 2)
+        and tuple(slot.name for slot in slots if slot.pilot) == B11_PILOT_SLOTS
+        and len({slot.theme for slot in slots if slot.pilot}) == len(B11_PILOT_SLOTS)
+        and all(len(keys) == 1 for keys in norms) and len(set(norms)) == len(exposed)
+    ):
+        raise ProtocolError("supplementary CSV does not match the preregistered B-11 design")
+
+
+def load_supplementary_dataset() -> Dataset:
+    dataset = parse_dataset(B11_PATH.read_bytes())
+    if dataset.sha256 != B11_SHA256 or dataset.counts != B11_COUNTS:
+        raise ProtocolError("supplementary CSV hash or counts do not match the preregistered B-11 cohort")
+    require_supplementary_design(dataset)
     return dataset
 
 
@@ -224,7 +320,12 @@ class Eligibility:
     adjudication: Adjudication | MaterializedAdjudication | None = None
 
 
-def _pilot_selection(rows: tuple[Eligibility, ...]) -> tuple[str, ...]:
+def _pilot_selection(rows: tuple[Eligibility, ...], slots: tuple[Slot, ...] = ()) -> tuple[str, ...]:
+    if slots:
+        # Supplementary profile: the preregistered stratified slots, never replaced.
+        pilot = {slot.position for slot in slots if slot.pilot}
+        return tuple(row.question.id for row in rows
+                     if row.reason is None and row.question.position in pilot)
     return tuple(row.question.id for row in rows
                  if row.reason is None and row.question.kind == "tema")[:6]
 
@@ -235,9 +336,18 @@ class Cohort:
     catalog_sha256: str
     rows: tuple[Eligibility, ...]
     pilot_ids: tuple[str, ...]
+    slots: tuple[Slot, ...] = ()  # non-empty only for the supplementary (B-11) profile
+
+    @property
+    def profile(self) -> str:
+        return "supplementary_b11" if self.slots else "primary"
 
     def validate(self) -> None:
         positions = tuple(row.question.position for row in self.rows)
+        if self.slots and (tuple(slot.position for slot in self.slots) != positions
+                           or len({slot.name for slot in self.slots}) != len(self.slots)
+                           or any(not slot.name.strip() for slot in self.slots)):
+            raise ProtocolError("supplementary slots must name every cohort row exactly once")
         if (positions != tuple(sorted(set(positions))) or any(
                 row.question.position < 1
                 or row.question.version != self.dataset_sha256
@@ -246,12 +356,15 @@ class Cohort:
                 for row in self.rows)):
             raise ProtocolError("inconsistent frozen cohort rows or CSV order")
         if (len(set(self.pilot_ids)) != len(self.pilot_ids)
-                or self.pilot_ids != _pilot_selection(self.rows)):
+                or self.pilot_ids != _pilot_selection(self.rows, self.slots)):
             raise ProtocolError("pilot IDs must match the frozen selection of distinct eligible themes")
 
     @property
     def sha256(self) -> str:
-        return digest(asdict(self))
+        payload = asdict(self)
+        if not self.slots:
+            del payload["slots"]  # keeps every primary-profile cohort hash unchanged
+        return digest(payload)
 
     @property
     def eligible_ids(self) -> tuple[str, ...]:
@@ -351,4 +464,7 @@ def freeze_cohort(
         rows.append(Eligibility(question, expected, reason, adj))
     frozen_rows = tuple(rows)
     catalog_sha = digest([asdict(row) for row in sorted(catalog, key=lambda row: row.id)])
-    return Cohort(dataset.sha256, catalog_sha, frozen_rows, _pilot_selection(frozen_rows))
+    framed = {row.question.position for row in frozen_rows}
+    slots = tuple(slot for slot in dataset.slots if slot.position in framed)
+    return Cohort(dataset.sha256, catalog_sha, frozen_rows,
+                  _pilot_selection(frozen_rows, slots), slots)
