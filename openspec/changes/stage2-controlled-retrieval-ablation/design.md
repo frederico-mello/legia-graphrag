@@ -53,11 +53,12 @@ Qualquer desvio do pré-registro ou do protocolo, como mudança de rota, exclus�
 
 ### E6. Relação com o Estágio 1
 
-H1.1 e H1.2 pertencem à RQ1. São pré-registradas aqui para que o artigo tenha um registro único e datado. O contrato de execução continua em `stage1-normative-degradation`. O nulo por permutação de H1.2 (1.000 permutações, seed 42, tamanhos preservados, mesmo `U_cmp`) é o critério de decisão da hipótese desde o refinamento de 2026-11-27, aprovado pelo pesquisador antes de qualquer dado. Seu contrato de execução foi acrescentado a `stage1-normative-degradation` na mesma PR.
+H1.1 e H1.2 pertencem à RQ1. São pré-registradas aqui para que o artigo tenha um registro único e datado. O contrato de execução continua em `stage1-normative-degradation`. O nulo por permutação de H1.2 (1.000 permutações, seed 42, tamanhos preservados, mesmo `U_cmp`) é o critério de decisão da hipótese desde o refinamento de 2026-11-27, aprovado pelo pesquisador antes de qualquer dado, emitindo `P2,5`, `P50` (mediana) e `P97,5` de ARI e NMI além da fração de comunidades Louvain de tamanho 2 (`frac_comunidades_tam2`) como medidas descritivas sem valor-p. Seu contrato de execução foi acrescentado a `stage1-normative-degradation` na mesma PR.
 
 ## Risks / Trade-offs
 
 - Só 14 perguntas temáticas e um gabarito não exaustivo → H2c é explícita; o piloto pode falhar e restringir o resultado à fixture.
+- Análise de poder, MDE e detectabilidade pré-dados (seção 8 de `preregistration.md`) mostra exposição estática concentrada em poucos `Tema`, baixa sensibilidade com `n_exposto` reduzido e teto estrutural de 12 `Tema` com `DISCUTE_SOBRE > 0` em O3 → reforça H2c como desfecho provável sob o quadro atual e fundamenta a leitura descritiva sem valor-p, sem alterar parâmetros da RQ2.
 - Ordem do `LIMIT` de produção não reproduzível → a ordenação comum circunscreve a conclusão ao protocolo, sem equivalência com a produção.
 - O3 já é conhecida → H2a é rotulada como hipótese informada por O3, não como previsão cega.
 - Autorização ou pacotes D3 indisponíveis → o marco é entregue como mecanismo em fixture, sem inferência empírica.
