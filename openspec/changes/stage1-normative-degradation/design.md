@@ -99,3 +99,81 @@ Entrega atual: artifacts, validação estrita, commits e PR documental autorizad
 
 - **Open Question 3 — parcialmente respondida:** o Estágio 1 está definido sobre a estrutura das normas. Em qual estágio futuro ocorrerá a avaliação de retrieval com as 54 perguntas `in_scope` continua não especificado e não bloqueia este contrato.
 - **Open Question 7:** respondida pelo pesquisador em **27/11/2026: não**. #456 mede ablação pareada de retrieval por tema e não é o Estágio 1. Registro de decisão fechada, não pendência a reabrir.
+
+## Contrato do adaptador offline no Apply
+
+O comando `python -m src.normative_cluster.stage1 executar` recebe um diretório L1,
+uma raiz local de resultados e um identificador de execução. O operador informa
+`--perfil fixture|d3`, `--chave-publica`, `--fingerprint` da chave primária
+e `--base-sha256`. Esse último é o SHA-256 de uma referência **externa ao
+pacote**, representada como lista JSON de IDs D11 ordenados lexicograficamente,
+serializada por `diretorio.serializar_json` (UTF-8, indentação de dois espaços,
+LF final). O perfil `d3` exige 8.764 IDs e o hash dessa lista. `fixture` usa a
+contagem real do pacote de teste e exibe 8.764 apenas como referência do estudo.
+A autorização específica de 5.2 permanece um requisito operacional.
+
+O contrato L1 v1 contém os seguintes arquivos.
+
+- `l1.json` e `l1.json.sig` formam o envelope e sua assinatura GPG destacada
+  sobre os bytes exatos. O envelope tem `schema_version: "1"`, `perfil`,
+  `l0: {id, sha256}`, `c2: {id, modo, l0_sha256, snapshot_id}` e
+  `manifesto_retrato: {bytes, sha256}`. C2 declara `modo: "efemero_ro"` e
+  vincula o hash de L0 ao snapshot do retrato. A chave primária é fixada
+  independentemente do pacote. Uma assinatura feita por subchave é aceita
+  quando seu fingerprint primário corresponde ao configurado. O chaveiro é
+  isolado e temporário. A autenticação verifica a atestação assinada do emissor.
+  O adaptador não abre L0 nem reexecuta a coleta C2.
+- `manifest.json` segue o contrato de exportação do retrato na versão 1,
+  estado concluído, ambiente `sintetico` em fixture ou `origem` no perfil D3.
+  Declara exatamente `normas.jsonl`, `relacoes_normativas.jsonl` e
+  `relacoes_tema.jsonl`. Hash e tamanho precedem a leitura dos registros.
+  Contagens, inventário, tipos, extremos, rótulos, ordem dos chunks e snapshot
+  são conferidos sobre os dados locais. O manifesto só é consultado depois de
+  autenticado. Seus campos de host, acesso e versões de exportação não são
+  propagados pelo diagnóstico.
+- As referências de v2, stopwords e léxico no retrato devem coincidir com as
+  cópias locais conferidas. A cópia v1 histórica também precisa estar íntegra.
+  A leitura sintética anterior conserva suas próprias guardas de ambiente.
+
+A etapa textual recebe todos os IDs de U_corpus auditado, inclusive isolados.
+O analisador de tokens identifica vetores zero antes do fit. O único fit usa
+os textos restantes. U_cmp é a lista ordenada dos extremos em arestas elegíveis
+após exclusão dos vetores zero. A mesma seleção de linhas da CSR alimenta o
+agrupamento textual. A cobertura usa o total auditado pré-zero no denominador.
+A concordância descritiva entre extratores usa pares simples de U_corpus pré-zero.
+A interseção vem do grafo induzido por relações com evidência. Pares presentes
+sem sustentação entram em (iii). A busca textual por todos os IDs do corpus
+permite contar os pares ausentes em (ii), sem acrescentá-los ao grafo.
+
+D5 controla ARI, NMI e o nulo. Quando a comparação é possível, o produto do
+nulo usa PCG64 (NumPy, seed 42) e percentil linear. A posição observada é
+abaixo, dentro (incluindo os extremos) ou acima do intervalo P2,5–P97,5.
+Quando ela é inconclusiva, esses produtos registram o motivo, e uma
+modularidade indisponível é serializada como nula. A caracterização mantém
+a advertência de granularidade antes das métricas e rotula o contexto da
+Frente B com a captura e a data histórica.
+
+O comparador `python -m src.normative_cluster.stage1 comparar DIR_A DIR_B`
+confere integridade e igualdade exata de todos os produtos do inventário e
+do manifesto. O inventário inclui auditoria, universos, exclusões, grafo,
+relações, concordância dos extratores, vetores CSR, partições, métricas,
+nulo, caracterização e relatório. `manifest.sha256` é o checksum externo
+do manifesto. Relógio, PID, caminhos e ID local ficam em `recibo.json`,
+fora da comparação. A execução restringe as bibliotecas BLAS e OpenMP a
+uma thread e registra suas versões efetivas, arquitetura, versões Python
+e numéricas e o SHA do checkout, junto ao hash dos fontes Python do pacote.
+
+Para reproduzir com dados fictícios, a partir do checkout, com Python, as
+dependências de `requirements.txt` e GnuPG instalados, execute:
+
+```sh
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=src \
+python -m pytest -q -s \
+  tests/test_normative_cluster_stage1.py::test_reensaio_processos_distintos
+```
+
+A fixture gera e assina um único L1 em chaveiro descartável, executa dois
+processos em diretórios distintos, imprime os hashes comuns e verifica a
+recusa de divergência deliberada. As assinaturas são reutilizadas nos dois
+processos. A criação de outra fixture gera outra assinatura e, portanto,
+outro hash de manifesto.
