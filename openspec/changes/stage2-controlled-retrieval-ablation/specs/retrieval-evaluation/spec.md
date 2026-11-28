@@ -87,7 +87,7 @@ Todo desvio do pré-registro ou do protocolo SHALL ser registrado com data, moti
 - **AND** resultados afetados por desvio não registrado não são interpretados
 
 ### Requirement: Coorte suplementar B-11 com regra R2_B2 e permutação exata por componente
-O estudo SHALL admitir a coorte suplementar pré-registrada `data/raw/testes-rag-tema-11.csv` (SHA-256 `b9acf0ea4b4403a7caaccc720eb9536c3b65f853888de93f6f20993a452ec223`) com piloto D4 estratificado em 6 `Tema` distintos, regra `R2_B2` para H2a e permutação exata de sinais nos 11 componentes com Bonferroni $\alpha_{\text{Bonf}} = 0{,}025$ exclusiva dessa coorte, preservando intactas a coorte primária de 54 `in_scope` e `src/retrieval/`.
+O estudo SHALL admitir a coorte suplementar `data/raw/testes-rag-tema-11.csv` (SHA-256 `b9acf0ea4b4403a7caaccc720eb9536c3b65f853888de93f6f20993a452ec223`) com piloto D4 em 6 `Tema` distintos, regra `R2_B2` para H2a e permutação exata nos $C_{\text{val}}$ componentes válidos ($7 \le C_{\text{val}} \le 11$, fail-closed se $C_{\text{val}} < 7$) com Bonferroni $\alpha_{\text{Bonf}} = 0{,}025$, preservando a coorte de 54 `in_scope` e `src/retrieval/`.
 
 #### Scenario: Congelamento e piloto estratificado da coorte suplementar B-11
 - **WHEN** a coorte suplementar B-11 é carregada a partir de `data/raw/testes-rag-tema-11.csv`
@@ -102,7 +102,13 @@ O estudo SHALL admitir a coorte suplementar pré-registrada `data/raw/testes-rag
 - **AND** se a média de ΔP > 0 sem satisfazer `R2_B2`, H2a é registrada como indeterminada
 
 #### Scenario: Teste exato de permutação de sinais com Bonferroni exclusivo da coorte B-11
-- **WHEN** os resultados da coorte suplementar B-11 são sumarizados para H2a e H2b
-- **THEN** o relatório executa a enumeração exata e determinística (sem semente aleatória) das $2^{11} = 2.048$ inversões de sinais sobre as médias de componente $\bar{d}_c$ exclusivamente para os 2 contrastes inferenciais primários: $\Delta|R\cap G|$ em H2a e $\Delta R$ em H2b
-- **AND** aplica correção de Bonferroni bilateral $\alpha_{\text{Bonf}} = 0{,}05 / 2 = 0{,}025$ (menor valor-p possível $= 2 / 2.048 = 0{,}000977$)
-- **AND** reporta ΔP por componente e os valores-p direcionais apenas de forma descritiva/complementar, mantendo a coorte primária histórica de 54 `in_scope` sem nenhum valor-p
+- **WHEN** os resultados da coorte suplementar B-11 são sumarizados para H2a e H2b com $7 \le C_{\text{val}} \le 11$ componentes válidos não vazios (caso nominal $C_{\text{val}} = 11$)
+- **THEN** o relatório executa a enumeração exata e determinística (sem semente aleatória) das $2^{C_{\text{val}}}$ inversões de sinais ($2^{11} = 2.048$ no caso nominal) sobre as médias de componente $\bar{d}_c = \frac{1}{m_c} \sum_{q \in c} d_q$ exclusivamente para os 2 contrastes inferenciais primários: $\Delta|R\cap G|$ em H2a e $\Delta R$ em H2b
+- **AND** aplica correção de Bonferroni bilateral $\alpha_{\text{Bonf}} = 0{,}05 / 2 = 0{,}025$ (piso $p_{\min}(C_{\text{val}}) = 2 / 2^{C_{\text{val}}}$, de $0{,}000977$ em $C_{\text{val}} = 11$ até $0{,}015625$ em $C_{\text{val}} = 7$)
+- **AND** reporta $C_{\text{val}}$, $m_c$ por componente, ΔP por componente e os valores-p direcionais apenas de forma descritiva/complementar, mantendo a coorte primária histórica de 54 `in_scope` sem nenhum valor-p
+
+#### Scenario: Perda de perguntas, componentes parciais e piso fail-closed na coorte B-11
+- **WHEN** exclusões de elegibilidade (`structural_inputs.freeze_cohort`, como `reference_not_in_catalog`), falhas de par ou fusões de componentes conexos por perguntas multitema alteram o número efetivo de componentes válidos não vazios $C_{\text{val}}$
+- **THEN** componentes parciais com uma pergunta válida ($m_c = 1$) são mantidos com $\bar{d}_c = d_q$ e peso $1 / C_{\text{val}}$ sem imputação nem substituição pós-dados, componentes vazios ($m_c = 0$) são descartados sem padding e perguntas multitema válidas ($|E(q)| \ge 2$) fundem seus temas em um único componente conexo
+- **AND** se $C_{\text{val}} < 7$ (onde $p_{\min} \ge 2 / 64 = 0{,}03125 > \alpha_{\text{Bonf}} = 0{,}025$), o teste de permutação não é executado, nenhum valor-p é emitido e a coorte recai em relato estritamente descritivo (mantendo `R2_B2`), registrando a inferência como indeterminada por componentes válidos insuficientes
+- **AND** se $C_{\text{val}} > 11$, a interpretação inferencial é bloqueada até registro explícito de desvio na seção 7 do pré-registro

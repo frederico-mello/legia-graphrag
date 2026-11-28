@@ -29,7 +29,7 @@ Os braços, cortes e escores são exatamente os de D1–D5 arquivados:
 | Gabarito | `data/raw/testes-rag-annotated.csv`, SHA-256 `30fb935760d703dc685ee130ed648f89ce365cc686ead0043bab86b289864019`; 127 registros; 54 legislativas `in_scope` (14 `tema`, 5 `artigo`) | D3 |
 | Gabarito suplementar (B-11) | `data/raw/testes-rag-tema-11.csv`, SHA-256 `b9acf0ea4b4403a7caaccc720eb9536c3b65f853888de93f6f20993a452ec223`; 30 perguntas (22 expostas em 11 `Tema` alcançáveis em `_COMMON_THEMES` com `\|E(q)\|=1` e 22 normas distintas + 8 controles `CTRL-01..CTRL-08`; `estudos` excluído pré-dados para manter `src/retrieval/` intacto) | Desvio pré-dados B-11 |
 | Piloto | Coorte primária: até 6 primeiras temáticas elegíveis na ordem do CSV. Coorte suplementar B-11: 6 pilotos estratificados em 6 `Tema` distintos (`PES-01`, `NOR-01`, `FUN-01`, `LIC-01`, `REC-01`, `ATE-01`); avanço com ≥ 2 mesmas consultas com contribuição exclusiva indireta **e** mudança no top-5 | D4 / B-11 |
-| Análise | Precisão e recall por norma canônica, deltas B−A, melhora/empate/piora, médias macro por pergunta, grupos por exposição e tipo; coorte B-11 acrescenta regra `R2_B2` e permutação exata $2^{11}$ nos 11 componentes | D5 / B-11 |
+| Análise | Precisão e recall por norma canônica, deltas B−A, melhora/empate/piora, médias macro por pergunta, grupos por exposição e tipo; coorte B-11 acrescenta regra `R2_B2` e permutação exata $2^{C_{\text{val}}}$ nos $C_{\text{val}}$ componentes válidos ($7 \le C_{\text{val}} \le 11$, fail-closed descritivo se $C_{\text{val}} < 7$) | D5 / B-11 |
 
 A implementação futura chama as APIs do harness. Não copia o adaptador nem cria outro caminho de ranking. Qualquer acréscimo fica confinado a `src/evaluation/` e aos testes.
 
@@ -46,7 +46,7 @@ A leitura do retrato real só pode acontecer por `dump L0 → contêiner efêmer
 - **Estimando:** média, entre as perguntas válidas, de B−A em precisão e em recall das normas anotadas, no retrato congelado, válida apenas para este sistema e este protocolo, reportada separadamente para a coorte primária (`30fb9357…`) e para a coorte suplementar B-11 (`b9acf0ea…`) no total e por grupo exposto/não exposto e por tipo, como o harness já faz (`_groups`).
 - **Controle procedimental:** nas perguntas não expostas (coorte primária e os 8 controles `CTRL-01..CTRL-08` da coorte suplementar B-11), os braços recebem os mesmos insumos. Por isso B−A deve ser **exatamente 0** em precisão e recall, comparado em frações exatas. Qualquer desvio é um erro de protocolo, invalida a rodada e não pode ser interpretado como efeito.
 - **Contagens:** melhora/empate/piora por métrica, separadas por grupo exposto e não exposto.
-- **Inferência por coorte:** na coorte primária de 54 `in_scope`, nenhuma estatística de significância, intervalo inferencial ou correção post hoc (leitura 100% descritiva). Na coorte suplementar B-11 (`C = 11` componentes), aplicam-se a regra operacional descritiva reforçada `R2_B2` para H2a e o teste exato determinístico de permutação de sinais (`2^11 = 2.048` inversões, sem seed) com Bonferroni $\alpha_{\text{Bonf}} = 0{,}025$ bilateral para os 2 contrastes primários sobre médias de componente de $\Delta|R\cap G|$ (H2a, mantendo $\Delta P$ descritivo) e $\Delta R$ (H2b).
+- **Inferência por coorte:** na coorte primária de 54 `in_scope`, nenhuma estatística de significância, intervalo inferencial ou correção post hoc (leitura 100% descritiva). Na coorte suplementar B-11 (nominal $C_{\text{val}} = 11$ componentes válidos não vazios após elegibilidade e falhas), aplicam-se a regra operacional descritiva reforçada `R2_B2` para H2a e, quando $7 \le C_{\text{val}} \le 11$, o teste exato determinístico de permutação de sinais ($2^{C_{\text{val}}}$ inversões, sem seed) com Bonferroni $\alpha_{\text{Bonf}} = 0{,}025$ bilateral para os 2 contrastes primários sobre médias de componente de $\Delta|R\cap G|$ (H2a, mantendo $\Delta P$ descritivo) e $\Delta R$ (H2b); componentes parciais ($m_c = 1$) permanecem sem imputação, vazios são descartados sem padding, fusões multitema reduzem $C_{\text{val}}$, $C_{\text{val}} < 7$ falha de forma fechada para relato apenas descritivo sem valor-p e $C_{\text{val}} > 11$ bloqueia até desvio.
 
 ### E5. Desvios
 
@@ -67,7 +67,7 @@ H1.1 e H1.2 pertencem à RQ1. São pré-registradas aqui para que o artigo tenha
 
 ## Migration Plan
 
-Não há migração. Esta entrega contém somente artefatos documentais e o congelamento do dataset suplementar `data/raw/testes-rag-tema-11.csv`. Um futuro Apply acrescenta ao harness em `src/evaluation/` (e seus testes em `tests/`) o controle procedimental, o hash do pré-registro e o suporte ao perfil suplementar B-11 (`R2_B2` e permutação exata $2^{11}$). A execução real exige uma autorização separada.
+Não há migração. Esta entrega contém somente artefatos documentais e o congelamento do dataset suplementar `data/raw/testes-rag-tema-11.csv`. Um futuro Apply acrescenta ao harness em `src/evaluation/` (e seus testes em `tests/`) o controle procedimental, o hash do pré-registro e o suporte ao perfil suplementar B-11 (`R2_B2` e permutação exata $2^{C_{\text{val}}}$ com política para $C_{\text{val}} \neq 11$). A execução real exige uma autorização separada.
 
 ## Open Questions
 
