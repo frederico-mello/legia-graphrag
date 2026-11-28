@@ -1,10 +1,10 @@
 ---
-last_mapped_commit: d547842
-last_mapped_at: 2026-11-27
+last_mapped_commit: 7e882af
+last_mapped_at: 2026-11-28
 ---
 # External Integrations
 
-**Analysis Date:** 2026-11-27
+**Analysis Date:** 2026-11-28
 
 ## APIs & External Services
 
@@ -53,6 +53,8 @@ last_mapped_at: 2026-11-27
 **Normative study isolation:**
 - Do not route normative Stage 1 through the application's LLM, embedding, live Neo4j or OpenSearch integrations. Its contract requires offline analysis, zero LLM calls and no source mutation (`openspec/changes/stage1-normative-degradation/proposal.md`, `tasks.md`).
 - `src/normative_cluster/vetorizacao.py` uses local TF-IDF, `agrupamento.py` uses KMeans, and `comunidades.py` uses NetworkX Louvain rather than projecting GDS on the source instance.
+- The integrated Stage 1 path (`src/normative_cluster/stage1.py` → `entrada_l1.py` → `diagnostico_normativo.py`) reads only a local package directory. `tests/test_normative_cluster_stage1.py` runs the integrated analysis with failing sentinels on socket resolution/connection and on `neo4j.GraphDatabase.driver` / `AsyncGraphDatabase.driver`, so any network or origin-driver use aborts the test.
+- The Stage 2 reading (`src/evaluation/structural_stage2.py`) is pure computation over `structural_study.describe` output plus two repository files: the preregistration (hash-pinned) and `data/raw/testes-rag-tema-11.csv` (hash-pinned). It opens no service connection.
 
 ## Data Storage
 
@@ -86,7 +88,8 @@ last_mapped_at: 2026-11-27
 - `docs/ops/README.md` specifies **Dump L0 → ephemeral RO container + C2 facade → GPG-signed L1 packages**, replacing live RBAC as the study's approved reading strategy. L0 is a frozen Neo4j snapshot; L1 is the signed deterministic input/evidence for offline replay.
 - `src/normative_cluster/leitura_local.py` validates local synthetic contracts/hashes but explicitly does not authenticate origin. Synthetic snapshot integrity is not proof of an authorized or signed empirical L1.
 - `src/normative_cluster/__main__.py` retains `exportar --fonte real` with explicit credential modality and two TTY gates; `src/normative_cluster/exportacao_operacional.py` and `fontes_leitura.py` implement access plumbing. Its presence does not authorize source access, supersede D3 or complete GPG verification.
-- Authenticated L1 verification (trusted issuer fingerprint, GPG signature, hashes and L0/C2 provenance) and adaptation to existing snapshot contracts are unchecked future tasks in `openspec/changes/stage1-normative-degradation/tasks.md`. Do not present an operational authenticated L1 reader as implemented.
+- Authenticated L1 verification is implemented in `src/normative_cluster/entrada_l1.py::ler_l1`: detached GPG signature checked with the system `gpg` binary in a throwaway home (no keyserver or key retrieval), trusted issuer fingerprint supplied by the operator, payload hashes, L0/C2 provenance, frozen references and an external D11 base hash, with refusal before analysis. It is verified with signed fixtures only (tasks 1.1–1.3 of `openspec/changes/stage1-normative-degradation/tasks.md`). No real D3 package has been read and the D3 chain that would emit one is not provisioned, so do not present the reader as exercised on empirical input.
+- Exploratory RQ1 path (not D3): `src/normative_cluster/materializar_rq1.py` starts a disposable Neo4j from a selective copy of a researcher-supplied backup, read-only, bound to loopback (`127.0.0.1:17687`) inside a network namespace that must contain only `lo`, with HTTP, backup and metrics disabled. `src/normative_cluster/acesso.py` admits this as environment `copia_offline` only on that host. It never connects to the main instance and its output is labelled as a convenience, non-confirmatory input (`atestacao_d3: False`).
 - Frente B is reversibly hibernated; reference capture is `captura-2026-11-26f`, with `U_cmp=74`. `docs/ops/README.md` documents local preservation refs, not remote backup. `.planning/PROJECT.md` and `.planning/ROADMAP.md` state that the preservation tag is not published on origin and D10 remains open. These measurements are preserved evidence, not a newly executed Stage 1.
 
 ## Authentication & Identity
@@ -155,4 +158,4 @@ last_mapped_at: 2026-11-27
 
 ---
 
-*Integration audit: 2026-11-27*
+*Integration audit: 2026-11-28 (refreshed at `7e882af`; previous map at `d547842`, 2026-11-27)*

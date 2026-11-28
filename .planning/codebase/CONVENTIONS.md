@@ -1,10 +1,10 @@
 ---
-last_mapped_commit: d547842
-last_mapped_at: 2026-11-27
+last_mapped_commit: 7e882af
+last_mapped_at: 2026-11-28
 ---
 # Coding Conventions
 
-**Analysis Date:** 2026-11-27
+**Analysis Date:** 2026-11-28
 
 ## Naming Patterns
 
@@ -152,13 +152,17 @@ last_mapped_at: 2026-11-27
 - Read private sources through descriptor-based checks in `src/normative_cluster/fontes_leitura.py`: no implicit environment selection, no symlink following, regular-file/owner/mode checks, bounded reads and before/after identity checks. Its documented guarantees do not cover hostile trusted ancestors, external Git configuration, ACLs or root.
 - Retain bytes for hash and parsing consistency in `src/normative_cluster/leitura_local.py` and `src/normative_cluster/leitor_preparacao.py`. Reject duplicate JSON keys, non-finite numbers and invalid schema/types rather than coercing them into accepted values.
 - Those two readers admit trusted local synthetic material only: hashes and recorded C-checks do not authenticate origin, revalidate a database transaction or impose a RAM ceiling. Never relabel their output as authenticated L1.
-- D3 requires L0 → ephemeral RO/C2 → GPG-signed L1 (`docs/ops/README.md`). The authenticated L1 adapter and signature/fingerprint tests are open tasks, not an implemented guarantee (`openspec/changes/stage1-normative-degradation/tasks.md`).
+- D3 requires L0 → ephemeral RO/C2 → GPG-signed L1 (`docs/ops/README.md`). The authenticated L1 adapter is `src/normative_cluster/entrada_l1.py`, with signature/fingerprint refusal tests in `tests/test_normative_cluster_stage1.py`; the guarantee is demonstrated on signed fixtures, not yet on a real D3 package (`openspec/changes/stage1-normative-degradation/tasks.md`, task 5.2 open).
+- Follow the refusal-before-analysis order of `entrada_l1.py::ler_l1`: confined descriptor reads (`src/normative_cluster/validacao_retrato.py`), signature, provenance, hashes, frozen references, then records. Refusals raise `LeituraLocalRecusada` with a category, never with input data in the message.
+- Keep profiles explicit and non-interchangeable: `fixture`, `d3` and the exploratory `exploratorio-rq1` are separate loaders with separate provenance; exploratory products carry the `exploratorio-rq1-` name prefix and `atestacao_d3: False`. Do not add a path that lets one profile satisfy another's gate.
 
 **Determinism and frozen references:**
 - Use `canonico`, `serializar_jsonl`, `chave_ordem_chunk` and `calcular_snapshot_id` in `src/normative_cluster/contrato.py` for stable ordering/serialization/content identity. Preserve the declared chunk order and record NEXT_CHUNK divergences; do not silently repair evidence.
 - Reuse fixed parameters in `src/normative_cluster/parametros.py`; preserve inconclusive outcomes and the pre-library zero-edge guard in `src/normative_cluster/comunidades.py`, rather than manufacturing modularity or ARI/NMI.
 - `src/normative_cluster/congelamento.py` contains complete v2 activation metadata; v2 is active, while v1 remains a frozen historical reference. Any v2 metadata requires a complete, valid reference and matching copy/lexicon/stopwords; invalid v2 must not fall back to v1. Runtime must not read the live rules document or invoke Git to substitute frozen bytes.
 - Keep synthetic emission separate from operational activation (`src/normative_cluster/emissao_sintetica.py`, `src/normative_cluster/emissao_versionada.py`). Tests patch fixture copies and module references; never edit real frozen copies to make a test pass (`tests/test_normative_cluster_congelamento_v2.py`).
+- Separate deterministic products from receipts: in `src/normative_cluster/stage1.py` the comparable set is the products plus `manifest.json`; clock, exec-id, paths and pid go only to `recibo.json`. The manifest has no self-referential hash (its digest lives in `manifest.sha256`). Run numeric code under `threadpool_limits(limits=1)` and record the environment.
+- Preregistered constants live in one place and are hash-guarded: `PREREGISTRATION_SHA256`, `B11_SHA256` and the frozen arms/weights in `src/evaluation/structural_inputs.py`; `src/evaluation/structural_stage2.py` defines no threshold of its own and compares B−A in exact `Fraction` arithmetic. A deviation is a dated row in the preregistration plus a hash update, never a silent constant change.
 - Structural bundle validation is fixture-profile validation, not an authorization token (`src/evaluation/structural_pilot_bundle.py`, `tests/test_structural_pilot_bundle.py`). `Study` seals/freezes inputs and checks coverage before replay (`src/evaluation/structural_study.py`).
 - `EvaluationHarness` is a separate dataset/configuration/replica runner with disk cache and optional threads (`src/evaluation/harness.py`, `src/evaluation/cache.py`); do not confuse its potentially live LLM evaluation with offline structural replay.
 
@@ -168,8 +172,8 @@ last_mapped_at: 2026-11-27
 - New configuration value: add a `_get_env*` read in `src/config.py` with a safe default; do not raise on bad env input.
 - New CLI: put it in `<package>/cli.py` with an `if __name__ == "__main__":` guard, logging through `logger`.
 - Normative contract work: extend the relevant `src/normative_cluster/` module and focused `tests/test_normative_cluster_*.py`; prefer pytest parametrization/tmp fixtures for adversarial artifact cases.
-- Keep delivery state separate from reusable code: Frente B is hibernated, while Stage 1 has an open implementation checklist (`docs/ops/README.md`, `openspec/changes/stage1-normative-degradation/tasks.md`). Passing synthetic tests does not execute either study or authorize empirical access.
+- Keep delivery state separate from reusable code: Frente B is hibernated; Stage 1 and Stage 2 are integrated offline with their empirical tasks open (5.2; 3.1/3.2) (`docs/ops/README.md`, `openspec/changes/stage1-normative-degradation/tasks.md`, `openspec/changes/stage2-controlled-retrieval-ablation/tasks.md`). Passing synthetic tests does not execute either study or authorize empirical access.
 
 ---
 
-*Convention analysis: 2026-11-27*
+*Convention analysis: 2026-11-28 (refreshed at `7e882af`; previous map at `d547842`, 2026-11-27)*

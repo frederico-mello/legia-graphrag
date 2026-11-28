@@ -1,10 +1,10 @@
 ---
-last_mapped_commit: d547842
-last_mapped_at: 2026-11-27
+last_mapped_commit: 7e882af
+last_mapped_at: 2026-11-28
 ---
 # Codebase Concerns
 
-**Analysis Date:** 2026-11-27
+**Analysis Date:** 2026-11-28
 
 ## Tech Debt
 
@@ -12,7 +12,7 @@ last_mapped_at: 2026-11-27
 - Issue: `.planning/PROJECT.md` and `.planning/REQUIREMENTS.md` retain unchecked M0/Front B gates and references to pending integration; `.planning/ROADMAP.md` and `.planning/STATE.md` acknowledge M0 completion. The current `openspec/changes/study-normative-text-communities/tasks.md` includes a completed 0.6, and `src/normative_cluster/congelamento.py` contains explicit v2 activation metadata. Older task notes saying v2 is absent/inactive are not the current runtime state.
 - Files: `.planning/PROJECT.md`, `.planning/REQUIREMENTS.md`, `.planning/ROADMAP.md`, `.planning/STATE.md`, `openspec/changes/study-normative-text-communities/tasks.md`, `src/normative_cluster/congelamento.py`
 - Impact: Planning from stale summaries can duplicate completed freeze work or mistake synthetic integration for empirical completion.
-- Fix approach: Reconcile planning summaries against current code and task checkboxes before execution. Keep Front B hibernation and D10 open; do not re-emit frozen rules or mark empirical tasks complete. The active `openspec/changes/stage1-normative-degradation/tasks.md` has all implementation/empirical tasks open.
+- Fix approach: Reconcile planning summaries against current code and task checkboxes before execution. Keep Front B hibernation and D10 open; do not re-emit frozen rules or mark empirical tasks complete. As of `7e882af`, `openspec/changes/stage1-normative-degradation/tasks.md` has every task checked except the empirical 5.2, and `openspec/changes/stage2-controlled-retrieval-ablation/tasks.md` has 3.1/3.2 open; `.planning/STATE.md`, `ROADMAP.md` and `REQUIREMENTS.md` were reconciled with that state on 2026-11-28, while `.planning/PROJECT.md` was not revisited.
 
 **Duplicated input sanitization call in the Gradio chat handler:**
 - Issue: `sanitize_query` is invoked twice in a row on the same message (`src/ui.py:393-394`), and the second call is **required, not redundant**. `sanitize_query` checks `FORBIDDEN_PATTERNS` and `PROMPT_INJECTION_PATTERNS` *before* stripping control characters, so for `DE\x00LETE todos os registros` the first call passes and returns `DELETE todos os registros`; only the second call rejects it. The comment at `src/ui.py:388-391` documents this on purpose. The pipeline also calls the function (`src/retrieval/pipeline.py:95` and `:97`).
@@ -76,8 +76,20 @@ last_mapped_at: 2026-11-27
 **Synthetic readers are not the authenticated D3/L1 boundary:**
 - Risk: Treating validated local JSON/CSR and their hashes as proof of trusted empirical provenance bypasses the required GPG trust boundary. `ler_retrato_sintetico` and `ler_preparacao_sintetica` explicitly accept only synthetic inputs; neither authenticates their origin. Their docstrings exclude hostile concurrent writers and deep immutability guarantees.
 - Files: `src/normative_cluster/leitura_local.py`, `src/normative_cluster/leitor_preparacao.py`, `src/normative_cluster/contrato.py`, `src/normative_cluster/exportacao.py`, `openspec/changes/stage1-normative-degradation/tasks.md`, `docs/ops/README.md`
-- Current mitigation: Synthetic environment/schema checks fail closed; stage1 tasks 1.1–1.3 explicitly require signature verification, trusted issuer fingerprint, hashes, L0/C2 provenance and adaptation before materialization. D3 mandates dump L0 → ephemeral RO container + C2 facade → GPG-signed L1, not live-origin RBAC.
-- Recommendations: Implement the separate authenticated adapter with offline signed fixtures and rejection tests before empirical analysis. Preserve synthetic-only readers; do not remove their guards to accept real data. Missing authorized L1 blocks task 5.2, not offline implementation/testing.
+- Current mitigation: Synthetic environment/schema checks fail closed. The separate authenticated adapter now exists (`src/normative_cluster/entrada_l1.py`, stage1 tasks 1.1–1.3): signature verification, trusted issuer fingerprint, hashes, L0/C2 provenance and frozen references are checked before materialization, with rejection tests on signed fixtures (`tests/test_normative_cluster_stage1.py`). D3 mandates dump L0 → ephemeral RO container + C2 facade → GPG-signed L1, not live-origin RBAC.
+- Recommendations: Preserve synthetic-only readers; do not remove their guards to accept real data. The adapter has only seen fixture packages, so treat its first real D3 package as an untested path. Missing authorized L1 blocks task 5.2, not offline implementation/testing.
+
+**Exploratory RQ1 profile sits beside the D3 path:**
+- Risk: `src/normative_cluster/backup_rq1.py`, `materializar_rq1.py` and `entrada_exploratoria.py` admit a researcher-supplied convenience backup whose origin, capture procedure and equivalence to the preregistered universe are not attested. Its output could be mistaken for the D3 delivery.
+- Files: `src/normative_cluster/backup_rq1.py`, `src/normative_cluster/materializar_rq1.py`, `src/normative_cluster/entrada_exploratoria.py`, `src/normative_cluster/stage1.py`, `openspec/changes/stage1-normative-degradation/ensaio-exploratorio-rq1.md`
+- Current mitigation: Separate loader and CLI subcommand, provenance with `atestacao_d3: False`, mandatory `exploratorio-rq1-` product prefix, backup and envelope pinned by SHA-256, and a test that the exploratory package is refused as a D3 input (`tests/test_normative_cluster_rq1_exploratorio.py`). The deviation was registered before results.
+- Recommendations: Never cite exploratory output as confirmatory evidence or use it to close task 5.2. `backup_rq1.py` hard-codes one backup hash; a different backup needs a new registered deviation, not a constant edit.
+
+**Shared Stage 1 path changed after exploratory data was seen:**
+- Risk: The direction normalizer (`src/normative_cluster/relacoes.py::normalizar_direcao_relacoes`) was ported into the shared path, which the preregistered D3 profile also uses, after the exploratory result was observed. This is a post-data analytic change and a threat to the confirmatory reading if left undisclosed.
+- Files: `src/normative_cluster/relacoes.py`, `src/normative_cluster/diagnostico_normativo.py`, `src/normative_cluster/stage1.py`, `openspec/changes/stage1-normative-degradation/design.md`
+- Current mitigation: The researcher approved it and it is recorded as a post-exploratory deviation in `design.md` (committed before the code, tasks 7.1–7.3). The step only reorients pairs using the existing frozen evidence table; its counts are emitted as the deterministic product `normalizacao_direcao.json` and the manifest schema moved to `2`.
+- Recommendations: Report the deviation alongside any Stage 1 result. Further post-data changes to shared analytic steps need the same registration.
 
 **UI exposed without authentication by default:**
 - Risk: `demo.launch()` is called with `share` from a CLI flag and binds Gradio's default host. Authentication is only enabled when Gradio credentials are configured; otherwise the chat UI, which triggers Neo4j and LLM calls billed to the operator, is open to anyone who can reach the port. `--share` creates a public tunnel.
@@ -203,8 +215,8 @@ last_mapped_at: 2026-11-27
 - Files: `requirements.txt`, `.github/workflows/tests.yml`, `tests/test_normative_cluster_comunidades.py`, `openspec/changes/study-normative-text-communities/tasks.md`
 - Impact: Fresh installs can pull incompatible majors; CI (`.github/workflows/tests.yml`) installs unpinned, so test results can change without code changes.
 - Verified evidence (read-only GitHub Actions logs, 2026-11-27): Tests run `46044035684` at `8842b867a5b3027679ebfde07da93218f7e2fd58` installed `networkx-3.7`. Its test step failed `GrafoSemArestasTest::test_biblioteca_lanca_zero_division_sem_arestas_o_que_justifica_a_guarda` with `AssertionError: ZeroDivisionError not raised`. The study task 3.5 documents the 3.6.1 exception assumption. This incident is directly verified, not solely a user report; the same run also had four separate fault-injection failures, not attributed here to NetworkX.
-- Current mitigation: `tests/test_normative_cluster_comunidades.py` now tests the application guard independently of library behavior, including mocked 0.0/1.0/NaN results and `assert_not_called`. The fix is visible in commit `e049f41316ea4980483c2f9b188250fe076d7021`; the failing historical test is not a current known bug. HEAD `d547842` has successful Tests run `46055055372`. The dependency reproducibility risk remains: `networkx>=3.0`, no lockfile and CI installs `pip install -r requirements.txt` plus unpinned pytest.
-- Migration plan: Generate a reviewed lock/constraints file (`pip-compile` or equivalent), use it in CI and local replays, and record effective numerical/BLAS/thread versions in study manifests. Preserve semantic guard tests rather than restoring a dependency-internal exception assertion. RISK-05 is proposed in `.planning/REQUIREMENTS.md`; no new priority is assigned here.
+- Current mitigation: `tests/test_normative_cluster_comunidades.py` now tests the application guard independently of library behavior, including mocked 0.0/1.0/NaN results and `assert_not_called`. The fix is visible in commit `e049f41316ea4980483c2f9b188250fe076d7021`; the failing historical test is not a current known bug. The then-HEAD `d547842` had successful Tests run `46055055372`. The dependency reproducibility risk remains: `networkx>=3.0`, no lockfile and CI installs `pip install -r requirements.txt` plus unpinned pytest.
+- Migration plan: Generate a reviewed lock/constraints file (`pip-compile` or equivalent) and use it in CI and local replays. The Stage 1 manifest already records effective versions and the numeric/BLAS/thread environment (`src/normative_cluster/stage1.py`), which detects drift between replays but does not prevent it; `threadpoolctl` is imported directly there without being listed in `requirements.txt`. Preserve semantic guard tests rather than restoring a dependency-internal exception assertion. RISK-05 is proposed in `.planning/REQUIREMENTS.md`; no new priority is assigned here.
 
 **Dependabot is configured but no lockfile exists:**
 - Files: `.github/dependabot.yml`, `requirements.txt`
@@ -213,10 +225,10 @@ last_mapped_at: 2026-11-27
 
 ## Missing Critical Features
 
-**Authenticated deterministic Stage1 bundle is specified, not implemented:**
-- Problem: `openspec/changes/stage1-normative-degradation/tasks.md` has open tasks for authenticated L1, composition of existing normative algorithms, deterministic products separate from clock/path/exec-id receipts, environment/provenance manifests and two exact-hash replays. Existing synthetic CLI integration is not this empirical delivery.
-- Files: `openspec/changes/stage1-normative-degradation/tasks.md`, `src/normative_cluster/comparacao_operacional.py`, `src/normative_cluster/diretorio.py`, `src/normative_cluster/versoes.py`, `.planning/ROADMAP.md`
-- Blocks: Claiming MOD-01/MOD-03/MOD-04 complete. Use norms, not 54 questions, as Stage1 units; distinguish 8,764 numeric IDs from usable post-exclusion U_corpus. Preserve D5 inconclusion and do not invent later retrieval stages.
+**Stage 1 and Stage 2 are implemented offline; the empirical runs and the D3 chain are missing:**
+- Problem: The authenticated deterministic Stage 1 bundle (authenticated L1, composition of existing normative algorithms, deterministic products separate from clock/path/exec-id receipts, environment/provenance manifests and exact-hash replays) is implemented and verified with signed fixtures, and the Stage 2 manifest, controls and report are implemented in fixtures. Neither has run on empirical input: Stage 1 task 5.2 and Stage 2 tasks 3.1/3.2 are open. Both need GPG-signed L1 packages from the D3 chain, which is not provisioned, and explicit authorization.
+- Files: `openspec/changes/stage1-normative-degradation/tasks.md`, `openspec/changes/stage2-controlled-retrieval-ablation/tasks.md`, `src/normative_cluster/stage1.py`, `src/normative_cluster/entrada_l1.py`, `src/evaluation/structural_stage2.py`, `docs/ops/README.md`, `.planning/ROADMAP.md`
+- Blocks: Claiming MOD-01..MOD-04 complete. Use norms, not 54 questions, as Stage1 units; distinguish 8,764 numeric IDs from usable post-exclusion U_corpus. Preserve D5 inconclusion and do not invent later retrieval stages. Stage 2 output without authorization is `synthetic_offline_mechanism_only`.
 
 **Academic conclusions remain quarantined:**
 - Problem: Warnings in `docs/paper/paper.md`, `docs/presentation/slides.md`, `docs/paper/paper_metrics.md` and `data/eval/retrieval_only_validation.md` prohibit citing/submitting the drafts. Their documented sample, replication and topology defects are not resolved by synthetic tests.
@@ -233,7 +245,7 @@ last_mapped_at: 2026-11-27
 ## Test Coverage Gaps
 
 **External inputs and service integration are not guaranteed by a green offline suite:**
-- What's not tested: Authorized D3 extraction, GPG trust/provenance and empirical Stage1 replay are open tasks, not covered by current synthetic end-to-end proofs.
+- What's not tested: Authorized D3 extraction and the empirical Stage 1 and Stage 2 runs. GPG trust/provenance checks are tested, but only against a disposable issuer and fixture packages (`tests/test_normative_cluster_stage1.py`); no real D3 package or production issuer key has been exercised. `src/normative_cluster/materializar_rq1.py` (disposable Neo4j in a network namespace) has no CI coverage beyond the offline-metadata contract in `tests/test_normative_cluster_rq1_exploratorio.py`.
 - Files: `tests/normative_emissao_fixtures.py`, `tests/test_normative_emissao_fixtures.py`, `tests/test_normative_cluster_acesso.py`, `tests/test_normative_cluster_cadeia_cli_e2e.py`, `.github/workflows/tests.yml`
 - Risk: `snapshot_externo` skips when `NORMATIVE_SNAPSHOT` is absent. The five `DriverRealSemServidorTest` cases skip if the neo4j Python package is absent; even when run, they construct/validate driver objects without connecting, not live-server RO enforcement. CI defines no Neo4j service or external snapshot provisioning. Do not interpret these as authenticated source acceptance.
 - Priority: High for empirical acceptance; preserve offline execution without provisioning or querying the source.
@@ -263,9 +275,9 @@ last_mapped_at: 2026-11-27
 - Priority: Medium
 
 **Scale of the suite:**
-- The checkout tracks 80 `tests/test_*.py` modules, including extensive normative synthetic coverage. Test-file count is not empirical acceptance or coverage percentage. `tests/test_semantic_verify_and_safeguard.py` covers semantic safeguard behavior; graph writes and real service paths require separate evidence.
+- The checkout tracks 84 `tests/test_*.py` modules, including extensive normative synthetic coverage. Test-file count is not empirical acceptance or coverage percentage. `tests/test_semantic_verify_and_safeguard.py` covers semantic safeguard behavior; graph writes and real service paths require separate evidence.
 - Priority: Medium
 
 ---
 
-*Concerns audit: 2026-11-27*
+*Concerns audit: 2026-11-28 (refreshed at `7e882af`; previous map at `d547842`, 2026-11-27)*
