@@ -7,9 +7,10 @@ from dataclasses import replace
 
 import pytest
 
-from src.normative_cluster import leitura_local as local
+from src.normative_cluster import leitura_local as local, validacao_retrato
 from src.normative_cluster.acesso import AcessoLeitura
 from src.normative_cluster.auditoria import auditar_normas
+from src.normative_cluster.contrato import RegistrosRetrato, calcular_snapshot_id
 from src.normative_cluster.driver_sintetico import FakeDriver
 from src.normative_cluster.exportacao import exportar_retrato
 from src.normative_cluster.lexico import carregar_lexico
@@ -341,7 +342,7 @@ def test_programacao_nao_reclassificada(retrato, monkeypatch):
     erro = RuntimeError("bug sintetico")
     def falhar(*args):
         raise erro
-    monkeypatch.setattr(local, "calcular_snapshot_id", falhar)
+    monkeypatch.setattr(validacao_retrato, "calcular_snapshot_id", falhar)
     with pytest.raises(RuntimeError) as captura:
         local.ler_retrato_sintetico(retrato)
     assert captura.value is erro
@@ -379,10 +380,10 @@ def test_origem_tematica_com_hash_e_snapshot_coerentes(tmp_path, rotulos):
     alterar_dados(caminho, "relacoes_tema.jsonl", lambda rs: rs[0].update(rotulos_origem=rotulos))
     conjuntos = {nome: [json.loads(linha) for linha in (caminho / nome).read_bytes().splitlines()]
                  for nome in local.BASE}
-    registros = local.RegistrosRetrato(normas=conjuntos["normas.jsonl"],
+    registros = RegistrosRetrato(normas=conjuntos["normas.jsonl"],
                                       relacoes_normativas=conjuntos["relacoes_normativas.jsonl"],
                                       relacoes_tema=conjuntos["relacoes_tema.jsonl"])
-    alterar_manifesto(caminho, lambda m: m.update(snapshot_id=local.calcular_snapshot_id(registros)))
+    alterar_manifesto(caminho, lambda m: m.update(snapshot_id=calcular_snapshot_id(registros)))
     antes = {p.name: p.read_bytes() for p in caminho.iterdir()}
     if rotulos == ["Norma"]:
         recebido = local.ler_retrato_sintetico(caminho)
