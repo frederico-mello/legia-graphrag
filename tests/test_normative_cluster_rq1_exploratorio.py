@@ -107,3 +107,17 @@ def test_integridade_antes_da_analise(pacote, alteracao, erro):
         digest = sha256_bytes(envelope.read_bytes())
     with pytest.raises(LeituraLocalRecusada, match=erro):
         ler_exploratorio(entrada, digest)
+
+
+def test_metadados_offline_fora_da_transacao_de_dados(tmp_path):
+    driver = FakeDriver(gerar_grafo_sintetico())
+    acesso = AcessoLeitura(driver, "sintetico", host=HOST_COPIA_OFFLINE, ambiente=AMBIENTE_COPIA_OFFLINE)
+    meta = {"bancos": [], "privilegios": [{"command": "GRANT ACCESS ON DATABASE neo4j TO reader"}], "versao": []}
+    retrato = exportar_retrato(acesso, tmp_path / "entrada", "exploratorio-rq1", versoes={}, metadados_offline=meta)
+    manifesto = json.loads((retrato / "manifest.json").read_bytes())
+    assert manifesto["acesso"]["transacoes_de_leitura"] == 2
+    assert driver.consultas[0] == "usuario_corrente"
+    assert {"bancos", "privilegios_papel_leitor", "versao_servidor"}.isdisjoint(driver.consultas)
+    assert "data_utc" not in manifesto
+    entrada = ler_exploratorio(retrato, selar_retrato(retrato, "1" * 64))
+    assert entrada.base_numerica

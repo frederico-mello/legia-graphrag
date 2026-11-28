@@ -14,11 +14,27 @@ Preparação local baseada no head `824ba143` da PR #481. Até o registro deste 
 
 - Cópia privada em `/var/tmp/rq1-exploratorio-20261118.niVeIr2k/store`, com 810 arquivos regulares (5.008.062.019 bytes), limitados a `data/databases/neo4j` e `data/transactions/neo4j`. O recibo `copia-store.json` tem SHA-256 `f111f84cb2caf5b3c2e6d406796ea45e072a33b8db5fbf1582724891dddf69f8`. O diretório é `0700` e os arquivos são `0600`. A cópia exclui `system`, autenticação, certificados, configurações, plugins e logs de aplicação do backup.
 - Os nomes dos JARs no tar indicam Neo4j Enterprise `2026.04.0`. O runtime local preparado vem do instalador offline `neo4j-desktop-offline-2.3.1-x86_64.AppImage` já existente em `Downloads`, com Neo4j Enterprise `2026.10.1` e Java 25. O SHA-256 observado desse instalador é `3e399fc7924b8389574c45fd4742736acc0b9bf0a470731181ad79d63c59a6a6`. O utilitário leu os metadados de uma cópia de trabalho e reconheceu o formato `block-block-1.1`, com `recoveryRequired=false`. A checagem integral do store continua obrigatória antes da abertura.
-- Foi verificado um namespace de rede com somente `lo`. A tentativa com o Neo4j fictício chegou ao portão de licença Enterprise. O aceite e o teste de ponta a ponta com o runtime ficaram pendentes. O servidor do corpus e a análise do RQ1 não foram executados.
+- Foi verificado um namespace de rede com somente `lo`. A tentativa com o Neo4j fictício chegou ao portão de licença Enterprise. O teste de ponta a ponta com o runtime permanece pendente. O servidor do corpus e a análise do RQ1 não foram executados.
+
+## Aceite de licença e retomada da tarefa 6.3
+
+Em 28/11/2026, o pesquisador escolheu e aceitou a licença Neo4j Enterprise `evaluation` na conversa com o Maestro. Na retomada, o volume de `/var/tmp` tinha 11.255.775.232 bytes disponíveis, 744.224.768 bytes abaixo do mínimo de 12 GB. Na retomada seguinte, a medição confirmou 21.265.526.784 bytes livres e permitiu testar a fixture. Com `evaluation`, o `database check` da fixture passou, mas os hashes antes e depois do ciclo de abertura, coleta e fechamento em modo somente leitura registraram alterações em arquivos do store, incluindo `block.metadata.db`, e no log transacional `checkpoint.0`. A exportação também parou antes de C1–C12: o leitor não tinha acesso a `SHOW ROLE reader PRIVILEGES`, e a consulta dos privilégios da própria conta, testada apenas na fixture, não podia compartilhar a transação com `SHOW CONSTRAINTS`. A tarefa 6.3 fica bloqueada. O store real permaneceu fechado.
+
+## Diagnóstico na fixture nativa
+
+Duas cópias de trabalho independentes do mesmo banco fictício passaram no `neo4j-admin database check` e em C1–C12 com o Neo4j Enterprise 2026.10.1. O leitor descartável tem acesso somente a `neo4j`, com `ACCESS`, `MATCH` e `SHOW CONSTRAINT`. O administrador da instância descartável coleta metadados em sessões separadas. O leitor confirma a própria identidade numa sessão e extrai os dados numa única transação de leitura em outra. No manifesto offline, omitir a hora variável e usar o ID físico de destino para relações temáticas evita incorporar a hora da exportação e o UUID do novo banco.
+
+- As duas materializações produziram SHA-256 de envelope idêntico, `e7f89b0628f7ac92cdc5bae1096dfc95a80e16e1b2d2016cbeee7d830e4804c2`. Base D11 fictícia de 3 IDs, SHA-256 `52f18e8900c0128fc860c6c08c7a58ad9a393dcdec95fc6c2be5af7846dcce68`. Cópias em `/var/tmp/rq1-fixture-rnyjkj1r` e `/var/tmp/rq1-fixture-49ivwj9w`.
+- Antes da abertura e após o encerramento, `neo4j-admin database info` mostrou `block-block-1.1` (introduzido em 5.14.0), `lastCommittedTransaction=14` e `recoveryRequired=false`. Na abertura e antes do fechamento, a consulta retornou 6 nós (3 `Norma` e 3 `Chunk`) e 3 relações. Os logs do banco `neo4j` registraram checkpoint de encerramento no mesmo txId 14 e não indicaram recuperação ou migração de formato. A mensagem de migração encontrada refere-se à inicialização do estado de cluster da instância descartável.
+- O ciclo criou ou alterou 77 arquivos da cópia. Os 53 em `profiles/` eram arquivos de perfil de page cache. Nos outros 24, o `checkpoint.0` corresponde ao checkpoint de encerramento registrado. As alterações em `block.metadata.db`, arquivos de IDs, contagens, índices, esquema e demais arquivos internos são consistentes com manutenção de abertura e fechamento. Os logs e as contagens não atribuem individualmente cada alteração, nem demonstram estabilidade física das páginas do store.
+- A descrição de `server.databases.read_only` embutida no `neo4j-configuration-2026.10.1.jar` especifica que o parâmetro impede consultas de escrita nos bancos listados. O servidor reportou `read-only` para `neo4j` e recusou `CREATE` na fixture com `WriteOnReadOnlyAccessDatabase`.
+- Uma terceira fixture, com `db.memory.pagecache.warmup.enable=false`, eliminou as 53 alterações de perfis e preservou as contagens e o hash do envelope. Os 24 arquivos restantes continuaram mudando. A configuração padrão foi preservada. Um volume montado em modo somente leitura poderia impedir fisicamente as escritas, mas sua capacidade de iniciar o servidor não foi verificada. Usar uma cópia descartável que aceite o checkpoint depende de decisão expressa do pesquisador. A fixture, criada com 2026.10.1, não estabelece a compatibilidade do store real de 2026.04.0.
+
+O store real permanece fechado. A tarefa 6.3 aguarda a decisão sobre as escritas observadas na fixture.
 
 ## Comandos para o pesquisador
 
-Use Bash neste computador, com os caminhos preparados acima. O `neo4j-admin` exige o aceite da licença Enterprise antes de iniciar uma instância nova. Passe `commercial` se você tiver a licença comercial correspondente ou `evaluation` se tiver lido e aceitado os termos de avaliação aplicáveis. A senha inicial da instância nova é trocada dentro do namespace, e uma conta `reader` descartável é criada em `system`. Nenhuma credencial da origem é solicitada.
+Use Bash neste computador, com os caminhos preparados acima. O `neo4j-admin` exige o aceite da licença Enterprise antes de iniciar uma instância nova. Use `--aceitar-licenca evaluation`, conforme o aceite registrado. A senha inicial da instância nova é trocada dentro do namespace, e uma conta `reader` descartável é criada em `system`. Nenhuma credencial da origem é solicitada.
 
 ### Materializar e conferir a entrada
 
@@ -32,15 +48,13 @@ rq1_runtime="$rq1_base/runtime/resources/offline"
 rq1_run=$(mktemp -d /var/tmp/rq1-resultados.XXXXXXXX)
 rq1_store_sha=f111f84cb2caf5b3c2e6d406796ea45e072a33b8db5fbf1582724891dddf69f8
 rq1_ns=$(readlink /proc/self/ns/net)
-read -r -p 'Licença Neo4j Enterprise aceita por você (commercial ou evaluation): ' rq1_licenca
-[[ "$rq1_licenca" == commercial || "$rq1_licenca" == evaluation ]]
 
 rq1_entrada=$(unshare --user --map-root-user --net /bin/bash -c 'ip link set lo up && exec "$@"' rq1 \
   env -i PATH=/usr/bin:/bin LANG=C.UTF-8 "$rq1_py" -m src.normative_cluster.materializar_rq1 \
   "$rq1_base/store" "$rq1_run/entrada" --recibo-sha256 "$rq1_store_sha" \
   --neo4j-home "$rq1_runtime/dbmss/neo4j-enterprise-2026.10.1" \
   --java-home "$rq1_runtime/runtime/zulu25.38.107-ca-jre25.0.5-linux_x64" \
-  --namespace-externo "$rq1_ns" --aceitar-licenca "$rq1_licenca")
+  --namespace-externo "$rq1_ns" --aceitar-licenca evaluation)
 read -r rq1_entrada_sha rq1_pacote <<< "$rq1_entrada"
 [[ "$rq1_entrada_sha" =~ ^[0-9a-f]{64}$ && -d "$rq1_pacote" ]]
 printf '%s\n' "$rq1_entrada" > "$rq1_run/entrada-conferida.txt"

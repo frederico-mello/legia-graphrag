@@ -15,7 +15,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from src.normative_cluster.acesso import (
-    AMBIENTE_COPIA_OFFLINE, HOST_COPIA_OFFLINE, PERFIL_LEITURA, AcessoLeitura,
+    AMBIENTE_COPIA_OFFLINE, CONSULTAS, HOST_COPIA_OFFLINE, PERFIL_LEITURA, AcessoLeitura,
 )
 from src.normative_cluster.backup_rq1 import PERFIL, RECIBO_STORE, verificar_copia
 from src.normative_cluster.diretorio import ErroDiretorioEstudo, preparar_destino
@@ -75,7 +75,7 @@ def aguardar_bolt(processo: subprocess.Popen, driver) -> None:
     raise ValueError("instância local do Neo4j não iniciou")
 
 
-def _leitor(processo: subprocess.Popen) -> str:
+def _leitor(processo: subprocess.Popen) -> tuple[str, dict]:
     from neo4j import GraphDatabase
 
     senha_admin, senha_leitor = (secrets.token_urlsafe(32) for _ in range(2))
@@ -90,10 +90,31 @@ def _leitor(processo: subprocess.Popen) -> str:
         )
         if len(estados) != 1 or estados[0]["access"] != "read-only" or estados[0]["currentStatus"] != "online":
             raise ValueError("a cópia de trabalho precisa estar online e somente leitura")
+        # Remove os grants padrão somente do system recém-criado.
+        for papel in ("reader", "PUBLIC"):
+            comandos, _, _ = admin.execute_query(
+                f"SHOW ROLE {papel} PRIVILEGES AS REVOKE COMMANDS", database_="system",
+            )
+            for comando in comandos:
+                admin.execute_query(comando["command"], database_="system")
+        for comando in (
+            "GRANT ACCESS ON DATABASE neo4j TO reader",
+            "GRANT MATCH {*} ON GRAPH neo4j TO reader",
+            "GRANT SHOW CONSTRAINT ON DATABASE neo4j TO reader",
+        ):
+            admin.execute_query(comando, database_="system")
         admin.execute_query(f"CREATE USER {PERFIL_LEITURA} SET PASSWORD $senha CHANGE NOT REQUIRED SET HOME DATABASE neo4j",
                             senha=senha_leitor, database_="system")
         admin.execute_query(f"GRANT ROLE reader TO {PERFIL_LEITURA}", database_="system")
-    return senha_leitor
+        metadados = {
+            chave: [dict(r) for r in admin.execute_query(CONSULTAS[consulta], database_=banco)[0]]
+            for chave, consulta, banco in (
+                ("bancos", "bancos", "system"),
+                ("privilegios", "privilegios_papel_leitor", "system"),
+                ("versao", "versao_servidor", "neo4j"),
+            )
+        }
+    return senha_leitor, metadados
 
 
 def _coletar(trabalho: Path, env: dict, raiz: Path, store_sha256: str) -> tuple[Path, str]:
@@ -103,10 +124,11 @@ def _coletar(trabalho: Path, env: dict, raiz: Path, store_sha256: str) -> tuple[
         processo = subprocess.Popen([str(Path(env["NEO4J_HOME"]) / "bin/neo4j"), "console"],
                                     cwd=trabalho, env=env, stdout=log, stderr=subprocess.STDOUT)
         try:
-            senha = _leitor(processo)
+            senha, metadados = _leitor(processo)
             with GraphDatabase.driver(URI, auth=(PERFIL_LEITURA, senha), max_transaction_retry_time=0) as driver:
                 acesso = AcessoLeitura(driver, BANCO, host=HOST_COPIA_OFFLINE, ambiente=AMBIENTE_COPIA_OFFLINE)
-                pacote = exportar_retrato(acesso, raiz, PERFIL, segredos_exatos=(senha,), _sanitizar_falhas_operacionais=True)
+                pacote = exportar_retrato(acesso, raiz, PERFIL, segredos_exatos=(senha,),
+                                          _sanitizar_falhas_operacionais=True, metadados_offline=metadados)
             return pacote, selar_retrato(pacote, store_sha256)
         finally:
             processo.terminate()

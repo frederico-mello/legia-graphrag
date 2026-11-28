@@ -95,6 +95,14 @@ _CONSULTAS_BRUTAS: dict[str, str] = {
 CONSULTAS: Mapping[str, str] = MappingProxyType(_CONSULTAS_BRUTAS)  # imutável (review L7)
 
 
+CONSULTAS_OFFLINE: Mapping[str, str] = MappingProxyType({
+    "constraints": "CYPHER 5 " + CONSULTAS["constraints"],
+    "extrair_relacoes_tema": "CYPHER 5 " + CONSULTAS["extrair_relacoes_tema"].replace(
+        "elementId(b)", "toString(id(b))",
+    ),
+})
+
+
 class ErroAcesso(Exception):
     """Base dos erros de acesso à origem. Mensagens não contêm URI nem senha."""
 
@@ -227,7 +235,10 @@ class LeituraTransacao:
         if nome not in CONSULTAS:
             raise ConsultaNaoPermitida(f"consulta {nome!r} fora da lista fechada")
         self._acesso._registrar_consulta(nome)
-        resultado = self._tx.run(CONSULTAS[nome], dict(parametros or {}))
+        consulta = CONSULTAS[nome]
+        if self._acesso.ambiente == AMBIENTE_COPIA_OFFLINE:
+            consulta = CONSULTAS_OFFLINE.get(nome, consulta)
+        resultado = self._tx.run(consulta, dict(parametros or {}))
         return list(resultado.data())
 
 
