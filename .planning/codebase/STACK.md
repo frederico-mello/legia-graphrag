@@ -1,10 +1,10 @@
 ---
-last_mapped_commit: d547842
-last_mapped_at: 2026-11-27
+last_mapped_commit: 7e882af
+last_mapped_at: 2026-11-28
 ---
 # Technology Stack
 
-**Analysis Date:** 2026-11-27
+**Analysis Date:** 2026-11-28
 
 ## Languages
 
@@ -61,6 +61,9 @@ last_mapped_at: 2026-11-27
 - `scipy` (>=1.10) and `pandas` (>=2.0) - Evaluation statistics and tabular reporting (`src/evaluation/`, `scripts/aggregate_paper_metrics.py`).
 - `requests` - Direct HTTP calls (imported in the repo; used alongside `urllib`).
 - `pydantic` - Imported in the codebase; not listed in `requirements.txt` (transitive via `langchain-core` / `gradio`).
+- `threadpoolctl` - Imported directly by `src/normative_cluster/stage1.py` (`threadpool_limits(limits=1)`, `threadpool_info` recorded in the Stage 1 manifest); not listed in `requirements.txt` (transitive via `scikit-learn`).
+- GnuPG (`gpg` system binary) - Invoked through `subprocess` by `src/normative_cluster/entrada_l1.py` to verify the detached L1 signature, and by `tests/stage1_l1_fixtures.py` to create a disposable issuer. It is not a Python dependency; `.github/workflows/tests.yml` does not install it explicitly and relies on the runner image.
+- Neo4j server binaries (`neo4j`, `neo4j-admin`), Java and `ip`/`unshare` - Used only by the exploratory RQ1 materialization (`src/normative_cluster/materializar_rq1.py` and the commands in `openspec/changes/stage1-normative-degradation/ensaio-exploratorio-rq1.md`), on the researcher's machine. Not exercised in CI.
 
 **Constraints versus recorded versions:**
 - Treat `requirements.txt` as install constraints, not an inventory of installed versions: `neo4j>=5.0`, `scikit-learn>=1.3.0`, `networkx>=3.0`, and `gradio>=6.7.0` have no upper bounds. `neo4j-graphrag==1.19.*` pins a release series, not a single patch.
@@ -96,8 +99,9 @@ last_mapped_at: 2026-11-27
 
 **Offline normative study boundary:**
 - `src/normative_cluster/__main__.py` exposes version/frozen-rule checks, synthetic export, relation/vector preparation, viability and comparison commands. `leitura_local.py` explicitly reads trusted synthetic snapshots and does not authenticate origin; hashes do not make it an authenticated L1 reader.
-- `openspec/changes/stage1-normative-degradation/proposal.md` and `tasks.md` define the active Stage 1 contract, including future GPG verification/materialization and repeat-run hashes. They do not implement or execute L1 integration. Reuse the algorithms in `src/normative_cluster/`, but do not relabel their synthetic readers as empirical access.
-- `openspec/changes/study-normative-text-communities/` remains present but hibernated, not resumed by publication of its code. `.planning/STATE.md` and `.planning/ROADMAP.md` distinguish completed M0, Stage 1 planning and hibernated Frente B.
+- `openspec/changes/stage1-normative-degradation/proposal.md` and `tasks.md` define the active Stage 1 contract. GPG verification, L1 materialization and repeat-run hashes are implemented in `src/normative_cluster/entrada_l1.py`, `diagnostico_normativo.py` and `stage1.py` and verified with signed fixtures; the empirical run over an authorized D3 L1 package (task 5.2) is open. Reuse the algorithms in `src/normative_cluster/`, but do not relabel their synthetic readers as empirical access.
+- `python -m src.normative_cluster.stage1` records the code SHA (`git rev-parse` via `subprocess`), a hash of the package sources, effective versions and the numeric/BLAS/thread environment in each manifest, so a replay is only comparable under the same pinned environment.
+- `openspec/changes/study-normative-text-communities/` remains present but hibernated, not resumed by publication of its code. `.planning/STATE.md` and `.planning/ROADMAP.md` distinguish completed M0, the offline integration of Stages 1 and 2 with their open empirical tasks, and hibernated Frente B.
 - Published consolidation and test-harness changes are archived in `openspec/changes/archive/2026-11-27-consolidate-normative-study-main/` and `openspec/changes/archive/2026-11-27-fix-normative-suite-test-harness/`. The retrieval-noise pilot in `openspec/changes/archive/2026-11-27-study-structural-noise-legal-retrieval/` is not normative Stage 1.
 
 ## Platform Requirements
@@ -117,4 +121,4 @@ last_mapped_at: 2026-11-27
 
 ---
 
-*Stack analysis: 2026-11-27*
+*Stack analysis: 2026-11-28 (refreshed at `7e882af`; previous map at `d547842`, 2026-11-27)*

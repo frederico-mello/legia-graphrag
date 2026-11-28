@@ -1,10 +1,10 @@
 ---
-last_mapped_commit: d547842
-last_mapped_at: 2026-11-27
+last_mapped_commit: 7e882af
+last_mapped_at: 2026-11-28
 ---
 # Codebase Structure
 
-**Analysis Date:** 2026-11-27
+**Analysis Date:** 2026-11-28
 
 ## Directory Layout
 
@@ -81,10 +81,11 @@ legia-graphrag/
 - Purpose: Run and score the experiments reported in the paper.
 - Contains: `runner.py`, `harness.py`, `metrics.py`, `cache.py`, `report.py`.
 - Fixture-only structural stack: `src/evaluation/structural_inputs.py` (frozen inputs/access gate), `src/evaluation/structural_retrieval.py` (paired in-memory replay), `src/evaluation/structural_study.py` (cohort/pilot/report), `src/evaluation/structural_pilot_bundle.py` (receipt-backed importer/evidence) and `src/evaluation/structural_pilot_rehearsal.py` (fixture capture/admission/rehearsal).
-- Do not place authenticated Stage 1 L1 ingestion behind these synthetic readers or equate question-based replay with norm-based analysis; the open contract is `openspec/changes/stage1-normative-degradation/tasks.md`.
+- Stage 2 (RQ2/MOD-02): `src/evaluation/structural_stage2.py` (preregistered controls, B-11 regime and report over `structural_study.describe`); `structural_inputs.py` also pins the preregistration hash and loads the supplementary cohort `data/raw/testes-rag-tema-11.csv`. Contract: `openspec/changes/stage2-controlled-retrieval-ablation/`.
+- Do not place authenticated Stage 1 L1 ingestion behind these synthetic readers or equate question-based replay with norm-based analysis; Stage 1 ingestion lives in `src/normative_cluster/entrada_l1.py` under `openspec/changes/stage1-normative-degradation/tasks.md`.
 
 **`src/normative_cluster/`:**
-- Purpose: Existing isolated normative study components and synthetic operational chain, not a completed Stage 1 implementation.
+- Purpose: Isolated normative study components, the synthetic operational chain and, since 2026-11-28, the offline Stage 1 diagnosis verified with signed fixtures. The empirical Stage 1 run (task 5.2) has not happened.
 - Entry/configuration: `src/normative_cluster/__main__.py`, `src/normative_cluster/parametros.py`, `src/normative_cluster/versoes.py`.
 - Snapshot/export: `src/normative_cluster/contrato.py`, `src/normative_cluster/exportacao.py`, `src/normative_cluster/exportacao_operacional.py`, `src/normative_cluster/diretorio.py`.
 - Explicit read source/consent: `src/normative_cluster/acesso.py`, `src/normative_cluster/fontes_leitura.py`, `src/normative_cluster/autorizacao_tty.py`. Real export availability is not authorization under D3.
@@ -95,6 +96,8 @@ legia-graphrag/
 - Reproducibility: `src/normative_cluster/congelamento.py`, `src/normative_cluster/congelado/regras_v1.md`, `src/normative_cluster/congelado/regras_v2.md`, `src/normative_cluster/stopwords.py`, `src/normative_cluster/lexico.py`, `src/normative_cluster/lexico_busca.json`, `src/normative_cluster/lexico_verificacao.py`. Active v2 metadata is explicit in `congelamento.py`; preserve both frozen copies.
 - Emission boundaries: `src/normative_cluster/emissao.py`, `src/normative_cluster/emissao_sintetica.py`, `src/normative_cluster/emissao_versionada.py`; validation/materialization is not automatic activation or authorization.
 - Synthetic source: `src/normative_cluster/driver_sintetico.py`, `src/normative_cluster/retrato_sintetico.py`.
+- Stage 1 offline diagnosis: `src/normative_cluster/stage1.py` (module CLI, bundle, replay comparison), `src/normative_cluster/entrada_l1.py` (GPG-authenticated L1 boundary), `src/normative_cluster/diagnostico_normativo.py` (analytic composition), `src/normative_cluster/validacao_retrato.py` (confined reads and snapshot validation shared with `leitura_local.py`).
+- Exploratory RQ1 profile (convenience, not D3): `src/normative_cluster/backup_rq1.py`, `src/normative_cluster/materializar_rq1.py`, `src/normative_cluster/entrada_exploratoria.py`. Operator notes: `openspec/changes/stage1-normative-degradation/ensaio-exploratorio-rq1.md`.
 
 **`src/graph_analysis/`:**
 - Purpose: Analyze the graph structure.
@@ -109,7 +112,9 @@ legia-graphrag/
 - Purpose: Unit and contract tests.
 - Naming: test modules use `test_<area>.py` at top level; reusable data lives in `tests/fixtures/`. Examples: `tests/test_hybrid_retriever.py`, `tests/test_reranker_fallback.py`, `tests/test_retrieval_failure_contract.py`, `tests/test_llm_factory.py`, `tests/test_ui.py`.
 - Normative integration: `tests/test_normative_cluster_cadeia_cli_e2e.py`, `tests/test_normative_cluster_tabela.py`, `tests/test_normative_cluster_pares.py`; the `tests/test_normative_cluster_*.py` family follows package concerns.
+- Stage 1: `tests/test_normative_cluster_stage1.py` (signed-fixture L1, refusals, integrated analysis, D5 limits, cross-process replay) and `tests/test_normative_cluster_rq1_exploratorio.py` (selective copy, exploratory profile, D3 refusal); shared helper `tests/stage1_l1_fixtures.py` (fictitious norms and a disposable GPG issuer).
 - Structural contracts: `tests/test_structural_noise_inputs.py`, `tests/test_structural_noise_retrieval.py`, `tests/test_structural_noise_study.py`, `tests/test_structural_pilot_bundle.py`, `tests/test_structural_pilot_rehearsal.py`.
+- Stage 2: `tests/test_structural_stage2_manifest.py` and `tests/test_structural_stage2_report.py`.
 - Fixtures: `tests/fixtures/emissao_sintetica/X.md` and `tests/fixtures/emissao_sintetica/lexico.json`; `tests/fixtures/structural_pilot_bundle/bundle.json`, `content-vectors.json`, `origin.json`; `tests/fixtures/structural_pilot_rehearsal/scenarios.py`. These are synthetic evidence, not L1 authenticated empirical inputs.
 
 **`docs/`:**
@@ -148,6 +153,8 @@ legia-graphrag/
 
 **Entry Points:**
 - `src/normative_cluster/__main__.py`: `python -m src.normative_cluster`; exports and synthetic preparation/comparison commands.
+- `src/normative_cluster/stage1.py`: `python -m src.normative_cluster.stage1`; `executar` (signed L1, profile `fixture` or `d3`), `executar-exploratorio` and `comparar` (replay check).
+- `src/normative_cluster/backup_rq1.py` and `src/normative_cluster/materializar_rq1.py`: module CLIs of the exploratory RQ1 preparation, run by the researcher on a local backup copy.
 - `src/evaluation/structural_pilot_rehearsal.py`: fixture-only offline producer/rehearsal module.
 - `main.py`: CLI dispatcher (`main()`).
 - `src/ui.py`: Gradio app (`build_ui`).
@@ -204,12 +211,14 @@ legia-graphrag/
 
 **Authenticated Stage 1 integration:**
 - Start from `openspec/changes/stage1-normative-degradation/design.md` and `tasks.md`. Existing analytic APIs in `src/normative_cluster/` are reuse points, not a reason to weaken synthetic-only readers.
-- No authenticated L1 adapter module is identified as implemented. Keep new verification/materialization distinct from `src/normative_cluster/leitura_local.py` and `src/evaluation/structural_pilot_bundle.py`; prove trust before analysis.
+- The authenticated L1 adapter is `src/normative_cluster/entrada_l1.py`; the composition is `diagnostico_normativo.py` and the bundle/replay is `stage1.py`. Extend those and `tests/test_normative_cluster_stage1.py`. Keep verification/materialization distinct from `src/normative_cluster/leitura_local.py` and `src/evaluation/structural_pilot_bundle.py`; prove trust before analysis.
+- A change to a shared-path analytic step after data has been observed is a registered deviation, not an ordinary edit: record it in the change before the code, as done for the direction normalizer (`design.md`, tasks 7.1–7.3).
 - Record operational prerequisites in `docs/ops/README.md`; do not provision/access the source merely to complete a mapping or offline test.
 
 **Structural replay or bundle fixture change:**
 - Implementation: `src/evaluation/structural_inputs.py`, `structural_retrieval.py`, `structural_study.py`, `structural_pilot_bundle.py` or `structural_pilot_rehearsal.py` according to responsibility.
 - Tests/data: corresponding `tests/test_structural_*.py` and `tests/fixtures/structural_pilot_bundle/` / `tests/fixtures/structural_pilot_rehearsal/`.
+- Stage 2 reading: `src/evaluation/structural_stage2.py`, layered on `structural_study.describe` without reimplementing grouping or aggregation. Editing `preregistration.md` (including a deviation row) requires updating `PREREGISTRATION_SHA256` in `structural_inputs.py`; `data/raw/testes-rag-tema-11.csv` is frozen by `B11_SHA256`.
 
 **New online retrieval step or stage:**
 - Implementation: `src/retrieval/pipeline.py` as a `create_*_step` factory, wired into `create_hybrid_pipeline` (or `create_graph_pipeline`). Add the agent node in `src/retrieval/agent.py` only if it needs the agent's routing.
@@ -294,4 +303,4 @@ legia-graphrag/
 
 ---
 
-*Structure analysis: 2026-11-27*
+*Structure analysis: 2026-11-28 (refreshed at `7e882af`; previous map at `d547842`, 2026-11-27)*

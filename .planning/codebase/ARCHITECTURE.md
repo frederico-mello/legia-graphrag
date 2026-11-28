@@ -1,11 +1,11 @@
 ---
-last_mapped_commit: d547842
-last_mapped_at: 2026-11-27
+last_mapped_commit: 7e882af
+last_mapped_at: 2026-11-28
 ---
-<!-- refreshed: 2026-11-27 -->
+<!-- refreshed: 2026-11-28 -->
 # Architecture
 
-**Analysis Date:** 2026-11-27
+**Analysis Date:** 2026-11-28
 
 ## System Overview
 
@@ -61,12 +61,15 @@ last_mapped_at: 2026-11-27
 - Keep domain rules in the package rather than importing live enrichment or retrieval. `src/normative_cluster/extrator.py` contains an isolated citation parser with explicit corrections rather than importing `src/evaluation/metrics.py`; `src/normative_cluster/stopwords.py` copies the effective legacy list rather than importing `src/enrich/keywords.py` and its infrastructure side effects.
 - Public operational consumers are deliberately synthetic: `src/normative_cluster/leitura_local.py::ler_retrato_sintetico` and `src/normative_cluster/leitor_preparacao.py::ler_preparacao_sintetica` retain validated bytes and check schemas, hashes and alignment. Neither authenticates a real source. They assume trusted local inputs, lack RAM ceilings and hostile-writer snapshot guarantees, and return shallow-frozen structures.
 - `src/normative_cluster/acesso.py` owns read access; `src/normative_cluster/fontes_leitura.py` selects an explicitly supplied configuration source. `src/normative_cluster/autorizacao_tty.py` and `src/normative_cluster/exportacao_operacional.py` isolate consent, driver ownership and sanitized failure categories. The real-export path exists but does not authorize its own use or unlock synthetic-only downstream consumers.
+- Stage 1 offline diagnosis (integrated 2026-11-28, PRs #481/#483): `src/normative_cluster/stage1.py` is a separate module CLI (`python -m src.normative_cluster.stage1`, subcommands `executar`, `executar-exploratorio`, `comparar`), not a subcommand of `__main__.py`. `src/normative_cluster/entrada_l1.py::ler_l1` is the authenticated L1 boundary; `src/normative_cluster/diagnostico_normativo.py::analisar_l1` composes the existing audit/relation/graph/vector/cluster/community/comparison modules without reimplementing them. `src/normative_cluster/validacao_retrato.py` holds the confined descriptor reads and snapshot content validation that `leitura_local.py`, `entrada_l1.py` and `stage1.py` share; it carries no origin policy.
+- Exploratory RQ1 profile (convenience, not D3): `src/normative_cluster/backup_rq1.py` (selective copy of a researcher-supplied backup store plus receipt), `src/normative_cluster/materializar_rq1.py` (export from a disposable read-only Neo4j in a loopback-only network namespace) and `src/normative_cluster/entrada_exploratoria.py` (local envelope pinned by hash). Its provenance records `atestacao_d3: False`, and every product name carries the `exploratorio-rq1-` prefix. It never substitutes for the signed D3 profile.
 
 **Structural retrieval experiment (fixture-only):**
 - `src/evaluation/structural_inputs.py` freezes dataset/cohort/protocol inputs; `access_gate` always rejects non-synthetic execution with `offline_build_no_real_reader`.
 - `src/evaluation/structural_pilot_bundle.py::load_bundle` validates fixture-profile bundles against an independently obtained receipt digest; `freeze_bundle` retains immutable evidence. A digest is not a GPG trust boundary.
 - `src/evaluation/structural_pilot_rehearsal.py::FixtureReader` implements named fixture reads, not Cypher/Neo4j. `produce` captures and seals evidence; `admit` enters through the public importer/study; `rehearse` exercises the offline flow.
 - `src/evaluation/structural_retrieval.py` prepares common candidates and paired ranking arms through `replay_pair` / `replay_materialized_pair`. `src/evaluation/structural_study.py` owns cohort-bound pilot/full synthetic gates and descriptive paired reports, not inference of real-study authorization.
+- `src/evaluation/structural_stage2.py` is the Stage 2 (RQ2/MOD-02) reading layered on the JSON-ready output of `structural_study.describe`: frozen-manifest gate (`stage2_manifest`, `require_stage2_frozen`), exact-fraction procedural control (`procedural_control`), coupling diagnostic over candidate pools, exact sign-flip enumeration for the supplementary B-11 cohort and `stage2_report`. Thresholds come from `openspec/changes/stage2-controlled-retrieval-ablation/preregistration.md`; none is defined in code. `structural_inputs.py` pins that file's SHA-256 (`PREREGISTRATION_SHA256`, `require_preregistration`) and loads the B-11 cohort (`load_supplementary_dataset`, `Slot`). Without authorization the report scope is `synthetic_offline_mechanism_only`.
 - Keep this question-based replay separate from norm-based Stage 1 in `openspec/changes/stage1-normative-degradation/`.
 
 ## Component Responsibilities
@@ -79,6 +82,11 @@ last_mapped_at: 2026-11-27
 | Relation evidence | Citation extraction, windows, voice/cardinality decisions and provenance | `src/normative_cluster/relacoes.py`, `src/normative_cluster/extrator.py`, `src/normative_cluster/tabela.py` |
 | Fixed rules | Frozen rule references, parameters, lexicon and stopwords | `src/normative_cluster/congelamento.py`, `src/normative_cluster/parametros.py`, `src/normative_cluster/lexico.py`, `src/normative_cluster/stopwords.py` |
 | Persisted comparison | Validate preparation, run analytic stages without TF-IDF refit and publish products | `src/normative_cluster/comparacao_operacional.py` |
+| Authenticated L1 boundary | Verify detached GPG signature against a trusted fingerprint, L0/C2 provenance, payload hashes, frozen references and the external D11 base before returning records | `src/normative_cluster/entrada_l1.py`, `src/normative_cluster/validacao_retrato.py` |
+| Stage 1 composition | Norm-unit diagnosis over a validated L1: direction normalization, audit, graph, TF-IDF, k selection, Louvain, comparison, permutation null, report | `src/normative_cluster/diagnostico_normativo.py` |
+| Stage 1 bundle and replay | Deterministic products + manifest, separate clock/path receipt, byte-for-byte replay comparison | `src/normative_cluster/stage1.py` |
+| Exploratory RQ1 input | Selective backup copy, isolated read-only materialization, hash-pinned local envelope (not D3) | `src/normative_cluster/backup_rq1.py`, `src/normative_cluster/materializar_rq1.py`, `src/normative_cluster/entrada_exploratoria.py` |
+| Stage 2 reading | Preregistered controls and report over `structural_study.describe`; B-11 supplementary regime | `src/evaluation/structural_stage2.py`, `src/evaluation/structural_inputs.py` |
 
 **Entry / Presentation:**
 - Purpose: Parse commands, start the Gradio UI, drive batch scripts.
@@ -167,6 +175,25 @@ last_mapped_at: 2026-11-27
 5. `src/normative_cluster/caracterizacao.py` supplies automatic TF-IDF terms, available years and traceable links, with granularity before metrics and human verification pending. Persisted comparison cannot reconstruct years or reconfirm original text evidence.
 6. Operational output is six products plus manifest: `config.json`, `normas_atribuidas.csv`, `contingencia.csv`, `metricas.json`, `caracterizacao.json`, `resumo.md` (`src/normative_cluster/comparacao_operacional.py::PRODUTOS`). Exit 0 means validated delivery, including inconclusive delivery, not empirical success.
 
+### Stage 1 Offline Diagnosis (authenticated L1)
+
+1. `src/normative_cluster/stage1.py::executar` reserves a confined destination (`diretorio.preparar_destino`), refuses overlapping input/output paths and calls `entrada_l1.py::ler_l1` with the package directory, the issuer public key, the trusted fingerprint, the external D11 base hash and a profile (`fixture` or `d3`).
+2. `ler_l1` reads `l1.json` and `l1.json.sig` through confined descriptors, verifies the signature with the system `gpg` binary in a throwaway home (no keyserver, no agent autostart), checks L0/C2 provenance, the snapshot manifest, per-file payload hashes and the frozen rules/stopwords/lexicon references (v2 must be active; the v1 copy must be intact), then checks the numeric base against the external hash. The `d3` profile additionally requires the full D11 reference count. Any failure raises before analysis; there is no fallback to the origin.
+3. `diagnostico_normativo.py::analisar_l1` first applies `relacoes.py::normalizar_direcao_relacoes` (raw graph direction → semantic direction using the frozen evidence table, without creating, removing or reclassifying relations), then composes `auditoria`, `relacoes.derivar_registros`, `grafo.construir_grafo_induzido`, `vetorizacao`, `agrupamento.selecionar_k`, `comunidades.detectar_comunidades`, `comparacao.comparar_particoes` and `caracterizacao`. D5 inconclusion suppresses ARI/NMI and the permutation null (1,000 permutations, seed 42, same `U_cmp`, fixed Louvain partition).
+4. `stage1.py::_executar` runs the analysis under `threadpool_limits(limits=1)`, checks the product inventory against `PRODUTOS` (13 products in manifest schema `2`, which adds `normalizacao_direcao.json` to the 12 of schema `1`), and publishes through `DiretorioExecucao`: products, `manifest.json` (code SHA, source hashes, versions, numeric/BLAS/thread environment, provenance, frozen references, parameters), `manifest.sha256` and a `recibo.json` that holds the clock, exec-id, paths and pid and is excluded from the comparable set by contract.
+5. `stage1.py::comparar_reensaios` requires two distinct directories, revalidates each bundle's checksum, inventory and per-file hashes, and fails on any SHA-256 difference with no tolerance.
+6. `executar-exploratorio` takes the same path with `entrada_exploratoria.py::ler_exploratorio` as loader (envelope pinned by an operator-held hash, base D11 derived from the copy), and prefixes every product name.
+
+The empirical run over an authorized D3 L1 package (task 5.2) has not happened; everything above is verified with signed fixtures only.
+
+### Stage 2 Preregistered Reading (fixture-only)
+
+1. `structural_inputs.py::require_preregistration` refuses a comparison when `preregistration.md` is absent or its SHA-256 differs from the manifest; `preregistration_path` falls back to the single archived copy once the change is archived.
+2. `structural_stage2.py::require_stage2_frozen` blocks execution on any divergence of arms, weights, cut-off, answer-key hash, frame or pilot IDs from the frozen protocol; there is no in-code override.
+3. `procedural_control` rebuilds B−A in exact fractions from the integer counts of `structural_study.describe` and marks a protocol error if any unexposed question or listed control differs from zero.
+4. For the supplementary B-11 cohort, `coupling_diagnostic` reports pool overlap without consulting metrics, components are formed from shared exposure Temas, and `sign_flip_enumeration` enumerates all sign assignments in exact arithmetic within the preregistered component range; below it the report stays descriptive without p-values, above it execution blocks until a deviation is registered.
+5. `stage2_report` emits the descriptive paired report; the primary cohort never receives a p-value. Real execution (tasks 3.1/3.2) is open.
+
 ### Freezing and Emission
 
 - `src/normative_cluster/congelamento.py::bloco_congelamento` checks frozen copies, effective stopwords and lexicon content/hash. `src/normative_cluster/congelado/regras_v1.md` is historical; `src/normative_cluster/congelado/regras_v2.md` is active through explicit complete v2 metadata in `congelamento.py`. A copy alone does not activate v2; partial/divergent v2 references fail closed without v1 fallback.
@@ -176,7 +203,8 @@ last_mapped_at: 2026-11-27
 ### Authenticated L1 Boundary and Planning State
 
 - `docs/ops/README.md` defines the exclusive D3 study read route: dump L0 → ephemeral read-only container + C2 facade → GPG-signed L1. The existing real-export CLI is not an alternative authorized Stage 1 route.
-- The authenticated L1 verifier/trusted issuer fingerprint, L1 adapter, integrated norm-based analysis and bit-identical cross-process bundles are open work in `openspec/changes/stage1-normative-degradation/tasks.md`. Do not relabel `ler_retrato_sintetico`, `ler_preparacao_sintetica` or fixture bundle receipts as authenticated empirical readers.
+- The authenticated L1 verifier with trusted issuer fingerprint, the L1 adapter, the integrated norm-based analysis and the byte-identical cross-process bundles are implemented and verified with signed fixtures (`src/normative_cluster/entrada_l1.py`, `diagnostico_normativo.py`, `stage1.py`; tasks 1.1–5.1 and 5.3 of `openspec/changes/stage1-normative-degradation/tasks.md`). Task 5.2, the empirical run over an authorized D3 L1 package, is open and no D3 chain is provisioned. Do not relabel `ler_retrato_sintetico`, `ler_preparacao_sintetica`, fixture bundle receipts or the exploratory RQ1 profile as authenticated empirical readers.
+- `openspec/changes/stage2-controlled-retrieval-ablation/` is the active Stage 2 change: tasks 1.1–1.3 and 2.1–2.4 are done in fixtures, 3.1/3.2 (real pilot and full round) are open.
 - `.planning/PROJECT.md`, `.planning/REQUIREMENTS.md`, `.planning/ROADMAP.md` and `.planning/STATE.md` hold scope, requirements, phases and continuity. Their Stage 1 unit is the norm in frozen `U_corpus`, not the 54 retrieval questions; the 8,764-ID base is not automatically the final usable corpus. This map inventories implementation, not completion of their unchecked requirements.
 - `openspec/changes/study-normative-text-communities/` remains present with mixed/open tasks and frozen rules; `docs/ops/README.md` declares reversible Front B hibernation. Existing code and historical task notes do not imply its empirical/human gates are closed.
 - Completed implementation records are in `openspec/changes/archive/2026-11-27-study-structural-noise-legal-retrieval/`, `openspec/changes/archive/2026-11-27-prepare-structural-noise-pilot-bundle/`, `openspec/changes/archive/2026-11-27-add-materialized-structural-pilot-input/`, `openspec/changes/archive/2026-11-27-rehearse-structural-pilot-offline/`, `openspec/changes/archive/2026-11-27-consolidate-normative-study-main/` and `openspec/changes/archive/2026-11-27-fix-normative-suite-test-harness/`.
@@ -318,4 +346,4 @@ last_mapped_at: 2026-11-27
 
 ---
 
-*Architecture analysis: 2026-11-27*
+*Architecture analysis: 2026-11-28 (refreshed at `7e882af`; previous map at `d547842`, 2026-11-27)*

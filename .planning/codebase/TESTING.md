@@ -1,10 +1,10 @@
 ---
-last_mapped_commit: d547842
-last_mapped_at: 2026-11-27
+last_mapped_commit: 7e882af
+last_mapped_at: 2026-11-28
 ---
 # Testing Patterns
 
-**Analysis Date:** 2026-11-27
+**Analysis Date:** 2026-11-28
 
 ## Test Framework
 
@@ -41,7 +41,7 @@ PYTHONPATH=src python -m pytest tests/test_normative_cluster_congelamento_v2.py 
 **Location:**
 - Separate top-level package `tests/`, with `tests/__init__.py` and `tests/conftest.py`.
 - Static offline materials live in `tests/fixtures/emissao_sintetica/`, `tests/fixtures/structural_pilot_bundle/`, and `tests/fixtures/structural_pilot_rehearsal/`.
-- Shared helpers are `tests/normative_cluster_fakes.py` and `tests/normative_emissao_fixtures.py`.
+- Shared helpers are `tests/normative_cluster_fakes.py`, `tests/normative_emissao_fixtures.py` and `tests/stage1_l1_fixtures.py` (fictitious norm fixtures plus a disposable GPG issuer that signs L1 packages for Stage 1 tests).
 
 **Naming:**
 - Use `tests/test_<concern>.py`; normative cases use `tests/test_normative_cluster_<concern>.py`.
@@ -54,14 +54,19 @@ tests/
 ├── conftest.py
 ├── normative_cluster_fakes.py
 ├── normative_emissao_fixtures.py
+├── stage1_l1_fixtures.py
 ├── fixtures/
 │   ├── emissao_sintetica/
 │   ├── structural_pilot_bundle/
 │   └── structural_pilot_rehearsal/
 ├── test_normative_cluster_congelamento_v2.py
 ├── test_normative_cluster_emissao_versionada.py
+├── test_normative_cluster_stage1.py
+├── test_normative_cluster_rq1_exploratorio.py
 ├── test_structural_noise_study.py
 ├── test_structural_pilot_bundle.py
+├── test_structural_stage2_manifest.py
+├── test_structural_stage2_report.py
 └── test_evaluation_metrics.py
 ```
 - Static inspection finds 80 `tests/test_*.py` modules and 1,608 `def test_*` definitions. This is not a pytest-collected case count: parametrization, skips and optional imports change runtime collection.
@@ -116,6 +121,9 @@ def test_static_fixture_preserves_inputs_without_network_or_replay(monkeypatch):
 - `tests/test_normative_cluster_emissao_sintetica.py` forbids `subprocess.Popen` and empties PATH to prove synthetic emission does not invoke Git/processes.
 - `tests/test_normative_cluster_emissao_versionada.py` instruments file operations to test failures during fstat, close, reread and partial writes. Keep sentinels asserting preexisting artifacts survive.
 - `tests/normative_cluster_fakes.py` re-exports `FakeDriver`, `ServiceUnavailable` and `TransactionError` from `src/normative_cluster/driver_sintetico.py`; `grafo_com` uses `dataclasses.replace`.
+- `tests/test_normative_cluster_stage1.py` does not mock GPG: `tests/stage1_l1_fixtures.py` generates a throwaway key in a temporary home and signs real fixture bytes with the system `gpg` binary, and the fixture tears down the agent with `gpgconf --kill gpg-agent`. Refusal cases alter the signed material (missing/invalid signature, untrusted key, tampered payload, divergent frozen copies) and assert refusal before analysis. The suite therefore needs `gpg` on PATH and has no skip for its absence.
+- The integrated Stage 1 test replaces socket resolution/connection and the Neo4j driver factories with failing sentinels, and wraps `TfidfVectorizer.fit_transform` / `comparar_particoes` to assert a single fit and the exact compared ID sets.
+- Stage 2 tests (`tests/test_structural_stage2_manifest.py`, `tests/test_structural_stage2_report.py`) build small in-memory cohorts and `describe` outputs; adulterated rounds, altered CSVs and out-of-range component counts must end in a protocol error or a blocked regime, never in an interpreted result.
 
 **What to Mock:**
 - Neo4j, HTTP, LLM/embedding services and sleeps for retrieval unit tests (`tests/test_retrieval_failure_contract.py`, `tests/test_reranker_fallback.py`).
@@ -170,6 +178,7 @@ PYTHONPATH=src python -m pytest tests/ --cov=src --cov-report=term-missing
 
 **Integration Tests:**
 - Offline vertical integration is real integration without live services (`tests/test_normative_cluster_agrupamentos_vertical.py`, `tests/test_normative_cluster_emissao_integracao_nucleo.py`, `tests/test_structural_pilot_rehearsal.py`).
+- Stage 1 acceptance in fixtures: `tests/test_normative_cluster_stage1.py::test_reensaio_processos_distintos` runs the diagnosis in separate processes and directories and compares every product and the manifest by SHA-256; `tests/test_normative_cluster_rq1_exploratorio.py` covers the selective copy, the exploratory profile replay and its refusal as a D3 input. These prove the mechanism on test packages only; the empirical run (task 5.2) is not covered by any test.
 - `tests/test_vector_retriever.py` is module-skipped for authenticated Neo4j/local Ollama requirements. Its own instructions require removing the skip for manual infrastructure testing; selecting the file alone does not override it.
 - `tests/test_normative_cluster_acesso.py` conditionally skips Neo4j-dependent cases when the package is unavailable; `tests/test_corpus_stats.py` has an optional-Gradio skip.
 - `snapshot_externo` skips when `NORMATIVE_SNAPSHOT` is absent. A configured nonexistent/invalid path is not silently fabricated or skipped (`tests/test_normative_emissao_fixtures.py`, `tests/test_normative_cluster_emissao_leitor.py`).
@@ -212,4 +221,4 @@ mod.assert_not_called()
 
 ---
 
-*Testing analysis: 2026-11-27*
+*Testing analysis: 2026-11-28 (refreshed at `7e882af`; previous map at `d547842`, 2026-11-27)*
