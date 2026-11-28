@@ -17,7 +17,9 @@ from src.normative_cluster.entrada_l1 import BASE_D11, EntradaL1
 from src.normative_cluster.grafo import construir_grafo_induzido
 from src.normative_cluster.pares import consolidar_pares, entradas_da_busca
 from src.normative_cluster.preparacao_vetores import serializar_csr
-from src.normative_cluster.relacoes import TIPOS_ELEGIVEIS, contagens_da_2_2, derivar_registros
+from src.normative_cluster.relacoes import (
+    TIPOS_ELEGIVEIS, contagens_da_2_2, derivar_registros, normalizar_direcao_relacoes,
+)
 from src.normative_cluster.vetorizacao import vetorizar
 
 DECISAO = "2026-11-27"
@@ -104,7 +106,8 @@ def analisar_l1(entrada: EntradaL1) -> dict:
     if not all(aud.verificacoes.values()):
         raise ValueError("contagens da auditoria divergentes")
     corpus = set(aud.u_corpus)
-    registros = derivar_registros(normas, aud, relacoes, entrada.lexico)
+    normalizadas, normalizacao = normalizar_direcao_relacoes(normas, aud, relacoes, entrada.lexico)
+    registros = derivar_registros(normas, aud, normalizadas, entrada.lexico)
     grafo_inicial = construir_grafo_induzido(aud.u_corpus, registros)
     h11 = _concordancia_extratores(normas, relacoes, aud, entrada.lexico, grafo_inicial)
     v = vetorizar([norma for norma in normas if norma["id_norma"] in corpus])
@@ -180,6 +183,7 @@ def analisar_l1(entrada: EntradaL1) -> dict:
                        "contagens_pre_zero": grafo_inicial.contagens, "contagens": grafo.contagens,
                        "direcionado": False, "ponderado": False},
         "relacoes.jsonl": grafo.registros,
+        "normalizacao_direcao.json": normalizacao,
         "concordancia_extratores.json": h11,
         "vetores.json": {
             "ids_candidatos_fit": aud.u_corpus, "linhas_fit": posicoes, "parametros": v.parametros,

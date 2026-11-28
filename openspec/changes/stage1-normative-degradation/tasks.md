@@ -46,5 +46,5 @@ A tarefa 5.2 segue pendente até confirmação do L1 específico, autorização 
 ## 7. Correção pós-exploratória de direção
 
 - [x] 7.1 Registrar o desvio aprovado em commit próprio antes do código.
-- [ ] 7.2 Portar a normalização histórica para o fluxo compartilhado e incluir seu produto determinístico no bundle.
-- [ ] 7.3 Validar com fixtures e documentar a nova rodada para o pesquisador.
+- [x] 7.2 Portar a normalização histórica para o fluxo compartilhado e incluir seu produto determinístico no bundle.
+- [x] 7.3 Validar com fixtures e documentar a nova rodada para o pesquisador.

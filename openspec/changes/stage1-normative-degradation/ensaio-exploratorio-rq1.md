@@ -132,3 +132,33 @@ Os produtos têm prefixo `exploratorio-rq1-`. O manifesto registra o SHA-256 do 
 - As contagens conferem com a Frente B: 26.485 nós Norma, 8.764 IDs numéricos, 139 relações (134 `REVOGA` e 5 `ALTERA`), 25 autorrelações, 114 pares não autorrelativos distintos e 159 extremos. O snapshot exploratório `snap-e00a2751f046cf19` difere do histórico `snap-16fcf34640a0d31f`; igualdade de totais não estabelece igualdade de conteúdo ou de pares individuais. No bundle A, o denominador 109 da concordância conta somente pares não autorrelativos com ambos os extremos em `U_corpus`. Os 916 pares textuais ausentes desse conjunto não entram no grafo (`src/normative_cluster/diagnostico_normativo.py:42–60`).
 
 O diagnóstico foi feito por leitura de tags, código, bundle A e pacote de entrada. A atribuição causal exata das recusas individuais e o contraste entre esparsidade real e artefato de extração permanecem indeterminados.
+
+## Rodada pós-correção de direção
+
+A correção foi aprovada depois dos resultados e está registrada em `design.md`. Ela atua na análise, depois da validação da entrada. **A entrada já conferida e seu envelope podem ser reutilizados sem rematerialização.** O bundle de saída usa schema 2 e inclui `exploratorio-rq1-normalizacao_direcao.json` no inventário de hashes. As contagens se referem às relações cruas de entrada.
+
+```bash
+set -euo pipefail
+umask 077
+cd /home/frederico/.ao/data/worktrees/legia-graphrag/legia-graphrag-165
+rq1_py=/home/frederico/workspace/legia-graphrag/.venv/bin/python
+rq1_run=/var/tmp/rq1-resultados.LWzQLdUf
+read -r rq1_entrada_sha rq1_pacote < "$rq1_run/entrada-conferida.txt"
+[[ "$rq1_entrada_sha" == ca2d3bca6290cdd47a1064a7fb3e7eacb1cd9b44c34892579998700807682432 && -d "$rq1_pacote" ]]
+rq1_pos=$(mktemp -d "$rq1_run/analise-pos-correcao.XXXXXXXX")
+
+rq1_offline() {
+  unshare --user --map-root-user --net \
+    env -i PATH=/usr/bin:/bin LANG=C.UTF-8 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+    "$rq1_py" -m src.normative_cluster.stage1 "$@"
+}
+
+rq1_offline executar-exploratorio "$rq1_pacote" "$rq1_pos" pos-correcao-a \
+  --envelope-sha256 "$rq1_entrada_sha"
+rq1_offline executar-exploratorio "$rq1_pacote" "$rq1_pos" pos-correcao-b \
+  --envelope-sha256 "$rq1_entrada_sha"
+rq1_bundles="$rq1_pos/normative-cluster-comparison"
+rq1_offline comparar "$rq1_bundles/exploratorio-rq1-pos-correcao-a" \
+  "$rq1_bundles/exploratorio-rq1-pos-correcao-b" > "$rq1_pos/comparacao.sha256"
+printf 'Rodada pós-correção em %s\n' "$rq1_pos"
+```

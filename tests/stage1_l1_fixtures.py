@@ -68,7 +68,8 @@ def pacote_fixture(raiz: Path, home: Path, fingerprint: str, *, pares=15, invert
         texto = vocabulario
         if i % 2 and i <= 2 * pares:
             texto += f". {tipo} a Lei {i + 1}/2000."
-            relacao(i, i + 1, tipo.upper())
+            origem, destino = (i + 1, i) if i == 3 else (i, i + 1)
+            relacao(origem, destino, tipo.upper())
         textos[str(i)] = texto
     textos["40"] = "de a o as"
     textos["41"] = "Revoga a Lei 40/2000."

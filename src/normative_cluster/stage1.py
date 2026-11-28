@@ -24,11 +24,13 @@ from src.normative_cluster.parametros import PARAMETROS_DO_ESTUDO
 from src.normative_cluster.validacao_retrato import _diretorio, _fechar, _inteiro, _json, _ler
 from src.normative_cluster.versoes import coletar_versoes
 
-PRODUTOS = frozenset({
+PRODUTOS_V1 = frozenset({
     "auditoria.json", "universos.json", "exclusoes.json", "grafo.json", "relacoes.jsonl",
     "concordancia_extratores.json", "vetores.json", "particoes.json", "metricas.json",
     "nulo_permutacao.json", "caracterizacao.json", "relatorio.md",
 })
+PRODUTOS = PRODUTOS_V1 | {"normalizacao_direcao.json"}
+PRODUTOS_POR_SCHEMA = {"1": PRODUTOS_V1, "2": PRODUTOS}
 MANIFESTO = "manifest.json"
 CHECKSUM = "manifest.sha256"
 RECIBO = "recibo.json"
@@ -91,7 +93,7 @@ def _executar(pacote: Path, raiz: Path, exec_id: str, carregar) -> Path:
     if produtos.keys() != PRODUTOS:
         raise ValueError("inventário dos produtos não corresponde ao contrato do Estágio 1")
     manifesto = {
-        "schema_version": "1", "estado": "concluido", "estagio": 1, "decisao": DECISAO,
+        "schema_version": "2", "estado": "concluido", "estagio": 1, "decisao": DECISAO,
         "unidade": "norma", "codigo": codigo, "versoes": coletar_versoes(), "ambiente_numerico": ambiente,
         "proveniencia": entrada.proveniencia, "congelamento": entrada.congelados,
         "parametros": {k: v for k, v in PARAMETROS_DO_ESTUDO.items() if k != "amostragem"},
@@ -127,12 +129,13 @@ def _hashes_bundle(caminho: Path) -> dict[str, str]:
         if _ler(fd, CHECKSUM, len(_checksum(digest))) != _checksum(digest):
             raise ReensaioDivergente(f"checksum divergente em {MANIFESTO}")
         manifesto = _json(dados)
-        if (not isinstance(manifesto, dict) or manifesto.get("schema_version") != "1"
+        if (not isinstance(manifesto, dict) or manifesto.get("schema_version") not in ("1", "2")
                 or manifesto.get("estagio") != 1 or manifesto.get("estado") != "concluido"
                 or not isinstance(manifesto.get("arquivos"), dict) or not isinstance(manifesto.get("proveniencia"), dict)):
             raise ReensaioDivergente("manifesto de reensaio inválido")
         exploratorio = manifesto["proveniencia"].get("perfil") == PERFIL_EXPLORATORIO
-        esperados = {PREFIXO_EXPLORATORIO + nome for nome in PRODUTOS} if exploratorio else PRODUTOS
+        inventario = PRODUTOS_POR_SCHEMA[manifesto["schema_version"]]
+        esperados = {PREFIXO_EXPLORATORIO + nome for nome in inventario} if exploratorio else inventario
         if set(os.listdir(fd)) != esperados | {MANIFESTO, CHECKSUM, RECIBO} or manifesto["arquivos"].keys() != esperados:
             raise ReensaioDivergente("inventário do bundle divergente")
         hashes = {MANIFESTO: digest}

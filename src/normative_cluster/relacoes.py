@@ -344,6 +344,63 @@ class ContratoDerivadoInvalido(ValueError):
     """Recusa conhecida do contrato 2.2; compativel com consumidores de ValueError."""
 
 
+def normalizar_direcao_relacoes(
+    normas: Iterable[Mapping[str, Any]],
+    auditoria: ResultadoAuditoria,
+    relacoes: Iterable[Mapping[str, Any]],
+    lexico: Lexico,
+) -> tuple[list[dict[str, Any]], dict[str, int]]:
+    """Normaliza a direção crua do grafo para a direção semântica (revogador/alterador -> alvo).
+
+    O enriquecimento cria a aresta a partir da norma cujo texto cita a outra, mas uma anotação passiva
+    ("(Revogado pela Resolução X)") está no texto da norma revogada e produz a aresta crua
+    revogado -> revogador. Esta camada consulta a mesma tabela de evidência congelada nas duas direções:
+    inverte somente quando não há sustentação na direção crua e há na invertida; se houver sustentação
+    direta, preserva a direção crua, e se houver sustentação nas duas, registra ambiguidade e preserva
+    a direção crua. Não cria, remove ou reclassifica relações e não altera a regra de evidência; a
+    decisão de elegibilidade continua em `derivar_registros`, já sobre o par normalizado.
+
+    Devolve as relações na ordem de entrada, com os atributos preservados, e contagens exclusivas:
+    `total`, `invertidas`, `mantidas_com_evidencia_direta`, `ambiguas`, `sem_evidencia`,
+    `tipo_nao_elegivel` e `extremos_nao_candidatos`.
+    """
+    ctx = _contexto(normas, auditoria, lexico)
+    saida: list[dict[str, Any]] = []
+    contagens = {
+        "total": 0,
+        "invertidas": 0,
+        "mantidas_com_evidencia_direta": 0,
+        "ambiguas": 0,
+        "sem_evidencia": 0,
+        "tipo_nao_elegivel": 0,
+        "extremos_nao_candidatos": 0,
+    }
+    for relacao in relacoes:
+        contagens["total"] += 1
+        normalizada = dict(relacao)
+        origem = relacao.get("id_origem")
+        destino = relacao.get("id_destino")
+        tipo = relacao.get("tipo")
+        if tipo not in TIPOS_ELEGIVEIS:
+            contagens["tipo_nao_elegivel"] += 1
+        elif not (_e_candidata_a_norma(origem, ctx) and _e_candidata_a_norma(destino, ctx)):
+            contagens["extremos_nao_candidatos"] += 1
+        else:
+            direta = bool(_criterio_4(origem, destino, tipo, ctx).sustentadoras)
+            inversa = bool(_criterio_4(destino, origem, tipo, ctx).sustentadoras)
+            if direta and inversa:
+                contagens["ambiguas"] += 1
+            elif direta:
+                contagens["mantidas_com_evidencia_direta"] += 1
+            elif inversa:
+                contagens["invertidas"] += 1
+                normalizada["id_origem"], normalizada["id_destino"] = destino, origem
+            else:
+                contagens["sem_evidencia"] += 1
+        saida.append(normalizada)
+    return saida, contagens
+
+
 def derivar_registros(
     normas: Iterable[Mapping[str, Any]],
     auditoria: ResultadoAuditoria,
