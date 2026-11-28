@@ -179,3 +179,11 @@ processos em diretórios distintos, imprime os hashes comuns e verifica a
 recusa de divergência deliberada. As assinaturas são reutilizadas nos dois
 processos. A criação de outra fixture gera outra assinatura e, portanto,
 outro hash de manifesto.
+
+## Desvio pós-exploratório aprovado em 28/11/2026
+
+O ensaio exploratório de 28/11/2026 sobre o backup de 18/11 ficou inconclusivo por D5, com `|U_cmp| = 0` e zero arestas elegíveis. O diagnóstico pós-resultados identificou no caminho compartilhado do Estágio 1 a ausência da etapa histórica `normalizar_direcao_relacoes`, introduzida na Frente B pelo commit local `b940c47`, que nunca foi mesclado na main.
+
+O pesquisador aprovou em 28/11/2026 portar essa etapa **depois de observado o resultado exploratório do corpus**. O desvio afeta também o perfil pré-registrado D3. A etapa é aplicada antes da derivação e testa o critério existente nos dois sentidos. Inverte apenas quando a evidência sustenta exclusivamente o sentido inverso. As regras congeladas v2, o critério de evidência, os limiares D5, os parâmetros e as seeds são preservados.
+
+A validação desta correção usa somente fixtures. A nova rodada real cabe ao pesquisador, usa a entrada já conferida e é identificada separadamente da rodada original. A tarefa 5.2 continua aberta. O rótulo legado `regras-v1` nos registros derivados fica anotado como pendência.

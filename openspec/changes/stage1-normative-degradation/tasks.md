@@ -42,3 +42,9 @@ A tarefa 5.2 segue pendente até confirmação do L1 específico, autorização 
 - [x] 6.1 Registrar o desvio antes de resultados e explicitar o backup de conveniência, sua proveniência e seus limites.
 - [x] 6.2 Preparar a cópia seletiva e o perfil exploratório, conferindo integridade, segregação do D3 e reensaio com fixtures.
 - [x] 6.3 Confirmar a materialização com a instância Neo4j Enterprise descartável depois do aceite da licença pelo pesquisador. O roteiro local para execução pelo pesquisador está em `ensaio-exploratorio-rq1.md`.
+
+## 7. Correção pós-exploratória de direção
+
+- [x] 7.1 Registrar o desvio aprovado em commit próprio antes do código.
+- [ ] 7.2 Portar a normalização histórica para o fluxo compartilhado e incluir seu produto determinístico no bundle.
+- [ ] 7.3 Validar com fixtures e documentar a nova rodada para o pesquisador.
