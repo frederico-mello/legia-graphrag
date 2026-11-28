@@ -24,6 +24,7 @@ from src.normative_cluster.relacoes import (
     MOTIVO_SEM_EVIDENCIA,
     MOTIVO_TIPO,
     derivar_registros,
+    normalizar_direcao_relacoes,
 )
 
 LEXICO = carregar_lexico()
@@ -73,6 +74,56 @@ class CriteriosDeElegibilidadeTest(unittest.TestCase):
         _, regs = derivar(BASE, [relacao("3", "2")])
         self.assertFalse(regs[0]["elegivel"])
         self.assertEqual(regs[0]["motivo"], MOTIVO_SEM_EVIDENCIA)
+
+    def test_normalizacao_inverte_anotacao_passiva_e_mantem_direcao_com_evidencia_direta(self):
+        aud = auditar_normas(BASE)
+        normalizadas, contagens = normalizar_direcao_relacoes(BASE, aud, [relacao("3", "2")], LEXICO)
+        self.assertEqual(contagens["invertidas"], 1)
+        self.assertEqual((normalizadas[0]["id_origem"], normalizadas[0]["id_destino"]), ("2", "3"))
+        regs = derivar_registros(BASE, aud, normalizadas, LEXICO)
+        self.assertTrue(regs[0]["elegivel"])
+        self.assertEqual(regs[0]["decisao_de_uso"], DECISAO_ENTRA)
+        self.assertEqual(regs[0]["evidencia"]["janelas"][0]["par"], ["2", "3"])
+
+        normalizadas, contagens = normalizar_direcao_relacoes(BASE, aud, [relacao("1", "2")], LEXICO)
+        self.assertEqual(contagens["mantidas_com_evidencia_direta"], 1)
+        self.assertEqual((normalizadas[0]["id_origem"], normalizadas[0]["id_destino"]), ("1", "2"))
+
+    def test_normalizacao_preserva_direcao_crua_sem_evidencia(self):
+        normas = BASE + [norma("4", "LEI Nº 4/2000", "LEI Nº 4/2000. Texto sem operação.")]
+        aud = auditar_normas(normas)
+        normalizadas, contagens = normalizar_direcao_relacoes(normas, aud, [relacao("1", "4")], LEXICO)
+        self.assertEqual(contagens["sem_evidencia"], 1)
+        self.assertEqual((normalizadas[0]["id_origem"], normalizadas[0]["id_destino"]), ("1", "4"))
+
+    def test_normalizacao_ambigua_preserva_direcao_e_autorrelacao(self):
+        normas = [
+            BASE[0],
+            norma("2", "LEI Nº 2/2000", "LEI Nº 2/2000. Revoga a Lei 1/2000."),
+        ]
+        aud = auditar_normas(normas)
+        cruas = [relacao("2", "1", propriedades={"weight": 2}), relacao("1", "1"),
+                 relacao("1", "not-fixture"), relacao("1", "2", "CITA")]
+        normalizadas, contagens = normalizar_direcao_relacoes(normas, aud, cruas, LEXICO)
+        self.assertEqual(normalizadas, cruas)
+        self.assertEqual(contagens, {
+            "total": 4, "invertidas": 0, "mantidas_com_evidencia_direta": 0,
+            "ambiguas": 1, "sem_evidencia": 1, "tipo_nao_elegivel": 1, "extremos_nao_candidatos": 1,
+        })
+        auto = derivar_registros(normas, aud, [normalizadas[1]], LEXICO)[0]
+        self.assertEqual(auto["motivo"], MOTIVO_AUTORRELACAO)
+
+    def test_normalizacao_idempotente_nas_relacoes(self):
+        aud = auditar_normas(BASE)
+        cruas = [relacao("3", "2", propriedades={"weight": 3})]
+        primeira, contagens = normalizar_direcao_relacoes(BASE, aud, cruas, LEXICO)
+        segunda, repeticao = normalizar_direcao_relacoes(BASE, aud, primeira, LEXICO)
+        self.assertEqual(cruas[0]["id_origem"], "3")
+        self.assertEqual(primeira, segunda)
+        self.assertEqual(primeira[0]["propriedades"], cruas[0]["propriedades"])
+        self.assertEqual(contagens["invertidas"], 1)
+        self.assertEqual(repeticao["invertidas"], 0)
+        self.assertEqual(repeticao["mantidas_com_evidencia_direta"], 1)
 
     def test_filtro_de_tipo_janela_de_outro_verbo_nao_sustenta_a_aresta(self):
         """B1 (review do lote 5): a evidência tem de ser do tipo da aresta (critério 4). 'Revoga a Lei 2/2000.' não

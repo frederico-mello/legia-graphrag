@@ -12,11 +12,14 @@ from src.normative_cluster.caracterizacao import caracterizar, renderizar_relato
 from src.normative_cluster.comparacao import ParticoesIncompativeis, comparar_particoes
 from src.normative_cluster.comunidades import detectar_comunidades
 from src.normative_cluster.contrato import canonico
+from src.normative_cluster.backup_rq1 import PERFIL as PERFIL_EXPLORATORIO
 from src.normative_cluster.entrada_l1 import BASE_D11, EntradaL1
 from src.normative_cluster.grafo import construir_grafo_induzido
 from src.normative_cluster.pares import consolidar_pares, entradas_da_busca
 from src.normative_cluster.preparacao_vetores import serializar_csr
-from src.normative_cluster.relacoes import TIPOS_ELEGIVEIS, contagens_da_2_2, derivar_registros
+from src.normative_cluster.relacoes import (
+    TIPOS_ELEGIVEIS, contagens_da_2_2, derivar_registros, normalizar_direcao_relacoes,
+)
 from src.normative_cluster.vetorizacao import vetorizar
 
 DECISAO = "2026-11-27"
@@ -103,7 +106,8 @@ def analisar_l1(entrada: EntradaL1) -> dict:
     if not all(aud.verificacoes.values()):
         raise ValueError("contagens da auditoria divergentes")
     corpus = set(aud.u_corpus)
-    registros = derivar_registros(normas, aud, relacoes, entrada.lexico)
+    normalizadas, normalizacao = normalizar_direcao_relacoes(normas, aud, relacoes, entrada.lexico)
+    registros = derivar_registros(normas, aud, normalizadas, entrada.lexico)
     grafo_inicial = construir_grafo_induzido(aud.u_corpus, registros)
     h11 = _concordancia_extratores(normas, relacoes, aud, entrada.lexico, grafo_inicial)
     v = vetorizar([norma for norma in normas if norma["id_norma"] in corpus])
@@ -141,15 +145,22 @@ def analisar_l1(entrada: EntradaL1) -> dict:
         registros_auditoria.append(saida)
     excluidos = [r for r in registros_auditoria if r["motivos_exclusao"]]
     perfil = entrada.proveniencia["perfil"]
+    exploratorio = perfil == PERFIL_EXPLORATORIO
+    if exploratorio:
+        del universo["base_numerica_referencia_n"]
+        universo["base_d11_derivada"] = entrada.proveniencia["base_d11"]
     historico = (
         f"A captura {HISTORICO['captura']} da Frente B registrou U_cmp = {HISTORICO['u_cmp']} "
         f"e 159 de {BASE_D11} normas numéricas com ALTERA/REVOGA não autorrelativa, "
         f"conforme {HISTORICO['fonte']}. Esses valores são contexto histórico sem reexecução.\n"
     )
+    base = ("Base D11 derivada do backup de conveniência. Ensaio exploratório independente de D3. "
+            "Resultados descritivos deste retrato, sem uso confirmatório.\n\n" if exploratorio
+            else f"Referência D11: {BASE_D11}.\n\n")
     relatorio = (
         f"# Estágio 1 — estrutura das normas ({perfil})\n\n"
         f"Unidade de análise: norma. Base numérica do pacote: {len(entrada.base_numerica)}. "
-        f"Referência D11: {BASE_D11}.\n\n"
+        f"{base}"
         f"{historico}\n"
         f"Decisão de {DECISAO}. OQ 7: não. A ablação #456 pertence a retrieval. "
         "A OQ 3 reserva a avaliação das 54 perguntas ao contrato de retrieval.\n\n"
@@ -172,6 +183,7 @@ def analisar_l1(entrada: EntradaL1) -> dict:
                        "contagens_pre_zero": grafo_inicial.contagens, "contagens": grafo.contagens,
                        "direcionado": False, "ponderado": False},
         "relacoes.jsonl": grafo.registros,
+        "normalizacao_direcao.json": normalizacao,
         "concordancia_extratores.json": h11,
         "vetores.json": {
             "ids_candidatos_fit": aud.u_corpus, "linhas_fit": posicoes, "parametros": v.parametros,

@@ -12,7 +12,7 @@ Após o merge do PR #467 em main (`f884096`), `.planning/REQUIREMENTS.md` reserv
 
 **Goals:** fechar o contrato de um marco único de diagnóstico estrutural normativo; distinguir base congelada, população utilizável e população comparável; integrar L1 autenticado às APIs existentes; garantir igualdade de bytes e inconclusão honesta.
 
-**Non-Goals:** não implementar nesta sessão. Na futura execução, não usar retrieval como proxy da estrutura, não criar vínculos por similaridade, não corrigir a origem, não retomar integralmente a Frente B. Sorteio 2.7, julgamentos 2.8/2.9, D10, provisionar Neo4j descartável, alterar congelados, avaliar as 54 perguntas e publicar o artigo em quarentena permanecem excluídos.
+**Non-Goals:** usar retrieval como proxy da estrutura, criar vínculos por similaridade, corrigir a origem ou retomar integralmente a Frente B. Sorteio 2.7, julgamentos 2.8/2.9, D10, provisionamento da cadeia D3, alteração de congelados, avaliação das 54 perguntas e publicação do artigo em quarentena ficam fora deste marco.
 
 ## Decisions
 
@@ -26,13 +26,15 @@ No vocabulário do código, `auditoria.ResultadoAuditoria.u_corpus` é o conjunt
 
 Alternativa rejeitada: usar perguntas `in_scope` ou todos os nós `:Norma`; ambas mudariam a unidade decidida e o denominador.
 
-### 2. D3 é a única fronteira de leitura
+### 2. D3 é a fronteira de leitura do perfil pré-registrado
 
 Consumir L1 já emitido por **dump L0 → contêiner efêmero RO + fachada C2 → pacotes L1 assinados GPG**, conforme `docs/ops/README.md`, seção 1. Produção/disponibilização operacional de L0/C2/L1 é dependência externa, não tarefa de provisionamento deste estágio.
 
 Na integração futura, verificar assinatura GPG com chave pública/fingerprint de emissor explicitamente confiável pelo operador (não aceitar chave só porque veio no pacote), hashes, inventário, identificador de L0 e proveniência C2 antes de materializar a entrada analítica. Registrar fingerprint e hashes, nunca credenciais/chaves privadas. Sem procedência, parar. Nenhuma conexão ao Neo4j original, tentativa de escrita, conta RBAC viva como fallback ou projeção GDS.
 
 Alternativa rejeitada: reusar a CLI de exportação real diretamente contra a origem; os gates históricos de acesso não substituem D3.
+
+Em 28/11/2026 o pesquisador autorizou a preparação de um [ensaio exploratório independente](ensaio-exploratorio-rq1.md), com cópia local do backup de 18/11, identidade pelo SHA-256 do arquivo e base D11 derivada. A tarefa 5.2 continua reservada ao L1 D3.
 
 ### 3. Reuso por etapa, sem nova implementação dos algoritmos
 
@@ -93,7 +95,7 @@ Alternativa rejeitada: permutar sem preservar tamanhos ou recalcular o nulo com 
 
 ## Migration Plan
 
-Entrega atual: artifacts, validação estrita, commits e PR documental autorizada, sem execução ou merge nesta sessão. Futuro Apply: testar fronteira L1 offline, compor APIs existentes, validar D5 e hashes; somente com pacotes D3 disponibilizados e autorização própria executar o diagnóstico. Sem migração de banco ou alteração de congelados. Reversão da futura integração desabilita o novo caminho, preservando entradas e recibos; não apaga evidências nem modifica a origem.
+A integração L1 do Apply consta da PR #481. A execução pré-registrada depende do L1 D3 específico e de autorização própria. A preparação exploratória de 28/11 usa uma cópia separada e termina antes da execução do pesquisador. O procedimento local está em [Ensaio exploratório RQ1](ensaio-exploratorio-rq1.md). Migração de banco e alteração de congelados ficam fora desta preparação.
 
 ## Open Questions
 
@@ -177,3 +179,11 @@ processos em diretórios distintos, imprime os hashes comuns e verifica a
 recusa de divergência deliberada. As assinaturas são reutilizadas nos dois
 processos. A criação de outra fixture gera outra assinatura e, portanto,
 outro hash de manifesto.
+
+## Desvio pós-exploratório aprovado em 28/11/2026
+
+O ensaio exploratório de 28/11/2026 sobre o backup de 18/11 ficou inconclusivo por D5, com `|U_cmp| = 0` e zero arestas elegíveis. O diagnóstico pós-resultados identificou no caminho compartilhado do Estágio 1 a ausência da etapa histórica `normalizar_direcao_relacoes`, introduzida na Frente B pelo commit local `b940c47`, que nunca foi mesclado na main.
+
+O pesquisador aprovou em 28/11/2026 portar essa etapa **depois de observado o resultado exploratório do corpus**. O desvio afeta também o perfil pré-registrado D3. A etapa é aplicada antes da derivação e testa o critério existente nos dois sentidos. Inverte apenas quando a evidência sustenta exclusivamente o sentido inverso. As regras congeladas v2, o critério de evidência, os limiares D5, os parâmetros e as seeds são preservados.
+
+A validação desta correção usa somente fixtures. A nova rodada real cabe ao pesquisador, usa a entrada já conferida e é identificada separadamente da rodada original. A tarefa 5.2 continua aberta. O rótulo legado `regras-v1` nos registros derivados fica anotado como pendência.

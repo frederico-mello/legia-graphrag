@@ -91,6 +91,32 @@ def test_d3_recusa_pacote_assinado_com_base_pequena(l1, chave, tmp_path):
         ler_l1(pacote, **{**opcoes(chave, base), "perfil": "d3"})
 
 
+@pytest.mark.parametrize("falha,verificacao", [
+    ("assinatura", "assinatura_ausente"),
+    ("emissor", "emissor_nao_confiavel"),
+    ("proveniencia", "proveniencia_c2"),
+])
+def test_d3_recusa_antes_da_normalizacao(l1, chave, tmp_path, monkeypatch, falha, verificacao):
+    original, base = l1
+    pacote = tmp_path / "pacote"
+    shutil.copytree(original, pacote)
+    envelope = pacote / "l1.json"
+    dados = {**objeto(envelope), "perfil": "d3"}
+    if falha == "proveniencia":
+        dados["c2"]["l0_sha256"] = "0" * 64
+    envelope.write_bytes(serializar_json(dados))
+    reassinar(pacote, chave[0], chave[2])
+    if falha == "assinatura":
+        (pacote / "l1.json.sig").unlink()
+    args = {**opcoes(chave, base), "perfil": "d3"}
+    if falha == "emissor":
+        args["fingerprint"] = "A" * 40
+    monkeypatch.setattr(diagnostico_normativo, "normalizar_direcao_relacoes", falhar)
+    with pytest.raises(LeituraLocalRecusada, match=verificacao):
+        stage1.executar(pacote, tmp_path / "saida", "recusada", **args)
+    assert not (tmp_path / "saida").exists()
+
+
 @pytest.mark.parametrize("alteracao,verificacao", [
     ("sem_assinatura", "assinatura_ausente"), ("assinatura_invalida", "assinatura_invalida"),
     ("assinatura_texto", "assinatura_deve_ser_binaria"),
@@ -223,6 +249,10 @@ def test_analise_integrada_offline(l1, chave, tmp_path, monkeypatch):
     assert a["colisoes"] and all(a["verificacoes"].values())
     assert a["total_entrada"] == a["u_corpus_n"] + a["excluidos_n"]
     assert g["contagens"]["arestas_simples"] == 15
+    normalizacao = objeto(destino / "normalizacao_direcao.json")
+    assert normalizacao["invertidas"] == 1
+    assert normalizacao["total"] == sum(v for k, v in normalizacao.items() if k != "total")
+    assert ["3", "4"] in g["arestas"]
     assert not g["direcionado"] and not g["ponderado"]
     assert g["contagens"]["autorrelacoes_excluidas"] == g["contagens"]["relacoes_consolidadas"] == 1
     h11 = objeto(destino / "concordancia_extratores.json")

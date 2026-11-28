@@ -16,6 +16,7 @@ from typing import Any, Sequence
 from src.normative_cluster import versoes as _versoes
 from src.normative_cluster.auditoria import auditar_normas, serializar_auditoria_sintetica
 from src.normative_cluster.acesso import (
+    AMBIENTE_COPIA_OFFLINE,
     MODO_LEITURA,
     PERFIL_LEITURA,
     AcessoLeitura,
@@ -91,16 +92,20 @@ def _contexto_exportacao(diretorio, sanitizar, congelamento):
             raise FalhaExportacaoSanitizada(categoria) from None
 
 
-def _coletar(tx: LeituraTransacao) -> BrutoRetrato:
-    """Todas as consultas dentro da transação única. Privilégio é conferido antes de ler dados."""
-    usuario = tx.consultar("usuario_corrente")
-    verificar_perfil(usuario)
+def _coletar(tx: LeituraTransacao, metadados=None) -> BrutoRetrato:
+    """Mantém as consultas do grafo na mesma transação de leitura."""
+    if metadados is None:
+        usuario = tx.consultar("usuario_corrente")
+        verificar_perfil(usuario)
+        metadados = {
+            "usuario": usuario,
+            "bancos": tx.consultar("bancos"),
+            "privilegios": tx.consultar("privilegios_papel_leitor"),
+            "versao": tx.consultar("versao_servidor"),
+        }
     return BrutoRetrato(
-        usuario=usuario,
-        bancos=tx.consultar("bancos"),
-        privilegios=tx.consultar("privilegios_papel_leitor"),
+        **metadados,
         constraints=tx.consultar("constraints"),
-        versao=tx.consultar("versao_servidor"),
         rotulos=tx.consultar("contar_nos_por_rotulo"),
         prefixos=tx.consultar("contar_normas_por_prefixo"),
         normas=tx.consultar("extrair_normas"),
@@ -130,7 +135,7 @@ def _montar_manifesto(
         "schema_version": SCHEMA_VERSION,
         "snapshot_id": registros.snapshot_id,
         "estado": "concluido",
-        "data_utc": agora.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        **({"data_utc": agora.strftime("%Y-%m-%dT%H:%M:%SZ")} if acesso.ambiente != AMBIENTE_COPIA_OFFLINE else {}),
         "ambiente": acesso.ambiente,
         "origem": {
             "host": acesso.host,
@@ -184,6 +189,7 @@ def exportar_retrato(
     regras_bytes: bytes | None = None,
     auditoria: bool = False,
     _sanitizar_falhas_operacionais: bool = False,
+    metadados_offline: dict | None = None,
 ) -> Path:
     """Exporta o retrato para `<raiz>/normative-cluster-comparison/<exec_id>/` e devolve o diretório publicado.
 
@@ -214,7 +220,14 @@ def exportar_retrato(
         # o bloco já calculado vai ao manifesto `falhou` em `detalhes` (como o do concluído), regras.md §1 elo (i)
         dirx.detalhes_falha["congelamento"] = congelamento
         try:
-            bruto = acesso.transacao_unica(_coletar)
+            if metadados_offline is None:
+                bruto = acesso.transacao_unica(_coletar)
+            else:
+                if acesso.ambiente != AMBIENTE_COPIA_OFFLINE:
+                    raise ValueError("metadados separados reservados à instância offline")
+                usuario = acesso.transacao_unica(lambda tx: tx.consultar("usuario_corrente"))
+                verificar_perfil(usuario)
+                bruto = acesso.transacao_unica(lambda tx: _coletar(tx, {**metadados_offline, "usuario": usuario}))
             registros = montar_registros(bruto)
             verificacoes = verificar_registros(
                 registros,

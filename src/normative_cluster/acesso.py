@@ -28,6 +28,8 @@ T = TypeVar("T")
 PERFIL_LEITURA = "legia_leitura"  # D6 (regras.md §12)
 PAPEIS_PERMITIDOS = frozenset({"reader", "PUBLIC"})  # estado verificado em 08/11/2026
 MODO_LEITURA = "READ"  # igual a neo4j.READ_ACCESS; a igualdade é testada com o pacote real
+AMBIENTE_COPIA_OFFLINE = "copia_offline"
+HOST_COPIA_OFFLINE = "127.0.0.1:17687"
 
 VARIAVEIS_LEITURA = {
     "uri": "NEO4J_LEITURA_URI",
@@ -91,6 +93,14 @@ _CONSULTAS_BRUTAS: dict[str, str] = {
 }
 
 CONSULTAS: Mapping[str, str] = MappingProxyType(_CONSULTAS_BRUTAS)  # imutável (review L7)
+
+
+CONSULTAS_OFFLINE: Mapping[str, str] = MappingProxyType({
+    "constraints": "CYPHER 5 " + CONSULTAS["constraints"],
+    "extrair_relacoes_tema": "CYPHER 5 " + CONSULTAS["extrair_relacoes_tema"].replace(
+        "elementId(b)", "toString(id(b))",
+    ),
+})
 
 
 class ErroAcesso(Exception):
@@ -225,7 +235,10 @@ class LeituraTransacao:
         if nome not in CONSULTAS:
             raise ConsultaNaoPermitida(f"consulta {nome!r} fora da lista fechada")
         self._acesso._registrar_consulta(nome)
-        resultado = self._tx.run(CONSULTAS[nome], dict(parametros or {}))
+        consulta = CONSULTAS[nome]
+        if self._acesso.ambiente == AMBIENTE_COPIA_OFFLINE:
+            consulta = CONSULTAS_OFFLINE.get(nome, consulta)
+        resultado = self._tx.run(consulta, dict(parametros or {}))
         return list(resultado.data())
 
 
@@ -233,7 +246,8 @@ class AcessoLeitura:
     """Ponto único de acesso à origem. `ambiente` diz se é 'origem' (real) ou 'sintetico'."""
 
     def __init__(self, driver: Any, banco: str, *, host: str, ambiente: str) -> None:
-        if ambiente not in {"origem", "sintetico"}:
+        if (ambiente not in {"origem", "sintetico", AMBIENTE_COPIA_OFFLINE}
+                or ambiente == AMBIENTE_COPIA_OFFLINE and host != HOST_COPIA_OFFLINE):
             raise ValueError("ambiente deve ser 'origem' ou 'sintetico'")
         self._driver = driver
         self._banco = banco

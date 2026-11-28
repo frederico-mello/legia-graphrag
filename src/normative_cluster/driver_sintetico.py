@@ -12,10 +12,10 @@ import re
 from collections import Counter
 from typing import Any
 
-from src.normative_cluster.acesso import CONSULTAS, MODO_LEITURA
+from src.normative_cluster.acesso import CONSULTAS, CONSULTAS_OFFLINE, MODO_LEITURA
 from src.normative_cluster.retrato_sintetico import GrafoSintetico
 
-_NOME_POR_TEXTO = {texto: nome for nome, texto in CONSULTAS.items()}
+_NOME_POR_TEXTO = {texto: nome for nome, texto in (*CONSULTAS.items(), *CONSULTAS_OFFLINE.items())}
 
 
 class ServiceUnavailable(Exception):
