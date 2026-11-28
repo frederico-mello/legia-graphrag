@@ -198,4 +198,4 @@ Resultados experimentais em [`data/eval/results/`](data/eval/results/):
 
 ## Licença
 
-Uso acadêmico (PPGCC/UNIFESP, 2026).
+Uso acadêmico (PPGCC/UNESP, 2026).
