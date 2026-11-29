@@ -15,31 +15,9 @@ from src.normative_cluster.cadeia_d3.recusa import RecusaD3
 from src.normative_cluster.diretorio import serializar_json, sha256_bytes
 from tests.cadeia_d3_fixtures import (
     BYTES_L0, OPERACIONAL, DriverInstancia, chaveiro, empacotar_fixture, escrever_l0,
-    fontes_do_fingerprint, recibo_l0_dict,
+    fontes_do_fingerprint, recibo_l0_dict, recusa,
 )
 from tests.stage1_l1_fixtures import reassinar
-
-MENSAGEM = re.compile(r"cadeia D3 recusada: [A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
-
-
-def recusa(elo, criterio=None):
-    """Contexto que exige `RecusaD3` do elo dado, com mensagem feita só de códigos."""
-    class _Contexto:
-        def __enter__(self):
-            self._cm = pytest.raises(RecusaD3)
-            self.info = self._cm.__enter__()
-            return self.info
-
-        def __exit__(self, *args):
-            saida = self._cm.__exit__(*args)
-            erro = self.info.value
-            assert MENSAGEM.fullmatch(str(erro)), str(erro)
-            assert erro.elo == elo, str(erro)
-            if criterio is not None:
-                assert erro.criterio.startswith(criterio), str(erro)
-            return saida
-    return _Contexto()
-
 
 def _l0(recibo: dict) -> bytes:
     return recibos.serializar_recibo(recibo)

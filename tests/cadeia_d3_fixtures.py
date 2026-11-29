@@ -10,10 +10,14 @@ from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
+import re
 import subprocess
+
+import pytest
 
 from src.normative_cluster.cadeia_d3 import recibos
 from src.normative_cluster.cadeia_d3.emissor import ObservacoesC2, empacotar
+from src.normative_cluster.cadeia_d3.recusa import RecusaD3
 from src.normative_cluster.diretorio import sha256_bytes
 from src.normative_cluster.driver_sintetico import FakeDriver, FakeSession, FakeTx
 from src.normative_cluster.retrato_sintetico import gerar_grafo_sintetico
@@ -148,3 +152,25 @@ def fontes_do_fingerprint(pasta: Path, fingerprint: str, *, segunda: str | None 
     a.write_text(fingerprint + "\n")
     b.write_text((segunda or fingerprint) + "\n")
     return a, b
+
+
+MENSAGEM = re.compile(r"cadeia D3 recusada: [A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
+
+
+def recusa(elo, criterio=None):
+    """Contexto que exige `RecusaD3` do elo dado, com mensagem feita só de códigos."""
+    class _Contexto:
+        def __enter__(self):
+            self._cm = pytest.raises(RecusaD3)
+            self.info = self._cm.__enter__()
+            return self.info
+
+        def __exit__(self, *args):
+            saida = self._cm.__exit__(*args)
+            erro = self.info.value
+            assert MENSAGEM.fullmatch(str(erro)), str(erro)
+            assert erro.elo == elo, str(erro)
+            if criterio is not None:
+                assert erro.criterio.startswith(criterio), str(erro)
+            return saida
+    return _Contexto()
