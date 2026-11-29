@@ -14,6 +14,7 @@ Dependências: 0 → 1 → 2 → 3 → 4 → 5 → 6. As seções 1 e 2 não ace
 
 - [x] 0.1 Registrar nesta change, com data, as respostas a P5, P7, P8 e P9, que orientam as tarefas em fixture. Verificação: cada resposta citada em `design.md` com data e autor; sem resposta, as tarefas que dependem dela ficam abertas.
 - [ ] 0.2 Registrar, com data, as respostas a P1, P2, P3, P4, P6 e P10, que bloqueiam as tarefas `[H]`. Verificação: idem; nenhuma tarefa da seção 5 começa sem as seis respostas.
+  - Estado em 29/11/2026: as seis respostas estão registradas em `design.md` com data e autor, mas a tarefa **permanece desmarcada**. Faltam partes das próprias perguntas: P2 (janela da captura, autorização datada por captura, e a conferência de que o backup online existe na edição/versão instalada — se não existir, a questão volta ao pesquisador), P4 (algoritmo, validade, local de guarda da primária e do certificado de revogação, quem pode assinar), P10 (caminho do diretório, prazo de retenção, quem tem acesso) e P1 (host e runtime do contêiner). Nenhuma tarefa da seção 5 começa.
 
 ## 1. Contratos e recibos `[F]`
 

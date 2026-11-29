@@ -242,7 +242,9 @@ Fora do modelo: comprometimento do host de captura ou do emissor com privilégio
 
 Nenhum item abaixo foi decidido neste design. As recomendações são sugestões técnicas; nenhuma resposta é assumida, e nenhum fato externo (inventário de hosts, licenças contratadas, chaves existentes) foi verificado.
 
-**Respostas registradas (tarefa 0.1).** Em 29/11/2026, na conversa com o Maestro, o pesquisador respondeu a P5, P7, P8 e P9; cada resposta está anotada junto da pergunta, com as opções originais preservadas. P1, P2, P3, P4, P6 e P10 **seguem abertas**: nenhuma resposta a elas foi registrada nem é presumida, e a tarefa 0.2 continua pendente.
+**Respostas registradas (tarefa 0.1).** Em 29/11/2026, na conversa com o Maestro, o pesquisador respondeu a P5, P7, P8 e P9; cada resposta está anotada junto da pergunta, com as opções originais preservadas.
+
+**Respostas registradas (tarefa 0.2).** Também em 29/11/2026, na conversa com o Maestro, o pesquisador respondeu a P1, P2, P3, P4, P6 e P10; cada resposta está anotada junto da pergunta. Ficaram **complementos pendentes** em P1, P2, P4 e P10, e uma **condição** em P2, listados sob cada pergunta sem valor presumido. Enquanto durarem, a tarefa 0.2 permanece desmarcada em `tasks.md` e nenhuma tarefa da seção 5 começa.
 
 ### P1. Qual instância e host é a origem, e quem executa o dump?
 
@@ -250,6 +252,8 @@ Nenhum item abaixo foi decidido neste design. As recomendações são sugestões
 - **(b)** A mesma instância, com execução delegada a um agente sob supervisão e autorização por sessão.
 - **(c)** Outra instância ou réplica designada pelo pesquisador.
 - **Recomendação:** (a). O executor assina, por meio do recibo L0, declarações sobre a origem que só quem a opera pode sustentar; e o acesso de agentes à origem é justamente o que D3 retira do caminho. Também cabe ao pesquisador dizer em que host roda o contêiner (o mesmo da origem ou outro) e com qual runtime.
+- **Resposta do pesquisador (29/11/2026, na conversa com o Maestro): (a).** A origem é a instância principal no host Avell, com o próprio pesquisador como executor do dump.
+- **Pendente, ainda não informado pelo pesquisador (nenhum valor é presumido):** em que host roda o contêiner (o da origem ou outro) e com qual runtime de contêiner.
 
 ### P2. Qual método de captura, em que janela, com que autorização?
 
@@ -257,6 +261,8 @@ Nenhum item abaixo foi decidido neste design. As recomendações são sugestões
 - **(b)** Dump offline, com parada programada da instância durante a captura.
 - **(c)** Reuso de um backup já existente (ver P3).
 - **Recomendação:** (b) se a edição não oferecer backup online, com janela curta escolhida pelo pesquisador; (a) se oferecer. Em qualquer caso, autorização datada por captura, citada no recibo L0. A disponibilidade de cada método na versão instalada precisa ser conferida na documentação da versão antes de marcar a janela.
+- **Resposta do pesquisador (29/11/2026, na conversa com o Maestro): (a).** Backup online, sem parar a instância. **Condição:** a disponibilidade do backup online na edição e na versão instaladas ainda precisa ser conferida na documentação antes de marcar a janela; se não houver, a questão volta ao pesquisador — a opção (b) **não** é assumida como substituta.
+- **Pendente, ainda não informado pelo pesquisador (nenhum valor é presumido):** a janela da captura e a autorização datada por captura.
 
 ### P3. O backup de 18/11 pode servir de L0?
 
@@ -266,6 +272,7 @@ Fatos registrados no ensaio exploratório: o arquivo tem SHA-256 conhecido e del
 - **(b)** Sim, com desvio datado: aceitar o arquivo como L0, com recibo L0 que declare explicitamente as lacunas e a observação prévia do resultado, e L0 reduzido ao banco `neo4j`.
 - **(c)** Nova captura como L0 e o backup de 18/11 apenas como comparação informativa de `snapshot_id`.
 - **Recomendação:** (c), ou (a) se a comparação não interessar. Não foi verificado se a base derivada do arquivo de 18/11 coincide com a referência externa D11 do perfil `d3`, nem se a origem mudou desde então; se o conteúdo for o mesmo, uma nova captura reproduz o mesmo `snapshot_id` e acrescenta a proveniência que falta.
+- **Resposta do pesquisador (29/11/2026, na conversa com o Maestro): (c).** Nova captura como L0; o backup de 18/11 serve apenas de comparação informativa de `snapshot_id`.
 
 ### P4. Qual chave GPG assina, e onde ela fica guardada?
 
@@ -273,6 +280,8 @@ Fatos registrados no ensaio exploratório: o arquivo tem SHA-256 conhecido e del
 - **(b)** Chave pessoal já existente do pesquisador.
 - **(c)** Chave nova em dispositivo de hardware.
 - **Recomendação:** (a), ou (c) se houver dispositivo disponível. Uma chave dedicada limita o que a confiança no fingerprint autoriza e pode ser revogada sem afetar outros usos. Ficam com o pesquisador: algoritmo, validade, local de guarda da primária e do certificado de revogação, e quem pode assinar.
+- **Resposta do pesquisador (29/11/2026, na conversa com o Maestro): (a).** Chave GPG nova, dedicada ao papel de emissor do projeto, com primária só de certificação guardada fora do host e subchave de assinatura com validade.
+- **Pendente, ainda não informado pelo pesquisador (nenhum valor é presumido):** algoritmo, validade, local de guarda da primária e do certificado de revogação, e quem pode assinar.
 
 ### P5. Onde o fingerprint confiável e a chave pública ficam registrados?
 
@@ -290,6 +299,7 @@ O ensaio usou licença Enterprise `evaluation`, aceita pelo pesquisador para aqu
 - **(b)** Enterprise com licença comercial ou de programa acadêmico, se o pesquisador tiver uma.
 - **(c)** Community.
 - **Recomendação:** verificar primeiro se (c) é tecnicamente possível — a hipótese, não confirmada, é que não, porque o formato do store e os privilégios granulares do leitor dependeriam da edição Enterprise. Entre (a) e (b), a escolha e a leitura dos termos de licença são do pesquisador; o prazo da licença de avaliação precisa cobrir captura, emissão e eventual reempacotamento. Sobre versão: preferir a mesma da origem para evitar migração de formato; usar versão mais nova só se a fixture nativa mostrar que não há migração.
+- **Resposta do pesquisador (29/11/2026, na conversa com o Maestro): (a), com runtime 2026.10.1.** Enterprise com licença `evaluation` para D3. O aceite dos termos da licença é ato do pesquisador no momento da execução; este registro não o substitui. Como a origem é 2026.04.0, a tarefa 3.8 (compatibilidade de versão em fixture nativa, sem migração) continua valendo.
 
 ### P7. As escritas de manutenção na cópia de trabalho efêmera estão autorizadas para D3?
 
@@ -319,6 +329,8 @@ A autorização registrada em 28/11 vale para o ensaio exploratório.
 - **(a)** Em diretório local privado fora do Git, com retenção definida pelo pesquisador.
 - **(b)** Também em cópia de segurança externa cifrada.
 - **Recomendação:** (a) como mínimo, com (b) se o pesquisador quiser reensaios futuros independentes do host. L0 contém o corpus completo e os pacotes contêm texto das normas; nenhum deles vai para o repositório.
+- **Resposta do pesquisador (29/11/2026, na conversa com o Maestro): (a).** Diretório local privado fora do Git, com retenção definida pelo pesquisador.
+- **Pendente, ainda não informado pelo pesquisador (nenhum valor é presumido):** caminho do diretório, prazo de retenção e quem tem acesso.
 
 ## Risks / Trade-offs
 
@@ -347,4 +359,4 @@ Não há migração de dados nem de banco. A ordem prevista para o Apply é: res
 
 ## Open Questions
 
-As perguntas são as dez da seção *Decisões do pesquisador* (P1–P10). Todas bloqueiam as tarefas `[H]`; P5, P7, P8 e P9 também orientam tarefas em fixture. P5, P7, P8 e P9 foram respondidas em 29/11/2026 (ver cada pergunta); P1, P2, P3, P4, P6 e P10 continuam abertas.
+As perguntas são as dez da seção *Decisões do pesquisador* (P1–P10). Todas bloqueiam as tarefas `[H]`; P5, P7, P8 e P9 também orientam tarefas em fixture. As dez foram respondidas em 29/11/2026 (ver cada pergunta). Continuam em aberto os complementos de P1, P2, P4 e P10 e a condição de P2 sobre a disponibilidade do backup online.
