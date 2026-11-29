@@ -236,7 +236,7 @@ class LeituraTransacao:
             raise ConsultaNaoPermitida(f"consulta {nome!r} fora da lista fechada")
         self._acesso._registrar_consulta(nome)
         consulta = CONSULTAS[nome]
-        if self._acesso.ambiente == AMBIENTE_COPIA_OFFLINE:
+        if self._acesso.ambiente == AMBIENTE_COPIA_OFFLINE or self._acesso.consultas_deterministicas:
             consulta = CONSULTAS_OFFLINE.get(nome, consulta)
         resultado = self._tx.run(consulta, dict(parametros or {}))
         return list(resultado.data())
@@ -245,7 +245,13 @@ class LeituraTransacao:
 class AcessoLeitura:
     """Ponto único de acesso à origem. `ambiente` diz se é 'origem' (real) ou 'sintetico'."""
 
-    def __init__(self, driver: Any, banco: str, *, host: str, ambiente: str) -> None:
+    def __init__(self, driver: Any, banco: str, *, host: str, ambiente: str,
+                 consultas_deterministicas: bool = False) -> None:
+        """`consultas_deterministicas` é do caminho de emissão D3 (cadeia_d3.emissor): usa as variantes
+        de `CONSULTAS_OFFLINE`, que não gravam identificador dependente da instância, sem mudar o
+        `ambiente` declarado. O padrão preserva o comportamento de todos os caminhos anteriores."""
+        if type(consultas_deterministicas) is not bool:
+            raise ValueError("consultas_deterministicas deve ser booleano")
         if (ambiente not in {"origem", "sintetico", AMBIENTE_COPIA_OFFLINE}
                 or ambiente == AMBIENTE_COPIA_OFFLINE and host != HOST_COPIA_OFFLINE):
             raise ValueError("ambiente deve ser 'origem' ou 'sintetico'")
@@ -253,6 +259,7 @@ class AcessoLeitura:
         self._banco = banco
         self._host = host
         self._ambiente = ambiente
+        self._consultas_deterministicas = consultas_deterministicas
         self.modos_de_sessao: list[str] = []
         self.consultas_executadas: list[str] = []
         self.transacoes_de_leitura = 0
@@ -268,6 +275,10 @@ class AcessoLeitura:
     @property
     def ambiente(self) -> str:
         return self._ambiente
+
+    @property
+    def consultas_deterministicas(self) -> bool:
+        return self._consultas_deterministicas
 
     def _registrar_consulta(self, nome: str) -> None:
         self.consultas_executadas.append(nome)

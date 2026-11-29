@@ -18,10 +18,10 @@ Dependências: 0 → 1 → 2 → 3 → 4 → 5 → 6. As seções 1 e 2 não ace
 
 ## 1. Contratos e recibos `[F]`
 
-- [ ] 1.1 Definir o esquema de `recibo-l0.json` e seu validador, sem tocar em `entrada_l1.py`. Verificação: testes com recibo completo, campo ausente, hash divergente, credencial ou caminho absoluto no recibo, e artefato que é link simbólico ou muda durante a leitura; todos os casos inválidos são recusados.
-- [ ] 1.2 Definir o esquema de `recibo-c2.json` com serialização canônica e a derivação `c2.id = "c2-" + SHA-256(recibo)`. Verificação: teste de que o identificador obedece ao padrão aceito pelo consumidor, de que dois recibos iguais geram o mesmo identificador e de que qualquer campo alterado o muda; teste de que o recibo não contém relógio, host, identificador de contêiner nem caminho.
-- [ ] 1.3 Definir `recibo-operacional.json`, separado, para relógio, host, operador, identificadores e caminhos. Verificação: teste de que nenhum de seus campos aparece nos arquivos comparados.
-- [ ] 1.4 Implementar o verificador de cadeia para terceiros (assinatura → envelope → recibo C2 → recibo L0 → SHA-256 de L0). Verificação: testes com cadeia íntegra e com cada elo trocado isoladamente; cada troca é detectada sem acesso a L0.
+- [x] 1.1 Definir o esquema de `recibo-l0.json` e seu validador, sem tocar em `entrada_l1.py`. Verificação: testes com recibo completo, campo ausente, hash divergente, credencial ou caminho absoluto no recibo, e artefato que é link simbólico ou muda durante a leitura; todos os casos inválidos são recusados.
+- [x] 1.2 Definir o esquema de `recibo-c2.json` com serialização canônica e a derivação `c2.id = "c2-" + SHA-256(recibo)`. Verificação: teste de que o identificador obedece ao padrão aceito pelo consumidor, de que dois recibos iguais geram o mesmo identificador e de que qualquer campo alterado o muda; teste de que o recibo não contém relógio, host, identificador de contêiner nem caminho.
+- [x] 1.3 Definir `recibo-operacional.json`, separado, para relógio, host, operador, identificadores e caminhos. Verificação: teste de que nenhum de seus campos aparece nos arquivos comparados.
+- [x] 1.4 Implementar o verificador de cadeia para terceiros (assinatura → envelope → recibo C2 → recibo L0 → SHA-256 de L0). Verificação: testes com cadeia íntegra e com cada elo trocado isoladamente; cada troca é detectada sem acesso a L0.
 
 ## 2. Emissor L1 `[F]`
 
