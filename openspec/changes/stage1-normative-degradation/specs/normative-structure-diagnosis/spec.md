@@ -118,3 +118,43 @@ O sistema SHALL manter fora deste estágio as 54 perguntas in_scope, ablação d
 - **WHEN** o relatório do Estágio 1 é emitido
 - **THEN** declara que #456 não é este estágio (Open Question 7: não) e reserva as 54 perguntas à avaliação de retrieval em estágio não especificado (Open Question 3)
 - **AND** não sorteia, não simula julgamentos, não decide D10 e não publica o artigo
+
+### Requirement: Vetorização mascarada contra circularidade
+Quando D5 é satisfeito, o sistema SHALL refazer TF-IDF + k-means com os parâmetros congelados sobre texto mascarado, sem as janelas de menção de alteração ou revogação identificadas pelo detector do estudo, aceitas ou não, nem os resíduos de âncora HTML/link associados. SHALL comparar essa partição com a mesma partição de comunidades no mesmo U_cmp, com nulo próprio (1.000 permutações, seed 42, tamanhos preservados), sem valor-p, no bundle com hash.
+
+#### Scenario: Comparação mascarada
+- **WHEN** D5 é satisfeito e a análise sem máscara produziu ARI e NMI
+- **THEN** as janelas de menção de alteração/revogação são removidas de todos os documentos de U_corpus antes de um novo fit
+- **AND** a comparação usa o mesmo U_cmp e a mesma partição de comunidades da análise sem máscara
+- **AND** o produto registra ARI e NMI mascarados, `P2,5`, `P50` e `P97,5` do nulo mascarado e a definição da máscara, sem valor-p
+
+#### Scenario: Máscara inviabiliza a comparação
+- **WHEN** D5 deixa de ser satisfeito após a máscara ou uma norma de U_cmp fica com vetor zero
+- **THEN** o produto mascarado registra estado indeterminado com o motivo, sem valores substitutos
+- **AND** os produtos da análise sem máscara permanecem inalterados
+
+### Requirement: Nulo estratificado por tipo e década
+Quando D5 é satisfeito, o sistema SHALL calcular um nulo por permutação estratificado, permutando os rótulos textuais apenas dentro de estratos tipo da norma × década, com tipo e ano da identidade do cabeçalho auditada, 1.000 permutações e seed 42, mantendo fixos os estratos unitários. SHALL emitir os percentis de ARI e NMI e a fração de normas de U_cmp em estratos de tamanho ≥ 2, sem valor-p, no bundle com hash.
+
+#### Scenario: Nulo estratificado calculado
+- **WHEN** D5 é satisfeito e ambas as partições são informativas no mesmo U_cmp
+- **THEN** cada permutação troca rótulos textuais somente entre normas do mesmo estrato, com a partição de comunidades fixa
+- **AND** o produto registra `P2,5`, `P50` e `P97,5` de ARI e NMI, a posição dos valores observados e a fração de normas em estratos de tamanho ≥ 2
+
+#### Scenario: Estratos quase degenerados
+- **WHEN** menos de 50% das normas de U_cmp estão em estratos de tamanho ≥ 2
+- **THEN** o produto registra estado indeterminado e declara a fração
+
+### Requirement: Evidência bilateral e consistência temporal, descritivas
+O sistema SHALL classificar a evidência dos pares derivados e ausentes do grafo em bilateral, só ativa ou só passiva, e SHALL reportar as contagens, `frac_bilateral` e a comparação de `bilateral_ausente` com (i) + (iii). SHALL reportar a contagem de violações de consistência temporal nas arestas e nos pares bilaterais, sem limiar, e SHALL declarar que os dois textos passam pela mesma família de regex.
+
+#### Scenario: Classificação da evidência
+- **WHEN** as contagens (i), (ii) e (iii) da H1.1 são produzidas
+- **THEN** um par ausente é bilateral somente quando há voz ativa no texto da norma alteradora/revogadora e anotação passiva no texto da alterada/revogada, em documentos distintos, para o mesmo par dirigido e tipo
+- **AND** as contagens fecham em (ii) e os pares ausentes não são acrescentados ao grafo
+- **AND** o produto declara que a evidência bilateral reduz, mas não elimina, a fonte comum dos extratores
+
+#### Scenario: Consistência temporal
+- **WHEN** as arestas do grafo e os pares bilaterais têm ano de cabeçalho nos dois extremos
+- **THEN** o produto conta os casos em que a alteradora/revogadora é anterior à alterada/revogada
+- **AND** a contagem é descritiva, sem limiar nem papel de decisão

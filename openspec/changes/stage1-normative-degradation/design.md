@@ -187,3 +187,17 @@ O ensaio exploratório de 28/11/2026 sobre o backup de 18/11 ficou inconclusivo 
 O pesquisador aprovou em 28/11/2026 portar essa etapa **depois de observado o resultado exploratório do corpus**. O desvio afeta também o perfil pré-registrado D3. A etapa é aplicada antes da derivação e testa o critério existente nos dois sentidos. Inverte apenas quando a evidência sustenta exclusivamente o sentido inverso. As regras congeladas v2, o critério de evidência, os limiares D5, os parâmetros e as seeds são preservados.
 
 A validação desta correção usa somente fixtures. A nova rodada real cabe ao pesquisador, usa a entrada já conferida e é identificada separadamente da rodada original. A tarefa 5.2 continua aberta. O rótulo legado `regras-v1` nos registros derivados fica anotado como pendência.
+
+## Desvio: o retrato D3 tem o mesmo conteúdo do ensaio exploratório (29/11/2026)
+
+Registro de **29/11/2026**, feito depois de visto o resultado exploratório e antes da execução D3, aprovado pelo pesquisador na mesma data.
+
+A instância principal do estudo é o DBMS do Neo4j Desktop no host Avell, versão `2026.04.0`. Em 28/11/2026 o pesquisador a restaurou a partir do backup de 18/11 (`neo4j-completo-verificado-20261118.tar.gz`, SHA-256 `21a1e2a2054ac600a3027fb00af378779845a25d227721d2925c14ed58376a66`). É o mesmo arquivo que serviu de insumo ao [ensaio exploratório](ensaio-exploratorio-rq1.md). O retrato D3 a ser capturado dessa instância deriva, portanto, do mesmo conteúdo.
+
+Consequências:
+
+- A execução da tarefa 5.2 rodará sobre conteúdo cujo resultado exploratório **já foi visto**: a rodada original, inconclusiva por D5, e a rodada pós-correção de direção, executada e lida pelo pesquisador em 28/11/2026.
+- A interpretação segue o pré-registro (`openspec/changes/stage2-controlled-retrieval-ablation/preregistration.md`, seções 1, 2, 3, 6 e 7, desvio de 2026-11-29). O enquadramento de H1.2 no rival (a) pelo critério original é reportado como já observado e não conta como confirmação. As únicas previsões confirmatórias de H1.2 na execução D3 são as dos itens 1 (vetorização mascarada, rival de circularidade) e 2 (nulo estratificado por tipo × década, rival de proximidade editorial), lidas em conjunção. O item 5 acrescenta a H1.1 a classificação de evidência bilateral dos pares ausentes e a consistência temporal.
+- A cadeia D3 atesta a **integridade e a origem dos bytes**. Ela **não atesta independência do conteúdo** em relação ao ensaio exploratório.
+
+As análises dos itens 1, 2 e 5 ainda não existem no código: são implementadas e validadas em fixtures no grupo 8 de `tasks.md`, antes de qualquer dado D3, e a tarefa 5.2 passa a depender delas. As regras congeladas v2, o critério de evidência, os parâmetros, as seeds e os limiares D5 são preservados. A change `d3-provenance-chain-provisioning` não é alterada por este registro.

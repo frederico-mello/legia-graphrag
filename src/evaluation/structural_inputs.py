@@ -26,7 +26,7 @@ ARMS = ("A=REGULAMENTA+indirect DISCUTE_SOBRE (norm and chunk return paths); "
 # Stage 2 (RQ2/MOD-02) preregistration, frozen on 2026-11-27. Any edit to the
 # file (including a deviation row in its section 7) must update this hash.
 STAGE2_CHANGE = "stage2-controlled-retrieval-ablation"
-PREREGISTRATION_SHA256 = "3f46f4e1442fb2f73b0a29875802171f7c3b5f426cea1704e0dab59941fa2358"
+PREREGISTRATION_SHA256 = "3a136766fcd87df7bae2cf9abe352f3595c96ce2fc416e13789cf3010547718f"
 
 # Supplementary cohort of the preregistered Variant B-11; the primary answer
 # key above stays untouched.
