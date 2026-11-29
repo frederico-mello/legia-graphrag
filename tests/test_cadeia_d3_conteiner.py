@@ -547,6 +547,72 @@ def test_runtime_real_inexistente_e_falha_de_limpeza_e_nao_silencio(tmp_path):
     assert conteiner.destruir_conferindo(conteiner.Docker(str(quieto)), definicao) is None
 
 
+# --- Rótulo da tentativa é reservado (revisão da PR #488) ------------------------------------
+
+
+@pytest.mark.parametrize("rotulos", [
+    ("legia.d3.cadeia=outra",), ("legia.d3.fixture=1", "legia.d3.cadeia=outra"),
+    {"legia.d3.cadeia": "0123456789abcdef"}, ("legia.d3.cadeia=0123456789abcdef",),
+])
+def test_rotulo_da_tentativa_nao_pode_ser_dado_por_quem_chama(tmp_path, rotulos):
+    with recusa("conteiner", "rotulo_reservado_a_cadeia"):
+        conteiner.rotulos_validos(rotulos)
+    if not isinstance(rotulos, dict):
+        with recusa("conteiner", "rotulo_reservado_a_cadeia"):  # o outro caminho de validação
+            conteiner.Definicao(imagem_digest=DIGEST, l0=tmp_path / "l0.dump", tentativa="0123456789abcdef",
+                                rotulos=rotulos)
+    assert conteiner.rotulos_validos(("legia.d3.fixture=1", "legia.d3.cadeia.extra=1")) == (
+        "legia.d3.fixture=1", "legia.d3.cadeia.extra=1")  # só a chave exata é reservada
+    with recusa("conteiner", "definicao_invalida"):
+        conteiner.rotulos_validos("legia.d3.fixture=1")  # texto solto não é lista de rótulos
+
+
+def test_tentativa_de_trocar_o_rotulo_com_remocao_malsucedida_nao_cria_nada_nem_publica(tmp_path):
+    """Regressão: com o rótulo trocado, a conferência não veria o contêiner e o volume que a remoção deixou."""
+    entrada = _entrada(tmp_path)
+    runtime = RuntimeSimulado(entrada[0], remover=falhou(), remover_volume=falhou())
+    with recusa("conteiner", "rotulo_reservado_a_cadeia"):
+        ciclo_simulado(tmp_path, entrada, runtime=runtime, rotulos=("legia.d3.cadeia=outra", "legia.d3.fixture=1"))
+    assert runtime.passos == []  # recusado antes de consultar a imagem: nenhum recurso existe para sobrar
+    assert not (tmp_path / "pacote").exists() and not list(tmp_path.glob(".d3-*"))
+
+
+def test_remanescentes_sao_procurados_pelo_mesmo_rotulo_que_os_recursos_receberam(tmp_path):
+    """O par que a regressão quebrava: rótulo posto na criação e rótulo usado na conferência."""
+    entrada = _entrada(tmp_path)
+    runtime = RuntimeSimulado(entrada[0], checar=falhou(), remover=falhou(), remover_volume=falhou(),
+                              instancias=respondeu(b"0123abcd\n"))
+    with pytest.raises(RecusaLimpezaD3):
+        ciclo_simulado(tmp_path, entrada, runtime=runtime, rotulos=("legia.d3.fixture=1",))
+    criar = next(c for c in runtime.comandos if c[0] == "run")
+    volume = next(c for c in runtime.comandos if c[:2] == ["volume", "create"])
+    filtros = {c[c.index("--filter") + 1] for c in runtime.comandos if "--filter" in c}
+    for comando in (criar, volume):
+        postos = [comando[i + 1] for i, a in enumerate(comando) if a == "--label"]
+        da_cadeia = [r for r in postos if r.startswith("legia.d3.cadeia=")]
+        assert len(da_cadeia) == 1 and filtros == {f"label={da_cadeia[0]}"}  # um só, e é o que se procura
+
+
+@pytest.mark.parametrize("extra", [
+    ["--label", "legia.d3.cadeia=outra"], ["--label=legia.d3.cadeia=outra"], ["-l", "legia.d3.cadeia=outra"],
+    ["--label", "legia.d3.cadeia=0123456789abcdef"],  # repetido, mesmo com o valor certo
+])
+def test_comando_com_rotulo_da_tentativa_trocado_ou_repetido_e_recusado_estaticamente(tmp_path, extra):
+    definicao = _definicao(tmp_path)
+    for comando in (definicao.criar_conteiner(), definicao.criar_volume()):
+        conteiner.validar_comando(comando)
+        ponto = comando.index("--label") + 2  # logo depois do rótulo da tentativa: o runtime ficaria com o último
+        with recusa("conteiner", "rotulo_reservado_a_cadeia"):
+            conteiner.validar_comando(comando[:ponto] + extra + comando[ponto:])
+    sem = [a for a in definicao.criar_conteiner() if a != "legia.d3.cadeia=0123456789abcdef"]
+    sem.remove("--label")
+    with recusa("conteiner", "rotulo_reservado_a_cadeia"):  # sem o rótulo, a conferência também ficaria cega
+        conteiner.validar_comando(sem)
+    with recusa("conteiner", "rotulo_reservado_a_cadeia"):  # rótulo de outra tentativa que não a do nome
+        conteiner.validar_comando([a.replace("legia.d3.cadeia=0123456789abcdef", "legia.d3.cadeia=fedcba9876543210")
+                                   for a in definicao.criar_conteiner()])
+
+
 def test_recusa_de_limpeza_so_carrega_codigos():
     erro = RecusaLimpezaD3("valor livre /caminho", recursos=("d3-efemero-0123456789abcdef", "nome com /barra"),
                            original=RecusaD3("store", "database_check_falhou"))

@@ -192,7 +192,8 @@ def test_tentativa_com_interface_extra_e_recusada(tmp_path):
         fx._docker("network", "rm", rede)
     # E a definição nunca chega a criar um contêiner assim: é recusada estaticamente, sem executar.
     with recusa("conteiner", "rede_alem_de_loopback"):
-        docker(["run", "--pull", "never", "--network", rede, "--name", nome, f"neo4j@{conteiner.DIGEST_FIXADO}"])
+        docker(["run", "--pull", "never", "--network", rede, "--name", nome,
+                "--label", f"{conteiner.ROTULO}={nome.removeprefix('d3-efemero-')}", f"neo4j@{conteiner.DIGEST_FIXADO}"])
 
 
 def test_fachada_recusa_rodar_fora_de_namespace_so_com_loopback():

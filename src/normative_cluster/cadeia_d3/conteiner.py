@@ -160,6 +160,13 @@ def _conferir_alvo(argumentos: list[str]) -> None:
     prefixo = "d3-trabalho-" if cabeca[0] == "volume" else "d3-efemero-"
     if len(alvos) != 1 or not _NOME.fullmatch(alvos[0]) or not alvos[0].startswith(prefixo):
         raise RecusaD3("conteiner", "alvo_fora_da_cadeia")
+    if cabeca in (("run",), ("volume", "create")):
+        # Só o que vem antes da imagem (ou do nome do volume) é opção do runtime.
+        fim = next((i for i, a in enumerate(argumentos) if a.startswith(REPOSITORIO_IMAGEM + "@")), len(argumentos) - 1)
+        opcoes = argumentos[:fim]
+        da_cadeia = [r for r in _valor(opcoes, "--label") + _valor(opcoes, "-l") if r.split("=", 1)[0] == ROTULO]
+        if da_cadeia != [f"{ROTULO}={alvos[0].removeprefix(prefixo)}"]:
+            raise RecusaD3("conteiner", "rotulo_reservado_a_cadeia")
 
 
 class Docker:
@@ -193,8 +200,9 @@ class Definicao:
     def __post_init__(self) -> None:
         if not _DIGEST.fullmatch(self.imagem_digest):
             raise RecusaD3("conteiner", "imagem_sem_digest")
-        if not _TENTATIVA.fullmatch(self.tentativa) or not all(_ROTULO.fullmatch(r) for r in self.rotulos):
+        if not _TENTATIVA.fullmatch(self.tentativa):
             raise RecusaD3("conteiner", "definicao_invalida")
+        rotulos_validos(self.rotulos)
         caminho = str(self.l0)
         if not Path(caminho).is_absolute() or any(c in caminho for c in ',"\n\\') or ".." in Path(caminho).parts:
             raise RecusaD3("conteiner", "caminho_de_l0_invalido")
@@ -468,7 +476,16 @@ def destruir_conferindo(docker: Runtime, definicao: Definicao, *, tentativas: in
 
 
 def rotulos_validos(rotulos: Mapping[str, str] | Sequence[str]) -> tuple[str, ...]:
-    pares = [f"{k}={v}" for k, v in rotulos.items()] if isinstance(rotulos, Mapping) else list(rotulos)
-    if not all(_ROTULO.fullmatch(r) for r in pares):
+    """Rótulos adicionais de quem chama. A chave do rótulo da tentativa é reservada à cadeia.
+
+    O runtime fica com o último valor quando uma chave se repete: um rótulo de fora com a chave
+    reservada trocaria o da tentativa, e a conferência de remanescentes deixaria de ver os recursos.
+    """
+    if isinstance(rotulos, (str, bytes)):
         raise RecusaD3("conteiner", "definicao_invalida")
+    pares = [f"{k}={v}" for k, v in rotulos.items()] if isinstance(rotulos, Mapping) else list(rotulos)
+    if not all(isinstance(r, str) and _ROTULO.fullmatch(r) for r in pares):
+        raise RecusaD3("conteiner", "definicao_invalida")
+    if any(r.split("=", 1)[0] == ROTULO for r in pares):
+        raise RecusaD3("conteiner", "rotulo_reservado_a_cadeia")
     return tuple(pares)
