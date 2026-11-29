@@ -242,6 +242,8 @@ Fora do modelo: comprometimento do host de captura ou do emissor com privilégio
 
 Nenhum item abaixo foi decidido neste design. As recomendações são sugestões técnicas; nenhuma resposta é assumida, e nenhum fato externo (inventário de hosts, licenças contratadas, chaves existentes) foi verificado.
 
+**Respostas registradas (tarefa 0.1).** Em 29/11/2026, na conversa com o Maestro, o pesquisador respondeu a P5, P7, P8 e P9; cada resposta está anotada junto da pergunta, com as opções originais preservadas. P1, P2, P3, P4, P6 e P10 **seguem abertas**: nenhuma resposta a elas foi registrada nem é presumida, e a tarefa 0.2 continua pendente.
+
 ### P1. Qual instância e host é a origem, e quem executa o dump?
 
 - **(a)** A instância principal no host Avell, com o próprio pesquisador como executor.
@@ -278,6 +280,7 @@ Fatos registrados no ensaio exploratório: o arquivo tem SHA-256 conhecido e del
 - **(b)** Fora do repositório, entregues ao operador a cada execução.
 - **(c)** As duas coisas: versionado e conferido contra uma segunda fonte no momento da execução.
 - **Recomendação:** (c). O registro versionado dá histórico e revisão; a segunda fonte evita que um commit sozinho troque a âncora de confiança.
+- **Resposta do pesquisador (29/11/2026, na conversa com o Maestro): (c).** O fingerprint confiável e a chave pública ficam versionados em `docs/ops/` **e** são conferidos contra uma segunda fonte no momento da execução. Efeito nas tarefas em fixture: a assinatura e a verificação exigem o fingerprint por duas fontes independentes que concordem; nos testes, as duas fontes são arquivos de teste. O registro real em `docs/ops/` é a tarefa 4.2 `[H]` e não foi feito.
 
 ### P6. Qual licença e qual versão do Neo4j rodam no contêiner?
 
@@ -295,18 +298,21 @@ A autorização registrada em 28/11 vale para o ensaio exploratório.
 - **(a)** Autorizar, restritas à cópia de trabalho descartável, com L0 conferido antes e depois.
 - **(b)** Exigir montagem física somente leitura da cópia de trabalho, após verificar que o servidor inicia assim.
 - **Recomendação:** (a), com a verificação de (b) feita em fixture como informação adicional. A decisão 2 foi desenhada para (a).
+- **Resposta do pesquisador (29/11/2026, na conversa com o Maestro): (a).** As escritas de manutenção do Neo4j estão autorizadas para D3, restritas à cópia de trabalho descartável, com L0 conferido por hash antes e depois. A resposta não pede a verificação de (b); a tarefa 3.7 permanece condicionada a pedido do pesquisador.
 
 ### P8. A definição de "fachada C2" deste design é a pretendida?
 
 - **(a)** Sim: C2 é a camada de mediação descrita na decisão 3.
 - **(b)** Não: C2 designa outra coisa, a ser informada.
 - **Recomendação:** confirmar ou corrigir antes da implementação. O repositório não traz definição anterior, e as branches que tratariam do tema estão vazias.
+- **Resposta do pesquisador (29/11/2026, na conversa com o Maestro): (a).** A "fachada C2" é a camada de mediação descrita na decisão 3 deste design.
 
 ### P9. O pacote real do piloto do Estágio 2 entra nesta change ou em outra?
 
 - **(a)** Esta change entrega só o pacote do Estágio 1 e as invariantes de cadeia; o formato real e o leitor do Estágio 2 ficam para a change do Estágio 2 ou para uma posterior.
 - **(b)** Esta change é ampliada para também emitir o pacote real do piloto.
 - **Recomendação:** (a). O consumidor real do Estágio 2 não existe, e defini-lo aqui editaria, na prática, o escopo de uma change que não deve ser tocada. Consequência a aceitar: concluir esta change destrava 5.2 por inteiro, mas 3.1/3.2 só em parte.
+- **Resposta do pesquisador (29/11/2026, na conversa com o Maestro): (a).** Esta change entrega só o pacote do Estágio 1 e as invariantes de cadeia; o formato real e o leitor do Estágio 2 ficam fora. Consequência aceita pelo pesquisador: concluir esta change destrava a 5.2 por inteiro e as 3.1/3.2 só em parte.
 
 ### P10. Onde L0 e os pacotes L1 ficam guardados, por quanto tempo, e quem tem acesso?
 
@@ -341,4 +347,4 @@ Não há migração de dados nem de banco. A ordem prevista para o Apply é: res
 
 ## Open Questions
 
-As perguntas abertas são as dez da seção *Decisões do pesquisador* (P1–P10). Todas bloqueiam as tarefas `[H]`; P5, P7, P8 e P9 também orientam tarefas em fixture.
+As perguntas são as dez da seção *Decisões do pesquisador* (P1–P10). Todas bloqueiam as tarefas `[H]`; P5, P7, P8 e P9 também orientam tarefas em fixture. P5, P7, P8 e P9 foram respondidas em 29/11/2026 (ver cada pergunta); P1, P2, P3, P4, P6 e P10 continuam abertas.

@@ -12,7 +12,7 @@ Dependências: 0 → 1 → 2 → 3 → 4 → 5 → 6. As seções 1 e 2 não ace
 
 ## 0. Decisões do pesquisador (portões)
 
-- [ ] 0.1 Registrar nesta change, com data, as respostas a P5, P7, P8 e P9, que orientam as tarefas em fixture. Verificação: cada resposta citada em `design.md` com data e autor; sem resposta, as tarefas que dependem dela ficam abertas.
+- [x] 0.1 Registrar nesta change, com data, as respostas a P5, P7, P8 e P9, que orientam as tarefas em fixture. Verificação: cada resposta citada em `design.md` com data e autor; sem resposta, as tarefas que dependem dela ficam abertas.
 - [ ] 0.2 Registrar, com data, as respostas a P1, P2, P3, P4, P6 e P10, que bloqueiam as tarefas `[H]`. Verificação: idem; nenhuma tarefa da seção 5 começa sem as seis respostas.
 
 ## 1. Contratos e recibos `[F]`
