@@ -223,7 +223,9 @@ def exportar_retrato(
             if metadados_offline is None:
                 bruto = acesso.transacao_unica(_coletar)
             else:
-                if acesso.ambiente != AMBIENTE_COPIA_OFFLINE:
+                # Instância offline do ensaio ou caminho de emissão D3 (cadeia_d3.emissor): em ambos o
+                # administrador da instância descartável coleta os metadados em sessões separadas.
+                if acesso.ambiente != AMBIENTE_COPIA_OFFLINE and not acesso.consultas_deterministicas:
                     raise ValueError("metadados separados reservados à instância offline")
                 usuario = acesso.transacao_unica(lambda tx: tx.consultar("usuario_corrente"))
                 verificar_perfil(usuario)

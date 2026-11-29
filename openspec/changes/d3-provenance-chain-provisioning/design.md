@@ -213,6 +213,23 @@ As tarefas 3.1/3.2 pedem execução "no mesmo retrato" com "pacotes L1 do fluxo 
 
 Este design fixa as invariantes que qualquer pacote L1 adicional para o Estágio 2 terá de cumprir: derivar do **mesmo L0** e do **mesmo `snapshot_id`** do pacote do Estágio 1; ser produzido pela mesma fachada C2, com consultas em lista fechada; ser assinado pelo mesmo emissor; ter recibo C2 próprio encadeado ao mesmo recibo L0. O formato real desse pacote e o leitor real do harness não são definidos aqui (P9).
 
+## Notas do Apply — grupo 3 (29/11/2026)
+
+O grupo 3 foi exercitado com **servidor fictício**: banco sintético criado em Neo4j 2026.04.0 Enterprise e restaurado em 2026.10.1, em contêineres sem rede. Nada abaixo foi exercitado com dado real. Os itens marcados **a conferir** são leituras que a implementação fez do texto das decisões e que cabe ao pesquisador confirmar ou corrigir; nenhum deles altera decisão por conta própria.
+
+- **Runtime e imagem.** Docker 29.10.1. Imagem `neo4j@sha256:3483f2c9b28f7b9a0114e7942a1df11ed2d40728ed0b4435254dfb8ef029e65b` (oficial, `2026.10.1-enterprise`), obtida uma única vez, em etapa separada. Licença `evaluation` (P6), declarada por quem executa.
+- **Onde roda a fachada — a conferir.** A decisão 2 diz que a fachada "roda no mesmo namespace de rede" da instância. A imagem oficial não tem Python, e instalar algo nela mudaria a imagem fixada. A implementação mantém o contêiner em `--network none` (só `lo`, nenhuma porta) e roda a fachada em **outro** namespace de rede, criado por ela mesma, também só com `lo`; os dois loopbacks são ligados por tubos de `exec` do runtime (entrada e saída padrão), sem socket no host. Preserva-se o que a decisão protege — nenhuma rota de rede até a origem ou para fora, nenhuma porta exposta — mas não a letra de "mesmo namespace". Como a origem escuta no loopback do próprio host (P1), a fachada no namespace do host seria pior: ali `127.0.0.1:7687` é a origem.
+- **Uma única transação de leitura — a conferir.** O servidor real não deixa um comando administrativo (`SHOW CURRENT USER`) dividir a transação com a leitura do grafo, e o leitor de três privilégios não pode executar `SHOW ROLE … PRIVILEGES` nem `dbms.components()`. Como no ensaio exploratório, os metadados vêm do administrador da instância descartável, em sessões separadas (decisão 3); o leitor confirma a própria identidade em uma sessão de leitura e extrai **os dados** em uma única transação de leitura, em outra. O critério de recusa "coleta em mais de uma transação de leitura" é aplicado aos dados.
+- **Formato do store contra o recibo L0.** Além de comparar antes e depois, o ciclo recusa quando o formato do store restaurado difere de `origem.formato_store` do recibo L0. É a forma nativa de detectar artefato trocado ou conversão de formato na restauração.
+- **Migração e recuperação.** Conferidas por `recoveryRequired`, formato e última transação antes e depois, e pela ausência de menção a migração, atualização ou recuperação nas linhas do log do banco `neo4j`. As linhas do banco `system` não entram: ele é criado na hora pela instância descartável.
+- **Compatibilidade de versão (3.8).** O banco fictício criado em 2026.04.0 abriu em 2026.10.1 sem migração: formato `block-block-1.1` e última transação iguais, e o banco manteve a versão de kernel com que foi criado. A fixture é pequena e foi criada pela imagem oficial, não pelo Neo4j Desktop da origem; o portão sobre o L0 real continua obrigatório (tarefa 5.2).
+- **L0 é um dump — lacuna.** A restauração implementada usa `neo4j-admin database load`. A resposta a P2 é backup online, cujo artefato tem outro formato e outro comando de restauração. Esse caminho não foi implementado nem exercitado; fica pendente junto com a conferência de P2 e bloqueia a tarefa 5.1.
+- **Conteúdo além do banco `neo4j`.** Um dump contém um banco só. O ciclo recusa artefato que a restauração não aceite como dump do banco `neo4j` e confere que a cópia de trabalho só tem esse banco antes de abrir o servidor.
+- **Espaço para a cópia de trabalho — a conferir.** Exige-se o maior entre 8 × o tamanho de L0 e 2 GiB livres no volume de trabalho. O fator é heurístico e não foi calibrado com o L0 real.
+- **Autorização de P7.** A referência datada à autorização das escritas de manutenção é exigida antes de criar qualquer coisa e fica no recibo operacional (campo `autorizacao_manutencao`, fora da comparação).
+- **Destruição conferida também na recusa.** Em sucesso ou em recusa, o ciclo remove a instância e o volume e confere que nada com o rótulo da tentativa permanece, com uma segunda tentativa. Se a destruição não puder ser confirmada (recurso remanescente, conferência impossível ou runtime indisponível), a tentativa termina em recusa do elo `limpeza`, que traz os nomes a remover e preserva a recusa original. Coberto com runtime simulado.
+- **Tarefa 3.7.** Não executada: a resposta a P7 não a pediu.
+
 ## Modelo de ameaça e garantias
 
 Ativos: integridade e disponibilidade da instância de origem; integridade do retrato analisado; validade do pré-registro; segredos (credenciais da origem, chave privada do emissor).
@@ -244,7 +261,7 @@ Nenhum item abaixo foi decidido neste design. As recomendações são sugestões
 
 **Respostas registradas (tarefa 0.1).** Em 29/11/2026, na conversa com o Maestro, o pesquisador respondeu a P5, P7, P8 e P9; cada resposta está anotada junto da pergunta, com as opções originais preservadas.
 
-**Respostas registradas (tarefa 0.2).** Também em 29/11/2026, na conversa com o Maestro, o pesquisador respondeu a P1, P2, P3, P4, P6 e P10; cada resposta está anotada junto da pergunta. Ficaram **complementos pendentes** em P1, P2, P4 e P10, e uma **condição** em P2, listados sob cada pergunta sem valor presumido. Enquanto durarem, a tarefa 0.2 permanece desmarcada em `tasks.md` e nenhuma tarefa da seção 5 começa.
+**Respostas registradas (tarefa 0.2).** Também em 29/11/2026, na conversa com o Maestro, o pesquisador respondeu a P1, P2, P3, P4, P6 e P10; cada resposta está anotada junto da pergunta. O complemento de P1 foi informado no mesmo dia e P3 foi reavaliada e mantida, com acréscimos (ver cada pergunta). Ficam **complementos pendentes** em P2, P4 e P10, e uma **condição** em P2, listados sob cada pergunta sem valor presumido. Enquanto durarem, a tarefa 0.2 permanece desmarcada em `tasks.md` e nenhuma tarefa da seção 5 começa.
 
 ### P1. Qual instância e host é a origem, e quem executa o dump?
 
@@ -253,7 +270,11 @@ Nenhum item abaixo foi decidido neste design. As recomendações são sugestões
 - **(c)** Outra instância ou réplica designada pelo pesquisador.
 - **Recomendação:** (a). O executor assina, por meio do recibo L0, declarações sobre a origem que só quem a opera pode sustentar; e o acesso de agentes à origem é justamente o que D3 retira do caminho. Também cabe ao pesquisador dizer em que host roda o contêiner (o mesmo da origem ou outro) e com qual runtime.
 - **Resposta do pesquisador (29/11/2026, na conversa com o Maestro): (a).** A origem é a instância principal no host Avell, com o próprio pesquisador como executor do dump.
-- **Pendente, ainda não informado pelo pesquisador (nenhum valor é presumido):** em que host roda o contêiner (o da origem ou outro) e com qual runtime de contêiner.
+- **Complemento informado pelo pesquisador (29/11/2026, na conversa com o Maestro):**
+  - A instância principal (origem) é o DBMS do Neo4j Desktop no host Avell, servidor Neo4j 2026.04.0.
+  - Essa instância foi criada em 28/11/2026 e populada pelo próprio pesquisador por **restauração** do backup de 18/11 (`neo4j-completo-verificado-20261118.tar.gz`, SHA-256 `21a1e2a2054ac600a3027fb00af378779845a25d227721d2925c14ed58376a66`).
+  - O contêiner da cadeia roda nesse mesmo host Avell, com o Docker já instalado (29.10.1).
+  - Com isso o complemento de P1 está completo.
 
 ### P2. Qual método de captura, em que janela, com que autorização?
 
@@ -273,6 +294,11 @@ Fatos registrados no ensaio exploratório: o arquivo tem SHA-256 conhecido e del
 - **(c)** Nova captura como L0 e o backup de 18/11 apenas como comparação informativa de `snapshot_id`.
 - **Recomendação:** (c), ou (a) se a comparação não interessar. Não foi verificado se a base derivada do arquivo de 18/11 coincide com a referência externa D11 do perfil `d3`, nem se a origem mudou desde então; se o conteúdo for o mesmo, uma nova captura reproduz o mesmo `snapshot_id` e acrescenta a proveniência que falta.
 - **Resposta do pesquisador (29/11/2026, na conversa com o Maestro): (c).** Nova captura como L0; o backup de 18/11 serve apenas de comparação informativa de `snapshot_id`.
+- **Fato novo e reavaliação (29/11/2026, na conversa com o Maestro).** O pesquisador informou que a instância principal foi restaurada do backup de 18/11 em 28/11/2026; portanto uma nova captura dessa instância deriva do mesmo conteúdo já analisado no ensaio exploratório. À luz desse fato o pesquisador reavaliou P3 e **manteve a resposta (c)**, com três acréscimos:
+  1. **Declaração obrigatória no recibo L0:** a instância de origem foi restaurada em 28/11/2026 a partir do backup de 18/11 (SHA-256 `21a1e2a2054ac600a3027fb00af378779845a25d227721d2925c14ed58376a66`); a custódia anterior a esse backup não foi estabelecida; e o conteúdo já foi analisado no ensaio exploratório.
+  2. **A comparação de `snapshot_id` passa a ser verificação antes da assinatura:** o `snapshot_id` da nova captura deve ser igual ao do ensaio exploratório (`snap-e00a2751f046cf19`) se nada foi escrito na instância desde a restauração. Diferença significa escrita posterior e precisa ser explicada pelo pesquisador antes de assinar. Não é recusa automática: é um portão que exige declaração.
+  3. **Desvio na change do Estágio 1**, registrado por outra PR. Aqui ele é apenas citado; esta change não edita `stage1-normative-degradation` nem o pré-registro.
+- **Lacuna registrada, sem ampliar o esquema (29/11/2026):** o esquema atual de `recibo-l0.json` não tem campo próprio para as declarações do item 1, e o validador não as exige. Elas cabem como textos em `limitacoes` (o validador aceita, inclusive o SHA-256), mas a presença depende de quem redige o recibo. A verificação do item 2 também não está no código: é conferência do signatário, descrita no runbook. Fica pendente decidir se o esquema ganha campo e validação próprios e se a verificação do `snapshot_id` vira portão no código.
 
 ### P4. Qual chave GPG assina, e onde ela fica guardada?
 
@@ -359,4 +385,4 @@ Não há migração de dados nem de banco. A ordem prevista para o Apply é: res
 
 ## Open Questions
 
-As perguntas são as dez da seção *Decisões do pesquisador* (P1–P10). Todas bloqueiam as tarefas `[H]`; P5, P7, P8 e P9 também orientam tarefas em fixture. As dez foram respondidas em 29/11/2026 (ver cada pergunta). Continuam em aberto os complementos de P1, P2, P4 e P10 e a condição de P2 sobre a disponibilidade do backup online.
+As perguntas são as dez da seção *Decisões do pesquisador* (P1–P10). Todas bloqueiam as tarefas `[H]`; P5, P7, P8 e P9 também orientam tarefas em fixture. As dez foram respondidas em 29/11/2026 (ver cada pergunta). Continuam em aberto os complementos de P2, P4 e P10, a condição de P2 sobre a disponibilidade do backup online e a lacuna do recibo L0 registrada em P3.

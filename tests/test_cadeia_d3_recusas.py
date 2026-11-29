@@ -10,6 +10,9 @@ espaço para a cópia de trabalho, digest da imagem contra o fixado, interfaces 
 somente leitura, licença, `database check`, e a autorização das escritas de manutenção (P7), que
 é conferida por quem abre a cópia de trabalho. As linhas Store e Servidor aparecem aqui só como
 recusa de **observações reportadas**; produzi-las de verdade é do grupo 3.
+
+Essas linhas estão em `test_cadeia_d3_conteiner.py` (runtime simulado, roda em `tests.yml`) e em
+`test_cadeia_d3_conteiner_docker.py` (servidor fictício real, só onde há Docker e as imagens).
 """
 
 from dataclasses import replace
