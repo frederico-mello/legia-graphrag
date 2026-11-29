@@ -260,7 +260,9 @@ def test_analise_integrada_offline(l1, chave, tmp_path, monkeypatch):
     assert h11["concordancia_extratores"] == 16 / 17
     assert g["contagens_pre_zero"]["arestas_simples"] == 16
     assert "40" in u["u_cmp_pre_zero"] and "40" not in u["u_cmp"] and "40" not in v["linhas_fit"]
-    assert len(chamadas) == 1 and "jabuticabaisolada" in chamadas[0]
+    # Dois ajustes: o do corpus original e o da vetorização mascarada (8.1), que não vê as menções.
+    assert len(chamadas) == 2 and "jabuticabaisolada" in chamadas[0]
+    assert any("revoga" in d for d in chamadas[0]) and not any("revoga" in d or "altera" in d for d in chamadas[1])
     corpus, selecao = ler_csr(v["corpus_csr"]), ler_csr(v["comparacao_csr"])
     for ident, linha in v["linhas_comparacao"].items():
         assert (selecao[linha] - corpus[v["linhas_fit"][ident]]).nnz == 0
@@ -268,11 +270,15 @@ def test_analise_integrada_offline(l1, chave, tmp_path, monkeypatch):
     assert n["estado"] == "ok" and n["seed"] == 42 and len(n["distribuicao"]) == 1000
     assert n["metodo_percentil"] == "linear" and n["frac_comunidades_tam2"] == 1
     assert set(n["resumo"]["ari"]) == {"P2,5", "P50", "P97,5", "observado", "posicao_observada"}
-    assert len(chamadas_comparacao) == 1001
+    # Observado + nulo simples + nulo estratificado (8.2) + observado mascarado + nulo mascarado (8.1).
+    assert len(chamadas_comparacao) == 3002
     textual, estrutural = chamadas_comparacao[0]
-    for permutada, fixa in chamadas_comparacao[1:]:
-        assert permutada.keys() == textual.keys() and Counter(permutada.values()) == Counter(textual.values())
-        assert fixa == estrutural
+    mascarado = chamadas_comparacao[2001][0]
+    for referencia, bloco in ((textual, chamadas_comparacao[1:2001]), (mascarado, chamadas_comparacao[2001:])):
+        for permutada, fixa in bloco:
+            assert permutada.keys() == referencia.keys() == estrutural.keys()
+            assert Counter(permutada.values()) == Counter(referencia.values())
+            assert fixa == estrutural
     assert manifesto["codigo"]["git_sha"]
     assert all(b["num_threads"] == 1 for b in manifesto["ambiente_numerico"]["bibliotecas"])
     assert manifesto["proveniencia"]["base_numerica_sha256"] == base

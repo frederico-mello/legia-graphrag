@@ -193,8 +193,11 @@ def _texto_evidencia(evidencia: Any) -> str:
     return _formatar(evidencia)
 
 
-def renderizar_relatorio(caracterizacao: Mapping[str, Any]) -> str:
-    """Relatório em markdown, com as seções na ordem fixa: universo, granularidade, métricas e casos."""
+def renderizar_relatorio(caracterizacao: Mapping[str, Any], *, apos_metricas: str = "") -> str:
+    """Relatório em markdown, com as seções na ordem fixa: universo, granularidade, métricas e casos.
+
+    `apos_metricas` é um bloco markdown já pronto, inserido entre as métricas e os casos (leitura por rival).
+    """
     u = caracterizacao["universo"]
     g = caracterizacao["granularidade"]
     m = caracterizacao["metricas"]
@@ -221,6 +224,8 @@ def renderizar_relatorio(caracterizacao: Mapping[str, Any]) -> str:
     ]
     if m["motivo_nao_produzida"]:
         linhas.append(f"- ARI e NMI não produzidos: {m['motivo_nao_produzida']}")
+    if apos_metricas:
+        linhas += ["", apos_metricas.rstrip("\n")]
     linhas += ["", "## Casos rastreáveis"]
     for caso in caracterizacao["casos"]:
         linhas.append(

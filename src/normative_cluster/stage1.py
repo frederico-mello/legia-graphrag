@@ -12,6 +12,7 @@ from pathlib import Path
 
 from threadpoolctl import threadpool_info, threadpool_limits
 
+from src.normative_cluster.analises_rivais import LIMIAR_FRAC_ESTRATOS
 from src.normative_cluster.backup_rq1 import PERFIL as PERFIL_EXPLORATORIO
 from src.normative_cluster.contrato import canonico, serializar_jsonl
 from src.normative_cluster.diagnostico_normativo import DECISAO, NULO, analisar_l1
@@ -20,6 +21,7 @@ from src.normative_cluster.diretorio import (
 )
 from src.normative_cluster.entrada_exploratoria import ler_exploratorio
 from src.normative_cluster.entrada_l1 import EntradaL1, ler_l1
+from src.normative_cluster.mascara import referencia_mascara
 from src.normative_cluster.parametros import PARAMETROS_DO_ESTUDO
 from src.normative_cluster.validacao_retrato import _diretorio, _fechar, _inteiro, _json, _ler
 from src.normative_cluster.versoes import coletar_versoes
@@ -29,8 +31,14 @@ PRODUTOS_V1 = frozenset({
     "concordancia_extratores.json", "vetores.json", "particoes.json", "metricas.json",
     "nulo_permutacao.json", "caracterizacao.json", "relatorio.md",
 })
-PRODUTOS = PRODUTOS_V1 | {"normalizacao_direcao.json"}
-PRODUTOS_POR_SCHEMA = {"1": PRODUTOS_V1, "2": PRODUTOS}
+PRODUTOS_V2 = PRODUTOS_V1 | {"normalizacao_direcao.json"}
+# Schema 3 (desvio de 2026-11-29, grupo 8): rivais (d) e (e) de H1.2, evidência bilateral e consistência temporal.
+PRODUTOS = PRODUTOS_V2 | {
+    "vetorizacao_mascarada.json", "nulo_estratificado.json", "leitura_h12.json",
+    "evidencia_bilateral.json", "consistencia_temporal.json",
+}
+PRODUTOS_POR_SCHEMA = {"1": PRODUTOS_V1, "2": PRODUTOS_V2, "3": PRODUTOS}
+SCHEMA_VERSION = "3"
 MANIFESTO = "manifest.json"
 CHECKSUM = "manifest.sha256"
 RECIBO = "recibo.json"
@@ -93,12 +101,20 @@ def _executar(pacote: Path, raiz: Path, exec_id: str, carregar) -> Path:
     if produtos.keys() != PRODUTOS:
         raise ValueError("inventário dos produtos não corresponde ao contrato do Estágio 1")
     manifesto = {
-        "schema_version": "2", "estado": "concluido", "estagio": 1, "decisao": DECISAO,
+        "schema_version": SCHEMA_VERSION, "estado": "concluido", "estagio": 1, "decisao": DECISAO,
         "unidade": "norma", "codigo": codigo, "versoes": coletar_versoes(), "ambiente_numerico": ambiente,
         "proveniencia": entrada.proveniencia, "congelamento": entrada.congelados,
         "parametros": {k: v for k, v in PARAMETROS_DO_ESTUDO.items() if k != "amostragem"},
         "parametros_tfidf_efetivos": produtos["vetores.json"]["parametros"],
         "nulo_permutacao": {**NULO, "versao_gerador": version("numpy")},
+        "analises_desvio_2026_11_29": {
+            "mascara": referencia_mascara(),
+            "nulo_mascarado": {**NULO, "versao_gerador": version("numpy")},
+            "nulo_estratificado": {
+                **NULO, "versao_gerador": version("numpy"), "estratos": ["tipo", "decada"],
+                "decada": "ano // 10", "estratos_unitarios": "fixos", "limiar_frac_estratos_permutaveis": LIMIAR_FRAC_ESTRATOS,
+            },
+        },
     }
     with DiretorioExecucao(raiz, exec_id, agora=agora) as saida:
         arquivos = {}
@@ -129,7 +145,7 @@ def _hashes_bundle(caminho: Path) -> dict[str, str]:
         if _ler(fd, CHECKSUM, len(_checksum(digest))) != _checksum(digest):
             raise ReensaioDivergente(f"checksum divergente em {MANIFESTO}")
         manifesto = _json(dados)
-        if (not isinstance(manifesto, dict) or manifesto.get("schema_version") not in ("1", "2")
+        if (not isinstance(manifesto, dict) or manifesto.get("schema_version") not in PRODUTOS_POR_SCHEMA
                 or manifesto.get("estagio") != 1 or manifesto.get("estado") != "concluido"
                 or not isinstance(manifesto.get("arquivos"), dict) or not isinstance(manifesto.get("proveniencia"), dict)):
             raise ReensaioDivergente("manifesto de reensaio inválido")
