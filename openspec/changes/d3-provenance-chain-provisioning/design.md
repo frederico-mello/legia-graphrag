@@ -242,12 +242,18 @@ Fora do modelo: comprometimento do host de captura ou do emissor com privilégio
 
 Nenhum item abaixo foi decidido neste design. As recomendações são sugestões técnicas; nenhuma resposta é assumida, e nenhum fato externo (inventário de hosts, licenças contratadas, chaves existentes) foi verificado.
 
+**Respostas registradas (tarefa 0.1).** Em 29/11/2026, na conversa com o Maestro, o pesquisador respondeu a P5, P7, P8 e P9; cada resposta está anotada junto da pergunta, com as opções originais preservadas.
+
+**Respostas registradas (tarefa 0.2).** Também em 29/11/2026, na conversa com o Maestro, o pesquisador respondeu a P1, P2, P3, P4, P6 e P10; cada resposta está anotada junto da pergunta. Ficaram **complementos pendentes** em P1, P2, P4 e P10, e uma **condição** em P2, listados sob cada pergunta sem valor presumido. Enquanto durarem, a tarefa 0.2 permanece desmarcada em `tasks.md` e nenhuma tarefa da seção 5 começa.
+
 ### P1. Qual instância e host é a origem, e quem executa o dump?
 
 - **(a)** A instância principal no host Avell, com o próprio pesquisador como executor.
 - **(b)** A mesma instância, com execução delegada a um agente sob supervisão e autorização por sessão.
 - **(c)** Outra instância ou réplica designada pelo pesquisador.
 - **Recomendação:** (a). O executor assina, por meio do recibo L0, declarações sobre a origem que só quem a opera pode sustentar; e o acesso de agentes à origem é justamente o que D3 retira do caminho. Também cabe ao pesquisador dizer em que host roda o contêiner (o mesmo da origem ou outro) e com qual runtime.
+- **Resposta do pesquisador (29/11/2026, na conversa com o Maestro): (a).** A origem é a instância principal no host Avell, com o próprio pesquisador como executor do dump.
+- **Pendente, ainda não informado pelo pesquisador (nenhum valor é presumido):** em que host roda o contêiner (o da origem ou outro) e com qual runtime de contêiner.
 
 ### P2. Qual método de captura, em que janela, com que autorização?
 
@@ -255,6 +261,8 @@ Nenhum item abaixo foi decidido neste design. As recomendações são sugestões
 - **(b)** Dump offline, com parada programada da instância durante a captura.
 - **(c)** Reuso de um backup já existente (ver P3).
 - **Recomendação:** (b) se a edição não oferecer backup online, com janela curta escolhida pelo pesquisador; (a) se oferecer. Em qualquer caso, autorização datada por captura, citada no recibo L0. A disponibilidade de cada método na versão instalada precisa ser conferida na documentação da versão antes de marcar a janela.
+- **Resposta do pesquisador (29/11/2026, na conversa com o Maestro): (a).** Backup online, sem parar a instância. **Condição:** a disponibilidade do backup online na edição e na versão instaladas ainda precisa ser conferida na documentação antes de marcar a janela; se não houver, a questão volta ao pesquisador — a opção (b) **não** é assumida como substituta.
+- **Pendente, ainda não informado pelo pesquisador (nenhum valor é presumido):** a janela da captura e a autorização datada por captura.
 
 ### P3. O backup de 18/11 pode servir de L0?
 
@@ -264,6 +272,7 @@ Fatos registrados no ensaio exploratório: o arquivo tem SHA-256 conhecido e del
 - **(b)** Sim, com desvio datado: aceitar o arquivo como L0, com recibo L0 que declare explicitamente as lacunas e a observação prévia do resultado, e L0 reduzido ao banco `neo4j`.
 - **(c)** Nova captura como L0 e o backup de 18/11 apenas como comparação informativa de `snapshot_id`.
 - **Recomendação:** (c), ou (a) se a comparação não interessar. Não foi verificado se a base derivada do arquivo de 18/11 coincide com a referência externa D11 do perfil `d3`, nem se a origem mudou desde então; se o conteúdo for o mesmo, uma nova captura reproduz o mesmo `snapshot_id` e acrescenta a proveniência que falta.
+- **Resposta do pesquisador (29/11/2026, na conversa com o Maestro): (c).** Nova captura como L0; o backup de 18/11 serve apenas de comparação informativa de `snapshot_id`.
 
 ### P4. Qual chave GPG assina, e onde ela fica guardada?
 
@@ -271,6 +280,8 @@ Fatos registrados no ensaio exploratório: o arquivo tem SHA-256 conhecido e del
 - **(b)** Chave pessoal já existente do pesquisador.
 - **(c)** Chave nova em dispositivo de hardware.
 - **Recomendação:** (a), ou (c) se houver dispositivo disponível. Uma chave dedicada limita o que a confiança no fingerprint autoriza e pode ser revogada sem afetar outros usos. Ficam com o pesquisador: algoritmo, validade, local de guarda da primária e do certificado de revogação, e quem pode assinar.
+- **Resposta do pesquisador (29/11/2026, na conversa com o Maestro): (a).** Chave GPG nova, dedicada ao papel de emissor do projeto, com primária só de certificação guardada fora do host e subchave de assinatura com validade.
+- **Pendente, ainda não informado pelo pesquisador (nenhum valor é presumido):** algoritmo, validade, local de guarda da primária e do certificado de revogação, e quem pode assinar.
 
 ### P5. Onde o fingerprint confiável e a chave pública ficam registrados?
 
@@ -278,6 +289,7 @@ Fatos registrados no ensaio exploratório: o arquivo tem SHA-256 conhecido e del
 - **(b)** Fora do repositório, entregues ao operador a cada execução.
 - **(c)** As duas coisas: versionado e conferido contra uma segunda fonte no momento da execução.
 - **Recomendação:** (c). O registro versionado dá histórico e revisão; a segunda fonte evita que um commit sozinho troque a âncora de confiança.
+- **Resposta do pesquisador (29/11/2026, na conversa com o Maestro): (c).** O fingerprint confiável e a chave pública ficam versionados em `docs/ops/` **e** são conferidos contra uma segunda fonte no momento da execução. Efeito nas tarefas em fixture: a assinatura e a verificação exigem o fingerprint por duas fontes independentes que concordem; nos testes, as duas fontes são arquivos de teste. O registro real em `docs/ops/` é a tarefa 4.2 `[H]` e não foi feito.
 
 ### P6. Qual licença e qual versão do Neo4j rodam no contêiner?
 
@@ -287,6 +299,7 @@ O ensaio usou licença Enterprise `evaluation`, aceita pelo pesquisador para aqu
 - **(b)** Enterprise com licença comercial ou de programa acadêmico, se o pesquisador tiver uma.
 - **(c)** Community.
 - **Recomendação:** verificar primeiro se (c) é tecnicamente possível — a hipótese, não confirmada, é que não, porque o formato do store e os privilégios granulares do leitor dependeriam da edição Enterprise. Entre (a) e (b), a escolha e a leitura dos termos de licença são do pesquisador; o prazo da licença de avaliação precisa cobrir captura, emissão e eventual reempacotamento. Sobre versão: preferir a mesma da origem para evitar migração de formato; usar versão mais nova só se a fixture nativa mostrar que não há migração.
+- **Resposta do pesquisador (29/11/2026, na conversa com o Maestro): (a), com runtime 2026.10.1.** Enterprise com licença `evaluation` para D3. O aceite dos termos da licença é ato do pesquisador no momento da execução; este registro não o substitui. Como a origem é 2026.04.0, a tarefa 3.8 (compatibilidade de versão em fixture nativa, sem migração) continua valendo.
 
 ### P7. As escritas de manutenção na cópia de trabalho efêmera estão autorizadas para D3?
 
@@ -295,24 +308,29 @@ A autorização registrada em 28/11 vale para o ensaio exploratório.
 - **(a)** Autorizar, restritas à cópia de trabalho descartável, com L0 conferido antes e depois.
 - **(b)** Exigir montagem física somente leitura da cópia de trabalho, após verificar que o servidor inicia assim.
 - **Recomendação:** (a), com a verificação de (b) feita em fixture como informação adicional. A decisão 2 foi desenhada para (a).
+- **Resposta do pesquisador (29/11/2026, na conversa com o Maestro): (a).** As escritas de manutenção do Neo4j estão autorizadas para D3, restritas à cópia de trabalho descartável, com L0 conferido por hash antes e depois. A resposta não pede a verificação de (b); a tarefa 3.7 permanece condicionada a pedido do pesquisador.
 
 ### P8. A definição de "fachada C2" deste design é a pretendida?
 
 - **(a)** Sim: C2 é a camada de mediação descrita na decisão 3.
 - **(b)** Não: C2 designa outra coisa, a ser informada.
 - **Recomendação:** confirmar ou corrigir antes da implementação. O repositório não traz definição anterior, e as branches que tratariam do tema estão vazias.
+- **Resposta do pesquisador (29/11/2026, na conversa com o Maestro): (a).** A "fachada C2" é a camada de mediação descrita na decisão 3 deste design.
 
 ### P9. O pacote real do piloto do Estágio 2 entra nesta change ou em outra?
 
 - **(a)** Esta change entrega só o pacote do Estágio 1 e as invariantes de cadeia; o formato real e o leitor do Estágio 2 ficam para a change do Estágio 2 ou para uma posterior.
 - **(b)** Esta change é ampliada para também emitir o pacote real do piloto.
 - **Recomendação:** (a). O consumidor real do Estágio 2 não existe, e defini-lo aqui editaria, na prática, o escopo de uma change que não deve ser tocada. Consequência a aceitar: concluir esta change destrava 5.2 por inteiro, mas 3.1/3.2 só em parte.
+- **Resposta do pesquisador (29/11/2026, na conversa com o Maestro): (a).** Esta change entrega só o pacote do Estágio 1 e as invariantes de cadeia; o formato real e o leitor do Estágio 2 ficam fora. Consequência aceita pelo pesquisador: concluir esta change destrava a 5.2 por inteiro e as 3.1/3.2 só em parte.
 
 ### P10. Onde L0 e os pacotes L1 ficam guardados, por quanto tempo, e quem tem acesso?
 
 - **(a)** Em diretório local privado fora do Git, com retenção definida pelo pesquisador.
 - **(b)** Também em cópia de segurança externa cifrada.
 - **Recomendação:** (a) como mínimo, com (b) se o pesquisador quiser reensaios futuros independentes do host. L0 contém o corpus completo e os pacotes contêm texto das normas; nenhum deles vai para o repositório.
+- **Resposta do pesquisador (29/11/2026, na conversa com o Maestro): (a).** Diretório local privado fora do Git, com retenção definida pelo pesquisador.
+- **Pendente, ainda não informado pelo pesquisador (nenhum valor é presumido):** caminho do diretório, prazo de retenção e quem tem acesso.
 
 ## Risks / Trade-offs
 
@@ -341,4 +359,4 @@ Não há migração de dados nem de banco. A ordem prevista para o Apply é: res
 
 ## Open Questions
 
-As perguntas abertas são as dez da seção *Decisões do pesquisador* (P1–P10). Todas bloqueiam as tarefas `[H]`; P5, P7, P8 e P9 também orientam tarefas em fixture.
+As perguntas são as dez da seção *Decisões do pesquisador* (P1–P10). Todas bloqueiam as tarefas `[H]`; P5, P7, P8 e P9 também orientam tarefas em fixture. As dez foram respondidas em 29/11/2026 (ver cada pergunta). Continuam em aberto os complementos de P1, P2, P4 e P10 e a condição de P2 sobre a disponibilidade do backup online.

@@ -1,6 +1,6 @@
 # Tasks
 
-Plano de uma **futura** etapa Apply. Nenhuma tarefa abaixo foi executada nesta entrega, que é somente proposta. Referências: `design.md` (decisões 1–9 e *Decisões do pesquisador* P1–P10) e `specs/d3-provenance-chain/spec.md`.
+Plano da etapa Apply. Estado em 29/11/2026: 0.1 e as seções 1 e 2 foram concluídas **somente em fixtures** (`src/normative_cluster/cadeia_d3/`, testes `tests/test_cadeia_d3_*.py`); 0.2 tem as respostas registradas, mas segue aberta por complementos pendentes; as seções 3 a 6 não foram iniciadas. Referências: `design.md` (decisões 1–9 e *Decisões do pesquisador* P1–P10) e `specs/d3-provenance-chain/spec.md`.
 
 Marcação de onde cada tarefa pode ser verificada:
 
@@ -12,26 +12,27 @@ Dependências: 0 → 1 → 2 → 3 → 4 → 5 → 6. As seções 1 e 2 não ace
 
 ## 0. Decisões do pesquisador (portões)
 
-- [ ] 0.1 Registrar nesta change, com data, as respostas a P5, P7, P8 e P9, que orientam as tarefas em fixture. Verificação: cada resposta citada em `design.md` com data e autor; sem resposta, as tarefas que dependem dela ficam abertas.
+- [x] 0.1 Registrar nesta change, com data, as respostas a P5, P7, P8 e P9, que orientam as tarefas em fixture. Verificação: cada resposta citada em `design.md` com data e autor; sem resposta, as tarefas que dependem dela ficam abertas.
 - [ ] 0.2 Registrar, com data, as respostas a P1, P2, P3, P4, P6 e P10, que bloqueiam as tarefas `[H]`. Verificação: idem; nenhuma tarefa da seção 5 começa sem as seis respostas.
+  - Estado em 29/11/2026: as seis respostas estão registradas em `design.md` com data e autor, mas a tarefa **permanece desmarcada**. Faltam partes das próprias perguntas: P2 (janela da captura, autorização datada por captura, e a conferência de que o backup online existe na edição/versão instalada — se não existir, a questão volta ao pesquisador), P4 (algoritmo, validade, local de guarda da primária e do certificado de revogação, quem pode assinar), P10 (caminho do diretório, prazo de retenção, quem tem acesso) e P1 (host e runtime do contêiner). Nenhuma tarefa da seção 5 começa.
 
 ## 1. Contratos e recibos `[F]`
 
-- [ ] 1.1 Definir o esquema de `recibo-l0.json` e seu validador, sem tocar em `entrada_l1.py`. Verificação: testes com recibo completo, campo ausente, hash divergente, credencial ou caminho absoluto no recibo, e artefato que é link simbólico ou muda durante a leitura; todos os casos inválidos são recusados.
-- [ ] 1.2 Definir o esquema de `recibo-c2.json` com serialização canônica e a derivação `c2.id = "c2-" + SHA-256(recibo)`. Verificação: teste de que o identificador obedece ao padrão aceito pelo consumidor, de que dois recibos iguais geram o mesmo identificador e de que qualquer campo alterado o muda; teste de que o recibo não contém relógio, host, identificador de contêiner nem caminho.
-- [ ] 1.3 Definir `recibo-operacional.json`, separado, para relógio, host, operador, identificadores e caminhos. Verificação: teste de que nenhum de seus campos aparece nos arquivos comparados.
-- [ ] 1.4 Implementar o verificador de cadeia para terceiros (assinatura → envelope → recibo C2 → recibo L0 → SHA-256 de L0). Verificação: testes com cadeia íntegra e com cada elo trocado isoladamente; cada troca é detectada sem acesso a L0.
+- [x] 1.1 Definir o esquema de `recibo-l0.json` e seu validador, sem tocar em `entrada_l1.py`. Verificação: testes com recibo completo, campo ausente, hash divergente, credencial ou caminho absoluto no recibo, e artefato que é link simbólico ou muda durante a leitura; todos os casos inválidos são recusados.
+- [x] 1.2 Definir o esquema de `recibo-c2.json` com serialização canônica e a derivação `c2.id = "c2-" + SHA-256(recibo)`. Verificação: teste de que o identificador obedece ao padrão aceito pelo consumidor, de que dois recibos iguais geram o mesmo identificador e de que qualquer campo alterado o muda; teste de que o recibo não contém relógio, host, identificador de contêiner nem caminho.
+- [x] 1.3 Definir `recibo-operacional.json`, separado, para relógio, host, operador, identificadores e caminhos. Verificação: teste de que nenhum de seus campos aparece nos arquivos comparados.
+- [x] 1.4 Implementar o verificador de cadeia para terceiros (assinatura → envelope → recibo C2 → recibo L0 → SHA-256 de L0). Verificação: testes com cadeia íntegra e com cada elo trocado isoladamente; cada troca é detectada sem acesso a L0.
 
 ## 2. Emissor L1 `[F]`
 
-- [ ] 2.1 Reproduzir em teste a análise da decisão 5: exportar o mesmo grafo sintético duas vezes pelo caminho `origem` atual e demonstrar quais campos variam. Verificação: o teste falha no código atual pelos motivos descritos, ou a análise é corrigida em `design.md` antes de prosseguir.
-- [ ] 2.2 Acrescentar o caminho de emissão D3 do lado produtor (consultas determinísticas, `ambiente` de saída conforme o perfil, `data_utc` igual ao instante do recibo L0, host lógico fixo). Verificação: os testes existentes de retrato, exportação e Estágio 1 continuam passando sem alteração; `git diff` não toca `entrada_l1.py` nem `validacao_retrato.py`.
-- [ ] 2.3 Montar o envelope `l1.json` com exatamente as chaves do contrato. Verificação: teste que compara o conjunto de chaves com o aceito por `ler_l1` e recusa envelope acima de 64 KiB ou com chave extra.
-- [ ] 2.4 Implementar a etapa de assinatura separada da coleta: reconferência de hashes, exibição do que será atestado, assinatura binária destacada única, recusa de chave com fingerprint primário diferente do registrado. Verificação: testes com chaveiro descartável cobrindo chave primária, subchave, chave errada, modo texto, assinatura dupla e pacote alterado entre conferência e assinatura.
-- [ ] 2.5 Implementar a autoverificação: sucesso só depois de `ler_l1` aceitar o pacote. Verificação: teste de ponta a ponta no perfil `fixture` em que o pacote emitido é aceito pelo consumidor, e teste em que um pacote adulterado faz a emissão falhar.
-- [ ] 2.6 Implementar a recusa de perfil cruzado e a pré-conferência opcional da base D11. Verificação: testes de `d3` pedido sobre dado sintético, `fixture` pedido sobre entrada marcada como real, e base derivada diferente da esperada; todos recusam antes de assinar.
-- [ ] 2.7 Implementar o comparador de dois empacotamentos. Verificação: teste com dois processos em diretórios distintos sobre a mesma entrada sintética com hashes idênticos, e teste com divergência deliberada que bloqueia a assinatura.
-- [ ] 2.8 Cobrir a tabela de recusas da decisão 7 que não depende de servidor. Verificação: um teste por linha aplicável, conferindo ausência de pacote aceito, ausência de assinatura e diagnóstico sem valores de entrada.
+- [x] 2.1 Reproduzir em teste a análise da decisão 5: exportar o mesmo grafo sintético duas vezes pelo caminho `origem` atual e demonstrar quais campos variam. Verificação: o teste falha no código atual pelos motivos descritos, ou a análise é corrigida em `design.md` antes de prosseguir.
+- [x] 2.2 Acrescentar o caminho de emissão D3 do lado produtor (consultas determinísticas, `ambiente` de saída conforme o perfil, `data_utc` igual ao instante do recibo L0, host lógico fixo). Verificação: os testes existentes de retrato, exportação e Estágio 1 continuam passando sem alteração; `git diff` não toca `entrada_l1.py` nem `validacao_retrato.py`.
+- [x] 2.3 Montar o envelope `l1.json` com exatamente as chaves do contrato. Verificação: teste que compara o conjunto de chaves com o aceito por `ler_l1` e recusa envelope acima de 64 KiB ou com chave extra.
+- [x] 2.4 Implementar a etapa de assinatura separada da coleta: reconferência de hashes, exibição do que será atestado, assinatura binária destacada única, recusa de chave com fingerprint primário diferente do registrado. Verificação: testes com chaveiro descartável cobrindo chave primária, subchave, chave errada, modo texto, assinatura dupla e pacote alterado entre conferência e assinatura.
+- [x] 2.5 Implementar a autoverificação: sucesso só depois de `ler_l1` aceitar o pacote. Verificação: teste de ponta a ponta no perfil `fixture` em que o pacote emitido é aceito pelo consumidor, e teste em que um pacote adulterado faz a emissão falhar.
+- [x] 2.6 Implementar a recusa de perfil cruzado e a pré-conferência opcional da base D11. Verificação: testes de `d3` pedido sobre dado sintético, `fixture` pedido sobre entrada marcada como real, e base derivada diferente da esperada; todos recusam antes de assinar.
+- [x] 2.7 Implementar o comparador de dois empacotamentos. Verificação: teste com dois processos em diretórios distintos sobre a mesma entrada sintética com hashes idênticos, e teste com divergência deliberada que bloqueia a assinatura.
+- [x] 2.8 Cobrir a tabela de recusas da decisão 7 que não depende de servidor. Verificação: um teste por linha aplicável, conferindo ausência de pacote aceito, ausência de assinatura e diagnóstico sem valores de entrada.
 
 ## 3. Contêiner efêmero e fachada C2 `[R]`
 
