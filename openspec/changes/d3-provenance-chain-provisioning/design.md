@@ -213,6 +213,11 @@ As tarefas 3.1/3.2 pedem execução "no mesmo retrato" com "pacotes L1 do fluxo 
 
 Este design fixa as invariantes que qualquer pacote L1 adicional para o Estágio 2 terá de cumprir: derivar do **mesmo L0** e do **mesmo `snapshot_id`** do pacote do Estágio 1; ser produzido pela mesma fachada C2, com consultas em lista fechada; ser assinado pelo mesmo emissor; ter recibo C2 próprio encadeado ao mesmo recibo L0. O formato real desse pacote e o leitor real do harness não são definidos aqui (P9).
 
+**Evidência e pendências para 3.1/3.2 (tarefa 6.2, conforme P9(a)).** Na base com #488 e #489, o runbook D3 registra apenas a emissão do pacote do Estágio 1; não há formato nem emissão do L1 específico do Estágio 2. No lado consumidor, `tests/test_structural_pilot_bundle.py` verifica que tanto a preparação quanto o replay recusam a entrada marcada como real com `offline_build_no_real_reader` mesmo com todos os demais campos de acesso preenchidos em fixture. O ensaio offline não substitui o leitor real nem verifica um L1 D3 para esse consumidor.
+
+- **3.1 (piloto):** falta definir e emitir o pacote específico, e implementar no harness um leitor offline que verifique a assinatura e a cadeia L0/C2 antes de aceitar os dados do piloto, incluindo a identidade do retrato compartilhado. O pacote deve respeitar o requisito *Invariantes para pacotes adicionais do mesmo retrato* acima; o L1 do Estágio 1 não substitui esse pacote. Mesmo com essa integração, o piloto segue condicionado à autorização explícita registrada e à verificação do L1; roda em modo somente leitura, sem LLM, e registra o gate sem trocar perguntas ou ajustar o limiar.
+- **3.2 (rodada completa):** herda a lacuna de entrada de 3.1 e só prossegue depois de o piloto passar no limiar, para a coorte autorizada e segundo o pré-registro. A entrega de D3 sozinha não libera nem comprova nenhuma das duas execuções.
+
 ## Notas do Apply — grupo 3 (29/11/2026)
 
 O grupo 3 foi exercitado com **servidor fictício**: banco sintético criado em Neo4j 2026.04.0 Enterprise e restaurado em 2026.10.1, em contêineres sem rede. Nada abaixo foi exercitado com dado real. Os itens marcados **a conferir** são leituras que a implementação fez do texto das decisões e que cabe ao pesquisador confirmar ou corrigir; nenhum deles altera decisão por conta própria.

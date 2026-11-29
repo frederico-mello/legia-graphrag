@@ -72,6 +72,6 @@ Dependências: 0 → 1 → 2 → 3 → 4 → 5 → 6. As seções 1 e 2 não ace
 ## 6. Entrega às changes consumidoras
 
 - [ ] 6.1 `[H]` Comunicar a disponibilidade do L1 `d3` verificado, com `l0.id`, `l0.sha256`, `snapshot_id`, hash do envelope e fingerprint, para que a tarefa 5.2 de `stage1-normative-degradation` possa ser autorizada. Verificação: os valores comunicados conferem com o pacote; esta change não executa 5.2 nem edita aquela change.
-- [ ] 6.2 Conforme a resposta a P9, registrar o que falta para as tarefas 3.1/3.2 de `stage2-controlled-retrieval-ablation`. Verificação: a lacuna do leitor real do Estágio 2 fica descrita com as invariantes do requisito de pacotes adicionais, sem editar aquela change.
+- [x] 6.2 Conforme a resposta a P9, registrar o que falta para as tarefas 3.1/3.2 de `stage2-controlled-retrieval-ablation`. Verificação: a lacuna do leitor real do Estágio 2 fica descrita com as invariantes do requisito de pacotes adicionais, sem editar aquela change.
 - [ ] 6.3 `[F]` Conferir a entrega contra a spec, requisito por requisito, e rodar `openspec validate d3-provenance-chain-provisioning --strict`. Verificação: validação limpa e lista de requisitos com o teste ou a evidência correspondente.
 - [ ] 6.4 Arquivar esta change logo após o primeiro L1 `d3` aceito pelo consumidor, encerrando a exceção ao teto de WIP. Verificação: a contagem de macro-changes ativas volta a respeitar o teto da D6.
