@@ -157,6 +157,8 @@ _CAMPOS_OPERACIONAL: dict[str, Conferencia] = {
                                "conteiner": lambda v: v is None or _texto(v)}),
     "caminhos": _bloco({"l0": _texto, "recibo_l0": _texto, "pacote": _texto}),
     "autorizacao_emissao": _AUTORIZACAO,
+    # P7: referência datada à autorização das escritas de manutenção na cópia de trabalho; nula em fixture em memória.
+    "autorizacao_manutencao": lambda v: v is None or _AUTORIZACAO(v),
     "base_d11": _bloco({"quantidade": _inteiro, "sha256": _padrao(_SHA256)}),
 }
 CAMPOS_FORA_DA_COMPARACAO = ("relogio_utc", "host", "operador", "identificadores", "caminhos")
@@ -274,6 +276,11 @@ def _conferir_condicoes(o: Mapping[str, Any]) -> None:
         raise RecusaD3("store", "recuperacao_necessaria")
     if o["ultima_transacao"]["antes"] != o["ultima_transacao"]["depois"]:
         raise RecusaD3("store", "ultima_transacao_divergente")
+    conferir_condicoes_do_servidor(o)
+
+
+def conferir_condicoes_do_servidor(o: Mapping[str, Any]) -> None:
+    """Linha Servidor da decisão 7. A fachada confere isto antes de coletar, com o servidor aberto."""
     if o["estado_acesso"] != {"status": "online", "acesso": "read-only"}:
         raise RecusaD3("servidor", "banco_nao_online_read_only")
     if o["privilegios_leitor"] != list(PRIVILEGIOS_LEITOR):
