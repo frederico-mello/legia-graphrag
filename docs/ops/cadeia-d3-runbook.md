@@ -257,7 +257,8 @@ Toda recusa encerra a tentativa, não publica pacote, não gera assinatura, dest
 |---|---|
 | `autorizacao` | `emissao_sem_autorizacao_datada`, `escritas_de_manutencao_sem_autorizacao_datada` |
 | `l0` | `recibo_ausente`, `recibo_incompleto.*`, `recibo_campo_invalido.*`, `recibo_com_campo_extra`, `recibo_com_credencial`, `recibo_com_caminho_absoluto`, `recibo_nao_canonico`, `link_simbolico`, `arquivo_nao_regular`, `artefato_ausente`, `artefato_ilegivel`, `alterado_durante_leitura`, `tamanho_divergente`, `sha256_divergente`, `espaco_nao_medido`, `espaco_insuficiente_para_a_copia_de_trabalho`, `artefato_nao_e_dump_do_banco_neo4j`, `conteudo_alem_do_banco_neo4j` |
-| `conteiner` | `licenca_nao_aceita`, `digest_da_imagem_diferente_do_fixado`, `imagem_fixada_ausente_no_host`, `imagem_sem_digest`, `pull_nao_desligado`, `rede_alem_de_loopback`, `opcao_proibida`, `subcomando_fora_da_lista_fechada`, `alvo_fora_da_cadeia`, `interface_de_rede_alem_de_loopback`, `porta_publicada`, `l0_nao_montado_somente_leitura`, `montagem_fora_da_definicao`, `endurecimento_ausente`, `diretorio_de_saida_existente`, `diretorio_de_saida_invalido`, `diretorio_de_trabalho`, `volume_de_trabalho_nao_criado`, `conteiner_nao_criado`, `conteiner_nao_inspecionavel`, `configuracao_nao_gravada`, `instancia_ou_volume_remanescente`, `remanescentes_nao_conferidos`, `runtime_indisponivel` |
+| `conteiner` | `licenca_nao_aceita`, `digest_da_imagem_diferente_do_fixado`, `imagem_fixada_ausente_no_host`, `imagem_sem_digest`, `pull_nao_desligado`, `rede_alem_de_loopback`, `opcao_proibida`, `subcomando_fora_da_lista_fechada`, `alvo_fora_da_cadeia`, `interface_de_rede_alem_de_loopback`, `porta_publicada`, `l0_nao_montado_somente_leitura`, `montagem_fora_da_definicao`, `endurecimento_ausente`, `diretorio_de_saida_existente`, `diretorio_de_saida_invalido`, `diretorio_de_trabalho`, `volume_de_trabalho_nao_criado`, `conteiner_nao_criado`, `conteiner_nao_inspecionavel`, `configuracao_nao_gravada`, `runtime_indisponivel` |
+| `limpeza` | `instancia_ou_volume_remanescente`, `remanescentes_nao_conferidos`, `runtime_indisponivel` — ver *Falha de limpeza*, abaixo |
 | `store` | `database_check_falhou`, `recuperacao_necessaria`, `formato_diferente_do_declarado_no_recibo_l0`, `formato_do_store_divergente`, `ultima_transacao_divergente`, `migracao_ou_recuperacao_do_banco`, `log_do_banco_ausente`, `estado_do_store_ilegivel`, `servidor_nao_encerrou` |
 | `servidor` | `servidor_nao_iniciou`, `servidor_nao_respondeu`, `banco_nao_online_read_only`, `privilegios_do_leitor`, `sondagem_de_escrita_aceita`, `sondagem_de_escrita_inconclusiva` |
 | `fachada` | `isolamento_de_rede_indisponivel`, `interface_de_rede_alem_de_loopback`, `consulta_fora_da_lista_fechada`, `coleta_fora_de_transacao_de_leitura_unica`, `verificacao_c1_c12`, `credencial_nas_saidas`, `erro_de_acesso`, `metadados_do_administrador_invalidos`, `observacoes_da_fachada_invalidas`, `processo_da_fachada_falhou` |
@@ -268,6 +269,14 @@ Toda recusa encerra a tentativa, não publica pacote, não gera assinatura, dest
 | `assinatura` | `pacote_ja_assinado`, `chave_com_fingerprint_primario_nao_registrado`, `chave_local_indisponivel`, `atestado_nao_confirmado`, `pacote_alterado_entre_conferencia_e_assinatura`, `falha_ao_assinar`, e os critérios do consumidor para assinatura em modo texto, não destacada, múltipla, expirada ou revogada |
 | `emissor` | `fingerprint_exige_duas_fontes`, `fontes_do_fingerprint_nao_independentes`, `fingerprint_divergente_entre_fontes`, `fingerprint_invalido`, `fonte_do_fingerprint_ilegivel`, `falha_interna.*` |
 | `autoverificacao` | o pacote assinado não passa em `entrada_l1.ler_l1` |
+
+**Falha de limpeza.** Depois de qualquer tentativa, com sucesso ou recusa, o ciclo remove o contêiner e o volume de trabalho e **confere** que nada com o rótulo da tentativa permanece; se algo restar ou a conferência não puder ser feita, tenta de novo. Persistindo, a tentativa termina em `limpeza/<critério>`, e a mensagem traz os nomes a remover e a recusa que encerrou a tentativa, quando houve:
+
+```text
+cadeia D3 recusada: limpeza/instancia_ou_volume_remanescente [recursos a remover: d3-efemero-<id>, d3-trabalho-<id>] [recusa original: store/database_check_falhou]
+```
+
+Isso é mais grave que a recusa original: pode haver, no host, um servidor e um volume com o conteúdo de L0 restaurado. O operador remove **manualmente e pelo nome exato** o contêiner e o volume indicados, confere que não existem mais, e só então trata a recusa original. Nunca usar remoção ampla (`prune`) nem tocar recurso com outro nome. Nenhuma tentativa nova começa antes disso.
 
 Recusas que este runbook acrescenta e que **não** são automáticas, por dependerem de conferência humana: ausência das declarações de P3 no recibo L0 (seção 5.1, item 1) e `snapshot_id` diferente do esperado sem declaração do pesquisador (seção 5.1, item 2).
 

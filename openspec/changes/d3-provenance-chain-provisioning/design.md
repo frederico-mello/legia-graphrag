@@ -227,6 +227,7 @@ O grupo 3 foi exercitado com **servidor fictício**: banco sintético criado em 
 - **Conteúdo além do banco `neo4j`.** Um dump contém um banco só. O ciclo recusa artefato que a restauração não aceite como dump do banco `neo4j` e confere que a cópia de trabalho só tem esse banco antes de abrir o servidor.
 - **Espaço para a cópia de trabalho — a conferir.** Exige-se o maior entre 8 × o tamanho de L0 e 2 GiB livres no volume de trabalho. O fator é heurístico e não foi calibrado com o L0 real.
 - **Autorização de P7.** A referência datada à autorização das escritas de manutenção é exigida antes de criar qualquer coisa e fica no recibo operacional (campo `autorizacao_manutencao`, fora da comparação).
+- **Destruição conferida também na recusa.** Em sucesso ou em recusa, o ciclo remove a instância e o volume e confere que nada com o rótulo da tentativa permanece, com uma segunda tentativa. Se a destruição não puder ser confirmada (recurso remanescente, conferência impossível ou runtime indisponível), a tentativa termina em recusa do elo `limpeza`, que traz os nomes a remover e preserva a recusa original. Coberto com runtime simulado.
 - **Tarefa 3.7.** Não executada: a resposta a P7 não a pediu.
 
 ## Modelo de ameaça e garantias

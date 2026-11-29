@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 
 from src.normative_cluster.cadeia_d3 import ciclo, conteiner, emissor, fachada, pacote, recibos
-from src.normative_cluster.cadeia_d3.recusa import RecusaD3
+from src.normative_cluster.cadeia_d3.recusa import RecusaD3, RecusaLimpezaD3
 from tests.cadeia_d3_conteiner_fixtures import (
     ABERTURA, AUTORIZACAO_MANUTENCAO, FORMATO_BLOCK, IMAGEM_ID, RuntimeSimulado, ciclo_simulado, fachada_simulada,
     falhou, info_store, respondeu,
@@ -401,12 +401,158 @@ def test_falha_livre_da_fachada_vira_recusa_sem_mensagem_de_origem(tmp_path):
 # --- Destruição e pós-coleta -----------------------------------------------------------------
 
 
+def _limpeza_falhou(tmp_path, criterio, *, original, runtime=None, **mudancas):
+    """A limpeza não pôde ser confirmada: recusa própria, com os recursos a remover e o diagnóstico original."""
+    entrada = _entrada(tmp_path)
+    runtime = runtime if runtime is not None else RuntimeSimulado(entrada[0], **mudancas)
+    with pytest.raises(RecusaLimpezaD3) as info:
+        ciclo_simulado(tmp_path, entrada, runtime=runtime)
+    erro = info.value
+    criar = next(c for c in runtime.comandos if c[0] == "run")
+    nome = criar[criar.index("--name") + 1]
+    volume = "d3-trabalho-" + nome.removeprefix("d3-efemero-")
+    assert (erro.elo, erro.criterio) == ("limpeza", criterio) and erro.recursos == (nome, volume)
+    if original is None:
+        assert erro.original is None and "recusa original" not in str(erro)
+    else:
+        assert (erro.original.elo, erro.original.criterio) == original
+        assert str(erro).endswith(f"[recusa original: {original[0]}/{original[1]}]")
+    assert str(erro).startswith(f"cadeia D3 recusada: limpeza/{criterio} [recursos a remover: {nome}, {volume}]")
+    assert str(tmp_path) not in str(erro) and erro.__cause__ is None
+    assert erro.__context__ is None or erro.__suppress_context__  # nenhuma exceção de origem encadeada
+    assert not (tmp_path / "pacote").exists() and not list(tmp_path.glob(".d3-*"))  # e nenhum pacote
+    return runtime
+
+
 @pytest.mark.parametrize("passo", ["instancias", "volumes"])
 def test_instancia_ou_volume_remanescente_impede_o_pacote(tmp_path, passo):
+    runtime = _limpeza_falhou(tmp_path, "instancia_ou_volume_remanescente", original=None,
+                              **{passo: respondeu(b"0123abcd\n")})
+    assert runtime.passos.count("remover") == 2 and runtime.passos.count("instancias") == 2  # tentou de novo
+    assert runtime.passos.count("encerrar") == 1  # o ciclo tinha ido até o fim
+
+
+# --- Limpeza no caminho de recusa (revisão da PR #488) ---------------------------------------
+
+
+def test_recusa_com_remocao_malsucedida_sinaliza_a_limpeza_e_preserva_o_diagnostico(tmp_path):
+    """`database check` falha, a remoção falha e os recursos continuam lá: o operador fica sabendo dos dois."""
+    runtime = _limpeza_falhou(
+        tmp_path, "instancia_ou_volume_remanescente", original=("store", "database_check_falhou"),
+        checar=falhou(), remover=falhou(), remover_volume=falhou(),
+        instancias=respondeu(b"0123abcd\n"), volumes=respondeu(b"d3-trabalho-x\n"))
+    assert runtime.passos.count("instancias") == 2 and runtime.passos.count("volumes") == 2  # conferiu, duas vezes
+    assert runtime.passos.count("remover") == 2 and "iniciar" not in runtime.passos
+
+
+@pytest.mark.parametrize("sobra", ["instancias", "volumes"])
+def test_recusa_com_um_unico_recurso_remanescente_ja_sinaliza(tmp_path, sobra):
+    _limpeza_falhou(tmp_path, "instancia_ou_volume_remanescente", original=("store", "database_check_falhou"),
+                    checar=falhou(), **{sobra: respondeu(b"0123abcd\n")})
+
+
+def test_recusa_com_remocao_que_falha_uma_vez_e_depois_limpa_mantem_so_a_recusa_original(tmp_path):
     entrada = _entrada(tmp_path)
-    runtime = _recusado(tmp_path, "conteiner", "instancia_ou_volume_remanescente", entrada=entrada,
-                        runtime=RuntimeSimulado(entrada[0], **{passo: respondeu(b"0123abcd\n")}))
-    assert runtime.passos.count("remover") == 2  # tentou de novo na saída
+    runtime = RuntimeSimulado(entrada[0], checar=falhou(), remover=[falhou()],
+                              instancias=[respondeu(b"0123abcd\n")])
+    with recusa("store", "database_check_falhou") as info:
+        ciclo_simulado(tmp_path, entrada, runtime=runtime)
+    assert not isinstance(info.value, RecusaLimpezaD3)
+    assert runtime.passos.count("remover") == 2 and runtime.passos.count("instancias") == 2  # segunda conferência limpa
+    assert runtime.passos[-1] == "volumes"  # a última coisa feita é conferir
+
+
+def test_recusa_com_codigo_de_erro_na_remocao_mas_nada_remanescente_nao_inventa_falha(tmp_path):
+    """Quem decide é a conferência: remoção que devolve erro sem deixar nada não vira recusa de limpeza."""
+    entrada = _entrada(tmp_path)
+    runtime = RuntimeSimulado(entrada[0], checar=falhou(), remover=falhou(), remover_volume=falhou())
+    with recusa("store", "database_check_falhou"):
+        ciclo_simulado(tmp_path, entrada, runtime=runtime)
+    assert runtime.passos.count("instancias") == 1 and runtime.passos.count("volumes") == 1
+
+
+@pytest.mark.parametrize("mudancas", [
+    dict(remover=RecusaD3("conteiner", "runtime_indisponivel")),
+    dict(instancias=RecusaD3("conteiner", "runtime_indisponivel")),
+    dict(remover_volume=RecusaD3("conteiner", "runtime_indisponivel"),
+         volumes=RecusaD3("conteiner", "runtime_indisponivel")),
+])
+def test_recusa_com_runtime_indisponivel_na_limpeza(tmp_path, mudancas):
+    runtime = _limpeza_falhou(tmp_path, "runtime_indisponivel", original=("store", "database_check_falhou"),
+                              checar=falhou(), **mudancas)
+    assert runtime.passos.count("remover") == 2  # tentou de novo antes de sinalizar
+
+
+@pytest.mark.parametrize("mudancas", [
+    dict(instancias=falhou()), dict(volumes=falhou()), dict(instancias=OSError("erro livre /caminho/privado")),
+])
+def test_recusa_com_conferencia_de_remanescentes_impossivel(tmp_path, mudancas):
+    _limpeza_falhou(tmp_path, "remanescentes_nao_conferidos", original=("store", "database_check_falhou"),
+                    checar=falhou(), **mudancas)
+
+
+def test_recusa_da_fachada_com_limpeza_malsucedida_preserva_a_recusa_da_fachada(tmp_path):
+    entrada = _entrada(tmp_path)
+    runtime = RuntimeSimulado(entrada[0], instancias=respondeu(b"0123abcd\n"))
+    erro = RecusaD3("servidor", "sondagem_de_escrita_aceita")
+    with pytest.raises(RecusaLimpezaD3) as info:
+        ciclo_simulado(tmp_path, entrada, runtime=runtime, fachada=fachada_simulada(erro=erro))
+    assert (info.value.original.elo, info.value.original.criterio) == ("servidor", "sondagem_de_escrita_aceita")
+    assert runtime.passos.index("encerrar") < runtime.passos.index("remover")  # parou o servidor antes
+
+
+def test_interrupcao_com_limpeza_malsucedida_tambem_sinaliza(tmp_path):
+    entrada = _entrada(tmp_path)
+    runtime = RuntimeSimulado(entrada[0], checar=KeyboardInterrupt(), volumes=respondeu(b"d3-trabalho-x\n"))
+    with pytest.raises(RecusaLimpezaD3) as info:
+        ciclo_simulado(tmp_path, entrada, runtime=runtime)
+    assert info.value.criterio == "instancia_ou_volume_remanescente" and info.value.original is None
+
+
+def test_interrupcao_com_limpeza_bem_sucedida_e_propagada(tmp_path):
+    entrada = _entrada(tmp_path)
+    runtime = RuntimeSimulado(entrada[0], checar=KeyboardInterrupt())
+    with pytest.raises(KeyboardInterrupt):
+        ciclo_simulado(tmp_path, entrada, runtime=runtime)
+    assert runtime.passos[-2:] == ["instancias", "volumes"] and not (tmp_path / "pacote").exists()
+
+
+def test_toda_recusa_depois_de_criar_o_conteiner_confere_os_remanescentes(tmp_path):
+    """O defeito apontado na revisão: no caminho de recusa a conferência não era feita."""
+    for indice, mudancas in enumerate([dict(checar=falhou()), dict(restaurar=falhou()), dict(criar=falhou()),
+                                       dict(volume=falhou()), dict(ambiente=respondeu(b"eth0\nlo\n==\n")),
+                                       dict(log=respondeu(b"1\n3\n")), dict(encerrar=falhou(9))]):
+        pasta = tmp_path / str(indice)
+        pasta.mkdir()
+        entrada = _entrada(pasta)
+        runtime = RuntimeSimulado(entrada[0], **mudancas)
+        with pytest.raises(RecusaD3) as info:
+            ciclo_simulado(pasta, entrada, runtime=runtime)
+        assert not isinstance(info.value, RecusaLimpezaD3)
+        assert runtime.passos[-4:] == ["remover", "remover_volume", "instancias", "volumes"], mudancas
+
+
+def test_runtime_real_inexistente_e_falha_de_limpeza_e_nao_silencio(tmp_path):
+    """Com o executor real e um binário que não existe: a conferência não acontece, e isso é dito."""
+    definicao = _definicao(tmp_path)
+    assert conteiner.destruir_conferindo(conteiner.Docker(str(tmp_path / "nao-existe")), definicao) == \
+        "runtime_indisponivel"
+    falso = tmp_path / "runtime-que-falha"
+    falso.write_text("#!/bin/sh\nexit 1\n")
+    falso.chmod(0o755)
+    assert conteiner.destruir_conferindo(conteiner.Docker(str(falso)), definicao) == "remanescentes_nao_conferidos"
+    quieto = tmp_path / "runtime-sem-sobras"
+    quieto.write_text("#!/bin/sh\nexit 0\n")
+    quieto.chmod(0o755)
+    assert conteiner.destruir_conferindo(conteiner.Docker(str(quieto)), definicao) is None
+
+
+def test_recusa_de_limpeza_so_carrega_codigos():
+    erro = RecusaLimpezaD3("valor livre /caminho", recursos=("d3-efemero-0123456789abcdef", "nome com /barra"),
+                           original=RecusaD3("store", "database_check_falhou"))
+    assert erro.criterio == "criterio_invalido" and erro.recursos == ("d3-efemero-0123456789abcdef",)
+    assert "/caminho" not in str(erro) and "barra" not in str(erro)
+    assert isinstance(erro, RecusaD3) and RecusaLimpezaD3("x", recursos=(), original="texto").original is None
 
 
 def test_l0_alterado_durante_o_ciclo_e_recusado_depois_da_destruicao(tmp_path):

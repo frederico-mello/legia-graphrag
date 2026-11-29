@@ -45,7 +45,7 @@ class RuntimeSimulado:
     """Responde como o runtime responderia num ciclo íntegro. `mudancas` troca respostas por passo.
 
     Cada comando passa pela mesma validação estática do runtime real. As chaves de `mudancas` são os
-    nomes dos passos abaixo; o valor é um `Resultado` ou uma lista deles (uma resposta por chamada).
+    nomes dos passos abaixo; o valor é um `Resultado`, uma lista deles (uma resposta por chamada) ou uma exceção a lançar.
     """
 
     def __init__(self, l0: Path, **mudancas) -> None:
@@ -88,6 +88,8 @@ class RuntimeSimulado:
         resposta = self.mudancas.get(passo)
         if isinstance(resposta, list):
             resposta = resposta.pop(0) if resposta else None
+        if isinstance(resposta, BaseException):  # runtime que não responde
+            raise resposta
         return resposta if resposta is not None else self._padrao(passo)
 
 

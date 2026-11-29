@@ -443,6 +443,30 @@ def remanescentes(docker: Runtime, definicao: Definicao) -> list[str]:
     return [*instancias.texto.split(), *volumes.texto.split()]
 
 
+def destruir_conferindo(docker: Runtime, definicao: Definicao, *, tentativas: int = 2) -> str | None:
+    """Destrói e **confere**. Devolve None quando nada da tentativa permanece, ou o critério da falha.
+
+    `destruir` não olha o código de saída da remoção de propósito: quem decide é a conferência de
+    remanescentes, feita depois. Se algo restar, ou se a conferência não puder ser feita (runtime
+    indisponível), tenta mais uma vez e então devolve o critério para quem chamou sinalizar.
+    """
+    criterio = None
+    for _ in range(tentativas):
+        try:
+            destruir(docker, definicao)
+            sobras = remanescentes(docker, definicao)
+        except RecusaD3 as recusa:
+            criterio = recusa.criterio if recusa.criterio == "runtime_indisponivel" else "remanescentes_nao_conferidos"
+            continue
+        except Exception:  # noqa: BLE001 - falha fechada: sem confirmação, a limpeza não está feita
+            criterio = "remanescentes_nao_conferidos"
+            continue
+        if not sobras:
+            return None
+        criterio = "instancia_ou_volume_remanescente"
+    return criterio
+
+
 def rotulos_validos(rotulos: Mapping[str, str] | Sequence[str]) -> tuple[str, ...]:
     pares = [f"{k}={v}" for k, v in rotulos.items()] if isinstance(rotulos, Mapping) else list(rotulos)
     if not all(_ROTULO.fullmatch(r) for r in pares):

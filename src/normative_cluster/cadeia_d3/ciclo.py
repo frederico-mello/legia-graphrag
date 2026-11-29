@@ -8,7 +8,9 @@
     -> L0 conferido de novo -> recibo C2, envelope e pacote não assinado
 
 Toda recusa encerra a tentativa sem pacote e sem assinatura. A instância e o volume de trabalho
-são destruídos com sucesso ou falha, e a destruição é conferida. A assinatura é etapa posterior
+são destruídos com sucesso ou falha, e a destruição é conferida nos dois casos. Se ela não puder
+ser confirmada, a tentativa termina em `RecusaLimpezaD3`, com os nomes dos recursos a remover e a
+recusa original preservada. A assinatura é etapa posterior
 e separada (`assinatura.assinar`), fora daqui e fora do contêiner.
 
 Este módulo não abre sessão Bolt, não lê variável `NEO4J_*` e não tem endereço padrão de servidor:
@@ -26,7 +28,7 @@ from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
 
 from src.normative_cluster.cadeia_d3 import conteiner, emissor, recibos
-from src.normative_cluster.cadeia_d3.recusa import RecusaD3
+from src.normative_cluster.cadeia_d3.recusa import RecusaD3, RecusaLimpezaD3
 
 _RAIZ_REPOSITORIO = Path(__file__).resolve().parents[3]
 _PRAZO_FACHADA = 6 * 3600
@@ -166,10 +168,10 @@ def executar_ciclo(
             conteiner.portao_depois(antes, depois)
             conteiner.conferir_log_do_banco(docker, nome)
 
-            conteiner.destruir(docker, definicao)
-            if conteiner.remanescentes(docker, definicao):
-                raise RecusaD3("conteiner", "instancia_ou_volume_remanescente")
+            falha_de_limpeza = conteiner.destruir_conferindo(docker, definicao)
             criado = False
+            if falha_de_limpeza is not None:
+                raise RecusaLimpezaD3(falha_de_limpeza, recursos=(definicao.nome, definicao.volume))
 
             observacoes, consultas = _observacoes(abertura, imagem_digest=imagem_digest, configuracao=configuracao,
                                                   antes=antes, depois=depois)
@@ -178,10 +180,14 @@ def executar_ciclo(
                 preparo, observacoes=observacoes, consultas_executadas=consultas, commit_emissor=commit_emissor,
                 base_sha256_esperada=base_sha256_esperada, autorizacao_manutencao=autorizacao_manutencao,
                 operacional={**(operacional or {}), "conteiner": (operacional or {}).get("conteiner") or nome})
-    finally:
+    except BaseException as erro:
+        # Recusa ou interrupção com a instância criada: destrói e confere. Se a destruição não puder ser
+        # confirmada, isso é sinalizado, com os nomes a remover e a recusa original preservada.
         if criado and definicao is not None:
-            try:
-                conteiner.destruir(docker, definicao)  # com sucesso ou falha
-            except RecusaD3:
-                pass
+            falha_de_limpeza = conteiner.destruir_conferindo(docker, definicao)
+            if falha_de_limpeza is not None:
+                raise RecusaLimpezaD3(falha_de_limpeza, recursos=(definicao.nome, definicao.volume),
+                                      original=erro if isinstance(erro, RecusaD3) else None) from None
+        raise
+    finally:
         emissor.descartar(preparo)

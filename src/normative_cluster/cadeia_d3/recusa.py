@@ -16,3 +16,21 @@ class RecusaD3(Exception):
         self.criterio = criterio if _CODIGO.fullmatch(str(criterio)) else "criterio_invalido"
         self.arquivos = tuple(a for a in arquivos if _CODIGO.fullmatch(a))
         super().__init__(f"cadeia D3 recusada: {self.elo}/{self.criterio}")
+
+
+class RecusaLimpezaD3(RecusaD3):
+    """A tentativa terminou, mas não foi possível confirmar que a instância e o volume foram destruídos.
+
+    É mais grave que a recusa que a antecedeu: pode haver contêiner ou volume de trabalho, com o
+    conteúdo de L0 restaurado, ainda no host. `recursos` traz os nomes próprios da tentativa, para a
+    remoção manual; `original` preserva a recusa que encerrou a tentativa, quando houve uma.
+    """
+
+    def __init__(self, criterio: str, *, recursos: tuple[str, ...], original: RecusaD3 | None = None):
+        super().__init__("limpeza", criterio)
+        self.recursos = tuple(r for r in recursos if _CODIGO.fullmatch(r))
+        self.original = original if isinstance(original, RecusaD3) else None
+        mensagem = f"cadeia D3 recusada: {self.elo}/{self.criterio} [recursos a remover: {', '.join(self.recursos)}]"
+        if self.original is not None:
+            mensagem += f" [recusa original: {self.original.elo}/{self.original.criterio}]"
+        self.args = (mensagem,)
