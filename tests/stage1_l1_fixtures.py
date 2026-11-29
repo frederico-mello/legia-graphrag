@@ -53,10 +53,36 @@ def reassinar(pacote: Path, home: Path, fingerprint: str) -> None:
         "--output", str(pacote / "l1.json.sig"), str(pacote / "l1.json"))
 
 
-def pacote_fixture(raiz: Path, home: Path, fingerprint: str, *, pares=15, inverter=False) -> tuple[Path, str]:
+# Variante `grupo8` (tarefas 8.1 a 8.5): cabeçalhos das normas 16 a 30, para estratos tipo × década com um
+# estrato unitário (28) e ordens temporais distintas nas arestas 25–26 (correta) e 27–28 (violação).
+ANOS_GRUPO8 = {25: 1999, 28: 2005}
+# Pares derivados e ausentes do grafo, um de cada classe de evidência, e os cabeçalhos das normas envolvidas.
+AUSENTES_GRUPO8 = {
+    "50": ("RESOLUÇÃO Nº 50/1995", "esporte ginásio. Revoga a Resolução 51/2010."),
+    "51": ("RESOLUÇÃO Nº 51/2010", "esporte ginásio. Revogada pela Resolução 50/1995."),  # bilateral, com violação
+    "52": ("PORTARIA Nº 52/2001", "esporte ginásio. Altera a Portaria 53/2005."),  # só ativa
+    "53": ("PORTARIA Nº 53/2005", "esporte ginásio."),
+    "54": ("PORTARIA Nº 54/2001", "esporte ginásio."),
+    "55": ("PORTARIA Nº 55/2005", "esporte ginásio. Alterada pela Portaria 54/2001."),  # só passiva
+    "56": ("LEI Nº 56/2003", "esporte ginásio. Revoga a Lei 57/2003. Revogada pela Lei 57/2003."),  # mesmo documento
+    "57": ("LEI Nº 57/2003", "esporte ginásio."),
+    "58": ("LEI Nº 58/2004", "esporte ginásio. Revoga a Lei 59/2004."),  # tipos diferentes
+    "59": ("LEI Nº 59/2004", "esporte ginásio. Alterada pela Lei 58/2004."),
+}
+
+
+def pacote_fixture(raiz: Path, home: Path, fingerprint: str, *, pares=15, inverter=False,
+                   grupo8=False, so_mencao=()) -> tuple[Path, str]:
+    """`grupo8` acrescenta os casos das tarefas 8.1 a 8.5; `so_mencao` lista normas cujo texto é só a menção."""
     base = gerar_grafo_sintetico()
     textos = {}
     relacoes = []
+    cabecalhos = {}
+
+    def identidade(i):
+        if grupo8 and i >= 16:
+            return "Resolução", f"{i}/{ANOS_GRUPO8.get(i, 1995)}"
+        return "Lei", f"{i}/2000"
 
     def relacao(origem, destino, tipo="REVOGA", peso=10):
         relacoes.append({"id_origem": str(origem), "id_destino": str(destino),
@@ -66,8 +92,15 @@ def pacote_fixture(raiz: Path, home: Path, fingerprint: str, *, pares=15, invert
         vocabulario = ("biblioteca literatura poesia", "orçamento tesouraria finanças")[(i - 1) // 15]
         tipo = "Altera" if i == 1 else "Revoga"
         texto = vocabulario
+        especie, numero = identidade(i)
+        cabecalhos[str(i)] = f"{especie.upper()} Nº {numero}"
         if i % 2 and i <= 2 * pares:
-            texto += f". {tipo} a Lei {i + 1}/2000."
+            texto = "" if i in so_mencao else texto + ". "
+            texto += f"{tipo} a {identidade(i + 1)[0]} {identidade(i + 1)[1]}"
+            if grupo8 and i == 5:
+                # Âncora cujo href tem ponto: a janela do detector termina em `texto.`, e o resto é resíduo associado.
+                texto += ' <a href="texto.html">redação consolidada</a>'
+            texto += "."
             origem, destino = (i + 1, i) if i == 3 else (i, i + 1)
             relacao(origem, destino, tipo.upper())
         textos[str(i)] = texto
@@ -81,6 +114,10 @@ def pacote_fixture(raiz: Path, home: Path, fingerprint: str, *, pares=15, invert
     textos["47"] = "Revoga a Lei 48/2000."
     textos["48"] = "jabuticabaisolada"
     textos["49"] = "Revoga a Lei 49/2000."
+    if grupo8:
+        textos["8"] += ' Veja <a href="indice.html">sumário geral</a>.'  # âncora sem menção: fica intacta
+        for ident, (cabecalho, texto) in AUSENTES_GRUPO8.items():
+            cabecalhos[ident], textos[ident] = cabecalho, texto
     for prefixo in ("not", "pag", "grad"):
         textos[f"{prefixo}-fixture"] = "Entidade sintética de prefixo excluído."
     relacao(41, 40)
@@ -97,7 +134,7 @@ def pacote_fixture(raiz: Path, home: Path, fingerprint: str, *, pares=15, invert
     ]
     chunks = [
         {"id_norma": i, "chunk_id": f"{i}-chunk-0000", "split": 0,
-         "texto": f"LEI Nº {44 if i == '45' else i}/2000" if i != "43" else None}
+         "texto": cabecalhos.get(i, f"LEI Nº {44 if i == '45' else i}/2000") if i != "43" else None}
         for i in textos
     ]
     if inverter:

@@ -7,6 +7,10 @@ from dataclasses import asdict
 import numpy as np
 
 from src.normative_cluster.agrupamento import avaliar_viabilidade, selecionar_k
+from src.normative_cluster.analises_rivais import (
+    ESTADO_INDETERMINADO, LIMIAR_FRAC_ESTRATOS, classificar_evidencia, consistencia_temporal, estratos_tipo_decada,
+    leitura_h12, resumo_dos_estratos, secoes_h11, secoes_h12,
+)
 from src.normative_cluster.auditoria import auditar_normas
 from src.normative_cluster.caracterizacao import caracterizar, renderizar_relatorio
 from src.normative_cluster.comparacao import ParticoesIncompativeis, comparar_particoes
@@ -14,7 +18,9 @@ from src.normative_cluster.comunidades import detectar_comunidades
 from src.normative_cluster.contrato import canonico
 from src.normative_cluster.backup_rq1 import PERFIL as PERFIL_EXPLORATORIO
 from src.normative_cluster.entrada_l1 import BASE_D11, EntradaL1
+from src.normative_cluster.diretorio import serializar_json, sha256_bytes
 from src.normative_cluster.grafo import construir_grafo_induzido
+from src.normative_cluster.mascara import contagens_da_mascara, mascarar_normas, referencia_mascara
 from src.normative_cluster.pares import consolidar_pares, entradas_da_busca
 from src.normative_cluster.preparacao_vetores import serializar_csr
 from src.normative_cluster.relacoes import (
@@ -51,9 +57,10 @@ def _concordancia_extratores(normas, relacoes, auditoria, lexico, grafo):
     # Para encontrar ausências, examinar texto sem usar as relações exportadas como candidatos.
     busca = entradas_da_busca(normas, auditoria.u_corpus, auditoria.indice, lexico)
     pares = consolidar_pares(busca)
-    ausentes = {tuple(r["par"]) for r in pares if set(r["par"]) <= universo and tuple(r["par"]) not in presentes}
+    linhas_ausentes = [r for r in pares if set(r["par"]) <= universo and tuple(r["par"]) not in presentes]
+    ausentes = {tuple(r["par"]) for r in linhas_ausentes}
     intersecao = len(grafo.arestas)
-    return {
+    return busca, linhas_ausentes, {
         "derivado_e_presente": intersecao,
         "derivado_e_ausente": len(ausentes),
         "presente_e_nao_derivado": len(presentes) - intersecao,
@@ -72,17 +79,38 @@ def _comparar_u_cmp(ids, selecao, comunidades):
     return comparar_particoes(textual, estrutural)
 
 
-def _nulo_permutado(selecao, comunidades, comparacao, principal):
-    if principal["estado"] != "ok":
-        return {"estado": principal["estado"], "motivo": principal["motivo"]}
-    ids = sorted(selecao.rotulos_textuais)
-    rotulos = [selecao.rotulos_textuais[i] for i in ids]
+def _distribuicao_nula(rotulos_por_id, particao, estratos=None):
+    """Pares (ARI, NMI) de 1.000 permutações dos rótulos textuais, seed 42, com a partição de comunidades fixa.
+
+    Sem `estratos`, a permutação é sobre todos os IDs em ordem estável (nulo simples). Com `estratos`, os rótulos só
+    trocam dentro do próprio estrato, percorridos em ordem de chave; estrato unitário fica fixo e não consome o
+    gerador. Nos dois casos os tamanhos dos grupos e o conjunto de IDs são preservados.
+    """
+    ids = sorted(rotulos_por_id)
+    rotulos = [rotulos_por_id[i] for i in ids]
+    grupos = None
+    if estratos is not None:
+        posicoes_por_estrato = {}
+        for posicao, ident in enumerate(ids):
+            posicoes_por_estrato.setdefault(estratos[ident], []).append(posicao)
+        grupos = [posicoes for _, posicoes in sorted(posicoes_por_estrato.items()) if len(posicoes) >= 2]
     rng = np.random.Generator(np.random.PCG64(NULO["seed"]))
     pares = []
     for _ in range(NULO["permutacoes"]):
-        permutados = dict(zip(ids, rng.permutation(rotulos).tolist(), strict=True))
-        resultado = comparar_particoes(permutados, comunidades.particao)
+        if grupos is None:
+            permutados = rng.permutation(rotulos).tolist()
+        else:
+            permutados = list(rotulos)
+            for posicoes in grupos:
+                sorteio = rng.permutation([rotulos[p] for p in posicoes]).tolist()
+                for posicao, rotulo in zip(posicoes, sorteio, strict=True):
+                    permutados[posicao] = rotulo
+        resultado = comparar_particoes(dict(zip(ids, permutados, strict=True)), particao)
         pares.append((resultado.ari, resultado.nmi_aritmetico))
+    return pares
+
+
+def _resumo_nulo(pares, comparacao):
     resumo = {}
     for coluna, nome in enumerate(("ari", "nmi_aritmetico")):
         observado = getattr(comparacao, nome)
@@ -92,11 +120,75 @@ def _nulo_permutado(selecao, comunidades, comparacao, principal):
         posicao = "abaixo" if observado < inferior else "acima" if observado > superior else "dentro"
         resumo[nome] = {"P2,5": inferior, "P50": mediana, "P97,5": superior,
                         "observado": observado, "posicao_observada": posicao}
+    return resumo
+
+
+def _bloco_nulo(pares, comparacao):
+    return {**NULO, "versao_gerador": np.__version__, "resumo": _resumo_nulo(pares, comparacao),
+            "colunas": ["ari", "nmi_aritmetico"], "distribuicao": pares}
+
+
+def _nulo_permutado(selecao, comunidades, comparacao, principal):
+    if principal["estado"] != "ok":
+        return {"estado": principal["estado"], "motivo": principal["motivo"]}
+    pares = _distribuicao_nula(selecao.rotulos_textuais, comunidades.particao)
     return {
-        "estado": "ok", **NULO, "versao_gerador": np.__version__, "resumo": resumo,
-        "colunas": ["ari", "nmi_aritmetico"], "distribuicao": pares,
+        "estado": "ok", **_bloco_nulo(pares, comparacao),
         "frac_comunidades_tam2": comunidades.tamanhos.count(2) / len(comunidades.tamanhos),
     }
+
+
+def _nulo_estratificado(selecao, comunidades, comparacao, principal, registros_auditoria):
+    """Rival (e): nulo com permutação só dentro de estratos tipo × década, sobre o mesmo U_cmp (tarefa 8.2)."""
+    if principal["estado"] != "ok":
+        return {"estado": principal["estado"], "motivo": principal["motivo"]}
+    estratos = estratos_tipo_decada(registros_auditoria, sorted(selecao.rotulos_textuais))
+    resumo = resumo_dos_estratos(estratos)
+    fracao = resumo["frac_estratos_permutaveis"]
+    if fracao < LIMIAR_FRAC_ESTRATOS:
+        return {
+            "estado": ESTADO_INDETERMINADO,
+            "motivo": ("menos de 50% das normas de U_cmp em estratos de tamanho ≥ 2 "
+                       f"(frac_estratos_permutaveis = {fracao})"),
+            **resumo,
+        }
+    pares = _distribuicao_nula(selecao.rotulos_textuais, comunidades.particao, estratos)
+    return {"estado": "ok", "motivo": None, **_bloco_nulo(pares, comparacao), **resumo}
+
+
+def _vetorizacao_mascarada(normas_corpus, busca, grafo, arestas, comunidades, principal):
+    """Rival (d): TF-IDF + k-means sobre o texto mascarado, no mesmo U_cmp e com a mesma partição (tarefa 8.1)."""
+    base = {"mascara": referencia_mascara()}
+    if principal["estado"] != "ok":
+        return {**base, "estado": principal["estado"], "motivo": principal["motivo"]}
+    documentos, remocoes = mascarar_normas(normas_corpus, busca)
+    v = vetorizar(documentos)
+    linhas = {ident: linha for linha, ident in enumerate(v.ids)}
+    sem_vetor = [ident for ident in grafo.u_cmp if ident not in linhas]
+    base.update({
+        "aplicacao": {"contagens": contagens_da_mascara(remocoes), "documentos": remocoes},
+        "exclusoes_pos_mascara": list(v.excluidos),
+        "u_cmp": list(grafo.u_cmp),
+        "u_cmp_sem_vetor": sem_vetor,
+        "particao_comunidades_sha256": sha256_bytes(serializar_json(comunidades.particao)),
+        "parametros_tfidf": v.parametros,
+        "vocabulario_n": len(v.vocabulario),
+        "vocabulario_sha256": sha256_bytes(serializar_json(list(v.vocabulario))),
+    })
+    if sem_vetor:
+        return {**base, "estado": ESTADO_INDETERMINADO,
+                "motivo": "norma de U_cmp sem vetor após a máscara: o mesmo U_cmp não pode ser mantido"}
+    matriz = v.matriz[[linhas[ident] for ident in grafo.u_cmp]]
+    selecao = selecionar_k(grafo.u_cmp, matriz, arestas_elegiveis=arestas)
+    base["selecao_k"] = asdict(selecao)
+    if selecao.estado != "ok":
+        return {**base, "estado": ESTADO_INDETERMINADO, "motivo": f"D5 não satisfeito após a máscara: {selecao.motivo}"}
+    comparacao = _comparar_u_cmp(grafo.u_cmp, selecao, comunidades)
+    base["comparacao"] = asdict(comparacao)
+    if comparacao.estado != "ok":
+        return {**base, "estado": ESTADO_INDETERMINADO, "motivo": f"D5 não satisfeito após a máscara: {comparacao.motivo}"}
+    pares = _distribuicao_nula(selecao.rotulos_textuais, comunidades.particao)
+    return {**base, "estado": "ok", "motivo": None, "nulo": _bloco_nulo(pares, comparacao)}
 
 
 def analisar_l1(entrada: EntradaL1) -> dict:
@@ -109,8 +201,9 @@ def analisar_l1(entrada: EntradaL1) -> dict:
     normalizadas, normalizacao = normalizar_direcao_relacoes(normas, aud, relacoes, entrada.lexico)
     registros = derivar_registros(normas, aud, normalizadas, entrada.lexico)
     grafo_inicial = construir_grafo_induzido(aud.u_corpus, registros)
-    h11 = _concordancia_extratores(normas, relacoes, aud, entrada.lexico, grafo_inicial)
-    v = vetorizar([norma for norma in normas if norma["id_norma"] in corpus])
+    busca, linhas_ausentes, h11 = _concordancia_extratores(normas, relacoes, aud, entrada.lexico, grafo_inicial)
+    normas_corpus = [norma for norma in normas if norma["id_norma"] in corpus]
+    v = vetorizar(normas_corpus)
     grafo = construir_grafo_induzido(v.ids, registros)
     posicoes = {ident: linha for linha, ident in enumerate(v.ids)}
     matriz_cmp = None if v.matriz is None else v.matriz[[posicoes[i] for i in grafo.u_cmp]]
@@ -126,11 +219,19 @@ def analisar_l1(entrada: EntradaL1) -> dict:
     comparacao = None
     if selecao and selecao.estado == "ok" and comunidades.estado == "ok":
         comparacao = _comparar_u_cmp(grafo.u_cmp, selecao, comunidades)
+    anos = {r["id_norma"]: r["ano"] for r in aud.registros}
     caso = caracterizar(
         u_corpus=len(corpus), u_cmp=n_cmp, arestas_elegiveis=arestas,
         viabilidade=viabilidade, selecao_k=selecao, comunidades=comunidades, comparacao=comparacao,
-        vetorizacao=v, registros_grafo=grafo.registros, anos={r["id_norma"]: r["ano"] for r in aud.registros},
+        vetorizacao=v, registros_grafo=grafo.registros, anos=anos,
     )
+    principal = caso["estado_principal"]
+    nulo = _nulo_permutado(selecao, comunidades, comparacao, principal)
+    estratificado = _nulo_estratificado(selecao, comunidades, comparacao, principal, aud.registros)
+    mascarada = _vetorizacao_mascarada(normas_corpus, busca, grafo, arestas, comunidades, principal)
+    leitura = leitura_h12(nulo, mascarada, estratificado)
+    evidencia = classificar_evidencia(linhas_ausentes, h11["denominador"])
+    temporal = consistencia_temporal(grafo.registros, evidencia, anos)
     universo = {
         "unidade": "norma", "base_numerica_referencia_n": BASE_D11, "base_numerica_n": len(entrada.base_numerica),
         "base_numerica": entrada.base_numerica, "u_corpus": aud.u_corpus, "u_cmp_pre_zero": grafo_inicial.u_cmp,
@@ -168,7 +269,8 @@ def analisar_l1(entrada: EntradaL1) -> dict:
         f"## Concordância entre extratores\n\n{AMEACA_EXTRATORES}\n\n"
         f"Concordância: {h11['numerador']}/{h11['denominador']} "
         f"({h11['concordancia_extratores'] if h11['denominador'] else 'indefinida'}).\n\n"
-        + renderizar_relatorio(caso)
+        + secoes_h11(evidencia, temporal) + "\n"
+        + renderizar_relatorio(caso, apos_metricas=secoes_h12(leitura, mascarada, estratificado))
     )
     return {
         "auditoria.json": {
@@ -196,7 +298,12 @@ def analisar_l1(entrada: EntradaL1) -> dict:
         "metricas.json": {"estado_principal": caso["estado_principal"], **caso["metricas"],
                           "modularidade": comunidades.modularidade,
                           "comparacao": asdict(comparacao) if comparacao else None},
-        "nulo_permutacao.json": _nulo_permutado(selecao, comunidades, comparacao, caso["estado_principal"]),
+        "nulo_permutacao.json": nulo,
+        "nulo_estratificado.json": estratificado,
+        "vetorizacao_mascarada.json": mascarada,
+        "leitura_h12.json": leitura,
+        "evidencia_bilateral.json": evidencia,
+        "consistencia_temporal.json": temporal,
         "caracterizacao.json": {**caso, "historico_frente_b": HISTORICO, "unidade": "norma"},
         "relatorio.md": relatorio.encode("utf-8"),
     }

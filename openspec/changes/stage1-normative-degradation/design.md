@@ -201,3 +201,72 @@ Consequências:
 - A cadeia D3 atesta a **integridade e a origem dos bytes**. Ela **não atesta independência do conteúdo** em relação ao ensaio exploratório.
 
 As análises dos itens 1, 2 e 5 ainda não existem no código: são implementadas e validadas em fixtures no grupo 8 de `tasks.md`, antes de qualquer dado D3, e a tarefa 5.2 passa a depender delas. As regras congeladas v2, o critério de evidência, os parâmetros, as seeds e os limiares D5 são preservados. A change `d3-provenance-chain-provisioning` não é alterada por este registro.
+
+## Implementação do grupo 8: definição da máscara e regras operacionais (29/11/2026)
+
+Registro de **29/11/2026**, feito na implementação em fixtures das tarefas 8.1 a 8.5, antes de qualquer dado D3. Nenhum retrato D3, bundle exploratório ou resultado real foi lido para escrever estas regras, e nenhuma delas altera as regras congeladas v2, o critério de evidência, os limiares D5, os parâmetros, as seeds ou a regra de decisão do pré-registro.
+
+### Definição operacional da máscara (`mascara-v1`)
+
+A definição é a constante `DEFINICAO` de `src/normative_cluster/mascara.py`. O SHA-256 da sua serialização canônica (`diretorio.serializar_json`) é
+
+`e1c37d5463e91c39f4afbbd70e946854081dde708a39adc5bfb47102cc3fe5c8`
+
+Ele está fixado em `MASCARA_SHA256`, é conferido a cada execução (a análise recusa uma definição que não bata com o hash) e é gravado no manifesto do bundle, em `analises_desvio_2026_11_29.mascara`, junto com a definição inteira. Os casos de `tests/fixtures/stage1_grupo8/mascara_v1.json` fixam o comportamento por exemplos. Mudar a definição exige nova versão, novo hash e registro de desvio.
+
+A máscara atua em cada **campo original** de busca (`janelas.campos_da_norma`: `full_text` ou, sem ele, cada chunk) de **todo** documento de U_corpus, e remove:
+
+1. **Janelas do detector.** Toda janela de sentença para a qual `pares.entradas_da_busca` (`tabela.avaliar_campo`, regras congeladas v2) registra ao menos uma entrada `(janela, tipo)`, com tipo `REVOGA` ou `ALTERA`. Vale qualquer voz (ativa, passiva, ambígua, não coberta ou fora da tabela), qualquer desfecho (par, abstenção ou recusa, inclusive `forma_partida`) e qualquer motivo. O módulo da máscara não detecta nada: recebe as mesmas entradas que já servem à contagem (ii) de H1.1.
+2. **Resíduos de âncora associados.** Um trecho de âncora é removido inteiro **somente** quando compartilha ao menos um caractere com uma janela removida do mesmo campo. Há três formas fechadas de âncora, aplicadas ao campo original:
+   - elemento HTML completo: `(?is)<a\b[^>]*>(?:(?!<a\b).)*?</a\s*>`;
+   - link Markdown: `\[[^\[\]\r\n]*\]\([^()\r\n]*\)`;
+   - URL solta: `(?i)\b(?:https?://|www\.)[^\s<>\"')\]]+`.
+
+   O motivo é a segmentação: o ponto de um `href` ou de uma URL é delimitador de janela, de modo que a janela da menção corta a âncora e deixa o resto dela na janela vizinha. Não é limpeza geral de HTML: âncora sem sobreposição com janela removida, outras marcas e tags órfãs ficam no texto.
+
+Cada trecho removido maximal (janelas e âncoras contíguas ou sobrepostas viram um trecho só) é trocado por **um espaço**, para que a remoção não funda tokens vizinhos. Fora dos trechos removidos, o campo fica intacto. O documento mascarado é a junção dos campos mascarados com um espaço, na ordem de `campos_da_norma`, a mesma de `texto.selecionar_texto`; sem nenhuma remoção, ele é idêntico ao texto vetorizado sem máscara.
+
+Limites declarados da definição:
+
+- os verbos só de busca do léxico (`regulamenta`, `acresce`, `extingue`, de `tipo_sugerido` nulo) não geram entrada no detector e não são mascarados;
+- numa recusa por `forma_partida`, só a janela que contém a forma do léxico é removida; a janela vizinha, sem forma, fica (por exemplo, o número da norma depois de `n.`);
+- a máscara não reaplica D13 nem usa a ementa: a exclusão por texto igual à ementa já foi decidida na auditoria, sobre o texto original.
+
+### Vetorização mascarada (8.1)
+
+O novo ajuste TF-IDF usa `vetorizacao.vetorizar`, com os mesmos parâmetros, sobre os documentos mascarados de U_corpus. As linhas de U_cmp são selecionadas pelo **mesmo** U_cmp da análise sem máscara, e `agrupamento.selecionar_k` e `comparacao.comparar_particoes` recebem a **mesma** partição de comunidades. O nulo mascarado usa o mesmo gerador do nulo simples (PCG64, seed 42, 1.000 permutações, percentil linear), reiniciado. O produto é `vetorizacao_mascarada.json`, com a definição da máscara e o registro de cada trecho removido por documento.
+
+Estados do produto:
+
+- `ok`: ARI e NMI mascarados, percentis e distribuição do nulo mascarado;
+- `indeterminado`, sem valores substitutos, quando uma norma de U_cmp fica sem vetor depois da máscara (texto vazio ou vetor zero) ou quando D5 deixa de ser satisfeito (sem k avaliável ou partição textual degenerada);
+- o estado e o motivo do resultado principal, quando D5 já não era satisfeito sem máscara; nesse caso a máscara não é aplicada.
+
+Os produtos da análise sem máscara não mudam de bytes em nenhum desses estados.
+
+### Nulo estratificado (8.2)
+
+O estrato é `(tipo, ano // 10)`, com tipo e ano da identidade do cabeçalho auditada. O nulo reutiliza o gerador e as funções do nulo simples: os IDs de U_cmp ficam em ordem estável, os estratos são percorridos em ordem de chave, e cada estrato de tamanho ≥ 2 tem seus rótulos permutados com a mesma primitiva (`Generator.permutation`). Estrato unitário fica fixo e não consome o gerador. O produto é `nulo_estratificado.json`, com os estratos, seus tamanhos e `frac_estratos_permutaveis`.
+
+Quando `frac_estratos_permutaveis < 0,5`, o produto registra `indeterminado` com a fração e **não calcula** a distribuição. Com exatamente 0,5, o nulo é calculado.
+
+### Leitura por rival (8.5)
+
+`leitura_h12.json` aplica literalmente as regras do pré-registro:
+
+- critério original: `ARI_obs > P97,5` do nulo simples, sempre com o rótulo de já observado (O6);
+- rival (d): enquadra em (a) quando `ARI_masc > P97,5(nulo_masc)`; em (d) quando o critério original vale e `ARI_masc` está em `[P2,5; P97,5]`, extremos incluídos; os demais casos, inclusive `ARI_masc < P2,5`, são indeterminados;
+- rival (e): enquadra em (a) quando `ARI_obs > P97,5(nulo_estratificado)`; em (e) quando o critério original vale e `ARI_obs ≤ P97,5` do estratificado. Sem nenhum dos dois, o resultado é registrado como `nenhum` (incompatível com (a) e com (e)), porque o pré-registro só lista como indeterminados a fração abaixo de 50% e D5 não satisfeito;
+- conjunção: (a) é `sustentado` só com os dois controles em (a); com algum controle indeterminado, o resultado é `indeterminado`; nos demais casos, `nao_sustentado`.
+
+### Evidência bilateral e consistência temporal (8.3 e 8.4)
+
+A classificação usa as linhas de `pares.consolidar_pares` dos pares (ii), sem nova regra de evidência. Pela tabela congelada, uma janela ativa no texto de N sustenta `(N, C)` e uma passiva sustenta `(C, N)`. Por isso, evidência ativa e passiva no **mesmo documento** sempre tem direções opostas, e as duas situações são um único motivo de resíduo; o outro é a diferença de tipo. Um par é bilateral quando existe ao menos uma tripla `(origem, destino, tipo)` com as duas vozes, mesmo que tenha outras evidências. O produto é `evidencia_bilateral.json`, e as quatro contagens fecham em (ii).
+
+A regra `bilateral_ausente ≥ (i) + (iii)` é aplicada como escrita. Com zero arestas existentes e zero pares bilaterais, ela é satisfeita (0 ≥ 0); esse caso só ocorre sem nenhuma aresta, quando D5 já é inconclusivo.
+
+A consistência temporal conta **relações dirigidas distintas** `(origem, destino, tipo)`: nas arestas, os registros que sustentam uma aresta do grafo induzido final, na direção já normalizada; nos pares bilaterais, as triplas bilaterais. O produto `consistencia_temporal.json` traz também o número de pares com violação e a lista dos casos. Não há limiar nem leitura associada.
+
+### Bundle, manifesto e comparador
+
+O manifesto passa ao **schema 3**, com cinco produtos novos: `vetorizacao_mascarada.json`, `nulo_estratificado.json`, `leitura_h12.json`, `evidencia_bilateral.json` e `consistencia_temporal.json`. Os produtos dos schemas 1 e 2 mantêm nome e bytes, com exceção de `relatorio.md`, que ganha as seções de H1.1 e de H1.2. O comparador continua aceitando bundles dos schemas 1 e 2 com o inventário de cada um. O caminho é comum aos perfis `fixture`, `d3` e exploratório; as verificações de assinatura, emissor e proveniência não mudam.
