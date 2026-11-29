@@ -260,7 +260,7 @@ Nenhum item abaixo foi decidido neste design. As recomendações são sugestões
 
 **Respostas registradas (tarefa 0.1).** Em 29/11/2026, na conversa com o Maestro, o pesquisador respondeu a P5, P7, P8 e P9; cada resposta está anotada junto da pergunta, com as opções originais preservadas.
 
-**Respostas registradas (tarefa 0.2).** Também em 29/11/2026, na conversa com o Maestro, o pesquisador respondeu a P1, P2, P3, P4, P6 e P10; cada resposta está anotada junto da pergunta. Ficaram **complementos pendentes** em P1, P2, P4 e P10, e uma **condição** em P2, listados sob cada pergunta sem valor presumido. Enquanto durarem, a tarefa 0.2 permanece desmarcada em `tasks.md` e nenhuma tarefa da seção 5 começa.
+**Respostas registradas (tarefa 0.2).** Também em 29/11/2026, na conversa com o Maestro, o pesquisador respondeu a P1, P2, P3, P4, P6 e P10; cada resposta está anotada junto da pergunta. O complemento de P1 foi informado no mesmo dia e P3 foi reavaliada e mantida, com acréscimos (ver cada pergunta). Ficam **complementos pendentes** em P2, P4 e P10, e uma **condição** em P2, listados sob cada pergunta sem valor presumido. Enquanto durarem, a tarefa 0.2 permanece desmarcada em `tasks.md` e nenhuma tarefa da seção 5 começa.
 
 ### P1. Qual instância e host é a origem, e quem executa o dump?
 
@@ -269,7 +269,11 @@ Nenhum item abaixo foi decidido neste design. As recomendações são sugestões
 - **(c)** Outra instância ou réplica designada pelo pesquisador.
 - **Recomendação:** (a). O executor assina, por meio do recibo L0, declarações sobre a origem que só quem a opera pode sustentar; e o acesso de agentes à origem é justamente o que D3 retira do caminho. Também cabe ao pesquisador dizer em que host roda o contêiner (o mesmo da origem ou outro) e com qual runtime.
 - **Resposta do pesquisador (29/11/2026, na conversa com o Maestro): (a).** A origem é a instância principal no host Avell, com o próprio pesquisador como executor do dump.
-- **Pendente, ainda não informado pelo pesquisador (nenhum valor é presumido):** em que host roda o contêiner (o da origem ou outro) e com qual runtime de contêiner.
+- **Complemento informado pelo pesquisador (29/11/2026, na conversa com o Maestro):**
+  - A instância principal (origem) é o DBMS do Neo4j Desktop no host Avell, servidor Neo4j 2026.04.0.
+  - Essa instância foi criada em 28/11/2026 e populada pelo próprio pesquisador por **restauração** do backup de 18/11 (`neo4j-completo-verificado-20261118.tar.gz`, SHA-256 `21a1e2a2054ac600a3027fb00af378779845a25d227721d2925c14ed58376a66`).
+  - O contêiner da cadeia roda nesse mesmo host Avell, com o Docker já instalado (29.10.1).
+  - Com isso o complemento de P1 está completo.
 
 ### P2. Qual método de captura, em que janela, com que autorização?
 
@@ -289,6 +293,11 @@ Fatos registrados no ensaio exploratório: o arquivo tem SHA-256 conhecido e del
 - **(c)** Nova captura como L0 e o backup de 18/11 apenas como comparação informativa de `snapshot_id`.
 - **Recomendação:** (c), ou (a) se a comparação não interessar. Não foi verificado se a base derivada do arquivo de 18/11 coincide com a referência externa D11 do perfil `d3`, nem se a origem mudou desde então; se o conteúdo for o mesmo, uma nova captura reproduz o mesmo `snapshot_id` e acrescenta a proveniência que falta.
 - **Resposta do pesquisador (29/11/2026, na conversa com o Maestro): (c).** Nova captura como L0; o backup de 18/11 serve apenas de comparação informativa de `snapshot_id`.
+- **Fato novo e reavaliação (29/11/2026, na conversa com o Maestro).** O pesquisador informou que a instância principal foi restaurada do backup de 18/11 em 28/11/2026; portanto uma nova captura dessa instância deriva do mesmo conteúdo já analisado no ensaio exploratório. À luz desse fato o pesquisador reavaliou P3 e **manteve a resposta (c)**, com três acréscimos:
+  1. **Declaração obrigatória no recibo L0:** a instância de origem foi restaurada em 28/11/2026 a partir do backup de 18/11 (SHA-256 `21a1e2a2054ac600a3027fb00af378779845a25d227721d2925c14ed58376a66`); a custódia anterior a esse backup não foi estabelecida; e o conteúdo já foi analisado no ensaio exploratório.
+  2. **A comparação de `snapshot_id` passa a ser verificação antes da assinatura:** o `snapshot_id` da nova captura deve ser igual ao do ensaio exploratório (`snap-e00a2751f046cf19`) se nada foi escrito na instância desde a restauração. Diferença significa escrita posterior e precisa ser explicada pelo pesquisador antes de assinar. Não é recusa automática: é um portão que exige declaração.
+  3. **Desvio na change do Estágio 1**, registrado por outra PR. Aqui ele é apenas citado; esta change não edita `stage1-normative-degradation` nem o pré-registro.
+- **Lacuna registrada, sem ampliar o esquema (29/11/2026):** o esquema atual de `recibo-l0.json` não tem campo próprio para as declarações do item 1, e o validador não as exige. Elas cabem como textos em `limitacoes` (o validador aceita, inclusive o SHA-256), mas a presença depende de quem redige o recibo. A verificação do item 2 também não está no código: é conferência do signatário, descrita no runbook. Fica pendente decidir se o esquema ganha campo e validação próprios e se a verificação do `snapshot_id` vira portão no código.
 
 ### P4. Qual chave GPG assina, e onde ela fica guardada?
 
@@ -375,4 +384,4 @@ Não há migração de dados nem de banco. A ordem prevista para o Apply é: res
 
 ## Open Questions
 
-As perguntas são as dez da seção *Decisões do pesquisador* (P1–P10). Todas bloqueiam as tarefas `[H]`; P5, P7, P8 e P9 também orientam tarefas em fixture. As dez foram respondidas em 29/11/2026 (ver cada pergunta). Continuam em aberto os complementos de P1, P2, P4 e P10 e a condição de P2 sobre a disponibilidade do backup online.
+As perguntas são as dez da seção *Decisões do pesquisador* (P1–P10). Todas bloqueiam as tarefas `[H]`; P5, P7, P8 e P9 também orientam tarefas em fixture. As dez foram respondidas em 29/11/2026 (ver cada pergunta). Continuam em aberto os complementos de P2, P4 e P10, a condição de P2 sobre a disponibilidade do backup online e a lacuna do recibo L0 registrada em P3.
