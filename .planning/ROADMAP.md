@@ -19,7 +19,7 @@ Nenhum prazo, prioridade ou escopo foi inventado. Onde o repositório é silenci
 **Leitura da numeração:** a Fase 1 está concluída; as Fases 2 e 2.1 têm a integração offline em `main` desde 2026-11-28 e aguardam a execução pré-registrada (pacotes L1 do fluxo D3 e autorização explícita); a Fase 3 está hibernada, com D10 em aberto; as Fases 4 e 5 são **propostas**. A numeração é só posição de listagem: não afirma ordem de execução nem prioridade entre as Fases 4 e 5, nem entre elas e os marcos M1–M4 (Open Questions 4 e 6).
 
 - [x] **Phase 1: Governança e integração M0** - Concluída em 2026-11-27: #456 (`2e89a13`), #457 (`ceaa212`) e #459 (`503c5b2`) integrados em `main`
-- [ ] **Phase 2: Modelo 1 — Estágio 1 determinístico** - Estrutura das normas do `U_corpus` congelado, zero chamada de LLM, leitura só por D3; não as 54 perguntas. Integração offline em `main` (#481 `c5f0d6f`, #483 `7e882af`); task 5.2 (execução empírica) aberta
+- [ ] **Phase 2: Modelo 1 — Estágio 1 determinístico** - Estrutura das normas do `U_corpus` congelado, zero chamada de LLM, leitura só por D3; não as 54 perguntas. Integração offline em `main` (#481 `c5f0d6f`, #483 `7e882af`, #489 `d897dc8`); task 5.2 (execução empírica) aberta
 - [ ] **Phase 2.1: Modelo 1 — Estágio 2: estudo controlado de recuperação (MOD-02)** - Ablação pareada A/B da via indireta `DISCUTE_SOBRE` (RQ2), pré-registrada; execução real só com autorização futura explícita via D3. Integração em fixtures em `main` (#482 `43fcbec`); tasks 3.1 e 3.2 abertas
 - [ ] **Phase 3: Frente B — comunidades de texto normativo (hibernada)** - Tasks abertas da change `study-normative-text-communities` (itens #452–#455 do Project 35); Open Question 1 respondida pelo #457; D10 continua em aberto
 - [ ] **Phase 4: Endurecimento da UI de consulta (proposta)** - Limite de requisições por usuário, autenticação por padrão e sanitização de consulta (RISK-01..03)
@@ -59,10 +59,12 @@ Nenhum prazo, prioridade ou escopo foi inventado. Onde o repositório é silenci
 
 *Atualização de 2026-11-28: PRs #481 e #483; `openspec/changes/stage1-normative-degradation/tasks.md`. Houve um ensaio exploratório local, de conveniência e não confirmatório, independente de D3, autorizado pelo pesquisador em 28/11/2026 com o desvio registrado antes dos resultados; ele não preenche a task 5.2. O porte do normalizador de direção é um desvio pós-exploratório aprovado pelo pesquisador e afeta também o perfil D3. Registro: `openspec/changes/stage1-normative-degradation/ensaio-exploratorio-rq1.md` e `design.md` → "Desvio pós-exploratório aprovado em 28/11/2026". Este roadmap não reproduz resultados do corpus.*
 
+*Atualização de 2026-11-29: #489 (`d897dc8`) integrou as tasks 8.1–8.5 do desvio da RQ1 somente em fixtures, sem ler o retrato D3 nem os bundles exploratórios. As tasks 8.1–8.4 são pré-requisito da 5.2 e já estão mescladas; a 5.2 segue aberta.*
+
 ### Phase 2.1: Modelo 1 — Estágio 2: estudo controlado de recuperação (MOD-02)
 **Goal**: Responder à RQ2 do artigo "Diagnóstico e Mitigação de Ruído Estrutural em GraphRAG Jurídico: Um Estudo Controlado de Recuperação de Legislação" (título mantido por decisão do pesquisador em 27/11/2026). O estudo estima, no retrato congelado e apenas para este sistema, a média por pergunta de B−A em precisão e recall das normas anotadas quando se desliga só a via indireta `DISCUTE_SOBRE` no ramo `Tema`. A spec está em `openspec/changes/stage2-controlled-retrieval-ablation/`, com pré-registro de 2026-11-27, e o protocolo é o da #456 arquivada (D1–D5).
 **Status**: Integração em fixtures em `main` desde 2026-11-28; **não concluída**. #479 (`46205ee`) e #480 (`683f94f`) revisaram a seção 8 do pré-registro e registraram a coorte suplementar B-11 como desvio pré-dados. #482 (`43fcbec`) entregou as tasks 1.1–1.3 e 2.1–2.4 da change `stage2-controlled-retrieval-ablation`: manifesto com o SHA-256 do pré-registro, controle procedimental, relatório descritivo e o regime da coorte B-11, verificados em fixtures. As tasks **3.1** (piloto real) e **3.2** (rodada completa) seguem abertas; sem autorização, o relatório emite apenas o escopo `synthetic_offline_mechanism_only`.
-**Depends on**: Phase 1 (harness `src/evaluation/structural_study` em `main` pela #456). Fica posicionada depois da Fase 2 (RQ1 → RQ2); nenhuma outra dependência técnica foi declarada. A execução real depende de autorização futura explícita e dos pacotes L1 do fluxo D3. Sem datas.
+**Depends on**: Phase 1 (harness `src/evaluation/structural_study` em `main` pela #456). Fica posicionada depois da Fase 2 (RQ1 → RQ2); nenhuma outra dependência técnica foi declarada. A execução real depende de autorização futura explícita e dos pacotes L1 do fluxo D3. Os insumos L1 adicionais do Estágio 2 devem derivar do mesmo L0 e `snapshot_id`; seu formato e o leitor real do harness não foram entregues pela change D3 (P9). Sem datas.
 **Requirements**: MOD-02
 **Success Criteria** (what must be TRUE):
   1. O harness `src/evaluation/structural_study` é reusado sem reimplementação; `src/retrieval/` e o grafo não mudam (MOD-02)
@@ -74,7 +76,7 @@ Nenhum prazo, prioridade ou escopo foi inventado. Onde o repositório é silenci
 
 *Fonte: decisão do pesquisador em 27/11/2026; change `stage2-controlled-retrieval-ablation` (proposal, design E1–E6, `preregistration.md`); protocolo arquivado `openspec/changes/archive/2026-11-27-study-structural-noise-legal-retrieval/`. O nulo por permutação de H1.2 é critério de decisão e foi incorporado a `stage1-normative-degradation` (refinamento aprovado em 2026-11-27).*
 
-*Atualização de 2026-11-28: PRs #479, #480 e #482; `openspec/changes/stage2-controlled-retrieval-ablation/tasks.md` e `preregistration.md` (seções 7 e 8).*
+*Atualização de 2026-11-28: PRs #479, #480 e #482; `openspec/changes/stage2-controlled-retrieval-ablation/tasks.md` e `preregistration.md` (seções 7 e 8). Rastreamento: #491 (Project 35).*
 
 ### Phase 3: Frente B — comunidades de texto normativo (hibernada)
 **Goal**: Concluir as tasks abertas da change OpenSpec `study-normative-text-communities` (marco mínimo da Frente B): portão de decisões, acesso somente leitura com retrato congelado, auditoria de dados e agrupamento textual com comunidades, comparação e validação. **Status: hibernada desde 2026-11-27, reversível, conforme #457 (`ceaa212`). Open Question 1 RESPONDIDA.** Os 4 itens do Project 35 (#452–#455) estão em "A Fazer", conferidos em 2026-11-27, sem alteração de datas. D10 (alinhamento com a professora) continua **EM ABERTO**.
@@ -166,12 +168,12 @@ Lacunas registradas e respostas verificadas após o M0. Referência histórica: 
 ## Progress
 
 **Execution Order:**
-Fase 1 concluída → Fases 2 e 2.1 com a integração offline em `main` (2026-11-28). O que falta nelas é a execução pré-registrada: task 5.2 do Estágio 1 e, depois, tasks 3.1/3.2 do Estágio 2, ambas condicionadas a pacotes L1 do fluxo D3 e a autorização explícita. A Fase 3 está hibernada e D10 segue em aberto. As Fases 4 e 5 são propostas, sem ordem entre si.
+Fase 1 concluída → Fases 2 e 2.1 com a integração offline em `main` (2026-11-28). O que falta nelas é a execução pré-registrada: task 5.2 do Estágio 1 e, depois, tasks 3.1/3.2 do Estágio 2, condicionadas a pacotes L1 do fluxo D3 e a autorização explícita. O #488 (`606bed2`) integrou as tasks D3 3.1–3.6 com servidor fictício e o runbook 4.1 com pendências. A cadeia real segue não provisionada: 0.2 e 4.2 em aberto, restauração do backup online não implementada e seções 5–6 não iniciadas. A Fase 3 está hibernada e D10 segue em aberto. As Fases 4 e 5 são propostas, sem ordem entre si.
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Governança e integração M0 | 0/0 | Concluída (#456 `2e89a13`, #457 `ceaa212`, #459 `503c5b2`) | 2026-11-27 |
-| 2. Modelo 1 — Estágio 1 determinístico | 0/0 | Integração offline em `main` (#481 `c5f0d6f`, #483 `7e882af`); task 5.2 aberta (L1 D3 + autorização) | - |
+| 2. Modelo 1 — Estágio 1 determinístico | 0/0 | Integração offline em `main` (#481 `c5f0d6f`, #483 `7e882af`, #489 `d897dc8`); task 5.2 aberta (L1 D3 + autorização) | - |
 | 2.1. Modelo 1 — Estágio 2: estudo controlado de recuperação (MOD-02) | 0/0 | Integração em fixtures em `main` (#479 `46205ee`, #480 `683f94f`, #482 `43fcbec`); tasks 3.1/3.2 abertas (L1 D3 + autorização) | - |
 | 3. Frente B — comunidades de texto normativo | 0/0 | Hibernada (OQ 1 respondida; D10 em aberto) | - |
 | 4. Endurecimento da UI de consulta (proposta) | 0/0 | Não iniciada (proposta) | - |
@@ -179,4 +181,4 @@ Fase 1 concluída → Fases 2 e 2.1 com a integração offline em `main` (2026-1
 
 ---
 *Roadmap criado: 2026-11-27*
-*Última atualização: 2026-11-28 — estado das Phases 2 e 2.1 após os merges #479–#483 (`main` em `7e882af`)*
+*Última atualização: 2026-11-29 — avanços do D3 e do Estágio 1 após os merges #488 e #489 (`main` em `d897dc8`)*
