@@ -43,7 +43,9 @@ Nenhum prazo, prioridade ou escopo foi inventado. Onde o repositório é silenci
 *Fonte: PRs #456 (`2e89a13`), #457 (`ceaa212`) e #459 (`503c5b2`), mergeados em 2026-11-27; `PROJECT.md` → Active → Marco M0.*
 
 ### Phase 2: Modelo 1 — Estágio 1 determinístico
-**Goal**: Analisar a estrutura das normas, não as 54 perguntas, sobre o `U_corpus` congelado: base de 8.764 normas de identificador numérico, excluídos `not-`/`pag-`/`grad-` e documentos com texto igual à ementa, conforme D11/D13 de `openspec/changes/study-normative-text-communities/regras.md`. Os 8.764 são o universo numérico antes da exclusão por texto; reportar denominadores e exclusões, sem apresentar esse total como corpus utilizável final. Decisão do pesquisador em 27/11/2026. O Estágio 2 (RQ2, MOD-02) está especificado na Phase 2.1; nenhum estágio além deste foi definido (OQ 3).
+**Goal:** As a researcher, I want to deliver a reproducible diagnosis with traceable examples, so that the professor can assess what the data support about the scarcity of amendment and repeal links and the correspondence between those links and text similarity.
+**Mode:** mvp
+**Escopo técnico preservado:** Analisar a estrutura das normas, não as 54 perguntas, sobre o `U_corpus` congelado: base de 8.764 normas de identificador numérico, excluídos `not-`/`pag-`/`grad-` e documentos com texto igual à ementa, conforme D11/D13 de `openspec/changes/study-normative-text-communities/regras.md`. Os 8.764 são o universo numérico antes da exclusão por texto; reportar denominadores e exclusões, sem apresentar esse total como corpus utilizável final. Decisão do pesquisador em 27/11/2026. O Estágio 2 (RQ2, MOD-02) está especificado na Phase 2.1; nenhum estágio além deste foi definido (OQ 3).
 **Status**: Integração offline em `main` desde 2026-11-28; **não concluída**. #481 (`c5f0d6f`) entregou as tasks 1.1–5.1 e 5.3 da change `stage1-normative-degradation`, verificadas com fixtures assinadas: fronteira L1 autenticada, composição dos módulos existentes, nulo por permutação de H1.2, bundle determinístico e reensaio byte a byte. #483 (`7e882af`) acrescentou o perfil exploratório local da RQ1 (tasks 6.1–6.3) e o porte do normalizador de direção das relações (tasks 7.1–7.3). A task **5.2** (diagnóstico empírico e reensaio sobre L1 D3 válido e autorizado) segue aberta; a cadeia D3 ainda não está provisionada.
 **Depends on**: Phase 1 (concluída; o enquadramento aprovado e o fluxo D3 estão em `docs/paper/paper.md` e `docs/ops/README.md`, entregues em `main` pelo PR #457)
 **Requirements**: MOD-01, MOD-03, MOD-04. MOD-02 (Estágio 2) está na Phase 2.1.
@@ -53,7 +55,8 @@ Nenhum prazo, prioridade ou escopo foi inventado. Onde o repositório é silenci
   3. Zero chamada de LLM (`$0`); duas execuções sobre os mesmos pacotes L1 produzem hashes de resultados idênticos (MOD-03).
   4. As medições de composição de `:Norma` e de esparsidade normativa da Frente B aparecem como evidência estrutural do Modelo 1, reaproveitadas (já apuradas) e não remedidas (MOD-04)
   5. ARI/NMI respeitam D5: estado inconclusivo se `|U_cmp| < 30` ou houver menos de 10 arestas elegíveis, com motivo registrado; partições degeneradas não são evidência de concordância.
-**Plans**: TBD
+**Plans:** 1 plan
+- [ ] [02-01-PLAN.md](phases/02-modelo-1-estagio-1/02-01-PLAN.md) — diagnóstico e reensaio da task 5.2 sobre um único retrato D3 autorizado
 
 *Fonte: decisão do pesquisador em 27/11/2026; PR #457 e regras D5/D11/D13. OQ 7 respondida: #456 NÃO é o Estágio 1, pois mede ablação pareada de retrieval por tema. Rastreamento: #462.*
 

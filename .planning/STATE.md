@@ -4,7 +4,7 @@ status: planning
 progress:
   total_phases: 6
   completed_phases: 1
-  total_plans: 0
+  total_plans: 1
   completed_plans: 0
   percent: 17
 ---
@@ -21,7 +21,7 @@ See: .planning/PROJECT.md (updated 2026-11-28)
 ## Current Position
 
 Phase: 2 of 6 (Modelo 1 — Estágio 1 determinístico)
-Plan: Nenhum plano GSD; a entrega seguiu as tasks das changes OpenSpec `stage1-normative-degradation` e `stage2-controlled-retrieval-ablation`
+Plan: [02-01](phases/02-modelo-1-estagio-1/02-01-PLAN.md) em modo MVP, planejado e não executado; task 5.2 aguarda L1 D3 válido e autorização expressa.
 Status: Integração offline (fixtures) das Phases 2 e 2.1 em `main`; execução pré-registrada pendente — abertas a task 5.2 do Estágio 1 e as tasks 3.1/3.2 do Estágio 2
 Last activity: 2026-11-29 — #488 (`606bed2`) integrou o contêiner efêmero, a fachada C2 e o runbook D3 (servidor fictício, sem dados reais); #489 (`d897dc8`) integrou as análises do desvio do Estágio 1 (tasks 8.1–8.5, somente em fixtures). Nenhuma execução pré-registrada foi realizada.
 
