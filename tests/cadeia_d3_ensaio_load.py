@@ -113,8 +113,56 @@ def remanescentes_do_ensaio():
 
 def remanescentes(nome):
     filtro = ("--filter", f"label=legia.d3.load={nome}")
-    return [executar(*args, *filtro).strip() for args in
+    return [executar(*args, *filtro, prazo=PRAZO_LIMPEZA).strip() for args in
             (("ps", "-aq"), ("volume", "ls", "-q"), ("network", "ls", "-q"))]
+
+
+PRAZO_LIMPEZA = 120
+TENTATIVAS_LIMPEZA = 3
+PAUSA_LIMPEZA = 2.0
+_ERROS_DE_RUNTIME = (OSError, subprocess.SubprocessError)
+
+
+def limpar(caso, nome, volume, original=None):
+    """Remove só os recursos desta instância e confere a ausência, com tentativas limitadas.
+
+    Cada remoção e cada conferência isolam suas exceções (inclusive timeout), para que uma não
+    impeça a outra. Sem ausência confirmada, falha com os diagnósticos e preserva o erro original.
+    """
+    diagnosticos = []
+
+    def tentar(*args):
+        try:
+            ret = _docker(*args, prazo=PRAZO_LIMPEZA)
+        except _ERROS_DE_RUNTIME as erro:
+            diagnosticos.append(f"{' '.join(args)}: {type(erro).__name__}")
+            return
+        if ret.returncode and b"No such" not in ret.stderr:
+            diagnosticos.append(f"{' '.join(args)}: exit={ret.returncode} "
+                                f"{ret.stderr.decode(errors='replace').strip()[-300:]}")
+
+    for tentativa in range(1, TENTATIVAS_LIMPEZA + 1):
+        # Remoção só dos nomes desta instância: nunca `prune` nem filtro compartilhado com outro ensaio.
+        tentar("rm", "--force", "--volumes", nome)
+        tentar("volume", "rm", "--force", volume)
+        try:
+            sobras = remanescentes(nome)
+        except (*_ERROS_DE_RUNTIME, RuntimeError) as erro:
+            diagnosticos.append(f"conferência: {type(erro).__name__}: {str(erro)[:300]}")
+        else:
+            if not any(sobras):
+                print(f"{caso}: limpeza conferida", flush=True)
+                return
+            diagnosticos.append(f"sobras={sobras!r}")
+        if tentativa < TENTATIVAS_LIMPEZA:
+            time.sleep(PAUSA_LIMPEZA)
+    for diagnostico in diagnosticos:
+        print(f"{caso}: limpeza: {diagnostico}", file=sys.stderr, flush=True)
+    motivo = (f"{caso}: limpeza não confirmada; remover contêiner {nome} e volume {volume}; "
+              f"último diagnóstico: {diagnosticos[-1]}")
+    if original is not None:
+        motivo += f"; erro original: {type(original).__name__}: {str(original)[:300]}"
+    raise RuntimeError(motivo) from original
 
 
 @contextmanager
@@ -122,6 +170,7 @@ def instancia(digest, sessao, caso, *, origem=False):
     nome = f"d3-load-{uuid.uuid4().hex[:12]}-{caso.lower()}"
     volume = nome + "-data"
     imagem = f"neo4j@{digest}"
+    original = None
 
     def comando(*args, entrada=None):
         return _docker("exec", *(("-i",) if entrada is not None else ()), nome, *args, entrada=entrada)
@@ -155,20 +204,17 @@ def instancia(digest, sessao, caso, *, origem=False):
               "{ grep '^server.jvm.additional=' /var/lib/neo4j/conf/neo4j.conf; cat; }"
               " > /data/conf/neo4j.conf", entrada=("\n".join(conf) + "\n").encode())
         yield nome, exec_, comando, cypher
-    except Exception:
-        log = comando("tail", "-n", "40", "/data/console.log")
-        if log.returncode == 0 and log.stdout:
-            print(log.stdout.decode(errors="replace"), file=sys.stderr)
+    except Exception as erro:
+        original = erro
+        try:  # diagnóstico best effort: nunca substitui o erro original
+            log = _docker("exec", nome, "tail", "-n", "40", "/data/console.log", prazo=PRAZO_LIMPEZA)
+            if log.returncode == 0 and log.stdout:
+                print(log.stdout.decode(errors="replace"), file=sys.stderr)
+        except _ERROS_DE_RUNTIME as falha:
+            print(f"{caso}: log indisponível: {type(falha).__name__}", file=sys.stderr)
         raise
     finally:
-        # Remoção só dos nomes desta instância: nunca `prune` nem filtro compartilhado com outro ensaio.
-        for args in (("rm", "--force", "--volumes", nome), ("volume", "rm", "--force", volume)):
-            ret = _docker(*args)
-            if ret.returncode and b"No such" not in ret.stderr:
-                print(ret.stderr.decode(errors="replace"), file=sys.stderr)
-        sobras = remanescentes(nome)
-        exigir(not any(sobras), f"{caso}: sobras={sobras!r}")
-        print(f"{caso}: limpeza conferida", flush=True)
+        limpar(caso, nome, volume, original)
 
 
 def iniciar(nome, cypher, versao):

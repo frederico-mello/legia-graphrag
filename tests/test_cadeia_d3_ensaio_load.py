@@ -126,13 +126,18 @@ def test_c_recusa_bytes_diferentes_no_caminho(monkeypatch):
 
 
 class _RuntimeFalso:
-    """Registra as chamadas ao Docker; `falhar_em` faz o passo com esse prefixo sair com erro."""
+    """Registra as chamadas ao Docker; `falhar_em` faz o passo com esse prefixo sair com erro.
 
-    def __init__(self, falhar_em=None, sobras=b""):
-        self.chamadas, self.falhar_em, self.sobras = [], falhar_em, sobras
+    `estourar_em` faz cada passo com um desses prefixos levantar `TimeoutExpired`, como `_docker` real.
+    """
+
+    def __init__(self, falhar_em=None, sobras=b"", estourar_em=()):
+        self.chamadas, self.falhar_em, self.sobras, self.estourar_em = [], falhar_em, sobras, estourar_em
 
     def __call__(self, *args, entrada=None, prazo=600):
         self.chamadas.append(args)
+        if any(args[:len(p)] == p for p in self.estourar_em):
+            raise subprocess.TimeoutExpired(["docker", *args], prazo)
         codigo, saida = 0, b""
         if self.falhar_em and args[:len(self.falhar_em)] == self.falhar_em:
             codigo = 1
@@ -177,10 +182,92 @@ def test_rotulos_isolamento_e_sem_pull(monkeypatch):
 
 
 def test_sobras_depois_da_remocao_fazem_o_braco_falhar(monkeypatch):
-    monkeypatch.setattr(ensaio, "_docker", _RuntimeFalso(sobras=b"abc123\n"))
-    with pytest.raises(RuntimeError, match="sobras"):
+    runtime = _RuntimeFalso(sobras=b"abc123\n")
+    monkeypatch.setattr(ensaio, "_docker", runtime)
+    monkeypatch.setattr(ensaio.time, "sleep", lambda s: None)
+    with pytest.raises(RuntimeError, match="limpeza não confirmada.*sobras"):
         with ensaio.instancia("sha256:" + "0" * 64, None, "A"):
             pass
+    assert len(runtime.removidos()) == 2 * ensaio.TENTATIVAS_LIMPEZA  # tentativas limitadas, depois falha
+
+
+def _nome(runtime):
+    return runtime.chamadas[0][-1].removesuffix("-data")
+
+
+def test_timeout_no_rm_nao_impede_remover_o_volume_nem_conferir(monkeypatch):
+    """`docker rm` estoura o prazo, mas o daemon concluiu: o volume é removido e a ausência confirmada."""
+    runtime = _RuntimeFalso(estourar_em=(("rm",),))
+    monkeypatch.setattr(ensaio, "_docker", runtime)
+    with pytest.raises(RuntimeError, match="boom") as info:
+        with ensaio.instancia("sha256:" + "0" * 64, None, "B"):
+            raise RuntimeError("boom")
+    assert info.value.__cause__ is None  # limpeza confirmada: só o erro original sobe
+    nome = _nome(runtime)
+    assert runtime.removidos() == [("rm", "--force", "--volumes", nome), ("volume", "rm", "--force", nome + "-data")]
+    assert [a[0] for a in runtime.chamadas if f"label=legia.d3.load={nome}" in a] == ["ps", "volume", "network"]
+
+
+def test_timeout_persistente_com_sobras_falha_explicita_e_preserva_o_erro_original(monkeypatch, capsys):
+    runtime = _RuntimeFalso(sobras=b"abc123\n", estourar_em=(("rm",), ("volume", "rm")))
+    monkeypatch.setattr(ensaio, "_docker", runtime)
+    monkeypatch.setattr(ensaio.time, "sleep", lambda s: None)
+    with pytest.raises(RuntimeError, match="limpeza não confirmada") as info:
+        with ensaio.instancia("sha256:" + "0" * 64, None, "B"):
+            raise ValueError("boom")
+    nome = _nome(runtime)
+    assert isinstance(info.value.__cause__, ValueError) and "erro original: ValueError: boom" in str(info.value)
+    assert nome in str(info.value) and nome + "-data" in str(info.value)  # o que remover à mão
+    assert len(runtime.removidos()) == 2 * ensaio.TENTATIVAS_LIMPEZA
+    assert "TimeoutExpired" in capsys.readouterr().err
+
+
+def test_conferencia_impossivel_e_falha_explicita(monkeypatch):
+    runtime = _RuntimeFalso(estourar_em=(("ps", "-aq"),))
+    monkeypatch.setattr(ensaio, "_docker", runtime)
+    monkeypatch.setattr(ensaio.time, "sleep", lambda s: None)
+    with pytest.raises(RuntimeError, match="limpeza não confirmada.*conferência: TimeoutExpired"):
+        with ensaio.instancia("sha256:" + "0" * 64, None, "A"):
+            pass
+    assert len(runtime.removidos()) == 2 * ensaio.TENTATIVAS_LIMPEZA
+
+
+def test_conferencia_que_falha_uma_vez_e_retentada(monkeypatch):
+    runtime = _RuntimeFalso()
+    real = runtime.__call__
+    estado = {"falhou": False}
+
+    def instavel(*args, **k):
+        if args[:2] == ("ps", "-aq") and not estado["falhou"]:
+            estado["falhou"] = True
+            return subprocess.CompletedProcess(args, 1, b"", b"daemon ocupado")
+        return real(*args, **k)
+
+    monkeypatch.setattr(ensaio, "_docker", instavel)
+    monkeypatch.setattr(ensaio.time, "sleep", lambda s: None)
+    with ensaio.instancia("sha256:" + "0" * 64, None, "A"):
+        pass
+    assert len(runtime.removidos()) == 4  # duas rodadas, a segunda confirma
+
+
+def test_log_indisponivel_nao_substitui_o_erro_original(monkeypatch, capsys):
+    runtime = _RuntimeFalso()
+    real = runtime.__call__
+
+    def tail_estoura(*args, **k):
+        if args[:1] == ("exec",) and "tail" in args:
+            runtime.chamadas.append(args)
+            raise subprocess.TimeoutExpired(["docker", *args], k.get("prazo"))
+        return real(*args, **k)
+
+    monkeypatch.setattr(ensaio, "_docker", tail_estoura)
+    with pytest.raises(RuntimeError, match="^boom$") as info:
+        with ensaio.instancia("sha256:" + "0" * 64, None, "A"):
+            raise RuntimeError("boom")
+    assert info.value.__cause__ is None
+    assert any(a[:1] == ("exec",) and "tail" in a for a in runtime.chamadas)
+    assert len(runtime.removidos()) == 2
+    assert "log indisponível: TimeoutExpired" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize("codigo,erro,esperado", [
