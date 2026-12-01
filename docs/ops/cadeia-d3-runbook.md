@@ -10,14 +10,15 @@ Este runbook não contém credenciais, senhas, chaves nem caminhos reais de L0 o
 |---|---|
 | Recibos, emissor, assinatura, comparador, verificador | Implementados e testados em fixtures (grupos 1 e 2). |
 | Contêiner efêmero, fachada C2 e ciclo completo | Implementados e exercitados com **servidor fictício** (grupo 3): banco sintético criado em Neo4j 2026.04.0 e restaurado em 2026.10.1, sem rede. |
+| Restauração de L0 por dump e por backup full online (P2) | Exercitada em **ensaio sintético A/B/C** em 01/12/2026 (seção 3.4): `load --from-stdin` de dump e de backup full online, e `load --from-path` do mesmo backup, com as imagens fixadas 2026.04.0 → 2026.10.1. Não exercita o ciclo da cadeia com backup nem a origem real. |
 | Captura e emissão reais (seção 5 de `tasks.md`) | **Não executadas.** Nenhum L0 real existe. Dependem das pendências abaixo e de autorização datada do pesquisador. |
 
 Pendências que bloqueiam a execução real (nenhuma é resolvida aqui):
 
 | Marcador | O que falta | Origem |
 |---|---|---|
-| `PENDENTE-P2` | Janela da captura; autorização datada por captura; conferência, na documentação da edição e versão instaladas, de que o backup online existe. Se não existir, a questão volta ao pesquisador — o dump offline **não** é assumido como substituto. | P2 |
-| `PENDENTE-P2-ARTEFATO` | O ciclo implementado restaura L0 que seja um **dump** (`neo4j-admin database load`). A resposta a P2 é backup online, cujo artefato tem outro formato e outro comando de restauração. Esse caminho **não foi implementado nem exercitado**. Tem de ser resolvido antes da tarefa 5.1, junto com a conferência de P2. | P2 e grupo 3 |
+| `PENDENTE-P2` | Janela da captura; autorização datada por captura; conferência, na documentação da edição e versão instaladas, de que o backup online existe. Se não existir, a questão volta ao pesquisador — o dump offline **não** é assumido como substituto. O ensaio sintético da seção 3.4 mostra o backup full online funcionando na **imagem oficial** 2026.04.0 Enterprise com licença `evaluation`; isso **não** é a conferência da instalação do Neo4j Desktop da origem e não a substitui. | P2 |
+| `PENDENTE-P2-ARTEFATO` | **Reduzido em 01/12/2026 pelo ensaio sintético A/B/C (seção 3.4).** Comprovado, só para as imagens e digests fixados (origem 2026.04.0, runtime 2026.10.1) e banco sintético: dump restaurado por `load --from-stdin`; backup **full** online restaurado por `load --from-stdin` (o mesmo comando do ciclo, `conteiner._SH_RESTAURAR`) e por `load --from-path`; em todos, banco `read-only`/`online`, escrita recusada e conteúdo, tipo e direção da aresta preservados. **Continua pendente:** o ciclo completo (`ciclo.py`: portões do store, C1–C12, recibos, comparador) nunca recebeu um backup como L0 — o critério de recusa ainda se chama `artefato_nao_e_dump_do_banco_neo4j`; backup diferencial ou cadeia de backups não foi testado; nada foi homologado contra a origem real (Neo4j Desktop); nenhum L1 foi emitido. Tem de ser resolvido antes da tarefa 5.1, junto com a conferência de P2. | P2 e grupo 3 |
 | `PENDENTE-P4` | Algoritmo, validade, local de guarda da chave primária e do certificado de revogação, e quem pode assinar. | P4 |
 | `PENDENTE-P10` | Caminho do diretório privado, prazo de retenção e quem tem acesso. | P10 |
 | `PENDENTE-RECIBO-L0` | O esquema de `recibo-l0.json` não tem campo próprio, nem validação, para as declarações obrigatórias de P3 (seção 2.4). Hoje elas só cabem como texto em `limitacoes`. | P3 |
@@ -55,7 +56,7 @@ Qualquer que seja o método confirmado em `PENDENTE-P2`, a captura:
 
 O tar completo do DBMS (como o arquivo de 18/11) **não** é L0: traz `system` e autenticação da origem. O ciclo recusa artefato que não seja o dump do banco `neo4j`.
 
-Método, janela e comando da captura: **`PENDENTE-P2`** e **`PENDENTE-P2-ARTEFATO`**. Este runbook não traz comando de captura enquanto isso não for decidido.
+Método, janela e comando da captura: **`PENDENTE-P2`** e **`PENDENTE-P2-ARTEFATO`**. Este runbook não traz comando de captura enquanto isso não for decidido. Os comandos `neo4j-admin database backup`/`dump` que aparecem no ensaio da seção 3.4 rodam só contra a origem **sintética** dentro de contêiner sem rede; não são comando de captura e nunca apontam para a origem real.
 
 ### 2.3 Depois da captura
 
@@ -147,6 +148,39 @@ EOF
 ```
 
 O ciclo só termina de dois modos: imprime o diretório do pacote, ou encerra com `cadeia D3 recusada: <elo>/<critério>` (seção 8). Não há opção de prosseguir.
+
+### 3.4 Ensaio sintético de restauração de L0 (P2)
+
+Teste reproduzível do formato do artefato (`PENDENTE-P2-ARTEFATO`), com **banco sintético** (dois nós `:Norma` e uma aresta `REVOGA`) e Neo4j Enterprise nativo. Não usa dado real, não se conecta à origem nem a qualquer servidor do host, não baixa imagem e não grava artefato fora de volumes descartáveis. Código: `tests/cadeia_d3_ensaio_load.py`; teste nativo: `tests/test_cadeia_d3_ensaio_load_docker.py`; testes offline: `tests/test_cadeia_d3_ensaio_load.py`.
+
+**Aceite explícito por execução.** `LEGIA_ENSAIO_ACEITE=evaluation` só pode ser declarado por quem aceitou pessoalmente, para aquela execução, a licença de avaliação das imagens 2026.04.0 e 2026.10.1 Enterprise. Sem esse valor exato, o teste nativo é pulado **antes de qualquer chamada ao Docker** e o módulo de linha de comando recusa. `tests.yml` não define a variável: o CI offline nunca inicia Enterprise.
+
+Pré-requisitos: Docker local (socket Unix; o harness ignora `DOCKER_CONTEXT` e `DOCKER_HOST` do operador em todas as chamadas, inclusive na conferência de pré-requisitos e de sobras, com código de saída conferido) e as duas imagens já presentes por digest (`DIGEST_ORIGEM` e `conteiner.DIGEST_FIXADO`).
+
+```bash
+LEGIA_ENSAIO_ACEITE=evaluation PYTHONPATH=src python -m pytest \
+    tests/test_cadeia_d3_ensaio_load_docker.py -v -s
+```
+
+A mesma matriz roda também por `LEGIA_ENSAIO_ACEITE=evaluation PYTHONPATH=src python -m tests.cadeia_d3_ensaio_load` (código de saída 0 só se A, B e C passarem). Capturar stdout/stderr apenas localmente; não versionar logs brutos nem os artefatos binários.
+
+| Passo | Imagem | O que é conferido |
+|---|---|---|
+| Origem | 2026.04.0 | Kernel `2026.04.0`/`enterprise`; grava o grafo sintético; **backup full online** (`database backup --type=full`, servidor no ar); para o servidor; `dump --to-stdout`. |
+| A | 2026.10.1 | Dump por `load --from-stdin`. |
+| B | 2026.10.1 | Backup full por `load --from-stdin` (comando do ciclo). |
+| C | 2026.10.1 | Os **mesmos bytes** do backup de B, gravados sem permissão de escrita no volume e restaurados por `load --from-path`; SHA-256 no caminho igual antes e depois do `load`. |
+
+Em cada braço: contêiner `--network none` só com `lo`, sem porta publicada, `--pull never`, sem capacidades, raiz somente leitura; kernel `2026.10.1`/`enterprise` (linha `Neo4j Kernel` de `dbms.components()`); banco `neo4j` `read-only`/`online`; sondagem de escrita recusada **especificamente** por modo somente leitura (`Neo.ClientError.General.WriteOnReadOnlyAccessDatabase` ou GQLSTATUS `42N18` com `read-only database` — erro genérico, de privilégio ou de conexão não conta); exatamente dois nós `["Norma"]` com os IDs esperados e uma única aresta `fixture-1 -[:REVOGA]-> fixture-2` (tipo e direção), sem nó da sondagem; SHA-256 da entrada igual antes e depois; B e C com o mesmo SHA-256, igual ao do backup extraído. Contêiner e volume de cada passo levam `legia.d3.fixture=1` e `legia.d3.load=<nome>`, são removidos pelo nome e conferidos vazios **também quando um passo falha**: cada remoção e cada conferência isolam suas exceções (inclusive timeout), há até três rodadas de remoção e conferência, e sem ausência confirmada o passo falha explicitamente com os nomes a remover, preservando o erro original; falha em um braço não interrompe os outros, mas reprova o resultado.
+
+**Cobertura nativa versus offline.**
+
+- *Nativa* (só com aceite, Docker e imagens): compatibilidade real do Neo4j — backup online, dump, os três caminhos de `load`, abertura em 2026.10.1, modo somente leitura, recusa da escrita e conteúdo restaurado.
+- *Offline* (`tests.yml`, sem Docker): só o harness — recusa sem aceite sem tocar no Docker, daemon local forçado, canais de cada braço (A/B por stdin, C por caminho com os mesmos bytes), limpeza e conferência de sobras em falha (inclusive timeout de `docker rm`, conferência impossível e log indisponível), rótulos e isolamento na linha de comando, classificação da recusa específica, filtro do kernel, conteúdo/tipo/direção e agregação de falhas. **Não evidencia compatibilidade do Neo4j.**
+
+**Resultado em 01/12/2026.** Duas execuções nativas consecutivas sobre o código desta seção, uma por cada forma de comando, ambas com A, B e C aprovados e limpeza conferida (nenhum contêiner, volume ou rede com os rótulos do ensaio ao fim). Docker 29.10.1, imagens `neo4j@sha256:18c99b99084b3a21603616ab4e73a884067f87ce3ab6b155f210d716f472ae32` (2026.04.0) e `neo4j@sha256:3483f2c9b28f7b9a0114e7942a1df11ed2d40728ed0b4435254dfb8ef029e65b` (2026.10.1), ambas linux/amd64. Os SHA-256 de dump e backup **mudam entre execuções** (o artefato registra instantes da própria execução); dentro de cada execução, B e C receberam bytes idênticos e todos os hashes ficaram iguais antes e depois. A limpeza em falha também foi exercitada nativamente com imagem ausente e com falha injetada após a criação do contêiner, sem iniciar o servidor. Os logs brutos ficaram fora do repositório.
+
+**O que o ensaio não é:** não homologa a origem real (Neo4j Desktop no Avell) nem a disponibilidade do backup online nela; não cobre backup diferencial nem cadeia de backups; não passa o backup pelo ciclo completo nem emite L1; não substitui as tarefas 5.1 e 5.2, que seguem abertas.
 
 ## 4. Emissão e reempacotamento
 
@@ -288,7 +322,7 @@ L0, pacotes e recibos ficam em diretório local privado, fora do Git, com reten�
 
 | Requisito da spec | Onde este runbook o cobre | Observação |
 |---|---|---|
-| Captura L0 sem mutação da origem | 2.1–2.4 | Método e comando: `PENDENTE-P2`. Formato do artefato: `PENDENTE-P2-ARTEFATO`. Declarações de P3: `PENDENTE-RECIBO-L0`. |
+| Captura L0 sem mutação da origem | 2.1–2.4 | Método e comando: `PENDENTE-P2`. Formato do artefato: `PENDENTE-P2-ARTEFATO`, reduzido pelo ensaio sintético da seção 3.4 (restauração de dump e de backup full online; ciclo completo com backup e origem real pendentes). Declarações de P3: `PENDENTE-RECIBO-L0`. |
 | Contêiner efêmero isolado e somente leitura | 3.1–3.3 | Exercitado com servidor fictício. |
 | Fachada C2 de menor privilégio | 3.2, passo 10 | Lista fechada, uma transação de leitura para os dados, C1–C12. |
 | Somente leitura conferido antes da coleta | 3.2, passo 10 | Estado, privilégios efetivos e sondagem vão ao recibo C2. |

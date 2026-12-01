@@ -16,7 +16,7 @@ Dump L0 → Contêiner Efêmero RO + Fachada C2 → Pacotes L1 Assinados GPG
 2. **Contêiner Efêmero RO + Fachada C2**: montagem do retrato `L0` em contêiner efêmero somente leitura exposto atrás da fachada `C2`, isolando leituras experimentais de qualquer operação de escrita ou ingestão.
 3. **Pacotes L1 Assinados GPG**: geração de pacotes de entrada/evidência determinísticos assinados com GPG para execução e reensaio offline (`$0` LLM no Estágio 1 do Modelo 1).
 
-O procedimento operacional da cadeia (captura, contêiner, emissão, assinatura, verificação por terceiros, chave do emissor e lista de recusas) está em [`cadeia-d3-runbook.md`](cadeia-d3-runbook.md). Em 29/11/2026 ele foi exercitado apenas com servidor fictício; a captura e a emissão reais não foram feitas e dependem das pendências listadas no próprio runbook.
+O procedimento operacional da cadeia (captura, contêiner, emissão, assinatura, verificação por terceiros, chave do emissor e lista de recusas) está em [`cadeia-d3-runbook.md`](cadeia-d3-runbook.md). Em 29/11/2026 ele foi exercitado apenas com servidor fictício; a captura e a emissão reais não foram feitas e dependem das pendências listadas no próprio runbook. Em 01/12/2026, um ensaio sintético (runbook, seção 3.4) restaurou dump e backup full online de banco sintético nas imagens fixadas 2026.04.0 → 2026.10.1; isso reduz, mas não resolve, a pendência do formato de L0 (P2), e não homologa a origem real.
 
 ---
 

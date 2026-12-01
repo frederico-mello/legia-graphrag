@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Produzir, de forma verificável e reprodutível, os pacotes L1 assinados que as execuções pré-registradas consomem, pela cadeia D3 operacional: dump L0 → contêiner efêmero somente leitura + fachada C2 → pacotes L1 assinados com GPG.
+Produzir, de forma verificável e reprodutível, os pacotes L1 assinados que as execuções pré-registradas consomem, pela cadeia D3 operacional: artefato L0 (método de captura decidido em P2 do design) → contêiner efêmero somente leitura + fachada C2 → pacotes L1 assinados com GPG.
 
 ## ADDED Requirements
 
