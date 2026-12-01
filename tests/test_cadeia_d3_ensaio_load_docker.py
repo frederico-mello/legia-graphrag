@@ -11,14 +11,14 @@ import os
 
 import pytest
 
-from tests import cadeia_d3_conteiner_fixtures as fx
 from tests import cadeia_d3_ensaio_load as ensaio
 
 
 def _motivo():
     if os.getenv("LEGIA_ENSAIO_ACEITE") != ensaio.ACEITE:
         return "aceite explícito da licença evaluation ausente (LEGIA_ENSAIO_ACEITE)"
-    return fx.motivo_sem_runtime()
+    # Só o daemon local, pelo mesmo adaptador do ensaio: contexto ou host remoto do operador é ignorado.
+    return ensaio.motivo_sem_runtime()
 
 
 _MOTIVO = _motivo()
@@ -27,9 +27,9 @@ pytestmark = pytest.mark.skipif(_MOTIVO is not None, reason=f"[R] ensaio A/B/C n
 
 @pytest.fixture(autouse=True)
 def _sem_sobras():
-    assert fx.remanescentes_de_fixture() == []
+    assert ensaio.remanescentes_do_ensaio() == []
     yield
-    assert fx.remanescentes_de_fixture() == []
+    assert ensaio.remanescentes_do_ensaio() == []
 
 
 def test_matriz_abc_restaura_dump_e_backup_full_no_runtime_somente_leitura():

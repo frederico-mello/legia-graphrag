@@ -30,8 +30,47 @@ def test_sem_aceite_explicito_nada_fala_com_o_docker(monkeypatch, valor):
 
 def test_modulo_nativo_e_pulado_sem_aceite_antes_de_consultar_o_runtime(monkeypatch):
     monkeypatch.delenv("LEGIA_ENSAIO_ACEITE", raising=False)
-    monkeypatch.setattr(nativo.fx, "motivo_sem_runtime", lambda: pytest.fail("runtime consultado"))
+    monkeypatch.setattr(nativo.ensaio, "motivo_sem_runtime", lambda: pytest.fail("runtime consultado"))
     assert "aceite" in nativo._motivo()
+
+
+def _daemon_remoto(monkeypatch, codigo=0):
+    """Operador com contexto e host remotos; registra cada chamada ao Docker com o ambiente usado."""
+    chamadas = []
+    monkeypatch.setenv("LEGIA_ENSAIO_ACEITE", "evaluation")
+    monkeypatch.setenv("DOCKER_CONTEXT", "remoto")
+    monkeypatch.setenv("DOCKER_HOST", "tcp://10.0.0.1:2375")
+    monkeypatch.setattr(ensaio.shutil, "which", lambda nome: "/usr/bin/docker")
+
+    def run(args, **k):
+        chamadas.append((args, k["env"]))
+        return subprocess.CompletedProcess(args, codigo, b"", b"erro" if codigo else b"")
+
+    monkeypatch.setattr(ensaio.subprocess, "run", run)
+    return chamadas
+
+
+def _so_local(chamadas):
+    assert chamadas and all(env["DOCKER_HOST"] == "unix:///var/run/docker.sock" and "DOCKER_CONTEXT" not in env
+                            for _, env in chamadas)
+
+
+def test_com_aceite_e_daemon_remoto_pre_requisitos_e_sobras_consultam_so_o_local(monkeypatch):
+    chamadas = _daemon_remoto(monkeypatch)
+    assert nativo._motivo() is None  # imagens conferidas no daemon local, não no remoto
+    assert [tuple(a[1:3]) for a, _ in chamadas] == [("image", "inspect")] * 2
+    assert ensaio.remanescentes_do_ensaio() == []
+    assert [a[1] for a, _ in chamadas[2:]] == ["ps", "volume", "network"]
+    assert all(f"label={ensaio.ROTULO_FIXTURE}" in a for a, _ in chamadas[2:])
+    _so_local(chamadas)
+
+
+def test_com_aceite_falhas_do_daemon_local_nao_passam_despercebidas(monkeypatch):
+    chamadas = _daemon_remoto(monkeypatch, codigo=1)
+    assert "ausente no daemon local" in nativo._motivo()
+    with pytest.raises(RuntimeError, match="exit=1"):
+        ensaio.remanescentes_do_ensaio()
+    _so_local(chamadas)
 
 
 def test_docker_usa_so_o_daemon_local(monkeypatch):

@@ -28,6 +28,7 @@ from contextlib import contextmanager
 import hashlib
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -87,6 +88,27 @@ def _rotulos(nome, sessao):
     if sessao:
         rotulos += ["--label", f"ao.session={sessao}"]
     return tuple(rotulos)
+
+
+def motivo_sem_runtime():
+    """Motivo para pular o ensaio nativo, conferido só no daemon local; None quando ele é possível."""
+    if shutil.which("docker") is None:
+        return "docker não está instalado"
+    try:
+        for digest in (DIGEST_ORIGEM, conteiner.DIGEST_FIXADO):
+            ret = _docker("image", "inspect", "--format", "{{.Id}}", f"neo4j@{digest}", prazo=30)
+            if ret.returncode != 0:
+                return f"imagem neo4j@{digest[:19]}… ausente no daemon local (o ensaio nunca faz pull)"
+    except (OSError, subprocess.SubprocessError):
+        return "daemon Docker local não respondeu"
+    return None
+
+
+def remanescentes_do_ensaio():
+    """Contêineres, volumes e redes com o rótulo de fixture no daemon local; falha se a consulta falhar."""
+    filtro = ("--filter", f"label={ROTULO_FIXTURE}")
+    return [item for args in (("ps", "--all", "--quiet"), ("volume", "ls", "--quiet"), ("network", "ls", "--quiet"))
+            for item in executar(*args, *filtro).split()]
 
 
 def remanescentes(nome):

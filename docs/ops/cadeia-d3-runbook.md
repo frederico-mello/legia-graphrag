@@ -155,7 +155,7 @@ Teste reproduzível do formato do artefato (`PENDENTE-P2-ARTEFATO`), com **banco
 
 **Aceite explícito por execução.** `LEGIA_ENSAIO_ACEITE=evaluation` só pode ser declarado por quem aceitou pessoalmente, para aquela execução, a licença de avaliação das imagens 2026.04.0 e 2026.10.1 Enterprise. Sem esse valor exato, o teste nativo é pulado **antes de qualquer chamada ao Docker** e o módulo de linha de comando recusa. `tests.yml` não define a variável: o CI offline nunca inicia Enterprise.
 
-Pré-requisitos: Docker local (socket Unix; o harness ignora `DOCKER_CONTEXT` e `DOCKER_HOST` do operador) e as duas imagens já presentes por digest (`DIGEST_ORIGEM` e `conteiner.DIGEST_FIXADO`).
+Pré-requisitos: Docker local (socket Unix; o harness ignora `DOCKER_CONTEXT` e `DOCKER_HOST` do operador em todas as chamadas, inclusive na conferência de pré-requisitos e de sobras, com código de saída conferido) e as duas imagens já presentes por digest (`DIGEST_ORIGEM` e `conteiner.DIGEST_FIXADO`).
 
 ```bash
 LEGIA_ENSAIO_ACEITE=evaluation PYTHONPATH=src python -m pytest \
