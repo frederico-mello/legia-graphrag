@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Produzir, de forma verificável e reprodutível, os pacotes L1 assinados que as execuções pré-registradas consomem, pela cadeia D3 operacional: artefato L0 (método de captura decidido em P2 do design) → contêiner efêmero somente leitura + fachada C2 → pacotes L1 assinados com GPG.
+Produzir, de forma verificável e reprodutível, os pacotes L1 assinados que as execuções pré-registradas consomem, pela cadeia D3 operacional: artefato L0 (rota Avell de P1/P2 ou alternativa da decisão 1 do design) → contêiner efêmero somente leitura + fachada C2 → pacotes L1 assinados com GPG.
 
 ## ADDED Requirements
 
@@ -20,8 +20,16 @@ A cadeia SHALL partir de um artefato L0 único contendo somente o banco `neo4j` 
 - **THEN** a cadeia recusa o L0 antes de iniciar qualquer contêiner
 
 #### Scenario: Conteúdo além do banco do estudo
-- **WHEN** o artefato apresentado contém o banco `system`, autenticação, certificados ou configuração da origem
+- **WHEN** o artefato apresentado contém o banco `system`, autenticação, certificados, configuração, plugins ou logs da origem
 - **THEN** a cadeia recusa o artefato como L0
+
+#### Scenario: Tar preexistente como insumo, nunca como L0
+- **WHEN** o pesquisador escolhe a alternativa do tar completo de 18/11/2026
+- **THEN** o procedimento SHALL parar antes de restaurar se não houver cópia acessível ou se o SHA-256 divergir de `21a1e2a2054ac600a3027fb00af378779845a25d227721d2925c14ed58376a66`
+- **AND** somente com autorização datada o pesquisador restaura em instância descartável isolada dos serviços ativos e gera novo dump com apenas o banco `neo4j`
+- **AND** o pesquisador emite no ato recibo v1 fechado com classe `origem`, estado `backup_preexistente`, identificação lógica e características observadas da instância restaurada, método, executor, autorização datada e identidade, tamanho e hash do novo dump
+- **AND** o instante do retrato é `2026-11-18T03:00:14Z`, à precisão de segundos, com fonte no checkpoint de desligamento; `limitacoes` registra referência e hash do tar, hora UTC da geração do dump, custódia anterior não estabelecida, análise prévia e ausência de comprovação sobre mudanças posteriores no Avell
+- **AND** quem recebe confere de forma independente o tamanho e o SHA-256 do novo dump contra o recibo
 
 ### Requirement: Contêiner efêmero isolado e somente leitura
 A cadeia SHALL abrir o conteúdo de L0 apenas em uma instância efêmera, criada a partir de imagem fixada por digest, com L0 montado somente leitura, restauração em cópia de trabalho descartável, banco `neo4j` declarado somente leitura e rede restrita a loopback. A instância e a cópia de trabalho SHALL ser destruídas ao final de cada tentativa, com sucesso ou falha. Escritas de manutenção do servidor SHALL ocorrer somente na cópia de trabalho e somente com autorização registrada do pesquisador.
@@ -149,6 +157,11 @@ A cadeia SHALL falhar de modo fechado. Em qualquer recusa ela SHALL encerrar a t
 #### Scenario: Ausência de autorização
 - **WHEN** falta autorização datada do pesquisador para a captura ou para a emissão
 - **THEN** a cadeia não inicia a etapa correspondente
+
+#### Scenario: Aceite do retrato sem autorização operacional
+- **WHEN** o retrato é aceito, mas faltam as autorizações correspondentes
+- **THEN** o aceite não autoriza restauração, captura nem emissão, nem a execução da tarefa 5.2 do Estágio 1
+- **AND** antes da tarefa 5.2 do Estágio 1, a #498 exige referência ao pacote L1 específico, verificação de assinatura e proveniência e autorização expressa para essa tarefa
 
 ### Requirement: Empacotamento reprodutível
 Dois empacotamentos independentes do mesmo L0, com o mesmo commit do emissor, a mesma imagem, a mesma configuração e o mesmo ambiente, SHALL produzir SHA-256 idênticos para `l1.json`, `manifest.json`, os três arquivos JSONL e o recibo C2. Relógio, identificadores de contêiner, host, operador e caminhos SHALL ficar em recibo operacional separado, fora da comparação. A assinatura SHALL ficar fora da comparação.
