@@ -18,7 +18,7 @@ Pendências que bloqueiam a execução real (nenhuma é resolvida aqui):
 | Marcador | O que falta | Origem |
 |---|---|---|
 | `PENDENTE-P2` | Janela da captura; autorização datada por captura; conferência, na documentação da edição e versão instaladas, de que o backup online existe. Se não existir, a questão volta ao pesquisador — o dump offline **não** é assumido como substituto. O ensaio sintético da seção 3.4 mostra o backup full online funcionando na **imagem oficial** 2026.04.0 Enterprise com licença `evaluation`; isso **não** é a conferência da instalação do Neo4j Desktop da origem e não a substitui. | P2 |
-| `PENDENTE-P2-ARTEFATO` | **Reduzido em 01/12/2026 pelo ensaio sintético A/B/C (seção 3.4).** Comprovado, só para as imagens e digests fixados (origem 2026.04.0, runtime 2026.10.1) e banco sintético: dump restaurado por `load --from-stdin`; backup **full** online restaurado por `load --from-stdin` (o mesmo comando do ciclo, `conteiner._SH_RESTAURAR`) e por `load --from-path`; em todos, banco `read-only`/`online`, escrita recusada e conteúdo, tipo e direção da aresta preservados. **Continua pendente:** o ciclo completo (`ciclo.py`: portões do store, C1–C12, recibos, comparador) nunca recebeu um backup como L0 — o critério de recusa ainda se chama `artefato_nao_e_dump_do_banco_neo4j`; backup diferencial ou cadeia de backups não foi testado; nada foi homologado contra a origem real (Neo4j Desktop); nenhum L1 foi emitido. Tem de ser resolvido antes da tarefa 5.1, junto com a conferência de P2. | P2 e grupo 3 |
+| `PENDENTE-P2-ARTEFATO` | **Reduzido em 01/12/2026 pelo ensaio sintético A/B/C (seção 3.4).** Comprovado, só para as imagens e digests fixados (origem 2026.04.0, runtime 2026.10.1) e banco sintético: dump restaurado por `load --from-stdin`; backup **full** online restaurado por `load --from-stdin` (o mesmo comando do ciclo, `conteiner._SH_RESTAURAR`) e por `load --from-path`; em todos, banco `read-only`/`online`, escrita recusada e conteúdo, tipo e direção da aresta preservados. **Continua pendente:** o ciclo completo (`ciclo.py`: portões do store, C1–C12, recibos, comparador) nunca recebeu um backup como L0 — o critério de recusa ainda se chama `artefato_nao_e_dump_do_banco_neo4j`; backup diferencial ou cadeia de backups não foi testado; nada foi homologado contra a origem real (Neo4j Desktop); nenhum L1 foi emitido. Tem de ser resolvido antes da tarefa 5.1 pela rota Avell, junto com a conferência de P2. | P2 e grupo 3 |
 | `PENDENTE-P4` | Algoritmo, validade, local de guarda da chave primária e do certificado de revogação, e quem pode assinar. | P4 |
 | `PENDENTE-P10` | Caminho do diretório privado, prazo de retenção e quem tem acesso. | P10 |
 | `PENDENTE-RECIBO-L0` | O esquema de `recibo-l0.json` não tem campo próprio, nem validação, para as declarações obrigatórias de P3 (seção 2.4). Hoje elas só cabem como texto em `limitacoes`. | P3 |
@@ -37,7 +37,9 @@ Agentes automáticos não capturam L0, não aceitam licença, não assinam e nã
 
 ## 2. Captura de L0
 
-### 2.1 Origem e host (P1)
+### 2.1 Rota Avell: origem e host (P1)
+
+P1/P2 originais e as pendências de backup online se aplicam a esta rota. A alternativa aprovada está na seção 2.5.
 
 - A origem é a instância principal: o DBMS do Neo4j Desktop no host Avell, servidor Neo4j 2026.04.0. Ela foi criada em 28/11/2026 e populada pelo pesquisador por **restauração** do backup de 18/11 (`neo4j-completo-verificado-20261118.tar.gz`, SHA-256 `21a1e2a2054ac600a3027fb00af378779845a25d227721d2925c14ed58376a66`).
 - O executor do dump é o próprio pesquisador.
@@ -47,7 +49,7 @@ Como origem e contêiner estão no mesmo host, vale uma regra sem exceção: **n
 
 ### 2.2 Requisitos do método (decisão 1)
 
-Qualquer que seja o método confirmado em `PENDENTE-P2`, a captura:
+Em qualquer rota, a captura:
 
 - não escreve dados nem esquema na origem; não cria usuários, papéis ou projeções;
 - produz **um arquivo** transacionalmente consistente contendo **somente** o banco `neo4j` — sem `system`, autenticação, certificados, configuração, plugins ou logs;
@@ -56,13 +58,13 @@ Qualquer que seja o método confirmado em `PENDENTE-P2`, a captura:
 
 O tar completo do DBMS (como o arquivo de 18/11) **não** é L0: traz `system` e autenticação da origem. O ciclo recusa artefato que não seja o dump do banco `neo4j`.
 
-Método, janela e comando da captura: **`PENDENTE-P2`** e **`PENDENTE-P2-ARTEFATO`**. Este runbook não traz comando de captura enquanto isso não for decidido. Os comandos `neo4j-admin database backup`/`dump` que aparecem no ensaio da seção 3.4 rodam só contra a origem **sintética** dentro de contêiner sem rede; não são comando de captura e nunca apontam para a origem real.
+Na rota Avell, método, janela e comando da captura: **`PENDENTE-P2`** e **`PENDENTE-P2-ARTEFATO`**. Este runbook não traz comando de captura enquanto isso não for decidido. Os comandos `neo4j-admin database backup`/`dump` que aparecem no ensaio da seção 3.4 rodam só contra a origem **sintética** dentro de contêiner sem rede; não são comando de captura e nunca apontam para a origem real.
 
 ### 2.3 Depois da captura
 
 1. Calcular o SHA-256 e o tamanho do arquivo, por quem capturou e por quem recebe; os dois valores têm de coincidir.
 2. Guardar o arquivo fora do repositório, em **`PENDENTE-P10`**. Não renomear nem reescrever.
-3. Conferir, pelo executor, que a origem tem as mesmas contagens antes e depois da captura (tarefa 5.1).
+3. Conferir, pelo executor, que a instância usada para a captura tem as mesmas contagens antes e depois (tarefa 5.1).
 
 ### 2.4 `recibo-l0.json`
 
@@ -72,7 +74,7 @@ Emitido pelo executor no ato da captura e nunca reescrito. Campos (esquema fecha
 - `l0.id` no padrão `l0-AAAAMMDD-<12 hex iniciais do SHA-256>`.
 - `origem.formato_store` é o formato **observado na origem**. O ciclo compara com o formato do store restaurado e recusa se diferirem.
 
-**Declarações obrigatórias (P3, decisão do pesquisador em 29/11/2026).** O recibo L0 da captura real tem de declarar:
+**Declarações obrigatórias (P3, decisão do pesquisador em 29/11/2026).** O recibo L0 da rota Avell tem de declarar:
 
 1. que a instância de origem foi restaurada em 28/11/2026 a partir do backup de 18/11 (SHA-256 `21a1e2a2054ac600a3027fb00af378779845a25d227721d2925c14ed58376a66`);
 2. que a custódia anterior a esse backup não foi estabelecida;
@@ -91,6 +93,16 @@ recibos.conferir_l0(Path("<l0>"), recibo)   # recusa link, arquivo não regular,
 print(recibo["l0"], recibo["limitacoes"])
 EOF
 ```
+
+### 2.5 Alternativa: novo dump a partir do tar de 18/11/2026
+
+1. Antes de operar, obter autorização datada do pesquisador para restaurar e capturar. Localizar cópia acessível de `neo4j-completo-verificado-20261118.tar.gz`, sem publicar caminho privado, e conferir SHA-256 `21a1e2a2054ac600a3027fb00af378779845a25d227721d2925c14ed58376a66` **antes de restaurar**. Parar se não houver cópia acessível ou se o hash divergir. Uma cópia candidata de 4.441.271.110 bytes foi conferida no CPU-524 em modo somente leitura; ainda é preciso conferir a cópia efetivamente usada.
+2. O pesquisador restaura o tar apenas como insumo em instância descartável isolada dos serviços ativos, sem conexões ou volumes compartilhados com o Avell. Gera um **novo dump só de `neo4j`**, sem `system`, autenticação, certificados, configuração, plugins ou logs. O tar nunca entra como L0; a instância de captura não é o contêiner C2. Aplicar a conferência independente de bytes e SHA-256, a guarda e a conferência de contagens da seção 2.3.
+3. Para o instante do retrato, usar a evidência já apurada **sem restauração**: `logs/debug.log` interno do tar verificado, banco `neo4j`, `All transactions are closed` em `2026-11-18 03:00:14.440+0000` e checkpoint de desligamento concluído em `2026-11-18 03:00:14.947+0000`, txId e append index `677161`. Registrar `instante_retrato_utc.valor` como `2026-11-18T03:00:14Z` (precisão de segundos) e `fonte` como o checkpoint de desligamento desse log. Não é a hora do commit nem a do dump. Na futura verificação autorizada, recomenda-se conferir a última transação do store com o checkpoint e apurar qualquer divergência antes de aceitar a proveniência.
+4. O pesquisador emite `recibo-l0.json` no ato, sem ampliar o esquema v1 da seção 2.4: `classe_dado` = `origem`; `estado_origem` = `backup_preexistente`; `origem.instancia` = ID lógico da instância restaurada, não Avell; banco, versão do servidor, edição e formato do store conforme observados. Preencher `metodo` com procedimento, ferramenta e versão, `executor`, `autorizacao` com referência e data reais e `l0.id`, `l0.bytes` e `l0.sha256` do **novo dump**.
+5. Em `limitacoes`, declarar a referência e o SHA-256 do tar, a hora UTC da geração do novo dump, a custódia anterior não estabelecida, a análise exploratória prévia e a ausência de comprovação sobre mudanças posteriores no Avell. Não presumir datas, nem incluir caminhos absolutos, segredos ou credenciais. O signatário confere essas declarações manualmente.
+
+O aceite do retrato não é autorização datada para restaurar, capturar ou emitir, nem autoriza a tarefa 5.2 do Estágio 1. A emissão requer autorização própria e todos os portões das seções seguintes. A [#498](https://github.com/frederico-mello/legia-graphrag/issues/498) permanece separada: registrar a referência do L1 específico, verificar assinatura e proveniência e registrar autorização expressa antes da tarefa 5.2 do Estágio 1. Isso não se confunde com a tarefa 5.2 desta change, que executa a cadeia D3 sem assinar.
 
 ## 3. Contêiner efêmero
 
@@ -204,8 +216,8 @@ O reempacotamento serve para provar igualdade de bytes. **Só o pacote A é assi
 
 ### 5.1 Conferências do signatário antes de assinar
 
-1. **Declarações do recibo L0 (P3).** As três declarações da seção 2.4 estão presentes em `recibo-l0.json`.
-2. **Verificação do `snapshot_id` (P3).** O `snapshot_id` do pacote deve ser igual ao do ensaio exploratório, `snap-e00a2751f046cf19`, se nada foi escrito na instância desde a restauração de 28/11/2026. **Diferença não é recusa automática**: significa escrita posterior à restauração e exige uma declaração do pesquisador que a explique, registrada antes da assinatura. Sem a declaração, não se assina. Esta verificação é manual: o código da cadeia não a faz.
+1. **Declarações do recibo L0 (P3).** Conferir em `recibo-l0.json` as três declarações da seção 2.4 para o Avell ou todas as declarações da seção 2.5 para a alternativa.
+2. **Verificação do `snapshot_id` (P3).** Na rota Avell, o `snapshot_id` do pacote deve ser igual ao do ensaio exploratório, `snap-e00a2751f046cf19`, se nada foi escrito na instância desde a restauração de 28/11/2026. **Diferença não é recusa automática**: significa escrita posterior à restauração e exige uma declaração do pesquisador que a explique, registrada antes da assinatura. Sem a declaração, não se assina. Na alternativa do tar, comparar com a mesma referência antes de assinar e exigir explicação do pesquisador se divergir, sem atribuir a diferença a escrita posterior no Avell. Esta verificação é manual: o código da cadeia não a faz.
 
 ```bash
 python - <<'EOF'
@@ -312,7 +324,7 @@ cadeia D3 recusada: limpeza/instancia_ou_volume_remanescente [recursos a remover
 
 Isso é mais grave que a recusa original: pode haver, no host, um servidor e um volume com o conteúdo de L0 restaurado. O operador remove **manualmente e pelo nome exato** o contêiner e o volume indicados, confere que não existem mais, e só então trata a recusa original. Nunca usar remoção ampla (`prune`) nem tocar recurso com outro nome. Nenhuma tentativa nova começa antes disso.
 
-Recusas que este runbook acrescenta e que **não** são automáticas, por dependerem de conferência humana: ausência das declarações de P3 no recibo L0 (seção 5.1, item 1) e `snapshot_id` diferente do esperado sem declaração do pesquisador (seção 5.1, item 2).
+Recusas que este runbook acrescenta e que **não** são automáticas, por dependerem de conferência humana: ausência das declarações exigidas para a rota no recibo L0 (seção 5.1, item 1) e `snapshot_id` diferente do esperado sem declaração do pesquisador (seção 5.1, item 2).
 
 ## 9. Guarda (P10)
 
@@ -322,7 +334,7 @@ L0, pacotes e recibos ficam em diretório local privado, fora do Git, com reten�
 
 | Requisito da spec | Onde este runbook o cobre | Observação |
 |---|---|---|
-| Captura L0 sem mutação da origem | 2.1–2.4 | Método e comando: `PENDENTE-P2`. Formato do artefato: `PENDENTE-P2-ARTEFATO`, reduzido pelo ensaio sintético da seção 3.4 (restauração de dump e de backup full online; ciclo completo com backup e origem real pendentes). Declarações de P3: `PENDENTE-RECIBO-L0`. |
+| Captura L0 sem mutação da origem | 2.1–2.5 | Para o Avell: método e comando: `PENDENTE-P2`. Formato do artefato: `PENDENTE-P2-ARTEFATO`, reduzido pelo ensaio sintético da seção 3.4 (restauração de dump e de backup full online; ciclo completo com backup e origem real pendentes). Declarações de P3: `PENDENTE-RECIBO-L0`. |
 | Contêiner efêmero isolado e somente leitura | 3.1–3.3 | Exercitado com servidor fictício. |
 | Fachada C2 de menor privilégio | 3.2, passo 10 | Lista fechada, uma transação de leitura para os dados, C1–C12. |
 | Somente leitura conferido antes da coleta | 3.2, passo 10 | Estado, privilégios efetivos e sondagem vão ao recibo C2. |
