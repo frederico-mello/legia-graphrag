@@ -1,0 +1,65 @@
+# Changelog da v2 — issue #506
+
+## Base preservada
+
+- Fonte de verdade: PDF de três páginas entregue em **27/11/2026**,
+  em «H:\Meu Drive\Classroom\Aprendizado Profundo - PPGCC - 2o Sem 2026\artigo-legia-graphrag.pdf».
+- SHA-256 conferido:
+  **0377F229FCA99C485CC285B959A36C61C848F8DBE80C7279C42C937527C6F88F**.
+- Preservados título, subtítulo, identificação como artigo de protocolo,
+  resumo, palavras-chave, texto integral das seções I–VII (com título
+  expandido na VI), Fig. 1 com legenda original e referências [1]–[8].
+  Paginação, quebras de linha, notação e composição seguem IEEEtran.
+- A Fig. 1 é o Form XObject «/StudyFigure» da página 2, com BBox
+  [0, 0, 496.062992, 556.15748] e recursos clonados por pypdf. O fluxo
+  decodificado do objeto extraído é idêntico ao original. O PNG
+  temporário foi inspecionado: textos, caixas, setas e rodapé integral,
+  sem cortes ou fontes faltando. Somente o PDF vetorial foi versionado.
+
+## Matriz de rastreabilidade
+
+| Alteração | Vínculo | Evidência |
+| --- | --- | --- |
+| Transcrição integral para fonte editável em duas colunas e preservação da figura | Critério 1 | Título, subtítulo, seções I–VII, Fig. 1 e comparação textual com o PDF |
+| Recuperação textual, embeddings, expansão em grafo, condicionalidade dos ganhos e ruído/incompletude | RQ2; critério 2 | Seção II-A distingue literatura e intervenção medida |
+| Recuperação jurídica brasileira, ontologias e conjuntos de avaliação | RQ1 e RQ2; critério 2 | Seção II-B separa relações tipadas, expansão e julgamentos |
+| Redes de citações e comunidades | RQ1; critério 2 | Seção II-C distingue redes de precedentes de relações de alteração/revogação |
+| Base pré-filtros, universos, cobertura e fonte comum dos extratores | RQ1; critério 2 | Seção VI-A delimita a população e a validade da auditoria regex |
+| D5 e falha fechada | RQ1; critério 2 | Seção VI-B reúne as condições de viabilidade e o registro de inconclusão |
+| Nulo, granularidade e estatuto do contraste original de H1.2 | RQ1; critério 2 | Seção VI-C reporta apenas as regras e remete ao desvio de 29/11 |
+| Paridade, controle nas não expostas, gabarito incompleto e ordenação comum | RQ2; critério 2 | Seção VI-D restringe a interpretação do contraste |
+| D4 da coorte primária, parada precoce e dependência por tema | RQ2; critério 2 | Seção VI-E liga critérios de avanço à detectabilidade e à generalização |
+| Fórmulas, decomposição e três consultas fictícias | RQ2; critério 3 | Apêndice A e Tabela I, com médias calculadas só nas expostas válidas |
+| Preservação da ordem [1]–[8] e auditoria das chaves | Critério 4 | Ordem original na declaração nocite; quatro entradas internas com data/versão originais, demais chaves no catálogo |
+| Registro da proveniência, das verificações e da compilação | Critérios 4–5 | Este changelog e o README da pasta |
+| Declaração explícita de execução pendente | RQ1 e RQ2; limite da #506 | Seção VII mantém a cadeia de dependências, sem liberar tarefas empíricas |
+
+## Conferências
+
+- A comparação estática preservou o texto corrido da v1, após normalizar
+  espaços, notação LaTeX e chamadas bibliográficas. Título, seções I–VII,
+  subtítulos originais, Fig. 1, Apêndice A e Tabela I conferidos na fonte.
+- Auditoria de 100% das citações e da declaração de ordem: 25 chaves
+  distintas em 38 ocorrências, todas em «../refs.bib» ou
+  «refs_protocolo.bib»; zero ausentes ou proibidas. Chaves e ambientes
+  balanceados. As três linhas e as duas médias do apêndice foram
+  verificadas com aritmética racional exata.
+- Compilação pdfLaTeX/BibTeX no TeX Live 2025: cinco páginas,
+  sem erros ou referências indefinidas; ordem [1]–[8] confirmada na
+  bibliografia gerada. Inspeção visual do PDF conferiu a Fig. 1,
+  o Apêndice A e a Tabela I. A fonte trata o sublinhado literal em
+  uma nota bibliográfica apenas na leitura da bibliografia gerada,
+  sem editar o catálogo.
+- O recorte da RQ2 é o desenho da coorte primária apresentado na v1.
+  A coorte suplementar B-11 não está transcrita aqui nem é modificada
+  por este incremento; seu contrato permanece no pré-registro versionado.
+
+## Limites
+
+- [x] Zero resultados ou tabelas empíricas; nenhuma conclusão sobre a Via B.
+- [x] «paper.md» permanece em quarentena (PR #457), intacto e não
+  utilizado como base. «paper_metrics.md», «paper_bundle.md»,
+  «paper_update_integrity.md» e «refs.bib» também não foram alterados.
+- [x] Nem 5.2 (#462), nem 3.1/3.2 (#491) foram executadas ou desbloqueadas.
+  A execução continua condicionada ao L1 identificado e assinado, à
+  autorização explícita e à aprovação do gate D3.
