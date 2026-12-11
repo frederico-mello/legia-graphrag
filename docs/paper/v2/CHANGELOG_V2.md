@@ -30,7 +30,9 @@
 | Paridade, controle nas não expostas, gabarito incompleto e ordenação comum | RQ2; critério 2 | Seção VI-D restringe a interpretação do contraste |
 | D4 da coorte primária, parada precoce e dependência por tema | RQ2; critério 2 | Seção VI-E liga critérios de avanço à detectabilidade e à generalização |
 | Fórmulas, decomposição e três consultas fictícias | RQ2; critério 3 | Apêndice A e Tabela I, com médias calculadas só nas expostas válidas |
-| Preservação da ordem [1]–[8] e auditoria das chaves | Critério 4 | Ordem original na declaração nocite; quatro entradas internas com data/versão originais, demais chaves no catálogo |
+| Preservação da ordem [1]–[8] e auditoria das chaves | Critério 4 | Ordem original na declaração nocite; quatro entradas internas com data/versão originais e derivação 1-para-1 das 21 chaves externas citadas |
+| Bibliografia de publicação sem notas de curadoria e com siglas protegidas e DOI/arXiv visíveis | Critérios 2 e 4 | «refs_catalogo_v2.bib», derivado de «../refs.bib» sem modificar o original |
+| Citação da revisão que registrou o desvio de 29/11/2026 | RQ1; critério 4 | Seção VI-C cita [26], commit «95f1a96987b00feabea0b4f4935f4f5121cb0dd7» (PR #487), sem alterar [5] |
 | Registro da proveniência, das verificações e da compilação | Critérios 4–5 | Este changelog e o README da pasta |
 | Declaração explícita de execução pendente | RQ1 e RQ2; limite da #506 | Seção VII mantém a cadeia de dependências, sem liberar tarefas empíricas |
 
@@ -39,17 +41,18 @@
 - A comparação estática preservou o texto corrido da v1, após normalizar
   espaços, notação LaTeX e chamadas bibliográficas. Título, seções I–VII,
   subtítulos originais, Fig. 1, Apêndice A e Tabela I conferidos na fonte.
-- Auditoria de 100% das citações e da declaração de ordem: 25 chaves
-  distintas em 38 ocorrências, todas em «../refs.bib» ou
-  «refs_protocolo.bib»; zero ausentes ou proibidas. Chaves e ambientes
+- Auditoria de 100% das citações e da declaração de ordem: 26 chaves
+  distintas em 38 ocorrências; 21 externas correspondem 1-para-1 ao
+  catálogo «../refs.bib», e cinco são internas. Zero ausentes ou
+  proibidas nas bibliografias de compilação. Chaves e ambientes
   balanceados. As três linhas e as duas médias do apêndice foram
   verificadas com aritmética racional exata.
 - Compilação pdfLaTeX/BibTeX no TeX Live 2025: cinco páginas,
   sem erros ou referências indefinidas; ordem [1]–[8] confirmada na
   bibliografia gerada. Inspeção visual do PDF conferiu a Fig. 1,
-  o Apêndice A e a Tabela I. A fonte trata o sublinhado literal em
-  uma nota bibliográfica apenas na leitura da bibliografia gerada,
-  sem editar o catálogo.
+  o Apêndice A e a Tabela I. A checagem da bibliografia gerada
+  confirmou [26] para o desvio, siglas preservadas, DOI/arXiv visíveis
+  e nenhuma nota de curadoria.
 - O recorte da RQ2 é o desenho da coorte primária apresentado na v1.
   A coorte suplementar B-11 não está transcrita aqui nem é modificada
   por este incremento; seu contrato permanece no pré-registro versionado.
