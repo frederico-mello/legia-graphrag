@@ -1,6 +1,28 @@
 # Changelog da v2 — issue #506
 
-## Base preservada
+## Compactação para três páginas (após a PR #507)
+
+- Mantidas as seções I–VII, as decisões pré-registradas, a Fig. 1 e as
+  26 referências. A redação foi condensada sem repetir parâmetros entre
+  os métodos (IV–V) e as ameaças à validade (VI). As seções II e VI usam
+  cabeçalhos em linha.
+- Fig. 1 a `0.68\textwidth` em duas colunas, sem modificar o PDF
+  vetorial. O Apêndice A usa uma Tabela I de uma coluna e fórmulas
+  compactas, com as mesmas três consultas fictícias e médias exatas
+  apenas das duas expostas válidas: −1/12 e −1/4.
+- Abreviações de veículos e `IEEEtranBSTCTL` permitem manter todo o
+  catálogo: `et al.` acima de três autores e sem travessões em [6]–[8].
+  A auditoria Python conferiu 26 chaves em 35 ocorrências (21 em
+  correspondência 1-para-1 com «../refs.bib» e cinco internas), mais um
+  controle não numerado. Confirmados [1]–[8] na ordem original, desvio
+  em [26] sem URL, ausência de notas de curadoria e de «ser. arXiv» na
+  saída, chaves e ambientes balanceados e cálculos com frações exatas.
+- TeX Live 2025 (Ubuntu/WSL), pdfLaTeX → BibTeX → pdfLaTeX ×2: **3
+  páginas** via pypdf, sem erros nem referências ou citações indefinidas.
+  As três páginas foram inspecionadas em PNG temporário: figura e tabela
+  legíveis, sem cortes, sobreposições ou extravasamento de colunas.
+
+## Base preservada na transcrição da PR #507
 
 - Fonte de verdade: PDF de três páginas entregue em **27/11/2026**,
   em «H:\Meu Drive\Classroom\Aprendizado Profundo - PPGCC - 2o Sem 2026\artigo-legia-graphrag.pdf».
@@ -16,7 +38,7 @@
   temporário foi inspecionado: textos, caixas, setas e rodapé integral,
   sem cortes ou fontes faltando. Somente o PDF vetorial foi versionado.
 
-## Matriz de rastreabilidade
+## Matriz de rastreabilidade da transcrição da PR #507
 
 | Alteração | Vínculo | Evidência |
 | --- | --- | --- |
@@ -36,7 +58,7 @@
 | Registro da proveniência, das verificações e da compilação | Critérios 4–5 | Este changelog e o README da pasta |
 | Declaração explícita de execução pendente | RQ1 e RQ2; limite da #506 | Seção VII mantém a cadeia de dependências, sem liberar tarefas empíricas |
 
-## Conferências
+## Conferências da transcrição da PR #507
 
 - A comparação estática preservou o texto corrido da v1, após normalizar
   espaços, notação LaTeX e chamadas bibliográficas. Título, seções I–VII,

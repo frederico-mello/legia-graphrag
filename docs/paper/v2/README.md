@@ -35,8 +35,19 @@ como compilador (com BibTeX, não Biber).
 
 ## Validação desta entrega
 
-Compilado com pdfLaTeX e BibTeX (TeX Live 2025 no Ubuntu via WSL):
-cinco páginas, sem erros ou referências indefinidas. O babel recente
-avisa que o nome de opção «brazil» está depreciado; ele foi mantido
-conforme a especificação da v2. A fonte e as bibliografias também
-foram verificadas estaticamente.
+Compilado com TeX Live 2025 (Ubuntu via WSL) na sequência
+`pdflatex → bibtex → pdflatex → pdflatex`: **exatamente 3 páginas**
+(confirmadas com pypdf), sem erros nem referências ou citações indefinidas.
+Foi mantido o `IEEEtran` em modo conferência, com margens e corpo padrão.
+O babel ainda avisa que a opção «brazil» está depreciada.
+
+A auditoria Python conferiu 26 chaves bibliográficas em 35 ocorrências:
+21 externas, correspondentes 1-para-1 a «../refs.bib», e cinco internas.
+O controle `IEEEtranBSTCTL` não é uma referência numerada. A bibliografia
+gerada preserva [1]–[8] e mantém o desvio de 29/11/2026 em [26], sem URL,
+sem notas de curadoria e sem travessões de autoria repetida.
+
+As três páginas foram renderizadas em PNG temporário fora do repositório
+e inspecionadas. A Fig. 1 (0,68 da largura do texto, PDF vetorial intacto)
+está legível até o rodapé. A Tabela I cabe em uma coluna; a aritmética
+racional das três linhas e das médias das expostas foi conferida.

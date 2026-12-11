@@ -16,6 +16,7 @@
 \author{}
 
 \begin{document}
+\bstctlcite{IEEEexample:BSTcontrol}
 \maketitle
 % Reserva [1]--[8] na ordem da v1; as novas referências são numeradas a seguir.
 \nocite{lewis2020retrieval,edge2024from,oliveira2025j,blondel2008fast,legiaPreregistro,legiaD3,legiaStage1,legiaStage2}
@@ -38,298 +39,181 @@ GraphRAG, recuperação jurídica, legislação, ablação pareada, pré-registr
 \end{IEEEkeywords}
 
 
-
 \section{Introdução}
-A legislação institucional inclui atos que alteram ou revogam outros atos. Essas
-relações podem conectar normas cujos textos compartilham pouco vocabulário. Já ligações
-temáticas inseridas por coincidência de palavras podem abrir caminhos úteis ou preencher
-o limite de candidatos com normas pouco pertinentes. O efeito da expansão sobre o
-ranking depende de quais candidatos chegam às primeiras posições.
-
-Investigamos duas perguntas com unidades distintas. Na RQ1, a norma é a unidade para
-caracterizar a esparsidade de ALTERA e REVOGA e medir a concordância entre partições
-textual e normativa. Na RQ2, a consulta é a unidade para estimar a mudança de precisão e
-revocação quando a expansão temática perde uma via indireta. O acesso ao mesmo retrato é
-uma condição comum aos dois estágios (Fig.~\ref{fig:protocolo}).
+Relações de alteração e revogação podem conectar normas com pouco vocabulário
+em comum; ligações temáticas heurísticas podem abrir caminhos úteis ou
+deslocar candidatos pertinentes no ranking. A RQ1 audita a esparsidade de
+ALTERA e REVOGA e compara partições por norma. A RQ2 mede, por consulta,
+a mudança de precisão e revocação ao retirar uma via de expansão.
+O mesmo retrato sustenta ambos os estágios (Fig.~\ref{fig:protocolo}).
 
 \section{Trabalhos Relacionados}\label{sec:rel}
-RAG combina recuperação e geração~\cite{lewis2020retrieval}. Métodos GraphRAG exploram
-estruturas relacionais, como comunidades usadas para síntese de consultas
-globais~\cite{edge2024from}. No domínio normativo brasileiro, J-KGRAG combina
-recuperação e relações extraídas de atos~\cite{oliveira2025j}. Neste protocolo, a
-avaliação termina no ranking de recuperação e isola uma via da expansão dentro de uma
-configuração fixa.
+\textbf{Recuperação e expansão (RQ2).} RAG combina recuperação e
+geração~\cite{lewis2020retrieval,gao2023retrieval}; embeddings multilíngues
+recuperam por similaridade~\cite{chen2024m3}. GraphRAG explora relações,
+para síntese por comunidades~\cite{edge2024from} ou
+para recuperação~\cite{guo2025lightrag,gutierrez2024hipporag}.
+O ganho depende da tarefa e da configuração~\cite{xiang2025when,han2026rag};
+ligações ruidosas e relações ausentes são problemas
+distintos~\cite{zheng2025less,zhou2026evaluating}. Aqui se isola uma via
+no ranking, sem avaliar respostas geradas ou comparar famílias de sistemas.
+O benchmark persa TUSI~\cite{karimi2026tusi} não valida temas da UNESP.
 
-A comparação da RQ1 usa Louvain~\cite{blondel2008fast} para obter comunidades a partir
-das relações normativas.
+\textbf{Recuperação jurídica brasileira (RQ1/RQ2).} Grafos jurídicos em português e ontologias
+normativas motivam distinguir relações tipadas de vínculos
+heurísticos~\cite{oliveira2025j,oliveira2026retrieval,martim2025ontology}. RAG institucional
+e julgamentos legislativos brasileiros distinguem coleção, consulta e
+relevância~\cite{sousa2026retrieval,vitorio2024building,soriano2026retrieval}; não substituem
+o quadro primário nem seu gabarito. Quati~\cite{bueno2024quati}
+exemplifica recuperação em português, não julgamento jurídico.
 
-
-\subsection{Recuperação textual e expansão em grafos (RQ2)}
-A literatura de RAG distingue recuperação e geração, e os embeddings
-multilíngues oferecem uma forma de recuperar candidatos por similaridade
-semântica~\cite{lewis2020retrieval,gao2023retrieval,chen2024m3}.
-LightRAG e HippoRAG ilustram outras formas de incorporar estrutura à
-recuperação~\cite{guo2025lightrag,gutierrez2024hipporag}. A comparação entre
-RAG e GraphRAG depende da tarefa e da configuração, em vez de pressupor
-vantagem universal do grafo~\cite{xiang2025when,han2026rag}. Trabalhos sobre
-remoção de ruído e incompletude do grafo distinguem dois problemas:
-incluir ligações pouco informativas e deixar de representar ligações
-úteis~\cite{zheng2025less,zhou2026evaluating}. O benchmark jurídico TUSI
-exemplifica o uso de citações como base para avaliar recuperação em grafo
-em outro idioma e jurisdição~\cite{karimi2026tusi}; não valida ligações
-temáticas da UNESP. A RQ2 mantém fixa a configuração de recuperação e
-testa a contribuição de uma via, não a superioridade de uma família de
-sistemas ou a qualidade das respostas geradas.
-
-\subsection{Recuperação jurídica no Brasil (RQ1 e RQ2)}
-Além de J-KGRAG, estudos sobre grafos de conhecimento em documentos
-jurídicos em português e sobre ontologias temporais para normas motivam
-distinguir relações normativas tipadas de vínculos temáticos
-heurísticos~\cite{oliveira2025j,oliveira2026retrieval,martim2025ontology}.
-Na RQ1, essa distinção delimita o que se audita. Para a RQ2, RAG sobre
-documentos normativos institucionais em português, um corpus de
-julgamentos de relevância da Câmara dos Deputados, comparações entre coleções jurídicas
-brasileiras e o conjunto de recuperação Quati oferecem referências para
-separar coleção, consulta e
-julgamento~\cite{sousa2026retrieval,vitorio2024building,soriano2026retrieval,bueno2024quati}.
-Quati é uma referência de recuperação em português brasileiro, não um
-gabarito jurídico para este experimento. Nenhuma dessas coleções substitui
-o quadro primário ou os julgamentos do protocolo.
-
-\subsection{Redes de citação e comunidades (RQ1)}
-A análise de citações de precedentes exemplifica o uso de redes no
-direito~\cite{fowler2007network}, mas citação judicial não é a mesma
-relação que alterar ou revogar uma norma. A teoria de redes e a
-detecção de comunidades por modularidade~\cite{newman2010networks,blondel2008fast}
-fundamentam a leitura do agrupamento estrutural na RQ1. A comparação com
-a partição textual mede concordância no subconjunto comum, não prova
-equivalência de temas ou de efeitos jurídicos.
+\textbf{Redes e comunidades (RQ1).} Redes de precedentes ilustram a análise
+relacional no direito, mas citar não equivale a alterar ou
+revogar~\cite{fowler2007network}. A análise de redes~\cite{newman2010networks} e Louvain~\cite{blondel2008fast}
+fundamentam o agrupamento por modularidade; concordância não prova equivalência temática ou jurídica.
 
 \section{Material e Acesso aos Dados}
-O protocolo congela a identidade do retrato e do pré-registro antes de qualquer rodada
-real~\cite{legiaPreregistro}. A decisão operacional D3 prevê um dump L0, montado em
-contêiner efêmero somente leitura sob a fachada C2, do qual se emitem pacotes L1
-assinados com GPG~\cite{legiaD3}. A admissão exige verificar assinatura, emissor
-confiável, inventário, somas de verificação, identidade de L0 e procedência C2. A
-análise depende de autorização explícita. Ambos os estágios operam sobre as entradas
-congeladas.
-
-\section{RQ1 --- Diagnóstico Normativo}
-\subsection{Definição do universo}
-A base congelada tem 8.764 normas com ID numérico antes dos
-filtros D11/D13~\cite{legiaStage1}. Registram-se os descartes por motivo, incluindo
-identidade incompatível, texto ausente e texto igual à ementa. O conjunto utilizável é
-$U_{\mathrm{corpus}}$. Para a comparação, $U_{\mathrm{cmp}}$ contém apenas normas com
-vetor textual válido ligadas por aresta elegível no grafo induzido final. O relatório
-deve apresentar os dois denominadores e a cobertura de $U_{\mathrm{cmp}}$ em relação a
-$U_{\mathrm{corpus}}$.
-
-\subsection{Auditoria das relações}
-Aplicam-se as regras congeladas de extração ao texto e confrontam-se os registros
-aceitos com as arestas ALTERA e REVOGA. A auditoria conta relações derivadas presentes,
-derivadas ausentes e arestas presentes sem derivação. As recusas são discriminadas por
-motivo, com destaque para destinos não resolvidos, ambíguos ou fora do universo. A
-fração de arestas existentes também derivadas mede concordância entre extratores, ambos
-baseados em expressões regulares sobre o mesmo texto. Distinguir escassez real de falha
-de extração exige evidência humana independente.
-
-\subsection{Comparação das partições}
-O agrupamento textual combina TF-IDF com k-means. No grafo simples, não direcionado e
-sem pesos, aplica-se Louvain. D5 exige pelo menos 30 normas, 10 arestas simples
-elegíveis, k avaliável e partições não degeneradas.
-
-Quando D5 é satisfeito, calculam-se o índice de Rand ajustado (ARI) e a informação mútua
-normalizada (NMI) nos mesmos IDs. O nulo de referência permuta os rótulos textuais 1.000
-vezes com semente 42, preservando os tamanhos dos grupos e mantendo Louvain fixo.
-Registram-se $P_{2{,}5}$, mediana e $P_{97{,}5}$, sem valor-p, e a fração de comunidades
-de tamanho dois para contextualizar a granularidade.
-
+Congelam-se o retrato e o pré-registro~\cite{legiaPreregistro}. Em D3,
+o dump L0, montado em contêiner efêmero somente leitura sob a fachada
+C2, origina pacotes L1 assinados com GPG~\cite{legiaD3}. Ambos os estágios
+exigem autorização explícita e verificação de assinatura, emissor
+confiável, inventário, somas de verificação, identidade L0 e procedência C2.
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=\textwidth]{fig1_protocolo.pdf}
+\includegraphics[width=0.68\textwidth]{fig1_protocolo.pdf}
 \caption{Desenho dos dois estágios e critérios pré-registrados.}
 \label{fig:protocolo}
 \end{figure*}
 
+\section{RQ1 --- Diagnóstico Normativo}
+\textbf{Universos.} A base congelada tem 8.764 normas com ID numérico antes
+de D11/D13~\cite{legiaStage1}. Registram-se descartes por motivo (incluindo
+identidade incompatível, texto ausente ou igual à ementa). Reportam-se os
+denominadores $|U_{\mathrm{corpus}}|$ (utilizáveis) e $|U_{\mathrm{cmp}}|$
+(vetor válido e aresta elegível no grafo induzido final), e a cobertura
+$|U_{\mathrm{cmp}}|/|U_{\mathrm{corpus}}|$.
+
+\textbf{Auditoria.} Confrontam-se as relações extraídas por regras
+congeladas com as arestas ALTERA e REVOGA: derivadas presentes, derivadas
+ausentes e presentes sem derivação. Discriminam-se recusas por motivo,
+incluindo destino não resolvido, ambíguo ou fora do universo. A fração de
+arestas existentes também derivadas mede concordância entre extratores.
+
+\textbf{Partições.} Comparam-se TF-IDF e k-means com Louvain no grafo
+simples, não direcionado e sem pesos. D5 exige simultaneamente pelo
+menos 30 normas em $U_{\mathrm{cmp}}$, 10 arestas simples elegíveis,
+$k$ avaliável e partições não degeneradas. Se passar, calculam-se Rand
+ajustado (ARI) e informação mútua normalizada (NMI) nos mesmos IDs.
+O nulo permuta 1.000 vezes os rótulos textuais (semente 42), preservando
+tamanhos e fixando Louvain. Reportam-se $P_{2{,}5}$, mediana e $P_{97{,}5}$
+por métrica e a fração de comunidades Louvain de tamanho dois.
+
 \section{RQ2 --- Ablação Pareada}
-O quadro primário reúne 54 consultas legislativas marcadas \texttt{in\_scope}. Cada
-consulta elegível é vinculada por ID aos dois braços. Em A, a expansão
-\texttt{direct:tema} usa REGULAMENTA e a via indireta \texttt{DISCUTE\_SOBRE}. Em B,
-suprime-se apenas a via indireta antes da deduplicação e do corte~\cite{legiaStage2}.
+\textbf{Braços e piloto.} Pareiam-se por ID as consultas elegíveis do
+quadro primário (54 legislativas \texttt{in\_scope}). A expansão
+\texttt{direct:tema} usa REGULAMENTA e a via indireta
+\texttt{DISCUTE\_SOBRE} em A; B suprime só a indireta antes de deduplicar
+os pares (norma, tema) e ordenar por ID canônico e chave estável do tema.
+Roteamento, demais rotas, ordenação, \texttt{LIMIT 50}, pesos de fusão
+0,6 e 0,4 e top-5 são comuns~\cite{legiaStage2}. D4 avança se, entre até
+as seis primeiras temáticas elegíveis na ordem do CSV, ao menos duas
+tiverem simultaneamente contribuição indireta exclusiva e mudança no top-5.
 
-\subsection{Condições e piloto}
-Os braços compartilham roteamento, ordenação, \texttt{LIMIT 50}, pesos de fusão de 0,6 e
-0,4 e saída top-5. O piloto D4 usa até seis primeiras temáticas elegíveis. O avanço
-exige contribuição indireta exclusiva e mudança no top-5 nas mesmas duas ou mais
-consultas.
+\textbf{Exposição e desfechos.} Antes de ler métricas, classifica-se como
+exposta a consulta com par alcançável pela via indireta de A antes do
+limite. Deduplicam-se as normas canônicas dos cinco trechos finais e
+comparam-se com o gabarito. Os contrastes primários são as médias de
+$B-A$ de precisão e revocação só nas expostas válidas. Nas não expostas,
+ambos os deltas devem ser exatamente zero; divergência invalida a rodada.
 
-\subsection{Exposição e métricas}
-Classifica-se como exposta a consulta com pelo menos um par alcançável pela via indireta
-de A antes do limite. A classificação antecede a leitura das métricas. As normas
-canônicas dos cinco trechos finais são deduplicadas e confrontadas com o gabarito. A
-precisão divide a interseção com o gabarito pelo total recuperado. A revocação divide a
-mesma interseção pelo total de normas anotadas. Os contrastes primários são as médias
-dos deltas $B-A$ de precisão e revocação entre consultas expostas válidas.
-
-Para cada consulta exposta, a variação de precisão acompanha as variações nas duas
-contagens de normas recuperadas, anotadas e não anotadas. Isso permite identificar
-ganhos aparentes de precisão explicáveis apenas pela saída de normas sem anotação. Nas
-consultas não expostas, ambos os deltas devem ser exatamente zero. Uma divergência
-caracteriza erro de protocolo e impede interpretar a rodada.
-
-\subsection{Dependência temática}
-Uniões de temas de exposição são construídas por consulta a partir de todas as rotas
-temáticas de A. Consultas que compartilham ao menos um tema se ligam em componentes
-conexos. Cada consulta entra uma vez no seu componente. A análise descreve pares
-válidos, falhas e contagens de melhora, empate e piora. Se todos os deltas não nulos de
-uma métrica se concentram em um só componente, a generalização no corpus fica
-indeterminada.
+\textbf{Dependência temática.} Entre expostas, unem-se por consulta os
+temas de exposição de todas as rotas temáticas de A. Compartilhar tema
+liga consultas em componentes conexos; cada consulta conta uma vez.
+Descrevem-se pares válidos, falhas e contagens de melhora, empate e piora.
 
 \section{Reprodutibilidade, Ameaças à Validade e Limitações}\label{sec:validade}
-A execução deve registrar hashes da entrada, das regras e das saídas, além de
-parâmetros, versões e desvios. Para a RQ1, dois reensaios com entradas idênticas devem
-reproduzir os hashes dos produtos determinísticos. Se D5 falhar, registra-se a razão e a
-cobertura, com ARI, NMI e nulo ausentes. Se o acesso ou o piloto falhar, registra-se o
-estágio em que a execução parou.
+Registrem-se hashes de entrada, regras e saídas, parâmetros, versões e
+desvios. Na RQ1, dois reensaios idênticos devem reproduzir os hashes
+determinísticos. Se acesso ou piloto falhar, registre-se onde parou.
 
-Cada contraste tem um escopo próprio. A RQ1 restringe a comparação ao universo ligado e
-vetorizável, o que condiciona a interpretação. A RQ2 estima um contraste descritivo
-dentro do sistema, retrato e configuração fixados. Um gabarito incompleto permite que
-normas úteis apareçam como não anotadas. O piloto e a concentração em poucos temas podem
-limitar a detectabilidade de diferenças mesmo quando a via indireta altera candidatos.
+\textbf{Cobertura e fonte comum (RQ1).} ARI/NMI não se generalizam de
+$U_{\mathrm{cmp}}$ a $U_{\mathrm{corpus}}$. Regex sobre o mesmo texto
+podem compartilhar omissões: concordância não mede revocação da extração
+nem distingue escassez real de erro sem evidência humana independente.
 
+\textbf{Falha fechada (RQ1).} Se D5 falhar, reportam-se motivo e cobertura;
+a comparação é inconclusiva, sem cálculo ou imputação de ARI, NMI ou nulo.
 
-\subsection{Universos e fonte comum dos extratores (RQ1)}
-As 8.764 normas com ID numérico são a base anterior aos filtros D11/D13,
-não o denominador analítico final. Reportam-se os descartes por motivo,
-o $U_{\mathrm{corpus}}$ utilizável e o $U_{\mathrm{cmp}}$ ligado por
-aresta elegível no grafo induzido final e vetorizável. A cobertura
-$|U_{\mathrm{cmp}}|/|U_{\mathrm{corpus}}|$ explicita quanto da população
-utilizável entra na comparação; ARI e NMI não se generalizam para fora
-de $U_{\mathrm{cmp}}$. Como os dois extratores usam regex sobre o mesmo
-texto, podem omitir as mesmas relações. Concordância não mede revocação
-da extração nem distingue escassez real de erro compartilhado sem
-evidência humana independente.
+\textbf{Nulo descritivo (RQ1).} Percentis e granularidade não dão valor-$p$.
+O desvio de 29/11/2026~\cite{legiaDesvioRQ1} retira o estatuto confirmatório
+do contraste original de H1.2 na execução D3; este texto não relata
+resultados exploratórios nem substitui os refinamentos registrados.
 
-\subsection{Viabilidade e falha fechada (RQ1)}
-D5 exige conjuntamente $|U_{\mathrm{cmp}}|\geq 30$, pelo menos
-10 arestas simples elegíveis, $k$ avaliável e partições não degeneradas.
-Se qualquer condição falhar, a comparação fica inconclusiva: não se
-calcula nem se imputa ARI, NMI ou nulo. Registram-se o motivo e a
-cobertura, sem confundir inviabilidade com discordância.
+\textbf{Paridade e gabarito (RQ2).} O controle nas não expostas verifica a
+paridade; o contraste é descritivo, restrito ao retrato e à configuração
+fixa. Relevância não julgada não implica irrelevância~\cite{soriano2026retrieval}:
+acompanha-se cada $\Delta P$ exposto pelas variações de contagens anotadas e
+não anotadas (Apêndice~\ref{app:exemplo}), sem preencher lacunas do gabarito.
 
-\subsection{Calibração descritiva da concordância (RQ1)}
-A referência nula usa 1.000 permutações dos rótulos textuais (semente 42)
-nos mesmos IDs de $U_{\mathrm{cmp}}$, com tamanhos dos grupos preservados
-e a partição Louvain fixa. Reportam-se $P_{2{,}5}$, $P_{50}$ (mediana) e
-$P_{97{,}5}$ de cada métrica, além da fração de comunidades Louvain com
-exatamente duas normas. Os percentis e a fração contextualizam a
-granularidade; são estritamente descritivos, sem valor-$p$. Conforme o
-registro de desvio de 29/11/2026~\cite{legiaDesvioRQ1}, o contraste
-original de H1.2 não tem estatuto confirmatório na execução D3; este
-texto não apresenta resultados exploratórios nem substitui os
-refinamentos normativos registrados.
-
-\subsection{Paridade e gabarito incompleto (RQ2)}
-Os braços compartilham estritamente o ID da consulta, o roteamento, a
-ordenação determinística comum, \texttt{LIMIT 50}, os pesos
-$\alpha=0{,}6$ e $\beta=0{,}4$ e o corte \textit{top-5}. A única
-divergência é suprimir \texttt{DISCUTE\_SOBRE} em B na expansão
-\texttt{direct:tema}; a via direta e as demais rotas permanecem fixas.
-Antes do limite, deduplicam-se os pares (norma, tema) e ordena-se pelo
-ID canônico da norma e pela chave estável do tema nos dois braços.
-Nas consultas não expostas, verifica-se obrigatoriamente
-$\Delta P=0$ e $\Delta R=0$: qualquer desvio invalida a rodada.
-Julgamentos incompletos deixam relevância não avaliada na recuperação
-jurídica~\cite{soriano2026retrieval}; uma norma sem anotação não é
-necessariamente irrelevante. Para mitigar a ameaça de interpretação,
-acompanha-se $\Delta P$ pela decomposição em variações de contagem de
-normas anotadas e não anotadas (Apêndice~\ref{app:exemplo}). Isso não
-preenche lacunas do gabarito. O contraste vale para a ordenação comum
-do protocolo, não para outros rankings ou configurações.
-
-\subsection{Piloto e dependência temática (RQ2)}
-No quadro primário da v1, D4 examina até as seis primeiras consultas
-temáticas elegíveis na ordem do CSV e
-avança apenas se contribuição indireta exclusiva e mudança no
-\textit{top-5} ocorrerem juntas nas mesmas duas ou mais consultas.
-Uma parada precoce pode refletir baixa detectabilidade, não ausência
-de efeito. Entre as expostas, componentes conexos são formados por
-temas de exposição compartilhados; cada consulta conta uma vez.
-Se os deltas não nulos de uma métrica se concentrarem em um único
-componente, a generalização no corpus fica indeterminada.
+\begin{samepage}
+\textbf{Piloto e temas (RQ2).} Parar em D4 pode indicar baixa detectabilidade,
+não ausência de efeito. Se todos os deltas não nulos de uma métrica estiverem
+em um só componente, a generalização no corpus fica indeterminada.
+\par
+\end{samepage}
 
 \section{Conclusão}
-O protocolo especifica como auditar a estrutura normativa e avaliar uma intervenção
-localizada na recuperação. Os critérios de acesso, comparabilidade, piloto e paridade
-definem o que poderá ser interpretado após a execução. Na data do pré-registro, 27 de
-novembro de 2026, a execução empírica estava pendente.
-
-A execução empírica pré-registrada permanece pendente de pacote L1
-identificado e assinado, autorização explícita e aprovação do gate D3.
-A revisão editorial não executa nem desbloqueia a tarefa 5.2
-(\#462) ou as tarefas 3.1 e 3.2 (\#491).
+O protocolo delimita a auditoria e a ablação e suas condições de
+interpretação. Pendente no pré-registro de 27/11/2026, a execução ainda
+exige L1 identificado e assinado, autorização e aprovação de D3.
+Esta revisão não executa nem desbloqueia 5.2 (\#462) ou 3.1/3.2 (\#491).
 
 \appendices
-\section{Exemplo numérico hipotético de \texorpdfstring{$\Delta P$ e $\Delta R$}{Delta P e Delta R} (estritamente ilustrativo)}
+\section{Exemplo hipotético de \texorpdfstring{$\Delta P$ e $\Delta R$}{Delta P e Delta R} (só ilustrativo)}
 \label{app:exemplo}
+Sejam $G$ as normas anotadas e $R_X$ as normas deduplicadas dos cinco
+trechos finais do braço $X\in\{A,B\}$. Com $a_X=|R_X\cap G|$,
+$b_X=|R_X\setminus G|$ e denominadores positivos,
+$P_X=a_X/(a_X+b_X)$ e $R_X^{\mathrm{met}}=a_X/|G|$.
+As diferenças são $\Delta P=P_B-P_A$ e
+$\Delta R=R_B^{\mathrm{met}}-R_A^{\mathrm{met}}$.
+Com $\Delta a=\Delta|R\cap G|=a_B-a_A$ e
+$\Delta b=\Delta|R\setminus G|=b_B-b_A$:
+\[
+\Delta P=\frac{a_A+\Delta a}{a_A+b_A+\Delta a+\Delta b}
+-\frac{a_A}{a_A+b_A},\quad
+\Delta R=\frac{\Delta a}{|G|}.
+\]
 
-Este exemplo é puramente ilustrativo e hipotético, sem dados empíricos
-do Legia GraphRAG. Para uma consulta fictícia, seja $G$ o conjunto de
-normas anotadas e $R_X$ o conjunto deduplicado de normas recuperadas
-nos cinco trechos finais do braço $X\in\{A,B\}$. Com denominadores
-positivos, a precisão $P_X$ e a revocação (recall) $R_X^{\mathrm{met}}$
-são:
-\begin{align}
-P_X &= \frac{|R_X\cap G|}{|R_X|}, &
-R_X^{\mathrm{met}} &= \frac{|R_X\cap G|}{|G|},\\
-\Delta P &= P_B-P_A, &
-\Delta R &= R_B^{\mathrm{met}}-R_A^{\mathrm{met}}.
-\end{align}
-Para separar mudanças nas contagens do numerador e do complemento,
-sejam $a_X=|R_X\cap G|$ e $b_X=|R_X\setminus G|$. Então:
-\begin{align}
-\Delta|R\cap G| &= a_B-a_A,\\
-\Delta|R\setminus G| &= b_B-b_A,\\
-\Delta P &= \frac{a_A+\Delta|R\cap G|}
- {a_A+b_A+\Delta|R\cap G|+\Delta|R\setminus G|}
- -\frac{a_A}{a_A+b_A},\\
-\Delta R &= \frac{\Delta|R\cap G|}{|G|}.
-\end{align}
-
-\begin{table*}[!t]
-\caption{Exemplo puramente ilustrativo: três consultas hipotéticas, sem dados empíricos do Legia GraphRAG.}
+\begin{table}[!t]
+\caption{Exemplo hipotético, só ilustrativo, sem dados empíricos do Legia GraphRAG ($|G|=2$ em cada linha).}
 \label{tab:hip}
 \centering
-\small
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{llccccccccc}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccccc@{}}
 \toprule
-Consulta & Exposta? & $|G|$ & $(a_A,b_A)$ & $(a_B,b_B)$ &
-$(P_A,R_A^{\mathrm{met}})$ & $(P_B,R_B^{\mathrm{met}})$ &
-$\Delta P$ & $\Delta R$ & $\Delta|R\cap G|$ & $\Delta|R\setminus G|$ \\
+Consulta & Exposta? & $(a_A,b_A)$ & $(a_B,b_B)$ &
+$(\Delta a,\Delta b)$ & $(\Delta P,\Delta R)$ \\
 \midrule
-$Q_{\mathrm{hip1}}$ & Sim & 2 & $(1,2)$ & $(1,1)$ & $(1/3,1/2)$ & $(1/2,1/2)$ & $1/6$ & $0$ & $0$ & $-1$ \\
-$Q_{\mathrm{hip2}}$ & Sim & 2 & $(2,1)$ & $(1,2)$ & $(2/3,1)$ & $(1/3,1/2)$ & $-1/3$ & $-1/2$ & $-1$ & $1$ \\
-$Q_{\mathrm{hip3}}$ & Não & 2 & $(1,1)$ & $(1,1)$ & $(1/2,1/2)$ & $(1/2,1/2)$ & $0$ & $0$ & $0$ & $0$ \\
+$Q_{\mathrm{hip1}}$ & Sim & $(1,2)$ & $(1,1)$ & $(0,-1)$ & $(1/6,0)$ \\
+$Q_{\mathrm{hip2}}$ & Sim & $(2,1)$ & $(1,2)$ & $(-1,1)$ & $(-1/3,-1/2)$ \\
+$Q_{\mathrm{hip3}}$ & Não & $(1,1)$ & $(1,1)$ & $(0,0)$ & $(0,0)$ \\
 \bottomrule
 \end{tabular}
-\end{table*}
+\end{table}
 
-Na Tabela~\ref{tab:hip}, a primeira consulta tem ganho aparente de
-precisão apenas pela saída de uma norma não anotada, sem mudar a
-revocação. Na segunda, sai uma norma anotada e entra uma não anotada.
-A terceira é não exposta: mantém-se o mesmo conjunto recuperado e
-ambos os deltas são zero, como exige o controle procedimental.
-Supondo válidos os dois pares expostos fictícios, as médias são
-$\overline{\Delta P}=(1/6-1/3)/2=-1/12$ e
-$\overline{\Delta R}=(0-1/2)/2=-1/4$. A consulta não exposta não entra
-nessas médias.
+Na Tabela~\ref{tab:hip}, a primeira consulta ganha precisão apenas
+pela saída de uma não anotada; na segunda, sai uma anotada e entra uma
+não anotada. A não exposta mantém o conjunto e deltas nulos.
+Só para as duas expostas, supondo-as válidas, as médias são
+$\overline{\Delta P}=-1/12$ e $\overline{\Delta R}=-1/4$.
 
 \noindent\textbf{Nota: exemplo puramente ilustrativo e hipotético,
 sem dados empíricos do Legia GraphRAG.}
 
+% Equilibra as colunas finais sem alterar margens ou fontes.
+\IEEEtriggeratref{7}
 \bibliographystyle{IEEEtran}
 \bibliography{refs_catalogo_v2,refs_protocolo}
 \end{document}
