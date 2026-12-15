@@ -1,4 +1,4 @@
-"""Validate a frozen structural pilot bundle, solely under the fixture profile."""
+"""Validate materialized pilot structure. Public bundle APIs admit fixtures only."""
 
 from __future__ import annotations
 
@@ -147,9 +147,21 @@ def _read_digest(value: Any, section: str) -> str:
         raise BundleError("invalid_json", section) from None
 
 
-def _validate_identity(value: dict, version: int) -> None:
+def _validate_identity(value: dict, version: int, *, d3_snapshot: str | None = None) -> None:
     section = "identity"
     fixed = _FIXED_V2 if version == 2 else _FIXED
+    if d3_snapshot is not None:
+        _check(version == 2, "unsupported_schema", section)
+        versioned = ("code", "extractor", "normalization")
+        fixed = {name: expected for name, expected in fixed.items() if name not in versioned}
+        _object(value, " ".join(("kind", *_IDENTITY, *versioned, *fixed)), section)
+        _check(value["kind"] == "real" and value["snapshot"] == d3_snapshot,
+               "class_or_snapshot_mismatch", section)
+        for name in (*_IDENTITY, *versioned):
+            _key(value[name], section)
+            _check(not value[name].startswith("fixture:"), "class_mismatch", section)
+        _validate_fixed_identity(value, fixed)
+        return
     if version == 2 and type(value) is dict:
         _check(value.get("kind") == "synthetic", "unsupported_class", section)
     _object(value, " ".join(("kind", *_IDENTITY, *fixed)), section)
@@ -162,12 +174,16 @@ def _validate_identity(value: dict, version: int) -> None:
             "class_mismatch",
             section,
         )
+    _validate_fixed_identity(value, fixed)
+
+
+def _validate_fixed_identity(value: dict, fixed: dict) -> None:
     for name, expected in fixed.items():
         actual = value[name]
         _check(
             type(actual) is type(expected) and actual == expected,
             "unsupported_identity",
-            section,
+            "identity",
         )
 
 
@@ -452,13 +468,14 @@ def load_bundle(
     return _validate_package(package, lambda: _read_json(Path(receipts_path)), trusted_receipts_sha256)
 
 
-def _validate_package(package, read_ledger, trusted_receipts_sha256: str) -> dict:
+def _validate_package(package, read_ledger, trusted_receipts_sha256: str, *,
+                      d3_snapshot: str | None = None) -> dict:
     _object(package, "manifest manifest_sha256 units", "bundle")
     manifest = package["manifest"]
     _object(manifest, "schema identity pilot_ids cohort_sha256 unit_sha256", "manifest")
     _check(manifest["schema"] in (SCHEMA, SCHEMA_V2), "unsupported_schema", "manifest")
     version = 2 if manifest["schema"] == SCHEMA_V2 else 1
-    _validate_identity(manifest["identity"], version)
+    _validate_identity(manifest["identity"], version, d3_snapshot=d3_snapshot)
     _check(
         _read_digest(manifest, "manifest") == package["manifest_sha256"],
         "manifest_integrity",
@@ -469,7 +486,7 @@ def _validate_package(package, read_ledger, trusted_receipts_sha256: str) -> dic
     _object(ledger, "schema identity cohort_sha256 cohort_phase receipts", "receipts")
     receipt_schema = RECEIPT_SCHEMA_V2 if version == 2 else RECEIPT_SCHEMA
     _check(ledger["schema"] == receipt_schema, "unsupported_schema", "receipts")
-    _validate_identity(ledger["identity"], version)
+    _validate_identity(ledger["identity"], version, d3_snapshot=d3_snapshot)
     _check(
         _hash(trusted_receipts_sha256)
         and _read_digest(ledger, "receipts") == trusted_receipts_sha256,
